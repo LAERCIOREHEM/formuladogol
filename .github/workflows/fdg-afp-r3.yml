@@ -1,0 +1,111 @@
+name: FDG-AFP-R3 coverage and provider certification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/fdg2027/afp-r3/**'
+      - '.github/workflows/fdg-afp-r3.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/fdg2027/afp-r3/**'
+      - '.github/workflows/fdg-afp-r3.yml'
+  workflow_dispatch:
+    inputs:
+      authorize_existing_pro:
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fdg-afp-r3
+  cancel-in-progress: false
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m py_compile research/fdg2027/afp-r3/audit.py
+          python research/fdg2027/afp-r3/audit.py test
+          python research/fdg2027/e04/test_engine.py
+  private:
+    needs: synthetic
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[AFP-R3]')) || github.event_name == 'workflow_dispatch')
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, recover]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recover pinned encrypted source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ ${#ARCHIVE_KEY} -ge 32 ]]
+          w="$(mktemp -d "$RUNNER_TEMP/afp-r3.XXXXXXXX")"
+          echo "AFP_WORK=$w" >> "$GITHUB_ENV"
+          python research/fdg2027/afp-r3/audit.py download "$w"
+          for n in state.json preview.tar; do
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/$n" --decrypt "$w/$n.gpg" 2>>"$w/gpg.log"
+          done
+      - name: Audit offline
+        if: matrix.mode == 'baseline'
+        run: python research/fdg2027/afp-r3/audit.py baseline "$AFP_WORK"
+      - name: Recover with existing PRO only (120-request cap)
+        if: matrix.mode == 'recover' && github.run_attempt == 1 && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[AFP-R3]')) || inputs.authorize_existing_pro == true)
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: python research/fdg2027/afp-r3/audit.py recover "$AFP_WORK"
+      - name: Encrypt private artifacts
+        if: always() && env.AFP_WORK != ''
+        env:
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          w="$AFP_WORK"
+          [[ "$w" == "$RUNNER_TEMP"/afp-r3.* && ${#ARCHIVE_KEY} -ge 32 ]]
+          if [[ -f "$w/report.json" && -f "$w/audit-private.json" ]]; then
+            files=(state.json audit-private.json)
+            if [[ -f "$w/season-private.json" ]]; then files+=(season-private.json); fi
+            tar -C "$w" -cf "$w/private.tar" "${files[@]}"
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --output "$w/private.tar.gpg" "$w/private.tar" 2>>"$w/gpg.log"
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/check.tar" --decrypt "$w/private.tar.gpg" 2>>"$w/gpg.log"
+            cmp "$w/private.tar" "$w/check.tar"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && env.AFP_WORK != ''
+        with:
+          name: afp-r3-${{ matrix.mode }}-aggregate
+          path: ${{ env.AFP_WORK }}/report.json
+          retention-days: 30
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always() && env.AFP_WORK != ''
+        with:
+          name: afp-r3-${{ matrix.mode }}-encrypted
+          path: ${{ env.AFP_WORK }}/private.tar.gpg
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Clean private workspace
+        if: always()
+        run: |
+          if [[ "${AFP_WORK:-}" == "$RUNNER_TEMP"/afp-r3.* ]]; then rm -rf -- "$AFP_WORK"; fi
