@@ -1,0 +1,68 @@
+name: FDG-AFP-R4 independent census and form audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/fdg2027/afp-r4-audit/**'
+      - '.github/workflows/fdg-afp-r4-audit.yml'
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: afp-r4-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[AFP-R4-AUDIT]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Synthetic checks
+        run: |
+          python -m py_compile research/fdg2027/afp-r4-audit/reconcile.py
+          python research/fdg2027/afp-r4-audit/reconcile.py test
+      - name: Restore verified private checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ ${#ARCHIVE_KEY} -ge 32 ]]
+          w="$(mktemp -d "$RUNNER_TEMP/afp-r4audit.XXXXXXXX")"
+          echo "AFP_WORK=$w" >> "$GITHUB_ENV"
+          python research/fdg2027/afp-r4-audit/reconcile.py download "$w"
+          for n in recovered.tar e04.json r4.json; do
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/$n" --decrypt "$w/$n.gpg" 2>>"$w/gpg.log"
+          done
+      - name: Reconcile same-match identities and historical form
+        run: python research/fdg2027/afp-r4-audit/reconcile.py run "$AFP_WORK"
+      - name: Encrypt and verify private outputs
+        env:
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          w="$AFP_WORK"
+          printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --output "$w/private-r4.1.json.gpg" "$w/private-r4.1.json" 2>>"$w/gpg.log"
+          printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/check.json" --decrypt "$w/private-r4.1.json.gpg" 2>>"$w/gpg.log"
+          cmp "$w/private-r4.1.json" "$w/check.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afp-r4.1-aggregate
+          path: ${{ env.AFP_WORK }}/report-r4.1.json
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afp-r4.1-encrypted
+          path: ${{ env.AFP_WORK }}/private-r4.1.json.gpg
+          retention-days: 90
+      - name: Cleanup
+        if: always()
+        run: |
+          if [[ "${AFP_WORK:-}" == "$RUNNER_TEMP"/afp-r4audit.* ]]; then rm -rf -- "$AFP_WORK"; fi
