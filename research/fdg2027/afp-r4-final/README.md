@@ -1,0 +1,2 @@
+# AFP-R4-FINAL — experimental production candidate
+Owner-authorized derived-only analytical release, 740 provider census entries; 738 rated, 2 visible without note. No raw metric or provider IDs exported. Explicitly experimental, not legal/semantic/identity certification; existing crosswalk uncertainties retained. No AF-Score or AF-Previsão changes. Real browser validation mandatory before branch data commit. Final public Pages deployment remains under existing release guard.

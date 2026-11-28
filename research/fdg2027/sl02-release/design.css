@@ -163,3 +163,23 @@
 
 /* R5: keep all six navigation labels readable on narrow phones. */
 @media(min-width:291px) and (max-width:359px){.r1-stats-tabs button{padding-inline:2px;font-size:.68rem;white-space:normal;overflow-wrap:normal;min-width:0}}
+
+.afp-search{margin:6px 0}.afp-search input{width:100%;min-width:0;min-height:40px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:inherit}.afp-universal .afp-filters{margin-bottom:4px}
+
+/* Universal census: fixed column budget prevents long names and evidence labels from expanding the table. */
+.afp-universal .ux-player-table{table-layout:fixed;width:100%;min-width:0}
+.afp-universal .ux-player-table th,.afp-universal .ux-player-table td{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.afp-universal .ux-player-table th:nth-child(1){width:8%}
+.afp-universal .ux-player-table th:nth-child(2){width:30%}
+.afp-universal .ux-player-table th:nth-child(3){width:12%}
+.afp-universal .ux-player-table th:nth-child(4){width:14%}
+.afp-universal .ux-player-table th:nth-child(5),.afp-universal .ux-player-table th:nth-child(6),.afp-universal .ux-player-table th:nth-child(7){width:12%}
+.afp-universal .ux-player-table .club-cell,.afp-universal .afp-index-row .ux-player-primary{min-width:0}
+.afp-universal .afp-player-identity .team{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.afp-universal .afp-player-name{max-width:100%}
+@media(max-width:700px){
+.afp-universal .ux-player-table th:nth-child(1){width:17%}
+.afp-universal .ux-player-table th:nth-child(2){width:53%}
+.afp-universal .ux-player-table th:nth-child(4){width:30%}
+.afp-universal .afp-index-row .ux-player-primary{font-size:.95rem}
+}

@@ -1,0 +1,70 @@
+name: FDG-AFP-R4-FINAL derived release candidate
+on:
+  push:
+    branches: ['fdg2027/afp-r4-final']
+    paths:
+      - '.github/workflows/fdg-afp-r4-final.yml'
+      - 'research/fdg2027/afp-r4-final/export.py'
+      - 'research/fdg2027/sl02-release/**'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: afp-r4-final-candidate
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: contains(github.event.head_commit.message, '[AFP-R4-FINAL]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify and export derived-only snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ ${#ARCHIVE_KEY} -ge 32 ]]
+          w="$(mktemp -d "$RUNNER_TEMP/afp-r4final.XXXXXXXX")"
+          trap 'rm -rf -- "$w"' EXIT
+          python research/fdg2027/afp-r4-final/export.py download "$w"
+          printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/private.json" --decrypt "$w/private.gpg" 2>"$w/gpg.log"
+          python research/fdg2027/afp-r4-final/export.py export "$w"
+      - name: Validate and build real candidate
+        run: |
+          set -euo pipefail
+          python -m pip install pillow==11.3.0 beautifulsoup4==4.13.4 playwright==1.52.0
+          python -m pip install -r requirements-af-previsao.txt
+          python research/fdg2027/sl02-release/test_afp_public.py
+          node --check research/fdg2027/sl02-release/app.js
+          python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/afp-r4-site"
+          python research/fdg2027/sl02-release/release.py stage --site-root "$RUNNER_TEMP/afp-r4-site" --backup "$RUNNER_TEMP/afp-r4-rollback"
+          python -m playwright install --with-deps chromium
+          python research/fdg2027/sl02-release/test_afp_public_browser.py "$RUNNER_TEMP/afp-r4-site"
+          python research/fdg2027/sl02-release/test_afp_real_browser.py "$RUNNER_TEMP/afp-r4-site"
+          python research/fdg2027/sl02-release/test_ux_r5.py "$RUNNER_TEMP/afp-r4-site"
+      - name: Store approved experimental derived files in candidate branch only
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = fdg2027/afp-r4-final
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/fdg2027/afp-r4-final/approved-ranking.json research/fdg2027/afp-r4-final/approved-release.json
+          git commit -m 'AFP-R4-FINAL: validated universal derived snapshot (experimental)'
+          git push origin HEAD:refs/heads/fdg2027/afp-r4-final
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: afp-r4-final-derived-candidate
+          path: |
+            research/fdg2027/afp-r4-final/approved-ranking.json
+            research/fdg2027/afp-r4-final/approved-release.json
+          retention-days: 15
+          if-no-files-found: warn
