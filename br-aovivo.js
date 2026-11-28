@@ -2884,6 +2884,7 @@
     return !sourceTs || referenceMs - sourceTs > STALE_DATA_MS;
   }
 
+  // UX-R5: presentation metadata only, derived from the runtime's real receipt timestamp.
   function updateFreshnessUi(selected) {
     const live = isLiveGame(selected);
     const sourceTs = sourceTimestampForGame(selected);
@@ -2914,6 +2915,12 @@
       } else {
         badge.textContent = "Conectando à ESPN…";
       }
+      const receipt = sourceTs || (!live && state.ultimaAtualizacao instanceof Date ? state.ultimaAtualizacao.getTime() : 0);
+      if (receipt && Number.isFinite(receipt) && receipt <= Date.now()+60000) {
+        badge.dataset.fdgNativeAt = new Date(receipt).toISOString();
+        badge.dataset.fdgNativePrefix = state.ultimaFalha || (live && sourceFailure) ? "Dado preservado · recebido" : stale ? "Atualização atrasada · recebido" : "Recebido";
+        window.FDGReleaseShell?.tickNative?.();
+      } else { delete badge.dataset.fdgNativeAt; delete badge.dataset.fdgNativePrefix; }
     }
 
     if (state.ultimaFalha) {

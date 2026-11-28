@@ -163,3 +163,6 @@ html[data-fdg-release-theme=light] body[data-fdg-match-hf2] :is(.game-prob-grid 
 /* HF3: scoped runtime fallback for an old cached/dynamically inserted global banner.
    The build removes the legacy banner from the HTML; never hide club crests or Copa branding. */
 body:has(.fdg-release-shell) img:is([src*="header-formula-do-gol."],[src*="header-formula-do-gol-v2."],[data-fdg-oldbrand]):not(.fdg-release-shell img){display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;margin:0!important;padding:0!important}
+
+/* UX-R5 source freshness on legacy dynamic pages; no layout changes elsewhere. */
+.fdg-native-freshness{font-size:.78rem;line-height:1.3;color:inherit;opacity:.82;margin:4px 0 6px;overflow-wrap:anywhere}

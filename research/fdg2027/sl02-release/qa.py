@@ -11,7 +11,7 @@ from afp_public import approved_payload
 LABELS=["Estatísticas","Jogos","Ao vivo","Análises","Clubes","Mais"]
 ICONS=["📊","⚽","🔴","📰","🛡️","☰"]
 WIDTHS=(320,360,390,430,768,1024,1440)
-ROUTES=["stats/prob","stats/table","stats/performance","stats/players","stats/accuracy","games/next","games/results","articles","clubs","more","more/museum","more/sim","more/method"]
+ROUTES=["stats/prob","stats/table","stats/performance","stats/players","stats/accuracy","games/next","games/results","articles","clubs","more","more/museum","stats/sim","more/sim","more/method"]
 NATIVE=["/jogos","/resultados","/tabela","/aovivo.html","/acuracia.html","/clubes.html","/analises/","/museu.html","/agenda.html","/alertas.html","/sobre.html","/privacidade.html","/copa2026/","/estatisticas-completas.html"]
 def display_probability(d):
     from decimal import Decimal, ROUND_HALF_UP

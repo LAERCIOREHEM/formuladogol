@@ -82,13 +82,13 @@ async def browser(out):
             assert await page.get_by_text("2026 · Vigente",exact=True).count()==1
             assert await page.get_by_text("2027 · Em breve",exact=True).count()==1
             # R1: confirm the actual public revision, responsive default and original AF values.
-            assert await page.locator('script[src*="/sl02/app.js?v=sl02-afp-r2-index-1"]').count()==1
+            assert await page.locator('script[src*="/sl02/app.js?v=sl02-ux-r5-1"]').count()==1
             assert await page.locator("#sl02-pulse-details").count()==1
             assert not await page.locator("#sl02-pulse-details").evaluate("(e)=>e.open")
             assert not await page.locator("#sl02-freshness").is_visible()
             assert not await page.locator("#r1-prob-legend").evaluate("(e)=>e.open")
             assert not await page.locator(".prob-metrics").count()
-            assert await page.get_by_role("tab").count()==5
+            assert await page.get_by_role("tab").count()==6
             source=await page.evaluate("""async()=>{const r=await fetch('/dados-br/probabilidades-brasileirao.json',{cache:'no-cache'});if(!r.ok)throw Error('AF public '+r.status);return r.json()}""")
             assert source["temporada"]==2026 and "1.3" in source["versao_modelo"] and source["simulacao"]["quantidade"]==2000000
             indicators=["campeao","g4","g6","libertadores","sul_americana","sem_competicao_continental","rebaixamento"]
@@ -132,6 +132,11 @@ async def browser(out):
             await page.wait_for_function("location.hash==='#stats/table'&&document.querySelectorAll('tbody tr[data-club]').length===20&&document.querySelector('#fdg-main[aria-busy=false]')")
             assert await page.locator(".hf-standings thead th").count()==10
             await page.screenshot(path=str(out/f"producao-{width}-classificacao.png"))
+            await page.get_by_role("tab",name="Simulador",exact=True).click()
+            await page.locator(".r5-simulator").wait_for()
+            assert await page.locator(".hf-standings tbody tr").count()==20
+            assert await page.locator("#sl02-pulse [data-fdg-age]").count()==1
+            await page.screenshot(path=str(out/f"producao-{width}-simulador.png"))
             await page.get_by_role("tab",name="Jogadores",exact=True).click()
             await page.locator("#fdg-main[aria-busy=false]").wait_for()
             leaders=await page.evaluate("async()=>{const r=await fetch('/dados-br/lideres-jogadores.json',{cache:'no-cache'});if(!r.ok)throw Error('public players '+r.status);return r.json()}")
@@ -196,6 +201,14 @@ async def browser(out):
             await single_masthead(page,"clubs")
             await page.screenshot(path=str(out/f"producao-{width}-fluminense-tema-alternativo.png"))
             await page.get_by_role("button",name="Alternar tema").click()
+            await page.goto(HOST+"/estatisticas.html#more",wait_until="domcontentloaded",timeout=35000)
+            await page.locator(".r5-more-group").first.wait_for()
+            assert await page.locator('a[href="/copa2026/"]').count()==1
+            assert not await page.get_by_text("Simulador local").count()
+            await page.screenshot(path=str(out/f"producao-{width}-mais.png"))
+            await page.goto(HOST+"/estatisticas.html#more/museum",wait_until="domcontentloaded",timeout=35000)
+            await page.locator(".r5-champion").wait_for()
+            await page.screenshot(path=str(out/f"producao-{width}-museu.png"))
             footer=await footer_journey(page,HOST,out,width)
             await page.goto(HOST+"/agenda.html",wait_until="domcontentloaded",timeout=35000)
             await match_header(page,width)
