@@ -15,6 +15,8 @@ PREFIX="research/fdg2027/sl02-release/"
 MODE=PREFIX+"release-mode.json"
 VISUAL={PREFIX+x for x in ("app.js","design.css","shell.css","shell.js","overlay.py")}
 ALLOWED=VISUAL|{PREFIX+x for x in ("HF1.md","HF2.md","R1.md","UX-HF1.md","UX-HF2.md","UX-HF3.md","AFP-R2.md","test_afp_real_browser.py","test_afp_public_browser.py","release.py","qa.py","public_browser.py","visual_guard.py")}|{".github/workflows/deploy.yml",".github/workflows/fdg2027-sl02-release.yml"}
+# R5: limited derived-only frontend changes; existing anti-regression remains mandatory.
+ALLOWED|={PREFIX+x for x in ("afp_r5_public.py","afp_r5_export.py","afp-r5-squad.json","afp_public.py","AFP-R5.md")}|{".github/workflows/fdg-afp-r5.yml"}
 # Exact, already browser-certified R4 release. No generic research path exception.
 R4_BASE="f44954f131aca0ddf35fba275a028980c4fe8aea"
 R4_MERGE="025104f061cb449851b19d4a8c1a6afc8348e5c5"
@@ -82,6 +84,8 @@ def selftest():
     assert not r4_recovery("unapproved","unapproved")
     paths={PREFIX+"app.js",PREFIX+"visual_guard.py",".github/workflows/deploy.yml"}
     assert is_visual(paths,mode,mode)
+    assert is_visual(paths|{PREFIX+"afp-r5-squad.json",PREFIX+"afp_r5_public.py"},mode,mode)
+    assert not is_visual(paths|{PREFIX+"afp-r5-squad.json","dados-br/ranking-desempenho.json"},mode,mode)
     assert is_visual(paths|{PREFIX+"R1.md",PREFIX+"public_browser.py",PREFIX+"qa.py",".github/workflows/fdg2027-sl02-release.yml"},mode,mode)
     for x in ("resultados.json","dados-br/probabilidades-brasileirao.json","cloudflare/push-worker/src/index.js",MODE,"sw.js"):
         assert not is_visual(paths|{x},mode,mode)

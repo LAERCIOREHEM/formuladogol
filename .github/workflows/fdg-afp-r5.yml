@@ -1,0 +1,48 @@
+name: FDG-AFP-R5 derived snapshot and reproducibility
+on:
+  push:
+    branches: ['fdg2027/afp-r5-unified']
+    paths:
+      - 'research/fdg2027/sl02-release/afp_r5_export.py'
+      - '.github/workflows/fdg-afp-r5.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: afp-r5-snapshot
+  cancel-in-progress: false
+jobs:
+  derived:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce and validate AF-Squad from pinned encrypted source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ ${#ARCHIVE_KEY} -ge 32 ]]
+          w="$(mktemp -d "$RUNNER_TEMP/afp-r5.XXXXXXXX")"
+          trap 'rm -rf -- "$w"' EXIT
+          python research/fdg2027/sl02-release/afp_r5_export.py download "$w"
+          printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/private.json" --decrypt "$w/private.gpg" 2>"$w/gpg.log"
+          python research/fdg2027/sl02-release/afp_r5_export.py export "$w"
+          python research/fdg2027/sl02-release/afp_r5_export.py verify "$w"
+          python research/fdg2027/sl02-release/test_afp_public.py
+          python research/fdg2027/sl02-release/visual_guard.py self-test
+          node --check research/fdg2027/sl02-release/app.js
+      - name: Commit validated derived snapshot only
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = fdg2027/afp-r5-unified
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/fdg2027/sl02-release/afp-r5-squad.json
+          git diff --cached --quiet || git commit -m 'AFP-R5: verified derived club averages and minute coverage'
+          git push origin HEAD:refs/heads/fdg2027/afp-r5-unified
