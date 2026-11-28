@@ -30,14 +30,18 @@ async def run(site):
                 assert await page.locator(".hf-standings tbody tr").count()==20
                 if await page.locator("[data-sim]").count():
                     await page.locator("[data-sim]").first.fill("2")
-                    await page.locator("[data-sim]").first.press("Tab")
+                    assert await page.locator("[data-sim]").first.evaluate("(e)=>document.activeElement===e")
                     await page.locator(".r5-simulator").wait_for()
                     await page.locator("[data-sim]").nth(1).fill("1")
-                    await page.locator("[data-sim]").nth(1).press("Tab")
+                    assert await page.locator("[data-sim]").nth(1).evaluate("(e)=>document.activeElement===e")
                     await page.get_by_role("heading",name="Classificação hipotética").wait_for()
                     await page.reload()
                     await page.locator(".r5-simulator").wait_for()
                     assert await page.locator("[data-sim]").first.input_value()=="2"
+                    await page.get_by_role("button",name="Limpar palpites").click()
+                    await page.get_by_role("heading",name="Classificação real").wait_for()
+                    await page.get_by_role("button",name="Preencher com AF").click()
+                    await page.get_by_role("heading",name="Classificação hipotética").wait_for()
                     await page.get_by_role("button",name="Limpar palpites").click()
                     await page.get_by_role("heading",name="Classificação real").wait_for()
                 await page.goto(origin+"/estatisticas.html#more/sim")

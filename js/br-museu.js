@@ -61,6 +61,7 @@
   async function init(){
     try {
       state.data = await fetchJson("dados-br/museu-brasileirao.json");
+      window.FDGReleaseShell?.nativeFreshness?.($("#timeline"),state.data.atualizado_em,"Revisado");
       $("#busca-museu")?.addEventListener("input", ev => { state.busca = ev.target.value; renderTimeline(); });
       render();
     } catch (err) {

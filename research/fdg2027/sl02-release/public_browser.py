@@ -132,6 +132,11 @@ async def browser(out):
             await page.wait_for_function("location.hash==='#stats/table'&&document.querySelectorAll('tbody tr[data-club]').length===20&&document.querySelector('#fdg-main[aria-busy=false]')")
             assert await page.locator(".hf-standings thead th").count()==10
             await page.screenshot(path=str(out/f"producao-{width}-classificacao.png"))
+            await page.get_by_role("tab",name="Simulador",exact=True).click()
+            await page.locator(".r5-simulator").wait_for()
+            assert await page.locator(".hf-standings tbody tr").count()==20
+            assert await page.locator("#sl02-pulse [data-fdg-age]").count()==1
+            await page.screenshot(path=str(out/f"producao-{width}-simulador.png"))
             await page.get_by_role("tab",name="Jogadores",exact=True).click()
             await page.locator("#fdg-main[aria-busy=false]").wait_for()
             leaders=await page.evaluate("async()=>{const r=await fetch('/dados-br/lideres-jogadores.json',{cache:'no-cache'});if(!r.ok)throw Error('public players '+r.status);return r.json()}")
