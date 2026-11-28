@@ -25,6 +25,8 @@ async def run(site):
                 assert await page.get_by_role("tab").all_text_contents()==["Probabilidades","Classificação","Simulador","Desempenho","Jogadores","Acurácia"]
                 assert await page.locator(".r1-pulse-top [data-fdg-age]").count()==1
                 assert (await page.locator("#sl02-pulse").bounding_box())["height"]<=100
+                source=json.loads((site/"dados-br/probabilidades-brasileirao.json").read_text())
+                assert await page.locator(".r1-pulse-top [data-fdg-age]").get_attribute("data-fdg-age")==source["calculado_em"]
                 await page.get_by_role("tab",name="Simulador",exact=True).click()
                 await page.locator(".r5-simulator").wait_for()
                 assert await page.locator(".hf-standings tbody tr").count()==20
@@ -46,6 +48,10 @@ async def run(site):
                     await page.get_by_role("heading",name="Classificação real").wait_for()
                 await page.goto(origin+"/estatisticas.html#more/sim")
                 await page.locator(".r5-simulator").wait_for()
+                await page.goto(origin+"/estatisticas.html#games/results")
+                await page.locator(".ux-match").first.wait_for()
+                expected=json.loads((site/"resultados.json").read_text())["atualizado_em"]
+                assert await page.locator("#sl02-freshness [data-fdg-age]").get_attribute("data-fdg-age")==expected
                 await page.goto(origin+"/estatisticas.html#more")
                 await page.locator(".r5-more-group").first.wait_for()
                 assert await page.locator('a[href="/copa2026/"]').count()==1

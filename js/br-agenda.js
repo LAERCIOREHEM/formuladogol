@@ -241,6 +241,7 @@
       fetchJson("dados-br/transmissoes-aovivo.json", { jogos: {} })
     ]);
     state.games = Array.isArray(agenda.jogos) ? agenda.jogos.slice().sort((a, b) => String(a.data_iso || "").localeCompare(String(b.data_iso || ""))) : [];
+    window.FDGReleaseShell?.nativeFreshness?.(statusBox,agenda.gerado_em||agenda.atualizado_em,"Agenda atualizada");
     state.transmissions = tv && tv.jogos && typeof tv.jogos === "object" ? tv.jogos : {};
     state.youtube = youtube && youtube.jogos && typeof youtube.jogos === "object" ? youtube.jogos : {};
     const currentMonth = monthKey(new Date());
