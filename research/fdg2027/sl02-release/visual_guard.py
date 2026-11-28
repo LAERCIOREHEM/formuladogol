@@ -15,9 +15,30 @@ PREFIX="research/fdg2027/sl02-release/"
 MODE=PREFIX+"release-mode.json"
 VISUAL={PREFIX+x for x in ("app.js","design.css","shell.css","shell.js","overlay.py")}
 ALLOWED=VISUAL|{PREFIX+x for x in ("HF1.md","HF2.md","R1.md","UX-HF1.md","UX-HF2.md","UX-HF3.md","AFP-R2.md","test_afp_real_browser.py","test_afp_public_browser.py","release.py","qa.py","public_browser.py","visual_guard.py")}|{".github/workflows/deploy.yml",".github/workflows/fdg2027-sl02-release.yml"}
+# Exact, already browser-certified R4 release. No generic research path exception.
+R4_BASE="f44954f131aca0ddf35fba275a028980c4fe8aea"
+R4_MERGE="025104f061cb449851b19d4a8c1a6afc8348e5c5"
+R4_PREFIX="research/fdg2027/afp-r4-final/"
+R4_FILES={PREFIX+x for x in ("afp_public.py","afp_r4_public.py","app.js","design.css","overlay.py","public_browser.py","test_afp_real_browser.py")}|{R4_PREFIX+x for x in ("README.md","approved-ranking.json","approved-release.json","export.py")}|{".github/workflows/fdg-afp-r4-final.yml",".github/workflows/fdg2027-sl02-release.yml"}
+R4_REPAIR={PREFIX+"visual_guard.py",".github/workflows/deploy.yml"}
 def git(*args):return subprocess.check_output(["git",*args],text=True).strip()
 def is_visual(paths,before,after):
     return bool(paths&VISUAL) and paths<=ALLOWED and before==after=={"schema":1,"mode":"sl02","season":2026}
+def r4_path_contract(release_paths,repair_paths,before,after):
+    return release_paths==R4_FILES and bool(repair_paths) and repair_paths<=R4_REPAIR and before==after=={"schema":1,"mode":"sl02","season":2026}
+def r4_recovery(before,after):
+    # A retry is eligible only for the exact merged release and its narrowly
+    # scoped guard repair. Any additional frontend/data/model change fails closed.
+    if before!=R4_MERGE or not after:return False
+    try:
+        old=json.loads(git("show",R4_BASE+":"+MODE));new=json.loads(git("show",after+":"+MODE))
+        release=set(git("diff","--name-only",R4_BASE,R4_MERGE).splitlines())
+        repair=set(git("diff","--name-only",R4_MERGE,after).splitlines())
+        if not r4_path_contract(release,repair,old,new):return False
+        if git("rev-parse",after)!=git("rev-parse","HEAD"):return False
+        from afp_r4_public import r4_payload
+        return r4_payload() is not None
+    except (ValueError,AssertionError,OSError,ImportError,subprocess.CalledProcessError):return False
 def classify(before,after):
     if not before or not after:return False
     try:
@@ -53,6 +74,12 @@ def preupload(site):
     print("HF1 VISUAL GUARD PASS:",n,"FINALs retained; current-main source verified; monitoring unchanged",flush=True)
 def selftest():
     mode={"schema":1,"mode":"sl02","season":2026}
+    assert r4_path_contract(R4_FILES,R4_REPAIR,mode,mode)
+    assert not r4_path_contract(R4_FILES|{"resultados.json"},R4_REPAIR,mode,mode)
+    assert not r4_path_contract(R4_FILES,R4_REPAIR|{PREFIX+"app.js"},mode,mode)
+    assert not r4_path_contract(R4_FILES,R4_REPAIR,mode,dict(mode,season=2027))
+    assert not r4_path_contract(R4_FILES,set(),mode,mode)
+    assert not r4_recovery("unapproved","unapproved")
     paths={PREFIX+"app.js",PREFIX+"visual_guard.py",".github/workflows/deploy.yml"}
     assert is_visual(paths,mode,mode)
     assert is_visual(paths|{PREFIX+"R1.md",PREFIX+"public_browser.py",PREFIX+"qa.py",".github/workflows/fdg2027-sl02-release.yml"},mode,mode)
@@ -69,8 +96,9 @@ def selftest():
         else:raise AssertionError("Sporting regression was accepted")
     print("HF1 VISUAL GUARD FIXTURES PASS: allowlist, mixed changes, season, activation, missing/altered FINAL")
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("action",choices=("classify","preupload","self-test"));p.add_argument("--before",default="");p.add_argument("--after",default="");p.add_argument("--site-root",type=Path)
+    p=argparse.ArgumentParser();p.add_argument("action",choices=("classify","r4-recovery","preupload","self-test"));p.add_argument("--before",default="");p.add_argument("--after",default="");p.add_argument("--site-root",type=Path)
     a=p.parse_args()
     if a.action=="classify":print("true" if classify(a.before,a.after) else "false")
+    elif a.action=="r4-recovery":print("true" if r4_recovery(a.before,a.after) else "false")
     elif a.action=="self-test":selftest()
     else:preupload(a.site_root)

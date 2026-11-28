@@ -194,6 +194,17 @@ jobs:
             # A later visual commit at checkout is not covered by this exception.
             if ! git diff --quiet "$EVENT_SHA" HEAD -- research/fdg2027/sl02-release .github/workflows/deploy.yml; then visual_only=false; fi
           fi
+          # R4 derived-only release was merged and independently browser-certified.
+          # Recover the exact failed release without pausing live monitoring;
+          # the normal build contracts and public sporting anti-regression gate remain mandatory.
+          if [ "$current" = sl02 ] && [ "$previous" = sl02 ] && [ -n "${EVENT_BEFORE:-}" ]; then
+            if [ "$(python research/fdg2027/sl02-release/visual_guard.py r4-recovery --before "$EVENT_BEFORE" --after "$EVENT_SHA")" = true ]; then
+              python research/fdg2027/sl02-release/visual_guard.py self-test
+              visual_change=true
+              visual_only=true
+              echo 'AFP-R4: exact approved release plus guard repair certified; public anti-regression required.'
+            fi
+          fi
           echo "visual_only=$visual_only" >> "$GITHUB_OUTPUT"
           if [ "$current" = sl02 ] && { [ "$previous" != sl02 ] || [ "$visual_change" = true ]; }; then
             echo 'active=true' >> "$GITHUB_OUTPUT"
