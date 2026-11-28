@@ -13,16 +13,16 @@
     "descoberta_antecipada": "Cada execução reaproveita /streams + uploads para publicar também players exatos de outros jogos futuros já identificados; search.list continua restrito ao jogo-foco."
   },
   "resumo": {
-    "jogos_na_janela": 20,
+    "jogos_na_janela": 19,
     "jogos_foco": 1,
     "descobertas_antecipadas": 4,
     "busca_streams_executada": true,
-    "candidatos_oficiais_encontrados": 47,
-    "search_api_fallback_chamadas": 0,
-    "search_api_jogos_elegiveis": 0,
-    "search_api_jogos_pulados_grade_estavel": 1,
-    "transmissoes_publicadas": 5,
-    "sem_transmissao": 0,
+    "candidatos_oficiais_encontrados": 42,
+    "search_api_fallback_chamadas": 4,
+    "search_api_jogos_elegiveis": 1,
+    "search_api_jogos_pulados_grade_estavel": 0,
+    "transmissoes_publicadas": 4,
+    "sem_transmissao": 1,
     "erros": 0
   },
   "canais_resolvidos": {
@@ -69,16 +69,14 @@
   },
   "jogos_analisados": [
     {
-      "event_id": "401841337",
-      "rodada": 37,
-      "competicao_chave": "brasileirao",
-      "competicao_nome": "Brasileirão",
-      "jogo": "Fluminense x Cruzeiro",
-      "data_iso": "2026-11-27T20:00:00-03:00",
-      "principal": "GE TV",
-      "fontes_encontradas": [
-        "GE TV"
-      ],
+      "event_id": "401912519",
+      "rodada": 0,
+      "competicao_chave": "libertadores",
+      "competicao_nome": "Libertadores",
+      "jogo": "Palmeiras x Estudiantes de La Plata",
+      "data_iso": "2026-11-28T17:00:00-03:00",
+      "principal": "",
+      "fontes_encontradas": [],
       "manual": false,
       "descoberta_antecipada": false
     },
@@ -157,23 +155,6 @@
       ]
     },
     {
-      "event_id": "401841337",
-      "jogo": "Fluminense x Cruzeiro",
-      "fonte": "getv",
-      "video_id": "MSajlBZ4TFA",
-      "url": "https://www.youtube.com/watch?v=MSajlBZ4TFA",
-      "titulo": "FLUMINENSE X CRUZEIRO | AQUECIMENTO AO VIVO | BRASILEIRÃO 2026 | #live | sportv",
-      "status": "live",
-      "confianca": 0.95,
-      "motivos": [
-        "os dois clubes aparecem no título",
-        "identifica Brasileirão/competição",
-        "identifica transmissão ao vivo",
-        "transmissão já está ao vivo",
-        "horário compatível (60 min de diferença)"
-      ]
-    },
-    {
       "event_id": "401913106",
       "jogo": "Grêmio x Palmeiras",
       "fonte": "getv",
@@ -224,6 +205,16 @@
   ],
   "rejeitados": [
     {
+      "video_id": "pW0R3t_5TN0",
+      "url": "https://www.youtube.com/watch?v=pW0R3t_5TN0",
+      "fonte": "getv",
+      "canal": "ge tv",
+      "titulo": "PALMEIRAS X ESTUDIANTES | AO VIVO E COM IMAGENS | FINAL DA LIBERTADORES 2026 | ge tv",
+      "status": "live",
+      "inicio_programado": "2026-11-28T15:30:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
       "video_id": "rlAokGV5RtU",
       "url": "https://www.youtube.com/watch?v=rlAokGV5RtU",
       "fonte": "sbt",
@@ -234,13 +225,13 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "86QIX_Fwt7E",
-      "url": "https://www.youtube.com/watch?v=86QIX_Fwt7E",
+      "video_id": "C2Es-jgaAtk",
+      "url": "https://www.youtube.com/watch?v=C2Es-jgaAtk",
       "fonte": "getv",
       "canal": "ge tv",
-      "titulo": "PALMEIRAS CAMPEÃO 1999: RELEMBRE A PRIMEIRA CONQUISTA DA LIBERTADORES DO VERDÃO! | ge tv",
+      "titulo": "AO VIVO: CAMPINAS X SUZANO | SUPERLIGA MASCULINA 2026/27 | ge tv",
       "status": "upcoming",
-      "inicio_programado": "2026-11-28T10:30:00-03:00",
+      "inicio_programado": "2026-12-01T18:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -254,16 +245,6 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "IRtVELLTaFE",
-      "url": "https://www.youtube.com/watch?v=IRtVELLTaFE",
-      "fonte": "getv",
-      "canal": "ge tv",
-      "titulo": "QUIZ DO PALMEIRAS: LEMBRA DE TUDO DO VERDÃO NA LIBERTADORES? Relembre a campanha | ge.globo",
-      "status": "upcoming",
-      "inicio_programado": "2026-11-27T21:00:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
       "video_id": "JrmF0InMV04",
       "url": "https://www.youtube.com/watch?v=JrmF0InMV04",
       "fonte": "getv",
@@ -271,16 +252,6 @@
       "titulo": "AO VIVO: BRASIL X JAPÃO | AMISTOSO DA SELEÇÃO FEMININA | ge tv",
       "status": "upcoming",
       "inicio_programado": "2026-11-29T01:25:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
-      "video_id": "Kex8lChYMgM",
-      "url": "https://www.youtube.com/watch?v=Kex8lChYMgM",
-      "fonte": "getv",
-      "canal": "ge tv",
-      "titulo": "AO VIVO: PALMEIRAS FAZ ÚLTIMO TREINO ANTES DA FINAL! | ENTREVISTAS | LIBERTADORES | Tropa ge tv",
-      "status": "live",
-      "inicio_programado": "2026-11-27T16:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -292,16 +263,6 @@
       "status": "upcoming",
       "inicio_programado": "2026-11-29T21:55:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
-      "video_id": "U6kSwuKUyfg",
-      "url": "https://www.youtube.com/watch?v=U6kSwuKUyfg",
-      "fonte": "getv",
-      "canal": "ge tv",
-      "titulo": "AO VIVO: SUPER PRÉ-JOGO DE PALMEIRAS X ESTUDIANTES | FINAL DA LIBERTADORES | ge tv",
-      "status": "upcoming",
-      "inicio_programado": "2026-11-28T13:30:00-03:00",
-      "motivo": "conteúdo rejeitado: pre jogo"
     },
     {
       "video_id": "ULhxGt-NxyM",
@@ -324,13 +285,13 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "dHNPpaOGrE0",
-      "url": "https://www.youtube.com/watch?v=dHNPpaOGrE0",
+      "video_id": "mDP2Y_fetrk",
+      "url": "https://www.youtube.com/watch?v=mDP2Y_fetrk",
       "fonte": "getv",
       "canal": "ge tv",
-      "titulo": "AO VIVO: PRAIA CLUBE X OSASCO | SUPERLIGA FEMININA DE VÔLEI 2026/27 | ge tv",
+      "titulo": "REPRISE: PRAIA CLUBE X OSASCO | SUPERLIGA FEMININA DE VÔLEI 2026/27 | ge tv",
       "status": "upcoming",
-      "inicio_programado": "2026-11-27T20:30:00-03:00",
+      "inicio_programado": "2026-11-30T15:30:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -344,23 +305,13 @@
       "motivo": "conteúdo rejeitado: pre jogo"
     },
     {
-      "video_id": "oCwT67-8zaw",
-      "url": "https://www.youtube.com/watch?v=oCwT67-8zaw",
+      "video_id": "pnPAyBA-AtM",
+      "url": "https://www.youtube.com/watch?v=pnPAyBA-AtM",
       "fonte": "getv",
       "canal": "ge tv",
-      "titulo": "PALMEIRAS BICAMPEÃO! REVEJA AS FINAIS DA LIBERTADORES 2020 E 2021 | ge tv",
+      "titulo": "AO VIVO: RICARDINHO E PAULA PEQUENO NO LEVANTOU, CORTOU! | VÔLEI | ge tv",
       "status": "upcoming",
-      "inicio_programado": "2026-11-28T11:30:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
-      "video_id": "wl1OhAR0meg",
-      "url": "https://www.youtube.com/watch?v=wl1OhAR0meg",
-      "fonte": "getv",
-      "canal": "ge tv",
-      "titulo": "AO VIVO: NORDE VÔLEI X GOIÁS | SUPERLIGA MASCULINA DE VÔLEI 2026/27 | ge tv",
-      "status": "live",
-      "inicio_programado": "2026-11-27T18:15:00-03:00",
+      "inicio_programado": "2026-11-30T17:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -394,16 +345,6 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "RFeJRW05anQ",
-      "url": "https://www.youtube.com/watch?v=RFeJRW05anQ",
-      "fonte": "sbt",
-      "canal": "SBT",
-      "titulo": "🚨EXCLUSIVO: REVELAMOS COMO É FEITO O THE VOICE BRASIL | GIRO SBT",
-      "status": "upcoming",
-      "inicio_programado": "2026-11-28T11:00:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
       "video_id": "RlecmHHZ92M",
       "url": "https://www.youtube.com/watch?v=RlecmHHZ92M",
       "fonte": "sbt",
@@ -411,6 +352,16 @@
       "titulo": "Especial Drag Queens | Viva A Noite (28/11/26)",
       "status": "upcoming",
       "inicio_programado": "2026-11-29T00:00:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
+      "video_id": "_y2AuqdpTgE",
+      "url": "https://www.youtube.com/watch?v=_y2AuqdpTgE",
+      "fonte": "sbt",
+      "canal": "SBT",
+      "titulo": "Sarro e Capella como Adão e Eva, bronca da chefia e desafio do canudo | Comédia SBT (29/11/26)",
+      "status": "upcoming",
+      "inicio_programado": "2026-11-30T01:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -464,13 +415,23 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "T2vDd5LDNMw",
-      "url": "https://www.youtube.com/watch?v=T2vDd5LDNMw",
+      "video_id": "Se8ObUoXuGY",
+      "url": "https://www.youtube.com/watch?v=Se8ObUoXuGY",
       "fonte": "cazetv",
       "canal": "CazéTV",
-      "titulo": "AO VIVO (SOM AMBIENTE): ANGERS X LENS | LIGUE 1 26/27 | 12ª RODADA",
+      "titulo": "AO VIVO: TÊNIS DE MESA | BRASIL X GRÃ-BRETANHA | COPA DO MUNDO POR EQUIPES MISTAS",
       "status": "upcoming",
-      "inicio_programado": "2026-11-28T13:00:00-03:00",
+      "inicio_programado": "2026-11-29T06:00:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
+      "video_id": "Uw-l59SPbk0",
+      "url": "https://www.youtube.com/watch?v=Uw-l59SPbk0",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "AO VIVO: LOGO APÓS A FINAL DA COPA LIBERTADORES ENTRE PALMEIRAS X ESTUDIANTES | GERAL CAZÉTV",
+      "status": "upcoming",
+      "inicio_programado": "2026-11-28T19:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -489,28 +450,8 @@
       "fonte": "cazetv",
       "canal": "CazéTV",
       "titulo": "AO VIVO: ELCHE X ATLÉTICO DE MADRID | LALIGA 26/27 | 14ª RODADA",
-      "status": "upcoming",
-      "inicio_programado": "2026-11-28T13:50:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
-      "video_id": "boyhI-bNSPQ",
-      "url": "https://www.youtube.com/watch?v=boyhI-bNSPQ",
-      "fonte": "cazetv",
-      "canal": "CazéTV",
-      "titulo": "AO VIVO: BRASIL X ESTADOS UNIDOS | ELIMINATÓRIAS DA COPA DO MUNDO DE BASQUETE",
       "status": "live",
-      "inicio_programado": "2026-11-27T19:30:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
-      "video_id": "bwg7nfvEk-k",
-      "url": "https://www.youtube.com/watch?v=bwg7nfvEk-k",
-      "fonte": "cazetv",
-      "canal": "CazéTV",
-      "titulo": "AO VIVO: MÁLAGA X ATHLETIC BILBAO | LALIGA 26/27 | 14ª RODADA",
-      "status": "upcoming",
-      "inicio_programado": "2026-11-28T12:00:00-03:00",
+      "inicio_programado": "2026-11-28T13:50:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -539,7 +480,7 @@
       "fonte": "cazetv",
       "canal": "CazéTV",
       "titulo": "AO VIVO: FINAL DA LIBERTADORES 2026 | PALMEIRAS X ESTUDIANTES | NOCHE DE COPA",
-      "status": "upcoming",
+      "status": "live",
       "inicio_programado": "2026-11-28T15:00:00-03:00",
       "motivo": "conteúdo rejeitado: acompanhamento sem imagens do jogo"
     },
@@ -564,13 +505,13 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "rMVKpNgrIbw",
-      "url": "https://www.youtube.com/watch?v=rMVKpNgrIbw",
+      "video_id": "rnHN5aNI_1s",
+      "url": "https://www.youtube.com/watch?v=rnHN5aNI_1s",
       "fonte": "cazetv",
       "canal": "CazéTV",
-      "titulo": "AO VIVO: MANCHESTER UNITED X BRENTFORD | PREMIER LEAGUE 26/27 | 12ª RODADA",
+      "titulo": "AO VIVO: BRASIL NO TAEKWONDO | WORLD TAEKWONDO GRAND PRIX FINAL 2026 | 2º DIA",
       "status": "upcoming",
-      "inicio_programado": "2026-11-28T11:00:00-03:00",
+      "inicio_programado": "2026-11-29T04:50:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -604,6 +545,16 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
+      "video_id": "u-X5pvYcSFk",
+      "url": "https://www.youtube.com/watch?v=u-X5pvYcSFk",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "AO VIVO (SOM AMBIENTE): TÊNIS DE MESA | CHINA X BRASIL | COPA DO MUNDO POR EQUIPES MISTAS",
+      "status": "upcoming",
+      "inicio_programado": "2026-11-29T00:00:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
       "video_id": "vxTJ_F6zw_I",
       "url": "https://www.youtube.com/watch?v=vxTJ_F6zw_I",
       "fonte": "cazetv",
@@ -624,43 +575,38 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "wxhbsN1XUFE",
-      "url": "https://www.youtube.com/watch?v=wxhbsN1XUFE",
-      "fonte": "cazetv",
-      "canal": "CazéTV",
-      "titulo": "AO VIVO: PALMEIRAS X VASCO | COPINHA FEMININA 2026",
-      "status": "live",
-      "inicio_programado": "2026-11-27T17:30:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
       "video_id": "zqCuqfQB7vg",
       "url": "https://www.youtube.com/watch?v=zqCuqfQB7vg",
       "fonte": "cazetv",
       "canal": "CazéTV",
       "titulo": "AO VIVO: REAL MADRID X DEPORTIVO ALAVÉS | LALIGA 26/27 | 14ª RODADA",
       "status": "upcoming",
-      "inicio_programado": "2026-11-28T16:00:00-03:00",
+      "inicio_programado": "2026-11-28T16:15:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     }
   ],
-  "search_api_pulados": [
+  "search_api_pulados": [],
+  "sem_transmissao": [
     {
-      "event_id": "401841337",
-      "jogo": "Fluminense x Cruzeiro",
-      "motivo": "grade estável confirmada sem indício de GE TV/SBT/CazéTV"
+      "event_id": "401912519",
+      "rodada": 0,
+      "competicao_chave": "libertadores",
+      "competicao_nome": "Libertadores",
+      "jogo": "Palmeiras x Estudiantes de La Plata",
+      "data_iso": "2026-11-28T17:00:00-03:00",
+      "motivo": "nenhuma transmissão oficial validada em GE TV, SBT ou CazéTV"
     }
   ],
-  "sem_transmissao": [],
   "erros": [],
   "quota_estimada_youtube": {
-    "unidades": 87,
+    "unidades": 487,
     "requisicoes": {
       "channels": 4,
       "videos": 43,
-      "playlistItems": 40
+      "playlistItems": 40,
+      "search": 4
     },
     "observacao": "A descoberta usa /streams + uploads em todos os jogos. search.list fica restrito aos canais oficiais de GE TV/SBT/CazéTV, à janela crítica e a jogos cuja grade ainda torna esses canais plausíveis."
   },
-  "atualizado_em": "2026-11-27T19:51:18-03:00"
+  "atualizado_em": "2026-11-28T15:36:19-03:00"
 }
