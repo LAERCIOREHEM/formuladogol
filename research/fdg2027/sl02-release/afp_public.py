@@ -69,6 +69,10 @@ def validate_experimental(payload,certificate):
             i=j
     return d
 def approved_payload(root=AFP):
+    if root==AFP:
+        from afp_r4_public import r4_payload
+        universal=r4_payload()
+        if universal is not None:return universal
     cert=root/"approved-release.json";data=root/"approved-ranking.json"
     if not cert.exists() and not data.exists():return None
     if not cert.is_file() or not data.is_file() or cert.is_symlink() or data.is_symlink():raise ValueError("AFP incomplete release")

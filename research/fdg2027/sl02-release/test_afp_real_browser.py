@@ -5,6 +5,19 @@ from http.server import ThreadingHTTPServer
 from playwright.async_api import async_playwright
 from abrir_previa import Handler
 async def assert_index(page, expected):
+    if expected and "key" in expected[0]:
+        actual=await page.locator(".afp-index-row").evaluate_all("""rows=>rows.map(r=>({key:r.dataset.afpKey,index:r.querySelector('[data-index]').dataset.index,rank:r.querySelector('.afp-rank-cell').textContent,roleRank:r.querySelector('.afp-function-rank').textContent}))""")
+        assert len(actual)==len(expected)
+        lookup={r["key"]:r for r in expected};assert set(lookup)=={r["key"] for r in actual}
+        prior=101;rank=0
+        for i,r in enumerate(actual):
+            x=lookup[r["key"]]
+            if x["percentile"] is None:assert r["index"]=="" and r["rank"]=="—";prior=-1;continue
+            v=float(r["index"]);assert v==x["percentile"] and prior>=v
+            if v!=prior:rank=i+1
+            assert r["rank"]==str(rank)+"º" and r["roleRank"]==str(x["position_rank"])+"º"
+            prior=v
+        return
     actual=await page.locator(".afp-index-row").evaluate_all("""rows=>rows.map(r=>({name:r.dataset.afpName,club:r.dataset.afpClub,role:r.dataset.afpRole,rank:Number(r.querySelector('.afp-rank-cell').textContent.replace('º','')),index:Number(r.querySelector('[data-index]').dataset.index),visibleIndex:Number(r.querySelector('[data-index]').firstChild.textContent.replace(',','.')),roleRank:Number(r.querySelector('.afp-function-rank').textContent.replace('º',''))}))""")
     assert len(actual)==len(expected)
     lookup={(r["name"],r["club"],r["position"]):r for r in expected}
@@ -28,7 +41,8 @@ async def run(site):
     data=json.loads((site/"sl02/af-player.json").read_text())
     assert data["publication"]=="EXPERIMENTAL_DERIVED"
     rows=data["seasons"]["2026"]["rows"]
-    assert rows and len(rows)<=370
+    universal=data['version']=='AFP-R4.1'
+    assert rows and (len(rows)==740 if universal else len(rows)<=370)
     server=ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,directory=str(site)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     host=f"http://127.0.0.1:{server.server_port}"
@@ -62,16 +76,24 @@ async def run(site):
                     await page.locator(".afp-player-name").first.click()
                     await page.locator(".afp-detail").wait_for()
                     assert await page.locator(".afp-axes span").count()==7
-                    assert await page.get_by_text("AF Técnico",exact=False).first.is_visible()
-                    assert await page.locator(".afp-detail").get_by_text("Rating original E04").is_visible()
+                    if universal:
+                        assert await page.locator(".afp-detail").get_by_text("AF Performance",exact=False).is_visible()
+                        assert await page.locator(".afp-detail").get_by_text("AF Forma",exact=False).is_visible()
+                    else:
+                        assert await page.get_by_text("AF Técnico",exact=False).first.is_visible()
+                        assert await page.locator(".afp-detail").get_by_text("Rating original E04").is_visible()
                     await page.locator("select[data-change=afpMin]").select_option("900")
                     await page.locator("#fdg-main[aria-busy=false]").wait_for()
-                    assert await page.locator(".afp-ranking tbody tr").count()==sum(r["position"]=="F" and r["minute_band"]>=900 for r in rows)
-                    await assert_index(page,[r for r in rows if r["position"]=="F" and r["minute_band"]>=900])
-                    club=next(r["club"] for r in rows if r["position"]=="F" and r["minute_band"]>=900)
+                    assert await page.locator(".afp-ranking tbody tr").count()==sum(r["position"]=="F" and (r["minute_band"] or 0)>=900 for r in rows)
+                    await assert_index(page,[r for r in rows if r["position"]=="F" and (r["minute_band"] or 0)>=900])
+                    club=next(r["club"] for r in rows if r["position"]=="F" and (r["minute_band"] or 0)>=900)
                     await page.locator("select[data-change=playerFilter]").select_option(club)
                     await page.locator("#fdg-main[aria-busy=false]").wait_for()
-                    await assert_index(page,[r for r in rows if r["position"]=="F" and r["minute_band"]>=900 and r["club"]==club])
+                    await assert_index(page,[r for r in rows if r["position"]=="F" and (r["minute_band"] or 0)>=900 and (club in r["clubs"] if universal else r["club"]==club)])
+                    if universal:
+                        await page.locator("select[data-change=afpMetric]").select_option("impact")
+                        await page.locator("#fdg-main[aria-busy=false]").wait_for()
+                        assert await page.locator(".afp-universal").count()==1
                     assert not errors,errors
                     assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                     await page.close();passed+=1
