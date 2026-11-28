@@ -1,0 +1,78 @@
+name: FDG-AFP-R3 shadow research and AF-Squad preparation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/fdg2027/afp-r3-study/**'
+      - '.github/workflows/fdg-afp-r3-study.yml'
+  workflow_run:
+    workflows: ['FDG-AFP-R3 coverage and provider certification']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: afp-r3-study
+  cancel-in-progress: false
+jobs:
+  study:
+    if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[AFP-R3-STUDY]')) || (github.event_name == 'workflow_run' && github.event.workflow_run.id == 46183302500 && github.event.workflow_run.head_sha == '5b8537b1f0d0c808ce1777b7039790ef27022c98' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MODE: ${{ github.event_name == 'workflow_run' && 'recovered' || 'baseline' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Synthetic research controls
+        run: |
+          python -m py_compile research/fdg2027/afp-r3-study/study.py
+          python research/fdg2027/afp-r3-study/study.py test
+      - name: Verified private input archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ ${#ARCHIVE_KEY} -ge 32 ]]
+          w="$(mktemp -d "$RUNNER_TEMP/afp-r3-study.XXXXXXXX")"
+          echo "AFP_WORK=$w" >> "$GITHUB_ENV"
+          python research/fdg2027/afp-r3-study/study.py download "$w" "$MODE"
+          for n in state.json preview.tar e04.json; do
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/$n" --decrypt "$w/$n.gpg" 2>>"$w/gpg.log"
+          done
+          if [[ "$MODE" == recovered ]]; then
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/recovered.tar" --decrypt "$w/recovered.tar.gpg" 2>>"$w/gpg.log"
+          fi
+      - name: Rebuild private cohort, 20-club comparison and temporal sensitivity
+        run: python research/fdg2027/afp-r3-study/study.py run "$AFP_WORK" "$MODE"
+      - name: Encrypt ranking and verify
+        env:
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          w="$AFP_WORK"
+          printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --output "$w/ranking-private.json.gpg" "$w/ranking-private.json" 2>>"$w/gpg.log"
+          printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/check.json" --decrypt "$w/ranking-private.json.gpg" 2>>"$w/gpg.log"
+          cmp "$w/ranking-private.json" "$w/check.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afp-r3-study-${{ env.MODE }}-aggregate
+          path: ${{ env.AFP_WORK }}/study-report.json
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afp-r3-study-${{ env.MODE }}-encrypted
+          path: ${{ env.AFP_WORK }}/ranking-private.json.gpg
+          retention-days: 90
+      - name: Cleanup
+        if: always()
+        run: |
+          if [[ "${AFP_WORK:-}" == "$RUNNER_TEMP"/afp-r3-study.* ]]; then rm -rf -- "$AFP_WORK"; fi
