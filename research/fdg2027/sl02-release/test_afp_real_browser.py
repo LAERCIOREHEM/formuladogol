@@ -12,8 +12,9 @@ async def assert_index(page, expected):
         prior=101;rank=0
         for i,r in enumerate(actual):
             x=lookup[r["key"]]
-            if x["percentile"] is None:assert r["index"]=="" and r["rank"]=="—";prior=-1;continue
-            v=float(r["index"]);assert v==x["percentile"] and prior>=v
+            metric="percentile" if "percentile" in x else "rating"
+            if x[metric] is None:assert r["index"]=="" and r["rank"]=="—";prior=-1;continue
+            v=float(r["index"]);assert v==x[metric] and prior>=v
             if v!=prior:rank=i+1
             assert r["rank"]==str(rank)+"º" and r["roleRank"]==str(x["position_rank"])+"º"
             prior=v
@@ -37,11 +38,20 @@ async def assert_index(page, expected):
         pool=[r for r in expected if r["position"]==c["role"]]
         assert c["index"]==max(r["percentile"] for r in pool)
         assert sorted(c["names"])==sorted(r["name"] for r in pool if r["percentile"]==c["index"])
+async def assert_squad(page,data,compare=False):
+    actual=await page.locator("[data-squad-club]").evaluate_all("""rows=>rows.map(r=>({club:r.dataset.squadClub,values:[...r.querySelectorAll('[data-rating]')].map(c=>Number(c.dataset.rating))}))""")
+    expected={r["club"]:r["rating"] for r in data["squad"]["rows"]}
+    assert len(actual)==20 and {r["club"]:r["values"][-1] for r in actual}==expected
+    if not compare:assert [r["values"][-1] for r in actual]==sorted(expected.values(),reverse=True)
+    else:
+        collective=await page.evaluate("async()=> (await (await fetch('/dados-br/ranking-desempenho.json')).json()).ranking")
+        assert {r["club"]:r["values"][0] for r in actual}=={r["time"]:r["indice_final"] for r in collective}
 async def run(site):
     data=json.loads((site/"sl02/af-player.json").read_text())
     assert data["publication"]=="EXPERIMENTAL_DERIVED"
     rows=data["seasons"]["2026"]["rows"]
-    universal=data['version']=='AFP-R4.1'
+    universal=data['version'] in ('AFP-R4.1','AFP-R5')
+    unified=data['version']=='AFP-R5'
     assert rows and (len(rows)==740 if universal else len(rows)<=370)
     server=ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,directory=str(site)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -75,8 +85,11 @@ async def run(site):
                     await assert_index(page,[r for r in rows if r["position"]=="F"])
                     await page.locator(".afp-player-name").first.click()
                     await page.locator(".afp-detail").wait_for()
-                    assert await page.locator(".afp-axes span").count()==7
-                    if universal:
+                    assert await page.locator(".afp-axes span").count()==(4 if unified else 7)
+                    if unified:
+                        assert await page.locator(".afp-detail").get_by_text("AF-Player",exact=False).is_visible()
+                        assert not await page.locator("select[data-change=afpMetric]").count()
+                    elif universal:
                         assert await page.locator(".afp-detail").get_by_text("AF Performance",exact=False).is_visible()
                         assert await page.locator(".afp-detail").get_by_text("AF Forma",exact=False).is_visible()
                     else:
@@ -90,7 +103,17 @@ async def run(site):
                     await page.locator("select[data-change=playerFilter]").select_option(club)
                     await page.locator("#fdg-main[aria-busy=false]").wait_for()
                     await assert_index(page,[r for r in rows if r["position"]=="F" and (r["minute_band"] or 0)>=900 and (club in r["clubs"] if universal else r["club"]==club)])
-                    if universal:
+                    if unified:
+                        await page.goto(host+"/estatisticas.html#stats/performance")
+                        await page.locator(".afp-club-switch").wait_for()
+                        await page.get_by_role("button",name="AF-Squad",exact=True).click()
+                        await page.locator(".afp-squad-table").wait_for()
+                        await assert_squad(page,data)
+                        await page.get_by_role("button",name="Comparativo",exact=True).click()
+                        await page.locator(".afp-squad-table").wait_for()
+                        await assert_squad(page,data,True)
+                        assert await page.locator(".afp-squad .ux-player-scroll").evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
+                    elif universal:
                         await page.locator("select[data-change=afpMetric]").select_option("impact")
                         await page.locator("#fdg-main[aria-busy=false]").wait_for()
                         assert await page.locator(".afp-universal").count()==1
