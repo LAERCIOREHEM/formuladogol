@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   readiness:
-    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index')
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index' || github.head_ref == 'fdg2027/ux-r5-navigation')
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -72,6 +72,7 @@ jobs:
           python research/fdg2027/sl02-release/qa.py "$RUNNER_TEMP/sl02-base" "$RUNNER_TEMP/sl02-candidate" "$RUNNER_TEMP/sl02-rollback" "$RUNNER_TEMP/sl02-browser"
           python research/fdg2027/sl02-release/test_afp_public_browser.py "$RUNNER_TEMP/sl02-candidate"
           python research/fdg2027/sl02-release/test_afp_real_browser.py "$RUNNER_TEMP/sl02-candidate"
+          python research/fdg2027/sl02-release/test_ux_r5.py "$RUNNER_TEMP/sl02-candidate"
       - name: Package loopback preview (never upload to Pages)
         if: always()
         run: |
