@@ -88,6 +88,10 @@ jobs:
           python research/fdg2027/sl02-release/test_live_r2_publication.py
           python research/fdg2027/sl02-release/test_live_r2_browser.py "$RUNNER_TEMP/sl02-candidate" "$RUNNER_TEMP/sl02-browser/live-r2"
           python research/fdg2027/sl02-release/test_ux_r7_r1_assets.py
+          node tests/test_ux_r7_transmissoes.mjs
+      - name: LIVE-R2 bounded operational endpoint evidence
+        if: always() && github.head_ref == 'fdg2027/live-r2-restoration'
+        run: python research/fdg2027/sl02-release/probe_live_r2.py
       - name: R7-R1 mandatory asset provenance gate
         if: always() && github.head_ref == 'fdg2027/ux-r7-r1-broadcast-identity'
         run: python3 research/fdg2027/sl02-release/test_ux_r7_r1_assets.py
