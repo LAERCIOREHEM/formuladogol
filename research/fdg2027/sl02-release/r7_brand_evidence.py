@@ -26,6 +26,14 @@ DIRECT={
 "disney-plus":[("https://press.disneyplus.com/about/disney-plus-logo-2024","https://lumiere-a.akamaihd.net/v1/images/a8e5567d1658de062d95d079ebf536b0_4096x2309_6dedcc02.png?region=0,3,4096,2304")],
 "paramount-plus":[("https://www.paramountplus.com/br/","https://wwwimage-us.pplusstatic.com/base/files/cbs_page_attribute/33/18/6/image_da86bcff-040c-4c35-9029-c18dd033115e.svg")],
 "cazetv":[("https://commons.wikimedia.org/wiki/File:Caz%C3%A9TV_wordmark.svg","https://upload.wikimedia.org/wikipedia/commons/9/9b/Caz%C3%A9TV_wordmark.svg")]}
+# Targeted final provenance comparison, not a blanket approval.
+SOURCES={k:SOURCES[k] for k in ("globo","record","espn")}
+SOURCES["globo"] += ["https://guiademarcas.globo/Public/marca/1","https://redeglobo.globo.com/"]
+SOURCES["espn"] += ["https://commons.wikimedia.org/wiki/File:ESPN_wordmark.svg","https://support.espn.com/hc/en-us/articles/360039139792-What-does-ESPN-stand-for"]
+DIRECT={
+"globo":[("https://somos.globo.com/marcas/","https://mondrian.claro.com.br/channels/default/globo.svg"),("https://somos.globo.com/marcas/","https://mondrian.claro.com.br/channels/default/tv-globo.svg")],
+"record":[("https://record.r7.com/record-apresenta-logomarca-atualizada-e-moderna-06112023/","https://mondrian.claro.com.br/channels/default/record.svg"),("https://record.r7.com/","https://mondrian.claro.com.br/channels/default/record-tv.svg")],
+"espn":[("https://commons.wikimedia.org/wiki/File:ESPN_wordmark.svg","https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/330px-ESPN_wordmark.svg.png?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org"),("https://espnpressroom.com/feature/espns-new-brand-identity-built-for-how-fans-live-sports/","https://mondrian.claro.com.br/channels/default/espn.svg")]}
 HOSTS=("claro.com.br","globo.com","glbimg.com","globoads.com","casacazetv.com.br","wikimedia.org","aboutamazon.com","amazon.com","media-amazon.com","primevideo.com","r7.com","record.com.br","sbt.com.br","espn.com","espn.com.br","espncdn.com","espn.design","espnpressroom.com","disneyplus.com","akamaihd.net","paramountplus.com","pplusstatic.com","paramountpressexpress.com","paramount.com")
 def allowed(u):
     p=urllib.parse.urlsplit(u)
