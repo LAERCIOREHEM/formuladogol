@@ -51,6 +51,35 @@ def editorial_id(article: dict) -> str:
     return f"brasileirao-2026-rodada-{round_number}" if round_number else ""
 
 
+def validate_continental_match_format(article: dict, text: str) -> None:
+    """Validate the actual competition format, not a universal two-leg template."""
+    slug = str(article.get("slug") or "")
+    phase = str(article.get("fase_encerrada") or "").strip().casefold()
+    final = phase in {"final", "finais"}
+    count = int(article.get("confrontos") or 0)
+    cards = re.findall(r'<article class="analysis-cup-tie">.*?</article>', text, flags=re.S)
+    assert len(cards) == count >= 1, f"{slug}: quantidade de confrontos incompatível"
+    if final:
+        assert count == 2, f"{slug}: fechamento conjunto exige as duas finais continentais"
+        assert int(article.get("jogos_concluidos") or 0) == count, f"{slug}: finais exigem um jogo concluído por competição"
+        assert int(article.get("jogos_pendentes") or 0) == 0, f"{slug}: final pendente"
+        assert str(article.get("fase_seguinte") or "").casefold() == "encerramento", f"{slug}: final não encerrou a competição"
+        assert sum("LIBERTADORES" in card.upper() for card in cards) == 1, f"{slug}: final Libertadores ausente ou duplicada"
+        assert sum("SUL-AMERICANA" in card.upper() for card in cards) == 1, f"{slug}: final Sul-Americana ausente ou duplicada"
+        for card in cards:
+            assert card.count('class="analysis-cup-leg"') == 1, f"{slug}: final deve conter exatamente uma partida"
+            assert card.count(">Partida única</span>") == 1, f"{slug}: identificação do jogo único ausente"
+            assert ">PLACAR FINAL</span>" in card, f"{slug}: placar final ausente"
+            assert "<strong>Campeão: " in card and "<span>Vice-campeão: " in card, f"{slug}: campeão/vice ausentes"
+            assert not any(x in card for x in ("Partida 1 de 2", "Partida 2 de 2", ">AGREGADO</span>")), f"{slug}: ida/volta indevidas na final"
+    else:
+        for card in cards:
+            assert card.count('class="analysis-cup-leg"') == 2, f"{slug}: eliminatória precisa de ida e volta"
+            assert "Partida 1 de 2" in card or "PARTIDA 1 DE 2" in card, f"{slug}: identificação da ida ausente"
+            assert "Partida 2 de 2" in card or "PARTIDA 2 DE 2" in card, f"{slug}: identificação da volta ausente"
+            assert "AGREGADO" in card, f"{slug}: agregado ausente"
+
+
 def validate(root: Path) -> None:
     manifest_path = root / "dados-br" / "analises.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -186,9 +215,7 @@ def validate(root: Path) -> None:
             assert article.get("fase_encerrada"), f"{slug}: fase continental ausente"
             assert 'data-fdg-analise-competicao="continentais"' in text, f"{slug}: marcador continental ausente"
             assert text.count('class="analysis-cup-tie"') == confrontos, f"{slug}: confrontos continentais divergentes"
-            assert "Partida 1 de 2" in text or "PARTIDA 1 DE 2" in text, f"{slug}: identificação da ida ausente"
-            assert "Partida 2 de 2" in text or "PARTIDA 2 DE 2" in text, f"{slug}: identificação da volta ausente"
-            assert "AGREGADO" in text, f"{slug}: agregado ausente"
+            validate_continental_match_format(article, text)
             expected_videos = int(article.get("melhores_momentos_vinculados") or 0)
             total_cards = text.count('class="analysis-cup-video-card analysis-inline-video"') + text.count('class="analysis-cup-video-card analysis-cup-video-external"')
             assert total_cards == expected_videos, f"{slug}: melhores momentos continentais divergentes ({total_cards}/{expected_videos})"

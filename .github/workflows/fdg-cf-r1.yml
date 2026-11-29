@@ -26,6 +26,8 @@ jobs:
       - run: node --test tests/test_r35_r1_libertadores.mjs
       - run: python tests/test_cf_r2_math.py
       - run: python tests/test_cf_r2_editorial.py
+      - run: python tests/test_cf_r2_final_format.py
+      - run: python -m py_compile scripts/gerar_analise_continental.py scripts/validar_artefatos_analises.py
       - run: python tests/test_cf_r1_documental.py
       - run: python scripts/atualizar_competicoes_af_previsao.py --self-test
       - run: python scripts/af_previsao_continental.py --self-test
@@ -87,6 +89,18 @@ jobs:
           assert len(a)==1 and (Path("analises")/a[0]["slug"]).is_file()
           print("Verified unique final editorial",a[0]["slug"])
           PY
+      - name: Preserve certified editorial before browser validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdg-cf-r2-editorial-checkpoint
+          path: |
+            dados-br/analises.json
+            dados-br/historico-probabilidades-continentais.json
+            analises/
+            sitemap.xml
+            news-sitemap.xml
+            feed.xml
+          retention-days: 7
       - name: Assemble and certify offline candidate
         run: |
           python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/cf-r2-site"

@@ -617,9 +617,12 @@ def render_tie(tie: Mapping[str, Any], idx: int, mm: Mapping[str, Any]) -> str:
     a, b = tie['team_objs']
     aggregate = tie['agregado']
     winner, loser = tie['vencedor'], tie['eliminado']
+    final = int(tie.get('fase_ordem') or 0) == 900
+    if final and len(tie['pernas']) != 1:
+        raise ContinentalEditorialError('Final continental precisa de exatamente um jogo')
     teams = []
     for side in (a, b):
-        status = 'CLASSIFICADO' if nm(side) == winner else 'ELIMINADO'
+        status = ('CAMPEÃO' if nm(side) == winner else 'VICE-CAMPEÃO') if final else ('CLASSIFICADO' if nm(side) == winner else 'ELIMINADO')
         teams.append(
             f'<div class="analysis-cup-team"><div class="analysis-cup-crest"><img src="{crest(side)}" alt="" loading="lazy"></div>'
             f'<strong>{esc(nm(side))}</strong><small>{status}</small></div>'
@@ -629,7 +632,7 @@ def render_tie(tie: Mapping[str, Any], idx: int, mm: Mapping[str, Any]) -> str:
         home, away = event['mandante'], event['visitante']
         eid = str(event.get('event_id') or '')
         leg_num = int(event.get('perna') or 0)
-        label = 'Partida 1 de 2' if leg_num == 1 else 'Partida 2 de 2' if leg_num == 2 else 'Partida'
+        label = 'Partida única' if final else ('Partida 1 de 2' if leg_num == 1 else 'Partida 2 de 2' if leg_num == 2 else 'Partida')
         legs_html.append(
             f'<div class="analysis-cup-leg"><span>{label}</span>'
             f'<time datetime="{esc(event.get("data_iso"))}">{date_label(str(event.get("data_iso") or ""))}</time>'
@@ -638,10 +641,10 @@ def render_tie(tie: Mapping[str, Any], idx: int, mm: Mapping[str, Any]) -> str:
         )
     return (
         f'<article class="analysis-cup-tie"><header><span>{esc(COMP_NAMES[tie["competicao"]])} · CONFRONTO {idx}</span><b>ENCERRADO</b></header>'
-        f'<div class="analysis-cup-matchup">{teams[0]}<div class="analysis-cup-aggregate"><span>AGREGADO</span>'
+        f'<div class="analysis-cup-matchup">{teams[0]}<div class="analysis-cup-aggregate"><span>{"PLACAR FINAL" if final else "AGREGADO"}</span>'
         f'<strong>{aggregate[0]} × {aggregate[1]}</strong>{penalty_text(tie)}</div>{teams[1]}</div>'
-        f'<div class="analysis-cup-legs">{"".join(legs_html)}</div><footer><strong>Classificado: {esc(winner)}</strong>'
-        f'<span>Eliminado: {esc(loser)}</span></footer></article>'
+        f'<div class="analysis-cup-legs">{"".join(legs_html)}</div><footer><strong>{"Campeão" if final else "Classificado"}: {esc(winner)}</strong>'
+        f'<span>{"Vice-campeão" if final else "Eliminado"}: {esc(loser)}</span></footer></article>'
     )
 
 
