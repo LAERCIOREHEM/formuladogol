@@ -54,7 +54,13 @@ def reconcile_certified_public_final(agenda, games, now, root):
     prob=local("dados-br/probabilidades-brasileirao.json")
     audit=local("dados-br/auditoria-probabilidades.json")
     assert prob["simulacao"]["quantidade"]==2000000 and len(prob["clubes"])==20
-    assert prob["integracao_continental"]["hash_snapshots"]==audit["integracao_continental"]["hash_snapshots"]
+    # Audit and public payload share the complete input fingerprint, not a
+    # duplicated continental hash field (which is absent from the audit schema).
+    assert prob["hash_entrada"]==audit["hash_entrada"]
+    assert len(prob["hash_entrada"])==64
+    assert audit["simulacao"]["quantidade"]==2000000
+    assert audit["integridade"]["partidas_2026_concluidas"]==prob["base_corrente"]["partidas_concluidas"]
+    assert audit["integridade"]["partidas_2026_restantes"]==prob["base_corrente"]["partidas_restantes"]
     assert audit["integracao_continental"]["competicoes"]["libertadores"]["campeao"]=="Palmeiras"
     b=next(c for c in prob["clubes"] if c["clube"]=="Bahia")
     assert b["probabilidades_detalhes"]["libertadores"]["certeza_estrutural"] is True

@@ -209,7 +209,15 @@ jobs:
           # The schedule guard still checks every other public and candidate fixture.
           cf_recovery=false
           if [ "$current" = sl02 ] && [ "$previous" = sl02 ] && git merge-base --is-ancestor 3cdf2f2caf189f196371c31e1d596272fd664acb HEAD; then
-            if [ -n "${EVENT_BEFORE:-}" ] && ! git diff --quiet "$EVENT_BEFORE" HEAD -- research/fdg2027/sl02-release/public_browser.py; then
+            # Keep recovery eligible across concurrent data commits until the
+            # public revision catches up. The Python proof is mandatory.
+            if python - <<'PY'
+          from urllib.request import Request,urlopen
+          with urlopen(Request("https://formuladogol.com.br/?cf_recovery=1",headers={"Cache-Control":"no-cache"}),timeout=20) as r:
+              html=r.read().decode()
+          raise SystemExit(0 if "sl02-cf-r2-1" not in html else 1)
+          PY
+            then
               cf_recovery=true
               visual_change=true
               visual_only=false
