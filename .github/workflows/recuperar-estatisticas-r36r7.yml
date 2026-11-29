@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/recuperar-estatisticas-r36r7.yml'
       - 'scripts/validar_recuperacao_estatistica_r36r7.py'
+      - 'scripts/buscar_detalhes_jogos_brasileirao.py'
   workflow_dispatch:
   workflow_run:
     workflows: ['Atualizar Brasileirao (ESPN)']
