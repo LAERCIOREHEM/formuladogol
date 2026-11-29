@@ -22,7 +22,7 @@ async def run(site,out):
                     await ctx.route("**/*",local)
                     page=await ctx.new_page()
                     errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
-                    await page.goto(origin+"/jogos.html#games/next")
+                    await page.goto(origin+"/estatisticas.html#games/next")
                     await page.locator(".ux-match .r7-watch").first.wait_for(timeout=30000)
                     assert await page.locator(".ux-match").count()==await page.locator(".r7-watch").count()
                     assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")

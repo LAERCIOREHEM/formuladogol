@@ -232,7 +232,9 @@ async def browser(out):
             await page.screenshot(path=str(out/f"producao-{width}-probabilidades-claro.png"))
             await page.get_by_role("button",name="Alternar tema").click()
             await page.get_by_role("tab",name="Classificação",exact=True).click()
-            await page.wait_for_function("location.hash==='#stats/table'&&document.querySelectorAll('tbody tr[data-club]').length===20&&document.querySelector('#fdg-main[aria-busy=false]')")
+            await page.wait_for_url("**/*#stats/table")
+            await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
+            assert await page.locator("tbody tr[data-club]").count()==20
             assert await page.locator(".hf-standings thead th").count()==10
             await page.screenshot(path=str(out/f"producao-{width}-classificacao.png"))
             await page.get_by_role("tab",name="Simulador",exact=True).click()

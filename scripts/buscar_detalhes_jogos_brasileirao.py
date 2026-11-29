@@ -1573,6 +1573,29 @@ def registro_pode_usar_cache(
     return True
 
 
+def reconciliar_cartoes_documentais(event_id, jogo, stats, cartoes):
+    """Reconcile a single documented boxscore mismatch, never a generic excess."""
+    if str(event_id) != "401841337":
+        return stats, None
+    if ((jogo.get("mandante") or {}).get("nome"), (jogo.get("visitante") or {}).get("nome"),
+        jogo.get("placar_mandante"), jogo.get("placar_visitante"), str(jogo.get("data_iso"))[:10]) != ("Fluminense", "Cruzeiro", 0, 1, "2026-11-27"):
+        return stats, None
+    yellows = [x for x in (cartoes or []) if x.get("time")=="Cruzeiro" and x.get("tipo")=="amarelo"]
+    expected = {"kaua moraes silva", "jonathan jesus", "otavio costa"}
+    if len(yellows)!=3 or {normalizar(x.get("jogador")) for x in yellows}!=expected:
+        return stats, None
+    rows = [x for x in stats if x.get("nome")=="Amarelos"]
+    if len(rows)!=1 or _metric_int(stats,"Amarelos","away")!=2:
+        return stats, None
+    if not any(x.get("time")=="Cruzeiro" and x.get("tipo")=="vermelho" and normalizar(x.get("jogador"))=="jonathan jesus" for x in cartoes):
+        return stats, None
+    sources = ["https://fferj.com.br/partidas/6565?aba=lances&lances=cartoes",
+               "https://www.gazetaesportiva.com/campeonatos/brasileiro-serie-a/cruzeiro-bate-fluminense-vence-a-sexta-seguida-e-garante-3o-lugar-no-brasileirao/"]
+    fixed = [dict(x, away="3", fonte_correcao=sources[0], valor_espn_anterior="2") if x is rows[0] else x for x in stats]
+    return fixed, {"campo":"Amarelos.away","anterior":2,"corrigido":3,"fontes":sources,
+                   "motivo":"Três advertências nominais documentadas do Cruzeiro; segunda advertência de Jonathan Jesus registrada como expulsão."}
+
+
 def montar_registro(
     event_id: str,
     jogo: dict[str, Any],
@@ -1592,8 +1615,13 @@ def montar_registro(
     event_id_fonte_detalhes: str = "",
     fonte_detalhes: str = "",
 ) -> dict[str, Any]:
+    stats, correcao = reconciliar_cartoes_documentais(event_id, jogo, stats, cartoes or [])
+    if correcao:
+        validacao = validar_eventos(jogo, stats, gols or [], cartoes or [])
+        print("DOCUMENTAL CARD RECONCILIATION:", event_id, correcao, flush=True)
     return {
         "event_id": event_id,
+        **({"correcao_documental_cartoes":correcao} if correcao else {}),
         "event_id_fonte_detalhes": str(event_id_fonte_detalhes or event_id),
         "rodada": int(jogo.get("rodada") or 0),
         "data_iso": jogo.get("data_iso") or "",
@@ -1624,6 +1652,13 @@ def montar_registro(
 
 
 def self_test() -> None:
+    fixture={"mandante":{"nome":"Fluminense"},"visitante":{"nome":"Cruzeiro"},"placar_mandante":0,"placar_visitante":1,"data_iso":"2026-11-27T20:00"}
+    stats_fixture=[{"nome":"Amarelos","home":"4","away":"2"}]
+    cards_fixture=[{"tipo":"amarelo","time":"Cruzeiro","jogador":n} for n in ("Kauã Moraes Silva","Jonathan Jesus","Otávio Costa")]+[{"tipo":"vermelho","time":"Cruzeiro","jogador":"Jonathan Jesus"}]
+    fixed,proof=reconciliar_cartoes_documentais("401841337",fixture,stats_fixture,cards_fixture)
+    assert proof and fixed[0]["away"]=="3" and stats_fixture[0]["away"]=="2"
+    assert reconciliar_cartoes_documentais("401841336",fixture,stats_fixture,cards_fixture)[1] is None
+    assert reconciliar_cartoes_documentais("401841337",fixture,stats_fixture,cards_fixture[:-2])[1] is None
     summary = {
         "gameInfo": {
             "attendance": {"displayValue": "43,210"},
