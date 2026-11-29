@@ -5,9 +5,9 @@
   "etapa": "Execução 5 — histórico encadeado e avaliação científica preparada",
   "gerado_em": "2026-11-28T22:55:00-03:00",
   "referencia_esportiva_em": "2026-11-28T22:55:00-03:00",
-  "calculado_em": "2026-11-28T23:00:44-03:00",
+  "calculado_em": "2026-11-29T00:39:34-03:00",
   "status": "ok",
-  "hash_entrada": "8225dd3f2c3d2f9f1ca262c476419cbefe59a39fb0a83ab6e41cdd80a13a6889",
+  "hash_entrada": "dd95400ffbf42144d6bf7d2ca335fb89924d0f68ce66a09630cf4e678b8bcf71",
   "responsavel": {
     "nome": "Laércio Rehem",
     "formacao": "Matemático pela Universidade Federal da Bahia (UFBA), Analista de Sistemas",
@@ -398,30 +398,10 @@
         ]
       },
       "libertadores": {
-        "status": "simulado",
-        "fase_atual": "Final",
-        "fase_ordem": 900,
-        "chaves_atuais": 1,
-        "equipes_ativas": 2,
-        "clubes_ativos": [
-          "Estudiantes de La Plata",
-          "Palmeiras"
-        ],
-        "rodadas_simuladas_tamanhos": [
-          1
-        ],
-        "pareamento_futuro": "não aplicável",
-        "partidas_concluidas_no_ajuste": 154,
-        "principais_chances_titulo": [
-          {
-            "clube": "Palmeiras",
-            "probabilidade_pct": 54.3508
-          },
-          {
-            "clube": "Estudiantes de La Plata",
-            "probabilidade_pct": 45.6492
-          }
-        ]
+        "status": "encerrada",
+        "campeao": "Palmeiras",
+        "vice": "Estudiantes de La Plata",
+        "eventos": 155
       },
       "sul_americana": {
         "status": "encerrada",
@@ -433,14 +413,14 @@
     "alocacao_vagas": {
       "vagas_brasileirao_base": 5,
       "vagas_sul_americana": 6,
-      "media_clubes_serie_a_2026_na_libertadores": 7.543508,
-      "minimo_clubes_serie_a_2026_na_libertadores": 7,
+      "media_clubes_serie_a_2026_na_libertadores": 8.0,
+      "minimo_clubes_serie_a_2026_na_libertadores": 8,
       "maximo_clubes_serie_a_2026_na_libertadores": 8,
-      "media_total_clubes_brasileiros_na_libertadores": 7.543508,
-      "minimo_total_clubes_brasileiros_na_libertadores": 7,
+      "media_total_clubes_brasileiros_na_libertadores": 8.0,
+      "minimo_total_clubes_brasileiros_na_libertadores": 8,
       "maximo_total_clubes_brasileiros_na_libertadores": 8,
       "media_vagas_consumidas_por_clubes_brasileiros_fora_da_serie_a_2026": 0.0,
-      "soma_probabilidades_libertadores_pct": 754.3508,
+      "soma_probabilidades_libertadores_pct": 800.0,
       "soma_probabilidades_sul_americana_pct": 600.0,
       "regra_decomposicao": "vias exclusivas: G5 do Brasileirão primeiro; títulos/copa apenas quando necessários; sobreposições descem como repasse",
       "regra_elegibilidade": "Art. 4º, §§ 6º-9º REC Copa do Brasil 2026: finalistas rebaixados não podem exercer vaga na Libertadores 2027; essa vaga retorna à classificação do Brasileirão. Elegibilidade de títulos continentais deve ser tratada também conforme Manual de Clubes CONMEBOL."
@@ -473,17 +453,17 @@
         {
           "chave": "libertadores",
           "nome": "CONMEBOL Libertadores",
-          "gerado_em": "2026-11-26T22:12:54-03:00",
+          "gerado_em": "2026-11-29T00:38:15-03:00",
           "fase_atual": {
-            "status": "em_andamento",
+            "status": "encerrada",
             "ordem": 900,
             "nome": "Final",
             "eventos": 1,
-            "eventos_pendentes": 1
+            "eventos_pendentes": 0
           },
-          "eventos_finalizados": 154,
-          "eventos_pendentes": 1,
-          "modo_coleta": "completa"
+          "eventos_finalizados": 155,
+          "eventos_pendentes": 0,
+          "modo_coleta": "reconciliacao_documental_cf_r1"
         },
         {
           "chave": "sul_americana",
@@ -502,8 +482,8 @@
         }
       ],
       "referencia_mais_antiga_em": "2026-11-26T22:12:52-03:00",
-      "referencia_mais_recente_em": "2026-11-26T22:12:57-03:00",
-      "snapshots_atualizados_em": "2026-11-26T22:12:57-03:00"
+      "referencia_mais_recente_em": "2026-11-29T00:38:15-03:00",
+      "snapshots_atualizados_em": "2026-11-29T00:38:15-03:00"
     }
   },
   "validacoes": {
@@ -511,7 +491,7 @@
     "soma_campeao_pct": 100.0,
     "soma_g4_pct": 400.0,
     "soma_g6_pct": 600.0,
-    "soma_libertadores_consolidada_pct": 754.3508,
+    "soma_libertadores_consolidada_pct": 800.0,
     "soma_sul_americana_base_pct": 600.0,
     "soma_sul_americana_consolidada_pct": 600.0,
     "soma_rebaixamento_pct": 400.0,

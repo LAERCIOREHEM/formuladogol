@@ -9,25 +9,25 @@
     "pareamento_apos_fase_atual": "chave",
     "final_partida_unica": true
   },
-  "gerado_em": "2026-11-26T22:12:54-03:00",
-  "fonte": "ESPN + API-Football",
+  "gerado_em": "2026-11-29T00:38:15-03:00",
+  "fonte": "ESPN",
   "status": "ok",
   "fase_atual": {
-    "status": "em_andamento",
+    "status": "encerrada",
     "ordem": 900,
     "nome": "Final",
     "eventos": 1,
-    "eventos_pendentes": 1
+    "eventos_pendentes": 0
   },
   "resumo": {
     "eventos": 155,
-    "finalizados": 154,
-    "pendentes": 1,
+    "finalizados": 155,
+    "pendentes": 0,
     "equipes": 47,
     "equipes_serie_a_2026": 8
   },
   "coleta": {
-    "modo": "completa",
+    "modo": "reconciliacao_documental_cf_r1",
     "requisicoes": 12,
     "ultima_completa_em": "2026-11-26T22:12:54-03:00",
     "fases_preservadas_por_event_id": 29,
@@ -6249,9 +6249,9 @@
     {
       "event_id": "401912519",
       "data_iso": "2026-11-28T17:00:00-03:00",
-      "estado": "pre",
-      "concluido": false,
-      "status": "P.A.",
+      "estado": "post",
+      "concluido": true,
+      "status": "Finalizado",
       "fase": "Final",
       "fase_ordem": 900,
       "semana": null,
@@ -6265,8 +6265,8 @@
         "pais": null,
         "serie_a_2026": true,
         "mandante": true,
-        "vencedor": false,
-        "placar": 0
+        "vencedor": true,
+        "placar": 1
       },
       "visitante": {
         "espn_id": "8",
@@ -6279,9 +6279,17 @@
         "vencedor": false,
         "placar": 0
       },
-      "vencedor": null,
+      "vencedor": "Palmeiras",
       "penaltis": false,
-      "vencedor_penaltis": null
+      "vencedor_penaltis": null,
+      "fonte_final_documental": {
+        "primaria": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-a/a/palmeiras-e-campeao-da-conmebol-libertadores-pela-quarta-vez",
+        "confirmacao": "https://www.reuters.com/sports/soccer/palmeiras-beat-estudiantes-1-0-win-fourth-copa-libertadores-title-2026-11-28/"
+      },
+      "ajuste_editorial": {
+        "fonte": "cbf_final_libertadores_2026",
+        "url": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-a/a/palmeiras-e-campeao-da-conmebol-libertadores-pela-quarta-vez"
+      }
     }
   ],
   "validacao_af": {
@@ -6289,6 +6297,6 @@
     "fase": "Final",
     "fase_ordem": 900,
     "chaves": 1,
-    "equipes_ativas": 2
+    "equipes_ativas": 1
   }
 }

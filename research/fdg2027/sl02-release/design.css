@@ -254,3 +254,15 @@
 #fdg-main .r6-squad .afp-squad-table tbody th,#fdg-main .r6-squad .afp-squad-table tbody td{padding-block:3px}
 #fdg-main .r6-squad .r6-coverage{margin-top:0;line-height:1.1}
 #fdg-main .r6-squad .r6-squad-bar{margin-top:2px;margin-bottom:0}
+
+/* CF-R1: scoped position bands and explicit conditional labels. */
+#fdg-main .cf-zone-legend{display:grid;gap:5px;margin:8px 0 12px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--raised);font-size:13px}
+#fdg-main .cf-zone-keys{display:flex;flex-wrap:wrap;gap:5px 12px}#fdg-main .cf-zone-keys span{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+#fdg-main .cf-zone-direct{--cf-zone:#269e6d}#fdg-main .cf-zone-preliminary{--cf-zone:#398ac9}#fdg-main .cf-zone-conditional{--cf-zone:#b18124}#fdg-main .cf-zone-sula{--cf-zone:#9c7b3e}#fdg-main .cf-zone-relegation{--cf-zone:#d15465}#fdg-main .cf-zone-neutral{--cf-zone:transparent}
+#fdg-main .cf-zone-dot{width:9px;height:9px;border-radius:2px;background:var(--cf-zone)}#fdg-main tr[data-cf-zone]>.hf-sticky{border-left:4px solid var(--cf-zone)}#fdg-main tr[data-cf-zone="conditional"]>.hf-sticky{border-left-style:dashed}
+#fdg-main .cf-zone-note{color:var(--muted);font-size:12px;margin:6px 0}
+
+/* CF-R2: paint the position number itself, not the entire row. */
+#fdg-main tr[data-cf-zone]>.hf-sticky{border-left:0}
+#fdg-main tr[data-cf-zone] .hf-pos{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:5px;font-weight:800;color:#fff;background:var(--cf-zone)}
+#fdg-main tr[data-cf-zone="direct"]{--cf-zone:#176345}#fdg-main tr[data-cf-zone="preliminary"]{--cf-zone:#205680}#fdg-main tr[data-cf-zone="conditional"]{--cf-zone:#715722}#fdg-main tr[data-cf-zone="sula"]{--cf-zone:#665127}#fdg-main tr[data-cf-zone="relegation"]{--cf-zone:#762f3d}#fdg-main tr[data-cf-zone="neutral"] .hf-pos{background:none;color:inherit}#fdg-main tr[data-cf-zone="conditional"] .hf-pos{outline:1px dashed #e5bd72;outline-offset:1px}

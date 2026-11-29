@@ -189,6 +189,32 @@ def apply_confirmed_event_overrides(
             if field in override and event.get(field) != override[field]:
                 event[field] = copy.deepcopy(override[field])
                 changed += 1
+        # CF-R1: a documented final is keyed by event and both participants.
+        # Never overwrite a conflicting structured final or fabricate a penalty result.
+        final = override.get("resultado_final")
+        if final is not None:
+            sources = payload.get("fontes") or {}
+            primary = str(sources.get(override.get("fonte")) or "")
+            secondary = str(sources.get(final.get("fonte_confirmacao")) or "")
+            home, away = event["mandante"], event["visitante"]
+            h, v = final["placar_mandante"], final["placar_visitante"]
+            if not (primary.startswith("https://www.cbf.com.br/") and
+                    secondary.startswith("https://www.reuters.com/") and
+                    event.get("fase_ordem") == final["fase_ordem"] == 900 and
+                    str(home.get("espn_id")) == final["mandante_id"] and
+                    str(away.get("espn_id")) == final["visitante_id"] and
+                    type(h) is int and type(v) is int and min(h, v) >= 0 and h != v and
+                    final["vencedor"] == (home if h > v else away).get("nome")):
+                raise ValueError("CF-R1: identidade ou fonte do FINAL documental incompatível")
+            if event.get("concluido") and (home.get("placar"), away.get("placar"), event.get("vencedor")) != (h, v, final["vencedor"]):
+                raise ValueError("CF-R1: FINAL estruturado diverge do registro documental")
+            if not event.get("concluido"):
+                home.update(placar=h, vencedor=h > v)
+                away.update(placar=v, vencedor=v > h)
+                event.update(estado="post", concluido=True, status="Finalizado",
+                             vencedor=final["vencedor"], penaltis=False, vencedor_penaltis=None)
+                changed += 1
+            event["fonte_final_documental"] = {"primaria": primary, "confirmacao": secondary}
         source_key = str(override.get("fonte") or "")
         event["ajuste_editorial"] = {
             "fonte": source_key,
@@ -2050,6 +2076,7 @@ def run_update(
     force_full: bool = False,
     past_days: int = 21,
     future_days: int = 120,
+    documental_only: bool = False,
 ) -> dict[str, Any]:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     before_snapshots = load_existing_snapshots()
@@ -2069,6 +2096,35 @@ def run_update(
         cache_minutes = effective_cache_minutes(
             previous, max_age_minutes, live_cache_minutes, live_window_hours
         )
+        # Apply a verified FINAL even when ESPN is unavailable or a cache is fresh.
+        # Rebuild the normal snapshot and run the existing validation pipeline.
+        if previous:
+            corrected = copy.deepcopy(previous.get("eventos") or [])
+            apply_confirmed_event_overrides(spec, corrected)
+            new_final = any(e.get("concluido") and not old.get("concluido")
+                            for old, e in zip(previous.get("eventos") or [], corrected))
+            if new_final:
+                snapshot = build_snapshot_from_normalized(spec, corrected,
+                    collection={**(previous.get("coleta") or {}), "modo": "reconciliacao_documental_cf_r1"})
+                validate_snapshot(snapshot, spec)
+                structural = validate_competition_snapshot_structure(snapshot)
+                snapshot["validacao_af"] = {"status": "pronto", "fase": structural.get("fase"),
+                    "fase_ordem": structural.get("fase_ordem"), "chaves": structural.get("chaves"),
+                    "equipes_ativas": structural.get("equipes_ativas")}
+                write_json_atomic(path, snapshot)
+                previous = snapshot
+        if documental_only:
+            if previous is None:
+                raise ValueError(f"{spec.key}: snapshot ausente para reconciliação documental")
+            validate_snapshot(previous, spec)
+            validate_competition_snapshot_structure(previous)
+            assert_no_overdue_pending(previous, spec, grace_hours=max(4, live_window_hours))
+            audit_rows.append({"competicao": spec.key, "status": "preservado_apos_falha_seguro",
+                "arquivo": str(path.relative_to(ROOT)), "gerado_em": previous.get("gerado_em"),
+                "eventos": (previous.get("resumo") or {}).get("eventos", 0),
+                "coleta": previous.get("coleta") or {},
+                "motivo": "reconciliação documental local; sem coleta de provedor"})
+            continue
         if not force and snapshot_is_fresh(path, cache_minutes):
             previous = load_json(path)
             audit_rows.append(
@@ -2294,13 +2350,13 @@ def run_update(
         "mudanca_esportiva": before_hash != after_hash,
         "hash_estado_antes": before_hash,
         "hash_estado_depois": after_hash,
-        "fonte": "ESPN + API-Football contingencial",
+        "fonte": "Snapshots existentes + fontes documentais certificadas; sem nova coleta" if documental_only else "ESPN + API-Football contingencial",
         "temporada": SEASON,
         "competicoes": audit_rows,
         "falhas": failures,
         "falhas_bloqueantes": blocking_failures,
         "cobertura_agenda_oficial": {"ok": not official_gaps, "pendencias": official_gaps},
-        "fontes_totalmente_atualizadas": not failures,
+        "fontes_totalmente_atualizadas": not failures and not documental_only,
         "snapshots_prontos_para_af": ready,
         "regras_operacionais": {
             "cache_padrao_minutos": max_age_minutes,
@@ -2958,6 +3014,7 @@ def main() -> int:
     parser.add_argument("--full-refresh-hours", type=int, default=168)
     parser.add_argument("--past-days", type=int, default=21)
     parser.add_argument("--future-days", type=int, default=120)
+    parser.add_argument("--documental-only", action="store_true", help="reconciliar fatos certificados sobre snapshots existentes sem consultar provedores")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -2973,6 +3030,7 @@ def main() -> int:
         force_full=args.full,
         past_days=args.past_days,
         future_days=args.future_days,
+        documental_only=args.documental_only,
     )
     print(
         "Competições AF-Previsão atualizadas: "

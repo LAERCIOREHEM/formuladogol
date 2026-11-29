@@ -62,7 +62,7 @@ from af_previsao_backtest import (  # noqa: E402
     score_matrix,
 )
 from af_matematica_libertadores import (  # noqa: E402
-    certify_top_k, apply_g6_continental_certainty, certify_cup_finalist_exclusion,
+    certify_top_k, apply_g6_continental_certainty, apply_g7_continental_certainty, certify_cup_finalist_exclusion,
 )
 from af_previsao_continental import (  # noqa: E402
     ContinentalDataNotReady,
@@ -2789,6 +2789,12 @@ def generate(simulations: int | None = None, seed_override: int | None = None) -
     if certified_g6:
         print("HOTFIX R35-R1 — classificados matematicamente pelo G6:",
               ", ".join(certified_g6))
+    certified_g7 = apply_g7_continental_certainty(
+        teams, structural_final, continental_snapshots["copa_do_brasil"],
+        continental_snapshots["libertadores"], _certify_g6_detail,
+    )
+    if certified_g7:
+        print("CF-R2 G7 matemático:", ", ".join(certified_g7))
     excluded_cup = certify_cup_finalist_exclusion(
         teams, load_json(ROOT / "dados-br" / "competicoes-af-previsao" / "copa-do-brasil.json"), execution_25
     )
@@ -3027,6 +3033,12 @@ def generate(simulations: int | None = None, seed_override: int | None = None) -
         },
     }
 
+    # Reapply title proof on every generation, not as a transient postprocessing step.
+    from reconciliar_titulo_matematico import certify as certify_title
+    probabilities, title_status = certify_title(probabilities, load_json(TABLE_PATH), load_json(ROOT / "jogos.json"))
+    if any(item.get("situacao_matematica", {}).get("titulo") == "campeao_confirmado" for item in teams):
+        if title_status != next(item["clube"] for item in teams if item.get("situacao_matematica", {}).get("titulo") == "campeao_confirmado"):
+            raise ValueError("CF-R2: selo de título não reconciliado: " + title_status)
     existing_history = load_json(HISTORY_PATH) if HISTORY_PATH.exists() else None
     history = update_history(
         existing_history, generated_at, input_hash, teams, model_version,

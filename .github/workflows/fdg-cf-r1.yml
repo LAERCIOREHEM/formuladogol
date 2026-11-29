@@ -1,0 +1,130 @@
+name: FDG-CF-R2 — Continental emergency certification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/atualizar_competicoes_af_previsao.py
+      - dados-br/ajustes-competicoes.json
+      - tests/test_cf_r1_documental.py
+      - .github/workflows/fdg-cf-r1.yml
+permissions:
+  contents: read
+jobs:
+  final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-af-previsao.txt
+      - run: node --check research/fdg2027/sl02-release/app.js
+      - run: node tests/test_cf_r1_zones.mjs
+      - run: node --test tests/test_r35_r1_libertadores.mjs
+      - run: python tests/test_cf_r2_math.py
+      - run: python tests/test_cf_r2_editorial.py
+      - run: python tests/test_cf_r2_final_format.py
+      - run: python -m py_compile scripts/gerar_analise_continental.py scripts/validar_artefatos_analises.py
+      - run: python tests/test_cf_r1_documental.py
+      - run: python scripts/atualizar_competicoes_af_previsao.py --self-test
+      - run: python scripts/af_previsao_continental.py --self-test
+      - run: python scripts/gerar_analise_continental.py --self-test
+
+  candidate:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fdg2027/cf-r1-continental-finals'
+    needs: final
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing dependencies
+        run: |
+          pip install -r requirements-af-previsao.txt pillow==11.3.0 beautifulsoup4==4.13.4 playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - name: Reconcile documentary finals without provider calls
+        run: python scripts/atualizar_competicoes_af_previsao.py --documental-only --strict
+      - name: Recalculate 2 million scenarios and verify facts
+        run: |
+          python scripts/reconciliar_af_continental.py --force --simulacoes 2000000 --max-attempts 1
+          python tests/verify_cf_r2_candidate.py
+          python scripts/reconciliar_titulo_matematico.py --self-test
+          python tests/test_af_titulo_matematico_2026.py
+          python tests/test_af_continental_math_certainty.py
+          node tests/test-af-continental-math-ui.mjs
+          node tests/test-af-math-objectives.mjs
+      - name: Preserve mathematical evidence before editorial
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdg-cf-r2-math-checkpoint
+          path: |
+            dados-br/competicoes-af-previsao/libertadores.json
+            dados-br/auditoria-competicoes-af-previsao.json
+            dados-br/probabilidades-brasileirao.json
+            dados-br/auditoria-probabilidades.json
+            dados-br/historico-probabilidades.json
+            dados-br/probabilidades-bolao.json
+            dados-br/probabilidades-por-pontuacao.json
+            dados-br/probabilidades-jogos.json
+          retention-days: 7
+      - name: Generate final editorial, deterministic and no notification
+        run: |
+          python scripts/gerar_analise_continental.py --fase-ordem 900 --sem-ia
+          python scripts/validar_artefatos_analises.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("dados-br/analises.json").read_text())
+          a=[x for x in d["artigos"] if x["id_editorial"]=="continentais-2026-final-brasileiros"]
+          assert len(a)==1 and (Path("analises")/a[0]["slug"]).is_file()
+          print("Verified unique final editorial",a[0]["slug"])
+          PY
+      - name: Preserve certified editorial before browser validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdg-cf-r2-editorial-checkpoint
+          path: |
+            dados-br/analises.json
+            dados-br/historico-probabilidades-continentais.json
+            analises/
+            sitemap.xml
+            news-sitemap.xml
+            feed.xml
+          retention-days: 7
+      - name: Assemble and certify offline candidate
+        run: |
+          python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/cf-r2-site"
+          python research/fdg2027/sl02-release/release.py stage --site-root "$RUNNER_TEMP/cf-r2-site" --backup "$RUNNER_TEMP/cf-r2-backup" --mode sl02
+          python research/fdg2027/sl02-release/release.py verify --site-root "$RUNNER_TEMP/cf-r2-site"
+          python research/fdg2027/sl02-release/test_cf_r2_browser.py "$RUNNER_TEMP/cf-r2-site" "$RUNNER_TEMP/cf-r2-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fdg-cf-r2-evidence
+          path: ${{ runner.temp }}/cf-r2-evidence/
+          if-no-files-found: warn
+      - name: Persist verified data only to PR branch, never main
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin main fdg2027/cf-r1-continental-finals
+          test "$(git rev-parse origin/fdg2027/cf-r1-continental-finals)" = "$HEAD_SHA"
+          git merge-base --is-ancestor origin/main "$HEAD_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          FILES=(dados-br/competicoes-af-previsao/libertadores.json dados-br/auditoria-competicoes-af-previsao.json dados-br/probabilidades-brasileirao.json dados-br/auditoria-probabilidades.json dados-br/historico-probabilidades.json dados-br/probabilidades-bolao.json dados-br/probabilidades-por-pontuacao.json dados-br/probabilidades-jogos.json dados-br/analises.json dados-br/historico-probabilidades-continentais.json analises sitemap.xml news-sitemap.xml feed.xml)
+          git add -- "${FILES[@]}"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "CF-R2: certified continental facts, AF 2M and final editorial candidate"
+          git push origin HEAD:fdg2027/cf-r1-continental-finals
