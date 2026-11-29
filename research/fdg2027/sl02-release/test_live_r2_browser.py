@@ -9,7 +9,16 @@ from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright,expect
-from abrir_previa import Handler
+from abrir_previa import Handler,CSP
+# Test-only CSP: these exact URLs are intercepted by Playwright; all other
+# external requests are aborted. Distributed offline preview remains sealed.
+from http.server import SimpleHTTPRequestHandler
+class LiveFixtureHandler(Handler):
+    def end_headers(self):
+        self.send_header('X-Robots-Tag','noindex, nofollow')
+        self.send_header('Content-Security-Policy',CSP.replace("connect-src 'self'", "connect-src 'self' https://push.formuladogol.com.br https://site.api.espn.com"))
+        self.send_header('Cache-Control','no-store')
+        SimpleHTTPRequestHandler.end_headers(self)
 TZ=ZoneInfo("America/Sao_Paulo")
 def digest(b):return hashlib.sha256(b).hexdigest()
 def encode(x):return json.dumps(x,ensure_ascii=False,separators=(",",":")).encode()
@@ -28,7 +37,7 @@ async def run(site,out):
     assist=next(x["nome"] for x in leaders["assistencias"] if x["time"]==home)
     bg=next(x["gols"] for x in leaders["artilharia"] if x["time"]==home and x["nome"]==scorer)
     ba=next(x["assistencias"] for x in leaders["assistencias"] if x["time"]==home and x["nome"]==assist)
-    server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(site)));threading.Thread(target=server.serve_forever,daemon=True).start()
+    server=ThreadingHTTPServer(("127.0.0.1",0),partial(LiveFixtureHandler,directory=str(site)));threading.Thread(target=server.serve_forever,daemon=True).start()
     origin=f"http://127.0.0.1:{server.server_port}"
     try:
       async with async_playwright() as p:
@@ -39,6 +48,7 @@ async def run(site,out):
           await ctx.add_init_script(f"localStorage.setItem('fdg-sl02:theme','{theme}')")
           page=await ctx.new_page();virtual_now=kickoff+timedelta(minutes=10);await page.clock.set_fixed_time(virtual_now)
           page.on("pageerror",lambda e:errors.append(str(e)))
+          page.on('console',lambda msg:print('BROWSER CSP',msg.text,flush=True) if 'Content Security Policy' in msg.text and 'connect-src' in msg.text else None)
           def scoreboard():
             status={"displayClock":"25'","period":1,"type":{"state":phase["state"],"completed":phase["state"]=="post","shortDetail":"Final" if phase["state"]=="post" else "25'","description":"Final" if phase["state"]=="post" else "Em andamento"}}
             return {"events":[{"id":eid,"date":kickoff.isoformat(),"competitions":[{"id":eid,"date":kickoff.isoformat(),"status":status,"competitors":[{"homeAway":"home","score":str(phase["h"]),"team":{"id":"fixture-home","displayName":home}},{"homeAway":"away","score":str(phase["a"]),"team":{"id":"fixture-away","displayName":away}}]}]}]}
@@ -91,6 +101,7 @@ async def run(site,out):
           await step(11000)
           print('LIVE-R2 first tick',counts,await page.locator('#fdg-main').evaluate('(e)=>({...e.dataset})'),errors,flush=True)
           assert counts["state"]>0,"Shared live endpoint was not requested"
+          await expect(page.locator('#fdg-main')).to_have_attribute('data-live-transport','worker')
           await tablepts(basepts+1,basegp)
           print("LIVE-R2 kickoff projected",width,theme,counts,flush=True)
           phase["h"]=1;await step();await tablepts(basepts+3,basegp+1)
