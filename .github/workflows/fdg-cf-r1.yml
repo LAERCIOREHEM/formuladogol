@@ -25,6 +25,7 @@ jobs:
       - run: node tests/test_cf_r1_zones.mjs
       - run: node --test tests/test_r35_r1_libertadores.mjs
       - run: python tests/test_cf_r2_math.py
+      - run: python tests/test_cf_r2_editorial.py
       - run: python tests/test_cf_r1_documental.py
       - run: python scripts/atualizar_competicoes_af_previsao.py --self-test
       - run: python scripts/af_previsao_continental.py --self-test
@@ -60,6 +61,20 @@ jobs:
           python tests/test_af_continental_math_certainty.py
           node tests/test-af-continental-math-ui.mjs
           node tests/test-af-math-objectives.mjs
+      - name: Preserve mathematical evidence before editorial
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdg-cf-r2-math-checkpoint
+          path: |
+            dados-br/competicoes-af-previsao/libertadores.json
+            dados-br/auditoria-competicoes-af-previsao.json
+            dados-br/probabilidades-brasileirao.json
+            dados-br/auditoria-probabilidades.json
+            dados-br/historico-probabilidades.json
+            dados-br/probabilidades-bolao.json
+            dados-br/probabilidades-por-pontuacao.json
+            dados-br/probabilidades-jogos.json
+          retention-days: 7
       - name: Generate final editorial, deterministic and no notification
         run: |
           python scripts/gerar_analise_continental.py --fase-ordem 900 --sem-ia

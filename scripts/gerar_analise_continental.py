@@ -868,6 +868,50 @@ def editorial_copy(
                 'secoes': sections[:4],
             }
 
+    if rank == 900:
+        lib = next((t for t in ties if t['competicao'] == 'libertadores'), None)
+        sul = next((t for t in ties if t['competicao'] == 'sul_americana'), None)
+        if not lib or not sul or lib['vencedor'] != 'Palmeiras' or sul['vencedor'] != 'Boca Juniors':
+            raise ContinentalEditorialError('CF-R2: finais divergentes do contexto factual certificado')
+        def score(t):
+            a,b=t['times']; x,y=t['agregado']
+            return f'{x} a {y}' if a == t['vencedor'] else f'{y} a {x}'
+        pal = _stats_row(stats, 'Palmeiras')
+        galo = _stats_row(stats, 'Atlético-MG')
+        prob = load(PROB_PATH, {}) or {}
+        bahia = next((x for x in prob.get('clubes', []) if x.get('clube') == 'Bahia'), {})
+        bd = (bahia.get('probabilidades_detalhes') or {}).get('libertadores') or {}
+        confirmed = bd.get('certeza_estrutural') is True and bd.get('exibicao') == '100%'
+        if not confirmed:
+            raise ContinentalEditorialError('CF-R2: editorial final exige prova atual do Bahia')
+        movement = []
+        for name,row in (('Palmeiras',pal),('Atlético-MG',galo)):
+            if row:
+                movement.append(f'{name}: a chance total de Libertadores passou de {fmt_pct(float(row["lib_antes"]))} para {fmt_pct(float(row["lib_depois"]))}, uma variação de {fmt_pp(float(row["lib_delta"]))}.')
+        return {
+            'auditoria': deterministic_audit(rank, ties),
+            'titulo': 'Palmeiras conquista a Libertadores, Boca vence a Sul-Americana e Brasileirão abre o G7',
+            'linha_fina': 'Verdão campeão, Atlético-MG vice e Bahia com vaga matematicamente garantida: as decisões continentais alteram a disputa pela Libertadores de 2027.',
+            'secoes': [
+                {'titulo':'Palmeiras conquista a América e muda a disputa nacional','paragrafos':[
+                    f'O Palmeiras venceu o {lib["eliminado"]} por {score(lib)} na decisão da Libertadores. O resultado encerra a competição com o clube paulista no topo e tem uma consequência que ultrapassa a própria final. O título concede o direito de disputar a edição seguinte da competição, mas o Verdão já tem posição garantida entre os quatro primeiros do Brasileirão. A coincidência entre essas formas de acesso libera uma vaga para outro clube do campeonato nacional.',
+                    'A final da Copa do Brasil entre Palmeiras e Grêmio também interfere na distribuição. Com o clube paulista já assegurado na faixa de acesso pelo Brasileiro, o repasse mínimo decorrente da decisão nacional se soma ao efeito do título continental. O resultado é uma zona de sete posições com acesso garantido à Libertadores de 2027, sem depender do resultado da decisão da Copa do Brasil. A definição da fase de entrada de cada clube continua sujeita à classificação final e às regras de repasse.',
+                ]},
+                {'titulo':'Boca Juniors fica com a Sul-Americana','paragrafos':[
+                    f'O Boca Juniors venceu o Atlético-MG por {score(sul)} na final da Sul-Americana. A equipe mineira termina sua campanha continental como vice-campeã e não pode mais utilizar o título desse torneio como caminho para a Libertadores seguinte. O campeão argentino não acrescenta uma vaga brasileira por esse título.',
+                    'Para o Atlético-MG, a disputa nacional permanece relevante. A derrota na decisão não equivale à exclusão de todas as possibilidades de disputar a Libertadores de 2027. O clube ainda depende de seu desempenho no campeonato e da distribuição definitiva das vagas. É justamente essa separação entre o resultado de uma competição e os caminhos restantes que torna necessária a atualização conjunta das probabilidades.',
+                ]},
+                {'titulo':'Bahia garante a vaga e o G8 ainda depende do Grêmio','paragrafos':[
+                    'O Bahia venceu o Botafogo e chegou ao ponto em que seus adversários já não conseguem empurrá-lo para fora dos sete primeiros, mesmo no cenário desfavorável de resultados restantes. Com o G7 assegurado, a probabilidade de disputar a Libertadores é exatamente 100%, e a de disputar a Sul-Americana é zero. Trata-se de uma demonstração matemática, não apenas de uma frequência observada nas simulações. Ainda resta definir se o clube entrará na fase de grupos ou na fase preliminar.',
+                    'Uma oitava posição de acesso pode surgir se o Grêmio não permanecer na Série A, situação que interfere na elegibilidade pela Copa do Brasil. Enquanto isso não estiver decidido, a ampliação para G8 precisa ser tratada como condicional. O torcedor pode explorar os resultados restantes no simulador, mas cada classificação hipotética deve ser distinguida de uma vaga que já foi efetivamente conquistada.',
+                ]},
+                {'titulo':'O que mostram os números depois das decisões','paragrafos':[
+                    ' '.join(movement) or 'O AF-Previsão recalculou as chances sobre os resultados continentais encerrados.',
+                    'O modelo considera dois milhões de cenários e distribui as vagas por rotas exclusivas, sem contar duas vezes um clube que tenha direito à mesma competição por caminhos diferentes. Uma via exclusiva com zero ocorrências não significa que seu titular deixou de conquistar um troféu. As comparações entre as fotografias anterior e posterior às finais também podem incorporar jogos do Brasileirão ocorridos nesse intervalo; não representam uma estimativa isolada do efeito causal de cada final.',
+                ]},
+            ],
+        }
+
     # Fallback genérico para qualquer outra fase/temporada. Mesmo sem IA, o
     # texto precisa soar como matéria, não como dump de placares.
     phase = PHASES[rank][0]
@@ -1521,8 +1565,8 @@ def build_article(rank: int, ties: Sequence[Mapping[str, Any]], mm: Mapping[str,
         'melhores_momentos_vinculados': linked,
         'editorial': content,
         'auditoria_factual': content.get('auditoria') or {},
-        'email_assunto': f'Fórmula do Gol: fechamento continental de {phase}',
-        'email_chamada': f'{phase} encerradas para os brasileiros. Veja classificados, agregados, melhores momentos e o impacto nas probabilidades.',
+        'email_assunto': 'Fórmula do Gol: finais continentais e novo G7' if rank == 900 else f'Fórmula do Gol: fechamento continental de {phase}',
+        'email_chamada': 'Confira os campeões continentais, o novo G7 e as probabilidades atualizadas.' if rank == 900 else f'{phase} encerradas para os brasileiros. Veja classificados, agregados, melhores momentos e o impacto nas probabilidades.',
         'origem_editorial': origin,
         'hash_editorial_contexto': canon(continental_editorial_dossier(rank, ties, stats)),
     }
@@ -1549,12 +1593,14 @@ def render_page(article: Mapping[str, Any], ties: Sequence[Mapping[str, Any]], m
         cards = ''.join(render_tie(tie, idx + 1, mm) for idx, tie in enumerate(comp_ties))
         groups.append(
             f'<section><h2>{esc(COMP_NAMES[comp])}: todos os confrontos dos brasileiros</h2>'
-            f'<p class="analysis-help">{len(comp_ties)} confronto(s), com ida, volta, agregado e melhores momentos das duas partidas quando vinculados.</p>'
+            f'<p class="analysis-help">{len(comp_ties)} confronto(s), ' + ('decisão em jogo único e melhores momentos quando vinculados.' if article_id == 'continentais-2026-final-brasileiros' else 'com ida, volta, agregado e melhores momentos das duas partidas quando vinculados.') + '</p>'
             f'<div class="analysis-cup-ties">{cards}</div></section>'
         )
     navigation_history = [item for item in all_articles if item.get('id_editorial') != article_id]
     navigation_history.append({'id_editorial': article_id, 'rotulo_menu': article['rotulo_menu'], 'slug': article['slug'], 'publicado_em': published})
     stats_html = render_stats(stats or {})
+    if article_id == 'continentais-2026-final-brasileiros':
+        stats_html = stats_html.replace('depois das partidas de volta', 'depois das finais').replace('anterior ao fechamento das voltas', 'anterior à primeira final').replace('após as oitavas continentais', 'após as finais continentais').replace('Título Lib.', 'Via exclusiva Lib.').replace('Título Sula', 'Via exclusiva Sula').replace('mostra somente o caminho pelo título', 'mostra a alocação exclusiva da vaga pelo título (não a chance de ser campeão)').replace('Classificado</span>', 'Campeão</span>').replace('Eliminado</span>', 'Vice-campeão</span>')
     head = cabecalho_html(title, desc, url, 'NewsArticle', published, modified).replace(
         'br-analises.css?v=20260811-movimentos-v1', 'br-analises.css?v=20260904-editorial-v2'
     )
@@ -1576,7 +1622,7 @@ def render_page(article: Mapping[str, Any], ties: Sequence[Mapping[str, Any]], m
         <section class="analysis-copy"><h2>O fechamento continental dos brasileiros</h2><div class="analysis-copy-sections">{sections}</div></section>
         {''.join(groups)}
         {stats_html}
-        <aside class="analysis-method"><strong>Leitura dos dados:</strong> placares, mando, fase e classificados vêm dos snapshots esportivos persistidos pelo projeto. As probabilidades são estimativas do AF-Previsão em 2.000.000 de simulações. A comparação estatística usa marcos imutáveis anterior e posterior ao fechamento das partidas de volta, identificados por hash.</aside>
+        <aside class="analysis-method"><strong>Leitura dos dados:</strong> placares, mando, fase e classificados vêm dos snapshots esportivos persistidos pelo projeto. As probabilidades são estimativas do AF-Previsão em 2.000.000 de simulações. A comparação estatística usa marcos imutáveis anterior e posterior ao {'fechamento das finais, incluindo eventuais jogos nacionais no intervalo' if article_id == 'continentais-2026-final-brasileiros' else 'fechamento das partidas de volta'}, identificados por hash.</aside>
         <nav class="analysis-next" aria-label="Mais conteúdo"><a href="./">← Todas as análises</a><a href="../estatisticas.html#probabilidades">Probabilidades do Brasileirão 2026 →</a></nav>
       </article>
     </main>
@@ -1657,6 +1703,20 @@ def validate_probability_alignment(snaps: Mapping[str, Mapping[str, Any]], ties:
             possible = bool(route.get('possivel_estruturalmente'))
             value = float(route.get('percentual_estimado') or 0)
             if club in qualified:
+                if int(tie.get('fase_ordem') or 0) == 900:
+                    # The continental title is factual; the allocation routes are
+                    # exclusive. A champion already qualified by the league can
+                    # have zero occurrences specifically via the title route.
+                    finals = [e for e in (snaps.get(comp) or {}).get('eventos', [])
+                              if int(e.get('fase_ordem') or 0) == 900]
+                    total = (item.get('probabilidades_detalhes') or {}).get('libertadores') or {}
+                    if (len(finals) != 1 or finals[0].get('concluido') is not True
+                        or finals[0].get('estado') != 'post' or finals[0].get('vencedor') != club
+                        or float(total.get('percentual_estimado', -1)) != 100
+                        or int(total.get('simulacoes') or 0) < 1
+                        or int(total.get('ocorrencias', -1)) != int(total['simulacoes'])):
+                        raise ContinentalEditorialError(f'Título continental ou vaga total contradiz AF: {club}')
+                    continue
                 if not possible:
                     raise ContinentalEditorialError(f'AF-Previsão marcou classificado como estruturalmente eliminado: {club}')
             else:
