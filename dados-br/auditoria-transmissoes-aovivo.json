@@ -13,16 +13,16 @@
     "descoberta_antecipada": "Cada execução reaproveita /streams + uploads para publicar também players exatos de outros jogos futuros já identificados; search.list continua restrito ao jogo-foco."
   },
   "resumo": {
-    "jogos_na_janela": 17,
+    "jogos_na_janela": 15,
     "jogos_foco": 1,
-    "descobertas_antecipadas": 4,
+    "descobertas_antecipadas": 3,
     "busca_streams_executada": true,
-    "candidatos_oficiais_encontrados": 26,
+    "candidatos_oficiais_encontrados": 29,
     "search_api_fallback_chamadas": 0,
     "search_api_jogos_elegiveis": 0,
     "search_api_jogos_pulados_grade_estavel": 1,
-    "transmissoes_publicadas": 5,
-    "sem_transmissao": 0,
+    "transmissoes_publicadas": 3,
+    "sem_transmissao": 1,
     "erros": 0
   },
   "canais_resolvidos": {
@@ -69,20 +69,6 @@
   },
   "jogos_analisados": [
     {
-      "event_id": "401841332",
-      "rodada": 37,
-      "competicao_chave": "brasileirao",
-      "competicao_nome": "Brasileirão",
-      "jogo": "Vitória x Santos",
-      "data_iso": "2026-11-29T16:00:00-03:00",
-      "principal": "GE TV",
-      "fontes_encontradas": [
-        "GE TV"
-      ],
-      "manual": false,
-      "descoberta_antecipada": true
-    },
-    {
       "event_id": "401841334",
       "rodada": 37,
       "competicao_chave": "brasileirao",
@@ -94,7 +80,7 @@
         "CazéTV"
       ],
       "manual": false,
-      "descoberta_antecipada": false
+      "descoberta_antecipada": true
     },
     {
       "event_id": "401841331",
@@ -103,12 +89,10 @@
       "competicao_nome": "Brasileirão",
       "jogo": "Internacional x Bragantino",
       "data_iso": "2026-11-29T18:30:00-03:00",
-      "principal": "GE TV",
-      "fontes_encontradas": [
-        "GE TV"
-      ],
+      "principal": "",
+      "fontes_encontradas": [],
       "manual": false,
-      "descoberta_antecipada": true
+      "descoberta_antecipada": false
     },
     {
       "event_id": "cbf-2026-378",
@@ -141,23 +125,6 @@
   ],
   "aceitos": [
     {
-      "event_id": "401841332",
-      "jogo": "Vitória x Santos",
-      "fonte": "getv",
-      "video_id": "ItY99vTq4BM",
-      "url": "https://www.youtube.com/watch?v=ItY99vTq4BM",
-      "titulo": "VITÓRIA X SANTOS | AO VIVO E COM IMAGENS | BRASILEIRÃO 2026 | ge tv",
-      "status": "live",
-      "confianca": 0.925,
-      "motivos": [
-        "os dois clubes aparecem no título",
-        "identifica Brasileirão/competição",
-        "identifica transmissão ao vivo",
-        "transmissão já está ao vivo",
-        "horário compatível (90 min de diferença)"
-      ]
-    },
-    {
       "event_id": "401913106",
       "jogo": "Grêmio x Palmeiras",
       "fonte": "getv",
@@ -171,22 +138,6 @@
         "identifica Brasileirão/competição",
         "identifica transmissão ao vivo",
         "horário compatível (90 min de diferença)"
-      ]
-    },
-    {
-      "event_id": "401841331",
-      "jogo": "Internacional x Bragantino",
-      "fonte": "getv",
-      "video_id": "TtchwqtN58k",
-      "url": "https://www.youtube.com/watch?v=TtchwqtN58k",
-      "titulo": "INTERNACIONAL X BRAGANTINO | AQUECIMENTO AO VIVO | BRASILEIRÃO 2026 | #live | sportv",
-      "status": "upcoming",
-      "confianca": 0.9,
-      "motivos": [
-        "os dois clubes aparecem no título",
-        "identifica Brasileirão/competição",
-        "identifica transmissão ao vivo",
-        "horário compatível (60 min de diferença)"
       ]
     },
     {
@@ -264,6 +215,16 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
+      "video_id": "ItY99vTq4BM",
+      "url": "https://www.youtube.com/watch?v=ItY99vTq4BM",
+      "fonte": "getv",
+      "canal": "ge tv",
+      "titulo": "NEYMAR DÁ SHOW E OSVALDO SE DESPEDE! | VITÓRIA 2 X 3 SANTOS | COM IMAGENS | BRASILEIRÃO 2026 | ge tv",
+      "status": "live",
+      "inicio_programado": "2026-11-29T14:30:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
       "video_id": "QYTjN61sPqQ",
       "url": "https://www.youtube.com/watch?v=QYTjN61sPqQ",
       "fonte": "getv",
@@ -278,7 +239,7 @@
       "url": "https://www.youtube.com/watch?v=ULhxGt-NxyM",
       "fonte": "getv",
       "canal": "ge tv",
-      "titulo": "REDZONE QUE COFFEE!: WASHINGTON COMMANDERS X ARIZONA CARDINALS | NFL 2026/27 | SEMANA 12 | ge tv",
+      "titulo": "AO VIVO: WASHINGTON COMMANDERS X ARIZONA CARDINALS | NFL 2026/27 | SEMANA 12 | ge tv",
       "status": "live",
       "inicio_programado": "2026-11-29T17:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
@@ -299,7 +260,7 @@
       "fonte": "getv",
       "canal": "ge tv",
       "titulo": "AO VIVO: ATLÉTICO-MG X VASCO | PRÉ-JOGO | BRASILEIRÃO 2026 | Premiere",
-      "status": "upcoming",
+      "status": "live",
       "inicio_programado": "2026-11-29T18:30:00-03:00",
       "motivo": "conteúdo rejeitado: pre jogo"
     },
@@ -384,13 +345,23 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "E-g0VeFGm5w",
-      "url": "https://www.youtube.com/watch?v=E-g0VeFGm5w",
+      "video_id": "Ds4l0-Q90F0",
+      "url": "https://www.youtube.com/watch?v=Ds4l0-Q90F0",
       "fonte": "cazetv",
       "canal": "CazéTV",
-      "titulo": "AO VIVO: SKATE | PRO TOUR STU SALVADOR 2026 | FINAL",
-      "status": "live",
-      "inicio_programado": "2026-11-29T14:20:00-03:00",
+      "titulo": "AO VIVO: TÊNIS DE MESA | BRASIL X FRANÇA | COPA DO MUNDO POR EQUIPES MISTAS",
+      "status": "upcoming",
+      "inicio_programado": "2026-11-30T06:30:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
+      "video_id": "KmEkWbcxNn0",
+      "url": "https://www.youtube.com/watch?v=KmEkWbcxNn0",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "AO VIVO: FRANÇA X UGANDA | COPA DO MUNDO SUB-17 2026 | 16 AVOS DE FINAL",
+      "status": "upcoming",
+      "inicio_programado": "2026-12-01T12:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -398,9 +369,19 @@
       "url": "https://www.youtube.com/watch?v=N4zVIzG6uRM",
       "fonte": "cazetv",
       "canal": "CazéTV",
-      "titulo": "AO VIVO: ALCARAZ EM QUADRA! COPA DAVIS 2026 | ITÁLIA X ESPANHA | FINAL",
+      "titulo": "AO VIVO: VALE O TÍTULO! ALCARAZ E GRANOLLERS X VAVASSORI E MUSETTI | ITÁLIA X ESPANHA | FINAL",
       "status": "live",
       "inicio_programado": "2026-11-29T10:45:00-03:00",
+      "motivo": "conteúdo reúne mais de uma partida"
+    },
+    {
+      "video_id": "fJw8LgtBxAw",
+      "url": "https://www.youtube.com/watch?v=fJw8LgtBxAw",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "AO VIVO: BRASIL X MOÇAMBIQUE | COPA DO MUNDO SUB-17 2026 | 16 AVOS DE FINAL",
+      "status": "upcoming",
+      "inicio_programado": "2026-11-30T09:15:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -414,6 +395,16 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
+      "video_id": "nqJnYgcqN5g",
+      "url": "https://www.youtube.com/watch?v=nqJnYgcqN5g",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "AO VIVO (SOM AMBIENTE): TÊNIS DE MESA | BRASIL X CROÁCIA | COPA DO MUNDO POR EQUIPES MISTAS",
+      "status": "upcoming",
+      "inicio_programado": "2026-11-30T01:00:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
       "video_id": "rJ6wCu6W4Vs",
       "url": "https://www.youtube.com/watch?v=rJ6wCu6W4Vs",
       "fonte": "cazetv",
@@ -421,6 +412,16 @@
       "titulo": "AO VIVO: LYON X MÔNACO | LIGUE 1 26/27 | 12ª RODADA",
       "status": "live",
       "inicio_programado": "2026-11-29T16:05:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
+      "video_id": "wHqAslKmJI8",
+      "url": "https://www.youtube.com/watch?v=wHqAslKmJI8",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "AO VIVO: MÉXICO X ARGENTINA | COPA DO MUNDO SUB-17 2026 | 16 AVOS DE FINAL",
+      "status": "upcoming",
+      "inicio_programado": "2026-11-30T12:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -436,12 +437,22 @@
   ],
   "search_api_pulados": [
     {
-      "event_id": "401841334",
-      "jogo": "Corinthians x Grêmio",
-      "motivo": "grade exclusiva confirmada sem GE TV/SBT/CazéTV"
+      "event_id": "401841331",
+      "jogo": "Internacional x Bragantino",
+      "motivo": "grade estável confirmada sem indício de GE TV/SBT/CazéTV"
     }
   ],
-  "sem_transmissao": [],
+  "sem_transmissao": [
+    {
+      "event_id": "401841331",
+      "rodada": 37,
+      "competicao_chave": "brasileirao",
+      "competicao_nome": "Brasileirão",
+      "jogo": "Internacional x Bragantino",
+      "data_iso": "2026-11-29T18:30:00-03:00",
+      "motivo": "nenhuma transmissão oficial validada em GE TV, SBT ou CazéTV"
+    }
+  ],
   "erros": [],
   "quota_estimada_youtube": {
     "unidades": 86,
@@ -452,5 +463,5 @@
     },
     "observacao": "A descoberta usa /streams + uploads em todos os jogos. search.list fica restrito aos canais oficiais de GE TV/SBT/CazéTV, à janela crítica e a jogos cuja grade ainda torna esses canais plausíveis."
   },
-  "atualizado_em": "2026-11-29T17:26:50-03:00"
+  "atualizado_em": "2026-11-29T18:41:30-03:00"
 }
