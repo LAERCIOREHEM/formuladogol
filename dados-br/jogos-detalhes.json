@@ -1,15 +1,1164 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-11-28T07:51:31.877216-03:00",
+  "gerado_em": "2026-11-29T08:30:39.179746-03:00",
   "fonte": "ESPN summary + scoreboard",
-  "total_jogos": 362,
-  "total_com_estatisticas": 362,
+  "total_jogos": 364,
+  "total_com_estatisticas": 364,
   "total_com_publico": 363,
-  "total_com_eventos": 362,
-  "total_com_jogadores": 362,
-  "total_eventos_validados": 362,
+  "total_com_eventos": 364,
+  "total_com_jogadores": 364,
+  "total_eventos_validados": 364,
   "total_eventos_pendentes_detalhes": 0,
   "jogos": {
+    "401841336": {
+      "event_id": "401841336",
+      "event_id_fonte_detalhes": "401841336",
+      "rodada": 37,
+      "data_iso": "2026-11-28T21:00",
+      "mandante": "Botafogo",
+      "visitante": "Bahia",
+      "placar_mandante": 1,
+      "placar_visitante": 2,
+      "estadio": "Joao Havelange Stadium",
+      "publico": null,
+      "publico_tipo": "",
+      "publico_fonte": "",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "46.5%",
+          "away": "53.5%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "22",
+          "away": "12"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "6",
+          "away": "4"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "8",
+          "away": "3"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "30%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "12",
+          "away": "10"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "4"
+        },
+        {
+          "nome": "Passes",
+          "home": "371",
+          "away": "451"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "310",
+          "away": "376"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "80%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "8",
+          "away": "22"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "9",
+          "away": "13"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "8",
+          "away": "13"
+        },
+        {
+          "nome": "Cortes",
+          "home": "14",
+          "away": "36"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "7",
+          "away": "3"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "4"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "46.5%",
+          "away": "53.5%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "22",
+          "away": "12"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "6",
+          "away": "4"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "8",
+          "away": "3"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "30%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "12",
+          "away": "10"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "4"
+        },
+        {
+          "nome": "Passes",
+          "home": "371",
+          "away": "451"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "310",
+          "away": "376"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "80%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "8",
+          "away": "22"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "9",
+          "away": "13"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "8",
+          "away": "13"
+        },
+        {
+          "nome": "Cortes",
+          "home": "14",
+          "away": "36"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "7",
+          "away": "3"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "4"
+        }
+      ],
+      "gols": [
+        {
+          "minuto": "7'",
+          "jogador": "Rodrigo Nestor",
+          "time": "Bahia",
+          "assistencias": [
+            "Alejo Veliz"
+          ],
+          "descricao": "Goal 70 Goal! Botafogo 0, Bahia 1. Rodrigo Nestor (Bahia) left footed shot from the right side of the box to the top left corner. Assisted by Alejo Veliz. Rodrigo Nestor Goal"
+        },
+        {
+          "minuto": "62'",
+          "jogador": "Alex Telles",
+          "time": "Botafogo",
+          "assistencias": [],
+          "descricao": "Penalty - Scored 98 Goal! Botafogo 1, Bahia 1. Alex Telles (Botafogo) converts the penalty with a left footed shot to the bottom right corner. Alex Telles Penalty - Scored"
+        },
+        {
+          "minuto": "85'",
+          "jogador": "Michel Araújo",
+          "time": "Bahia",
+          "assistencias": [],
+          "descricao": "Goal 70 Goal! Botafogo 1, Bahia 2. Michel Araújo (Bahia) left footed shot from outside the box to the bottom left corner. Michel Araújo Goal"
+        }
+      ],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "67'",
+          "jogador": "Arthur Chaves",
+          "time": "Botafogo",
+          "descricao": "Yellow Card 94 Arthur Chaves (Botafogo) is shown the yellow card for a bad foul. Arthur Chaves Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "90'+4'",
+          "jogador": "Éverton Ribeiro",
+          "time": "Bahia",
+          "descricao": "Yellow Card 94 Éverton Ribeiro (Bahia) is shown the yellow card for a bad foul. Éverton Ribeiro Yellow Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "318291",
+          "nome": "Alejo Veliz",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "299932",
+          "nome": "Caio Alexandre",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "124439",
+          "nome": "Cristian Olivera",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "219090",
+          "nome": "David Duarte",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "333907",
+          "nome": "Erick Pulga",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "269910",
+          "nome": "Jean Lucas",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "252973",
+          "nome": "Kanu",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "304757",
+          "nome": "Luciano Juba",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "266664",
+          "nome": "Rodrigo Nestor",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "381149",
+          "nome": "Román Gómez",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "224106",
+          "nome": "Ronaldo",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "253796",
+          "nome": "Erick",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "199017",
+          "nome": "Éverton Ribeiro",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "335673",
+          "nome": "Mateo Sanabria",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "227241",
+          "nome": "Michel Araújo",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "387949",
+          "nome": "Ruan Pablo",
+          "time": "Bahia",
+          "team_id": "9967",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "199734",
+          "nome": "Alex Telles",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "379785",
+          "nome": "Álvaro Montoro",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "319530",
+          "nome": "Arthur Chaves",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "297056",
+          "nome": "Cristian Medina",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "306764",
+          "nome": "Danilo Santos",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "228401",
+          "nome": "Gabriel Batista",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "236098",
+          "nome": "Kaio",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "314841",
+          "nome": "Matheus Martins",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "202374",
+          "nome": "Tiquinho Soares",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "398719",
+          "nome": "Victor Hugo",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "268700",
+          "nome": "Vitinho",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "224103",
+          "nome": "Arthur Cabral",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "196849",
+          "nome": "Edenilson",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "411648",
+          "nome": "Gabriel Justino",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "269843",
+          "nome": "Júnior Santos",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "400067",
+          "nome": "Kauan Toledo",
+          "time": "Botafogo",
+          "team_id": "6086",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Botafogo": 1,
+          "Bahia": 2
+        },
+        "gols_extraidos": {
+          "Botafogo": 1,
+          "Bahia": 2
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Botafogo": {
+            "amarelo": 1,
+            "vermelho": 0
+          },
+          "Bahia": {
+            "amarelo": 1,
+            "vermelho": 0
+          }
+        },
+        "cartoes_extraidos": {
+          "Botafogo": {
+            "amarelo": 1,
+            "vermelho": 0
+          },
+          "Bahia": {
+            "amarelo": 1,
+            "vermelho": 0
+          }
+        },
+        "cartoes_completos": true,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-11-29T08:30:37.102643-03:00"
+    },
+    "401841337": {
+      "event_id": "401841337",
+      "correcao_documental_cartoes": {
+        "campo": "Amarelos.away",
+        "anterior": 2,
+        "corrigido": 3,
+        "fontes": [
+          "https://fferj.com.br/partidas/6565?aba=lances&lances=cartoes",
+          "https://www.gazetaesportiva.com/campeonatos/brasileiro-serie-a/cruzeiro-bate-fluminense-vence-a-sexta-seguida-e-garante-3o-lugar-no-brasileirao/"
+        ],
+        "motivo": "Três advertências nominais documentadas do Cruzeiro; segunda advertência de Jonathan Jesus registrada como expulsão."
+      },
+      "event_id_fonte_detalhes": "401841337",
+      "rodada": 37,
+      "data_iso": "2026-11-27T20:00",
+      "mandante": "Fluminense",
+      "visitante": "Cruzeiro",
+      "placar_mandante": 0,
+      "placar_visitante": 1,
+      "estadio": "Estadio do Maracana",
+      "publico": 35155,
+      "publico_tipo": "presente",
+      "publico_fonte": "https://ge.globo.com/gato-mestre/noticia/2026/11/27/fluminense-ultrapassa-a-marca-de-1-milhao-de-torcedores-nos-jogos-como-mandante-em-2026.ghtml",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "67.2%",
+          "away": "32.8%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "23",
+          "away": "8"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "6",
+          "away": "3"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "6",
+          "away": "2"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "10",
+          "away": "13"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "6"
+        },
+        {
+          "nome": "Passes",
+          "home": "691",
+          "away": "339"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "641",
+          "away": "262"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "15",
+          "away": "24"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "11",
+          "away": "8"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "11",
+          "away": "11"
+        },
+        {
+          "nome": "Cortes",
+          "home": "11",
+          "away": "30"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "4",
+          "away": "5"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "4",
+          "away": "3",
+          "fonte_correcao": "https://fferj.com.br/partidas/6565?aba=lances&lances=cartoes",
+          "valor_espn_anterior": "2"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "3",
+          "away": "0"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "67.2%",
+          "away": "32.8%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "23",
+          "away": "8"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "6",
+          "away": "3"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "6",
+          "away": "2"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "10",
+          "away": "13"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "6"
+        },
+        {
+          "nome": "Passes",
+          "home": "691",
+          "away": "339"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "641",
+          "away": "262"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "15",
+          "away": "24"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "11",
+          "away": "8"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "11",
+          "away": "11"
+        },
+        {
+          "nome": "Cortes",
+          "home": "11",
+          "away": "30"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "4",
+          "away": "5"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "4",
+          "away": "3",
+          "fonte_correcao": "https://fferj.com.br/partidas/6565?aba=lances&lances=cartoes",
+          "valor_espn_anterior": "2"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "3",
+          "away": "0"
+        }
+      ],
+      "gols": [
+        {
+          "minuto": "3'",
+          "jogador": "Kaio Jorge",
+          "time": "Cruzeiro",
+          "assistencias": [
+            "Bruno Rodrigues"
+          ],
+          "descricao": "Goal 70 Goal! Fluminense 0, Cruzeiro 1. Kaio Jorge (Cruzeiro) right footed shot from the right side of the box to the bottom left corner. Assisted by Bruno Rodrigues following a fast break. Kaio Jorge Goal"
+        }
+      ],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "26'",
+          "jogador": "Kauã Moraes Silva",
+          "time": "Cruzeiro",
+          "descricao": "Yellow Card 94 Kauã Moraes (Cruzeiro) is shown the yellow card for a bad foul. Kauã Moraes Silva Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "51'",
+          "jogador": "Luciano Acosta",
+          "time": "Fluminense",
+          "descricao": "Yellow Card 94 Lucho Acosta (Fluminense) is shown the yellow card for a bad foul. Luciano Acosta Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "58'",
+          "jogador": "Jonathan Jesus",
+          "time": "Cruzeiro",
+          "descricao": "Yellow Card 94 Jonathan Jesus (Cruzeiro) is shown the yellow card for a bad foul. Jonathan Jesus Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "63'",
+          "jogador": "Rodrigo Castillo",
+          "time": "Fluminense",
+          "descricao": "Yellow Card 94 Rodrigo Castillo (Fluminense) is shown the yellow card for a bad foul. Rodrigo Castillo Yellow Card"
+        },
+        {
+          "tipo": "vermelho",
+          "minuto": "72'",
+          "jogador": "Jonathan Jesus",
+          "time": "Cruzeiro",
+          "descricao": "Red Card 93 Second yellow card to Jonathan Jesus (Cruzeiro) for a bad foul. Jonathan Jesus Red Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "76'",
+          "jogador": "Otávio Costa",
+          "time": "Cruzeiro",
+          "descricao": "Yellow Card 94 Otávio (Cruzeiro) is shown the yellow card. Otávio Costa Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "90'",
+          "jogador": "Riquelme",
+          "time": "Fluminense",
+          "descricao": "Yellow Card 94 Riquelme (Fluminense) is shown the yellow card for a bad foul. Riquelme Yellow Card"
+        },
+        {
+          "tipo": "vermelho",
+          "minuto": "90'",
+          "jogador": "Samuel Xavier",
+          "time": "Fluminense",
+          "descricao": "Red Card 93 Samuel Xavier (Fluminense) is shown the red card. Samuel Xavier Red Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "227737",
+          "nome": "Bruno Rodrigues",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "236111",
+          "nome": "Fabrício Bruno",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "210135",
+          "nome": "Gerson",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "363020",
+          "nome": "Jonathan Jesus",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "280978",
+          "nome": "Kaio Jorge",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "403572",
+          "nome": "Kauã Moraes Silva",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "176810",
+          "nome": "Lucas Villalba",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "268221",
+          "nome": "Matheus Henrique",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "216098",
+          "nome": "Matheus Pereira",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "337996",
+          "nome": "Otávio Costa",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "402423",
+          "nome": "Zé Lucas",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "108342",
+          "nome": "Fagner",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "404202",
+          "nome": "Felipe Morais",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "410897",
+          "nome": "Gustavo Alves",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "108103",
+          "nome": "Lucas Silva",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "254032",
+          "nome": "Matías Viña",
+          "time": "Cruzeiro",
+          "team_id": "2022",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "241466",
+          "nome": "Agustín Canobbio",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "158382",
+          "nome": "Fábio",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "271557",
+          "nome": "Guga",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "336622",
+          "nome": "Hércules",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "281559",
+          "nome": "Ignácio",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "177219",
+          "nome": "Jefferson Savarino",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "199958",
+          "nome": "Luciano Acosta",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "307946",
+          "nome": "Martinelli",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "173588",
+          "nome": "René",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "116395",
+          "nome": "Rodrigo Castillo",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "96254",
+          "nome": "Thiago Silva",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "175902",
+          "nome": "Ganso",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "124068",
+          "nome": "Hulk",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "287633",
+          "nome": "Kevin Serna",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "238342",
+          "nome": "Nonato",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "397260",
+          "nome": "Riquelme",
+          "time": "Fluminense",
+          "team_id": "3445",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Fluminense": 0,
+          "Cruzeiro": 1
+        },
+        "gols_extraidos": {
+          "Fluminense": 0,
+          "Cruzeiro": 1
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Fluminense": {
+            "amarelo": 4,
+            "vermelho": 1
+          },
+          "Cruzeiro": {
+            "amarelo": 3,
+            "vermelho": 1
+          }
+        },
+        "cartoes_extraidos": {
+          "Fluminense": {
+            "amarelo": 3,
+            "vermelho": 1
+          },
+          "Cruzeiro": {
+            "amarelo": 3,
+            "vermelho": 1
+          }
+        },
+        "cartoes_completos": false,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-11-29T08:30:39.095373-03:00",
+      "renda": 1561842
+    },
     "401841329": {
       "event_id": "401841329",
       "event_id_fonte_detalhes": "401841329",
@@ -204914,14 +206063,6 @@
       "publico_pagante": 19535,
       "renda": 588128,
       "dados_publico_fonte_adicional": "Gato Mestre/ge: público, pagantes e renda da rodada"
-    },
-    "401841337": {
-      "publico": 35155,
-      "publico_fonte": "https://ge.globo.com/gato-mestre/noticia/2026/11/27/fluminense-ultrapassa-a-marca-de-1-milhao-de-torcedores-nos-jogos-como-mandante-em-2026.ghtml",
-      "publico_tipo": "presente",
-      "renda": 1561842
     }
-  },
-  "total_com_publico_pagante": 325,
-  "total_com_renda": 363
+  }
 }
