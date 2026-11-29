@@ -247,3 +247,10 @@
 #fdg-main .r6-full-table[open]~.hf-table-scroll .hf-standings [data-field]{display:table-cell}
 #fdg-main .r6-full-table[open]~.hf-table-scroll .hf-standings{min-width:590px}
 #fdg-main .r6-full-table[open]~.hf-scroll-hint{display:block}
+
+/* R6 visual review: do not allocate an empty chart column to the squad ranking. */
+#fdg-main .r6-squad .r6-compare-layout{grid-template-columns:minmax(0,1fr)}
+#fdg-main .r6-squad .r6-compare-layout>.ux-player-scroll{width:100%;max-width:100%}
+#fdg-main .r6-squad .afp-squad-table tbody th,#fdg-main .r6-squad .afp-squad-table tbody td{padding-block:3px}
+#fdg-main .r6-squad .r6-coverage{margin-top:0;line-height:1.1}
+#fdg-main .r6-squad .r6-squad-bar{margin-top:2px;margin-bottom:0}

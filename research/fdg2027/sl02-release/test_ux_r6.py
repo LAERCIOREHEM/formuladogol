@@ -53,6 +53,7 @@ async def run(site,out):
                     await page.get_by_role("button",name="AF-Squad",exact=True).click()
                     await page.locator(".r6-squad-table").wait_for()
                     await assert_squad(page,data)
+                    assert await page.locator(".r6-squad .ux-player-scroll").evaluate("(e)=>e.getBoundingClientRect().width>=e.parentElement.getBoundingClientRect().width-2")
                     assert await page.locator(".r6-squad-table .team").first.evaluate("(e)=>parseFloat(getComputedStyle(e).fontSize)") >= (18 if w>600 else 14)
                     assert await page.locator(".r6-squad-table .afp-note strong").first.evaluate("(e)=>parseFloat(getComputedStyle(e).fontSize)") >= (23 if w>600 else 18)
                     assert await page.locator(".r6-squad .ux-player-scroll").evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
