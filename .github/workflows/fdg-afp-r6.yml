@@ -1,6 +1,11 @@
 name: FDG-AFP-R6 — post-FINAL player and squad rankings
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fdg-afp-r6.yml'
+      - 'research/fdg2027/afp-r6/runtime.py'
   schedule:
     - cron: '*/20 * * * *'
   pull_request:
@@ -74,8 +79,23 @@ jobs:
           path: ${{ env.AFP_WORK }}/checkpoint.json.gpg
           retention-days: 90
           if-no-files-found: ignore
+      - name: Validate real candidate in actual SL02 browser
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          test -s "$AFP_WORK/approved-snapshot.json"
+          cp "$AFP_WORK/approved-snapshot.json" research/fdg2027/afp-r6/approved-snapshot.json
+          python -m pip install pillow==11.3.0 beautifulsoup4==4.13.4 playwright==1.52.0
+          python -m pip install -r requirements-af-previsao.txt
+          python -m playwright install --with-deps chromium
+          python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/afp-r6-candidate"
+          python research/fdg2027/sl02-release/release.py stage --site-root "$RUNNER_TEMP/afp-r6-candidate" --backup "$RUNNER_TEMP/afp-r6-rollback" --mode sl02
+          python research/fdg2027/sl02-release/release.py verify --site-root "$RUNNER_TEMP/afp-r6-candidate"
+          node --check research/fdg2027/sl02-release/app.js
+          python research/fdg2027/sl02-release/test_afp_real_browser.py "$RUNNER_TEMP/afp-r6-candidate"
+          python research/fdg2027/afp-r6/test_hf1.py
       - name: Register encrypted checkpoint for the next FINAL
-        if: steps.private_checkpoint.outputs.artifact-id != ''
+        if: success() && steps.private_checkpoint.outputs.artifact-id != ''
         env:
           GH_TOKEN: ${{ github.token }}
           CHECKPOINT_ID: ${{ steps.private_checkpoint.outputs.artifact-id }}
@@ -84,7 +104,7 @@ jobs:
           PYTHONPATH=research/fdg2027/afp-r6 python - <<'PY'
           import os
           from ledger import Ledger
-          Ledger().set_checkpoint({"artifact_id":int(os.environ["CHECKPOINT_ID"]),"digest":"sha256:"+os.environ["CHECKPOINT_DIGEST"],"run_id":int(os.environ["GITHUB_RUN_ID"])})
+          Ledger().set_checkpoint({"artifact_id":int(os.environ["CHECKPOINT_ID"]),"digest":"sha256:"+os.environ["CHECKPOINT_DIGEST"].removeprefix("sha256:"),"run_id":int(os.environ["GITHUB_RUN_ID"])})
           PY
       - uses: actions/upload-artifact@v4
         with:

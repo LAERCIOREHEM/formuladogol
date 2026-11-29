@@ -246,7 +246,9 @@ def apply(site,backup):
                 dest=backup/"original"/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dest)
             write(p,changed);native_count+=1
     assets=site/"sl02";assets.mkdir()
-    if afp is not None:(assets/"af-player.json").write_bytes(afp)
+    if afp is not None:
+        (assets/"af-player.json").write_bytes(afp)
+        write(assets/"af-player-meta.json",json.dumps({"schema":1,"sha256":afp_digest,"as_of":json.loads(afp)["as_of"]},separators=(",",":")))
     for rel in ("app.js","design.css","shell.js","shell.css"):shutil.copy2(SRC/rel,assets/rel)
     write(assets/"match-summary.json",json.dumps(projection,ensure_ascii=False,separators=(",",":")))
     hist=site/"dados-br/historico-probabilidades.json"

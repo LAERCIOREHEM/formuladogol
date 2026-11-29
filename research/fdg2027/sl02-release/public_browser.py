@@ -185,7 +185,7 @@ async def browser(out):
             assert await page.get_by_text("2026 · Vigente",exact=True).count()==1
             assert await page.get_by_text("2027 · Em breve",exact=True).count()==1
             # R1: confirm the actual public revision, responsive default and original AF values.
-            assert await page.locator('script[src*="/sl02/app.js?v=sl02-live-r2"]').count()==1
+            assert await page.locator('script[src*="/sl02/app.js?v=sl02-afp-r6-hf1"]').count()==1
             assert await page.locator("#sl02-pulse-details").count()==1
             assert not await page.locator("#sl02-pulse-details").evaluate("(e)=>e.open")
             assert not await page.locator("#sl02-freshness").is_visible()
@@ -254,7 +254,7 @@ async def browser(out):
                 from test_afp_real_browser import assert_index
                 await assert_index(page,ranking["seasons"]["2026"]["rows"])
                 await page.screenshot(path=str(out/f"producao-{width}-af-player.png"))
-                if ranking["version"]=="AFP-R5":
+                if ranking["version"] in ("AFP-R5","AFP-R6"):
                     assert not await page.locator("select[data-change=afpMetric]").count()
                     await page.get_by_role("tab",name="Desempenho",exact=True).click()
                     await page.locator(".afp-club-switch").wait_for()
