@@ -2,75 +2,158 @@
   "schema_version": 2,
   "projeto": "AF-Previsão Continental",
   "etapa": "Execução 2.5 — coleta independente e incremental das competições que alteram vagas",
-  "gerado_em": "2026-11-29T00:38:15-03:00",
+  "gerado_em": "2026-11-29T13:31:52-03:00",
   "status": "ok",
   "coleta_confiavel": true,
   "af_snapshot_seguro": true,
-  "agenda_operacional_fresca": false,
-  "snapshots_preservados": 3,
-  "mudanca_esportiva": true,
-  "hash_estado_antes": "93afd797ec5912298d2efcd78a39afd75f6db426f3b46a26a9dd6a744e54341e",
+  "agenda_operacional_fresca": true,
+  "snapshots_preservados": 0,
+  "mudanca_esportiva": false,
+  "hash_estado_antes": "2791ff4f2498d1b941e8d73556656bec1eb53d94d4efb0d35851e16de87f6e75",
   "hash_estado_depois": "2791ff4f2498d1b941e8d73556656bec1eb53d94d4efb0d35851e16de87f6e75",
-  "fonte": "Snapshots existentes + fontes documentais certificadas; sem nova coleta",
+  "fonte": "ESPN + API-Football contingencial",
   "temporada": 2026,
   "competicoes": [
     {
       "competicao": "copa_do_brasil",
-      "status": "preservado_apos_falha_seguro",
+      "status": "atualizado",
       "arquivo": "dados-br/competicoes-af-previsao/copa-do-brasil.json",
-      "gerado_em": "2026-11-26T22:12:52-03:00",
+      "gerado_em": "2026-11-29T13:31:51-03:00",
+      "cache_efetivo_minutos": 0,
       "eventos": 155,
-      "coleta": {
-        "modo": "completa",
-        "requisicoes": 12,
-        "ultima_completa_em": "2026-11-26T22:12:52-03:00",
-        "fases_preservadas_por_event_id": 29,
-        "ajustes_editoriais_aplicados": 1
+      "finalizados": 154,
+      "pendentes": 1,
+      "fase_atual": {
+        "status": "em_andamento",
+        "ordem": 900,
+        "nome": "Final",
+        "eventos": 1,
+        "eventos_pendentes": 1
       },
-      "motivo": "reconciliação documental local; sem coleta de provedor"
+      "summary_partidas_iniciadas": {
+        "consultados": 0,
+        "confirmados": 0,
+        "atualizados": 0,
+        "ao_vivo": [],
+        "finalizados": [],
+        "pendentes": [],
+        "pendentes_vencidos": [],
+        "erros": []
+      },
+      "api_football_resgate_resultados": {
+        "consultados": 0,
+        "finalizados": [],
+        "requisicoes": 0,
+        "erros": []
+      },
+      "api_football_auditoria_penaltis": {
+        "consultados": 0,
+        "corrigidos": [],
+        "requisicoes": 0,
+        "erros": []
+      },
+      "coleta": {
+        "modo": "incremental",
+        "janela_inicio": "2026-11-08T00:00:00-03:00",
+        "janela_fim": "2027-03-29T23:59:59-03:00",
+        "requisicoes": 2,
+        "ultima_completa_em": "2026-11-26T22:12:52-03:00",
+        "ajustes_editoriais_aplicados": 1
+      }
     },
     {
       "competicao": "libertadores",
-      "status": "preservado_apos_falha_seguro",
+      "status": "atualizado",
       "arquivo": "dados-br/competicoes-af-previsao/libertadores.json",
-      "gerado_em": "2026-11-29T00:38:15-03:00",
+      "gerado_em": "2026-11-29T13:31:52-03:00",
+      "cache_efetivo_minutos": 0,
       "eventos": 155,
-      "coleta": {
-        "modo": "reconciliacao_documental_cf_r1",
-        "requisicoes": 12,
-        "ultima_completa_em": "2026-11-26T22:12:54-03:00",
-        "fases_preservadas_por_event_id": 29,
-        "ajustes_editoriais_aplicados": 0,
-        "api_football_auditoria_penaltis": {
-          "consultados": 1,
-          "corrigidos": [
-            "401842648"
-          ],
-          "datas_consultadas": [
-            "2026-02-26"
-          ],
-          "requisicoes": 1,
-          "remaining": 7186,
-          "reserva": 12,
-          "erros": []
-        }
+      "finalizados": 155,
+      "pendentes": 0,
+      "fase_atual": {
+        "status": "encerrada",
+        "ordem": 900,
+        "nome": "Final",
+        "eventos": 1,
+        "eventos_pendentes": 0
       },
-      "motivo": "reconciliação documental local; sem coleta de provedor"
+      "summary_partidas_iniciadas": {
+        "consultados": 0,
+        "confirmados": 0,
+        "atualizados": 0,
+        "ao_vivo": [],
+        "finalizados": [],
+        "pendentes": [],
+        "pendentes_vencidos": [],
+        "erros": []
+      },
+      "api_football_resgate_resultados": {
+        "consultados": 0,
+        "finalizados": [],
+        "requisicoes": 0,
+        "erros": []
+      },
+      "api_football_auditoria_penaltis": {
+        "consultados": 0,
+        "corrigidos": [],
+        "requisicoes": 0,
+        "erros": []
+      },
+      "coleta": {
+        "modo": "incremental",
+        "janela_inicio": "2026-11-08T00:00:00-03:00",
+        "janela_fim": "2027-03-29T23:59:59-03:00",
+        "requisicoes": 2,
+        "ultima_completa_em": "2026-11-26T22:12:54-03:00",
+        "ajustes_editoriais_aplicados": 0
+      }
     },
     {
       "competicao": "sul_americana",
-      "status": "preservado_apos_falha_seguro",
+      "status": "atualizado",
       "arquivo": "dados-br/competicoes-af-previsao/sul-americana.json",
-      "gerado_em": "2026-11-26T22:12:57-03:00",
+      "gerado_em": "2026-11-29T13:31:52-03:00",
+      "cache_efetivo_minutos": 0,
       "eventos": 157,
-      "coleta": {
-        "modo": "completa",
-        "requisicoes": 12,
-        "ultima_completa_em": "2026-11-26T22:12:57-03:00",
-        "fases_preservadas_por_event_id": 29,
-        "ajustes_editoriais_aplicados": 1
+      "finalizados": 157,
+      "pendentes": 0,
+      "fase_atual": {
+        "status": "encerrada",
+        "ordem": 900,
+        "nome": "2026 CONMEBOL Sudamericana, Final",
+        "eventos": 1,
+        "eventos_pendentes": 0
       },
-      "motivo": "reconciliação documental local; sem coleta de provedor"
+      "summary_partidas_iniciadas": {
+        "consultados": 0,
+        "confirmados": 0,
+        "atualizados": 0,
+        "ao_vivo": [],
+        "finalizados": [],
+        "pendentes": [],
+        "pendentes_vencidos": [],
+        "erros": []
+      },
+      "api_football_resgate_resultados": {
+        "consultados": 0,
+        "finalizados": [],
+        "requisicoes": 0,
+        "erros": []
+      },
+      "api_football_auditoria_penaltis": {
+        "consultados": 0,
+        "corrigidos": [],
+        "requisicoes": 0,
+        "erros": []
+      },
+      "coleta": {
+        "modo": "incremental",
+        "janela_inicio": "2026-11-08T00:00:00-03:00",
+        "janela_fim": "2027-03-29T23:59:59-03:00",
+        "requisicoes": 2,
+        "ultima_completa_em": "2026-11-26T22:12:57-03:00",
+        "ajustes_editoriais_aplicados": 1
+      }
     }
   ],
   "falhas": [],
@@ -79,17 +162,17 @@
     "ok": true,
     "pendencias": []
   },
-  "fontes_totalmente_atualizadas": false,
+  "fontes_totalmente_atualizadas": true,
   "snapshots_prontos_para_af": true,
   "regras_operacionais": {
-    "cache_padrao_minutos": 45,
+    "cache_padrao_minutos": 0,
     "cache_janela_de_jogo_minutos": 5,
     "janela_de_jogo_horas_apos_inicio": 4,
     "janela_incremental_dias_passado": 21,
     "janela_incremental_dias_futuro": 120,
     "janela_scoreboard_dias": 1,
     "fallback_janela_scoreboard": "subdivisão progressiva até 1 dia em erro HTTP/transporte",
-    "reconstrucao_completa_horas": 168,
+    "reconstrucao_completa_horas": 0,
     "falha_de_rede": "preserva o último snapshot íntegro; --strict transforma a falha em erro",
     "nenhum_json_vazio": true
   }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "projeto": "AF-Previsão",
   "temporada": 2026,
-  "gerado_em": "2026-11-26T22:18:22-03:00",
+  "gerado_em": "2026-11-29T13:36:36-03:00",
   "status": "ok",
   "escopo_publico": {
     "inicio_historico_classificacao": "2026-07-17T22:05:00-03:00",
@@ -14,18 +14,18 @@
   },
   "integridade": {
     "historico_temporada_schema": 5,
-    "snapshots_temporada": 192,
-    "hash_final_temporada": "a1cbf3397da0c8e9f27c63a107111c1929c37c5db477079e5bdfbf6f40064a1a",
-    "historico_pre_jogo_total": 14274,
-    "hash_pre_jogo": "727a929cef7d329990d78d4e449add9811949214ddd640b82a3413bb47d910a0",
-    "ultima_previsao_temporada": "2026-11-26T21:55:00-03:00"
+    "snapshots_temporada": 195,
+    "hash_final_temporada": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+    "historico_pre_jogo_total": 14290,
+    "hash_pre_jogo": "c0a255d93699720ce4bdb92b46b238056b20b529a51a452e32b261dd104d8095",
+    "ultima_previsao_temporada": "2026-11-28T22:55:00-03:00"
   },
   "jogos": {
-    "jogos_avaliados": 157,
+    "jogos_avaliados": 159,
     "maior_probabilidade": {
-      "amostra": 157,
+      "amostra": 159,
       "confirmadas": 84,
-      "taxa_confirmacao_pct": 53.5
+      "taxa_confirmacao_pct": 52.83
     },
     "alta_confianca_80": {
       "amostra": 0,
@@ -59,10 +59,10 @@
           20,
           30
         ],
-        "amostra": 220,
-        "probabilidade_media_pct": 25.4154,
-        "frequencia_observada_pct": 24.0909,
-        "erro_absoluto_pp": 1.3245
+        "amostra": 224,
+        "probabilidade_media_pct": 25.4358,
+        "frequencia_observada_pct": 24.5536,
+        "erro_absoluto_pp": 0.8822
       },
       {
         "faixa_pct": [
@@ -79,10 +79,10 @@
           40,
           50
         ],
-        "amostra": 71,
-        "probabilidade_media_pct": 45.2496,
-        "frequencia_observada_pct": 43.662,
-        "erro_absoluto_pp": 1.5876
+        "amostra": 73,
+        "probabilidade_media_pct": 45.2944,
+        "frequencia_observada_pct": 42.4658,
+        "erro_absoluto_pp": 2.8287
       },
       {
         "faixa_pct": [
@@ -116,8 +116,8 @@
       }
     ],
     "metricas_tecnicas": {
-      "brier_multiclasse_medio": 0.19307377,
-      "log_loss_medio": 0.97588587
+      "brier_multiclasse_medio": 0.19408724,
+      "log_loss_medio": 0.98007833
     },
     "por_rodada": [
       {
@@ -292,17 +292,17 @@
       },
       {
         "rodada": 37,
-        "jogos_avaliados": 2,
-        "maior_probabilidade_avaliada": 2,
+        "jogos_avaliados": 4,
+        "maior_probabilidade_avaliada": 4,
         "maior_probabilidade_confirmada": 1,
         "previsoes_fortes_60_total": 1,
         "previsoes_fortes_60_confirmadas": 0,
-        "taxa_confirmacao_pct": 50.0,
+        "taxa_confirmacao_pct": 25.0,
         "taxa_fortes_60_pct": 0.0
       }
     ],
     "insights": {
-      "jogos_validos": 157,
+      "jogos_validos": 159,
       "faixas_confianca": [
         {
           "id": "aberto",
@@ -316,11 +316,11 @@
         {
           "id": "favoritismo_moderado",
           "rotulo": "Favoritismo moderado",
-          "amostra": 97,
-          "avaliaveis_top1": 97,
+          "amostra": 99,
+          "avaliaveis_top1": 99,
           "acertos": 48,
-          "taxa_acerto_pct": 49.48,
-          "probabilidade_media_favorito_pct": 48.92
+          "taxa_acerto_pct": 48.48,
+          "probabilidade_media_favorito_pct": 48.88
         },
         {
           "id": "favorito_claro",
@@ -372,10 +372,10 @@
               40,
               50
             ],
-            "amostra": 55,
-            "probabilidade_media_pct": 45.4172,
-            "frequencia_observada_pct": 47.2727,
-            "erro_absoluto_pp": 1.8556,
+            "amostra": 57,
+            "probabilidade_media_pct": 45.4687,
+            "frequencia_observada_pct": 45.614,
+            "erro_absoluto_pp": 0.1453,
             "ocorrencias": 26
           },
           {
@@ -429,10 +429,10 @@
               20,
               30
             ],
-            "amostra": 145,
-            "probabilidade_media_pct": 25.5149,
-            "frequencia_observada_pct": 24.1379,
-            "erro_absoluto_pp": 1.3769,
+            "amostra": 147,
+            "probabilidade_media_pct": 25.523,
+            "frequencia_observada_pct": 23.8095,
+            "erro_absoluto_pp": 1.7134,
             "ocorrencias": 35
           }
         ],
@@ -464,11 +464,11 @@
               20,
               30
             ],
-            "amostra": 63,
-            "probabilidade_media_pct": 24.9267,
-            "frequencia_observada_pct": 23.8095,
-            "erro_absoluto_pp": 1.1172,
-            "ocorrencias": 15
+            "amostra": 65,
+            "probabilidade_media_pct": 24.9907,
+            "frequencia_observada_pct": 26.1538,
+            "erro_absoluto_pp": 1.1632,
+            "ocorrencias": 17
           },
           {
             "faixa_pct": [
@@ -589,9 +589,9 @@
       }
     },
     "controle_qualidade": {
-      "ids_com_resultado_e_previsao_valida": 257,
-      "partidas_unicas": 157,
-      "ids_alternativos_conciliados": 100
+      "ids_com_resultado_e_previsao_valida": 261,
+      "partidas_unicas": 159,
+      "ids_alternativos_conciliados": 102
     }
   },
   "classificacao": {
@@ -5510,6 +5510,32 @@
         "faixa_posicao_80": {
           "melhor": 5,
           "pior": 5
+        },
+        "pontos_projetados": 60,
+        "faixa_pontos_80": {
+          "min": 57,
+          "max": 63
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 100.0,
+          "sul_americana": 0.0
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "55d37fb343621d7b5d2743126de2a05a2458abeebfea305d11829e821f06ea52",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 5,
+        "pontos_atuais": 57,
+        "posicao_projetada": 5,
+        "posicao_media_estimada": 5.1956,
+        "faixa_posicao_80": {
+          "melhor": 5,
+          "pior": 6
         },
         "pontos_projetados": 60,
         "faixa_pontos_80": {
@@ -10463,6 +10489,84 @@
           "libertadores": 60.11195,
           "sul_americana": 39.88805
         }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "5274549266dd90ec6f26d5679e8ae28cc330bac32424b975f13e42ab2f2240c2",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 7,
+        "pontos_atuais": 52,
+        "posicao_projetada": 7,
+        "posicao_media_estimada": 7.1803,
+        "faixa_posicao_80": {
+          "melhor": 6,
+          "pior": 9
+        },
+        "pontos_projetados": 55,
+        "faixa_pontos_80": {
+          "min": 52,
+          "max": 58
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 60.0256,
+          "sul_americana": 39.9744
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "61c5c3dfebf1a8e3925361f46cbb0a3cb4ee8e7e6aea18335083d6ad4aff3709",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 7,
+        "pontos_atuais": 52,
+        "posicao_projetada": 7,
+        "posicao_media_estimada": 7.3948,
+        "faixa_posicao_80": {
+          "melhor": 6,
+          "pior": 9
+        },
+        "pontos_projetados": 55,
+        "faixa_pontos_80": {
+          "min": 52,
+          "max": 58
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 70.5994,
+          "sul_americana": 29.4006
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "ca0bd9aee973fcb5e03a0e4e2ee3c0575b9f926c3663cadf050c6c342cc965d9",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 7,
+        "pontos_atuais": 52,
+        "posicao_projetada": 7,
+        "posicao_media_estimada": 7.3948,
+        "faixa_posicao_80": {
+          "melhor": 6,
+          "pior": 9
+        },
+        "pontos_projetados": 55,
+        "faixa_pontos_80": {
+          "min": 52,
+          "max": 58
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 52.6558,
+          "sul_americana": 47.3442
+        }
       }
     ],
     "Bahia": [
@@ -15404,6 +15508,84 @@
           "campeao": 0.0,
           "libertadores": 83.7949,
           "sul_americana": 16.2051
+        }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "7548c012cdc8af8cd581a8b3f1177cd89d38fe1fb2558f30d17b74ecc819babd",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 6,
+        "pontos_atuais": 54,
+        "posicao_projetada": 6,
+        "posicao_media_estimada": 6.4238,
+        "faixa_posicao_80": {
+          "melhor": 6,
+          "pior": 8
+        },
+        "pontos_projetados": 57,
+        "faixa_pontos_80": {
+          "min": 54,
+          "max": 60
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 83.7614,
+          "sul_americana": 16.2386
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "7f6a4c096866c0d2b487673da39f7d7aebbea7ac25807e4c322cdcb76d84b31a",
+        "jogos_atuais": 37,
+        "rodada_referencia": 37,
+        "posicao_atual": 6,
+        "pontos_atuais": 57,
+        "posicao_projetada": 6,
+        "posicao_media_estimada": 5.932,
+        "faixa_posicao_80": {
+          "melhor": 5,
+          "pior": 7
+        },
+        "pontos_projetados": 59,
+        "faixa_pontos_80": {
+          "min": 57,
+          "max": 60
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 96.1266,
+          "sul_americana": 3.8734
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "b1116f80e2331be82ff6a9b818c88bd608461c4e43aaf7387c68975e01919840",
+        "jogos_atuais": 37,
+        "rodada_referencia": 37,
+        "posicao_atual": 6,
+        "pontos_atuais": 57,
+        "posicao_projetada": 6,
+        "posicao_media_estimada": 5.932,
+        "faixa_posicao_80": {
+          "melhor": 5,
+          "pior": 7
+        },
+        "pontos_projetados": 59,
+        "faixa_pontos_80": {
+          "min": 57,
+          "max": 60
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 100.0,
+          "sul_americana": 0.0
         }
       }
     ],
@@ -20347,6 +20529,84 @@
           "libertadores": 0.0,
           "sul_americana": 44.35705
         }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "0cd4926d15c83b331061f413086795ae08ba4ce9d05125aef96f40d8d9117de7",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 14,
+        "pontos_atuais": 43,
+        "posicao_projetada": 14,
+        "posicao_media_estimada": 13.9222,
+        "faixa_posicao_80": {
+          "melhor": 12,
+          "pior": 16
+        },
+        "pontos_projetados": 46,
+        "faixa_pontos_80": {
+          "min": 43,
+          "max": 49
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 44.37645
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "1d864256ee50fffc2a6c9106d855073038fe5a2ee2c599316703d70bcb101c37",
+        "jogos_atuais": 37,
+        "rodada_referencia": 37,
+        "posicao_atual": 14,
+        "pontos_atuais": 43,
+        "posicao_projetada": 15,
+        "posicao_media_estimada": 15.1799,
+        "faixa_posicao_80": {
+          "melhor": 13,
+          "pior": 17
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 43,
+          "max": 46
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 22.86675
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "e43be8a25547172e024b90489e71247089508e94aebb3ab7f573409bccfb71d9",
+        "jogos_atuais": 37,
+        "rodada_referencia": 37,
+        "posicao_atual": 14,
+        "pontos_atuais": 43,
+        "posicao_projetada": 15,
+        "posicao_media_estimada": 15.1799,
+        "faixa_posicao_80": {
+          "melhor": 13,
+          "pior": 17
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 43,
+          "max": 46
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 17.37795
+        }
       }
     ],
     "Bragantino": [
@@ -25288,6 +25548,84 @@
           "campeao": 0.0,
           "libertadores": 24.97865,
           "sul_americana": 75.02135
+        }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "cb01c5d2a95b553525f46de644bbe0b0ed2de2edfdd93f8e4b214df904148214",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 8,
+        "pontos_atuais": 50,
+        "posicao_projetada": 9,
+        "posicao_media_estimada": 8.2432,
+        "faixa_posicao_80": {
+          "melhor": 7,
+          "pior": 9
+        },
+        "pontos_projetados": 53,
+        "faixa_pontos_80": {
+          "min": 50,
+          "max": 56
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 25.3174,
+          "sul_americana": 74.6826
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "9d49929fbe59d3ce123cead15212087b517bfa8fc395972ddd69704ad1a6f3c1",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 8,
+        "pontos_atuais": 50,
+        "posicao_projetada": 9,
+        "posicao_media_estimada": 8.3162,
+        "faixa_posicao_80": {
+          "melhor": 7,
+          "pior": 9
+        },
+        "pontos_projetados": 53,
+        "faixa_pontos_80": {
+          "min": 50,
+          "max": 56
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 22.11675,
+          "sul_americana": 77.88325
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "d5acddb6148e61282f39df7b54555addbbde5204b43748f6a6c9266629b9c3e4",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 8,
+        "pontos_atuais": 50,
+        "posicao_projetada": 9,
+        "posicao_media_estimada": 8.3162,
+        "faixa_posicao_80": {
+          "melhor": 7,
+          "pior": 9
+        },
+        "pontos_projetados": 53,
+        "faixa_pontos_80": {
+          "min": 50,
+          "max": 56
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 34.4443,
+          "sul_americana": 65.5557
         }
       }
     ],
@@ -33067,6 +33405,84 @@
           "libertadores": 0.0,
           "sul_americana": 16.78425
         }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "da775480483293470aada00667c11090ead2de6692677ef395469ce9f445a0e2",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 15,
+        "pontos_atuais": 41,
+        "posicao_projetada": 15,
+        "posicao_media_estimada": 15.1414,
+        "faixa_posicao_80": {
+          "melhor": 13,
+          "pior": 17
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 42,
+          "max": 47
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 16.7882
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "11390d4bdeb3c8b8f003379f9ff191a9e36015d24d7b0df7aabe6a4f33891c63",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 15,
+        "pontos_atuais": 41,
+        "posicao_projetada": 14,
+        "posicao_media_estimada": 14.9285,
+        "faixa_posicao_80": {
+          "melhor": 13,
+          "pior": 17
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 42,
+          "max": 47
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 20.1308
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "94ededa504909b6989f094cb48864abda4049bf50448f4d88b9051c4ad40e1cb",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 15,
+        "pontos_atuais": 41,
+        "posicao_projetada": 14,
+        "posicao_media_estimada": 14.9285,
+        "faixa_posicao_80": {
+          "melhor": 13,
+          "pior": 17
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 42,
+          "max": 47
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 26.90945
+        }
       }
     ],
     "Coritiba": [
@@ -38009,6 +38425,84 @@
           "libertadores": 0.0092,
           "sul_americana": 54.3351
         }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "a5604dbd177f9d301970b95269cb56ebb2f60d912c901a976fd7012a1f1aec72",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 12,
+        "pontos_atuais": 45,
+        "posicao_projetada": 13,
+        "posicao_media_estimada": 13.2796,
+        "faixa_posicao_80": {
+          "melhor": 12,
+          "pior": 15
+        },
+        "pontos_projetados": 46,
+        "faixa_pontos_80": {
+          "min": 45,
+          "max": 48
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.00945,
+          "sul_americana": 54.248
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "bbd7ed2c2ff0f0d9539722372d80deba5a0bb51bfbf9fce182423de6f9d8702c",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 12,
+        "pontos_atuais": 45,
+        "posicao_projetada": 13,
+        "posicao_media_estimada": 12.9962,
+        "faixa_posicao_80": {
+          "melhor": 12,
+          "pior": 14
+        },
+        "pontos_projetados": 46,
+        "faixa_pontos_80": {
+          "min": 45,
+          "max": 48
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.01395,
+          "sul_americana": 82.24745
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "e6c7b0eb2a1338ce872f349bdc1f3c05a62f775de6a7c4ce63db93236d15c9fd",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 12,
+        "pontos_atuais": 45,
+        "posicao_projetada": 13,
+        "posicao_media_estimada": 12.9962,
+        "faixa_posicao_80": {
+          "melhor": 12,
+          "pior": 14
+        },
+        "pontos_projetados": 46,
+        "faixa_pontos_80": {
+          "min": 45,
+          "max": 48
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.008,
+          "sul_americana": 65.43235
+        }
       }
     ],
     "Cruzeiro": [
@@ -42476,6 +42970,32 @@
         "pontos_projetados": 69,
         "faixa_pontos_80": {
           "min": 67,
+          "max": 72
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 100.0,
+          "sul_americana": 0.0
+        }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "11e601332d819a688a95771e91ac8de9b6c8f218dde42c18adb4994c44b76c25",
+        "jogos_atuais": 37,
+        "rodada_referencia": 37,
+        "posicao_atual": 3,
+        "pontos_atuais": 69,
+        "posicao_projetada": 3,
+        "posicao_media_estimada": 3.0,
+        "faixa_posicao_80": {
+          "melhor": 3,
+          "pior": 3
+        },
+        "pontos_projetados": 71,
+        "faixa_pontos_80": {
+          "min": 69,
           "max": 72
         },
         "probabilidades_pct": {
@@ -51379,6 +51899,32 @@
           "libertadores": 100.0,
           "sul_americana": 0.0
         }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "485fc76e69e9c3259a7fab52af2f80bce15f1771385e2f3181b4cd9d92b5d0e1",
+        "jogos_atuais": 37,
+        "rodada_referencia": 37,
+        "posicao_atual": 4,
+        "pontos_atuais": 63,
+        "posicao_projetada": 4,
+        "posicao_media_estimada": 4.0294,
+        "faixa_posicao_80": {
+          "melhor": 4,
+          "pior": 4
+        },
+        "pontos_projetados": 64,
+        "faixa_pontos_80": {
+          "min": 63,
+          "max": 66
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 100.0,
+          "sul_americana": 0.0
+        }
       }
     ],
     "Grêmio": [
@@ -56293,6 +56839,58 @@
         "probabilidades_pct": {
           "campeao": 0.0,
           "libertadores": 61.9567,
+          "sul_americana": 0.0
+        }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "5258fb683f3c8a486dfa4d59e0da4fbb74854656ed4e11f020fd308669505359",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 16,
+        "pontos_atuais": 41,
+        "posicao_projetada": 17,
+        "posicao_media_estimada": 15.8237,
+        "faixa_posicao_80": {
+          "melhor": 14,
+          "pior": 18
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 41,
+          "max": 47
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 61.92185,
+          "sul_americana": 0.0
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "3da2fee8048f33e715c46ace1ffb3f1d4f20c634e346e83b40ff1b290d167ae0",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 16,
+        "pontos_atuais": 41,
+        "posicao_projetada": 17,
+        "posicao_media_estimada": 15.6297,
+        "faixa_posicao_80": {
+          "melhor": 13,
+          "pior": 18
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 41,
+          "max": 47
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 63.77485,
           "sul_americana": 0.0
         }
       }
@@ -61237,6 +61835,84 @@
           "libertadores": 0.0,
           "sul_americana": 0.03635
         }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "f6dfc144c1689b5d553fe8cba04d941048aaf75f10c1caae7837a044df76d912",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 18,
+        "pontos_atuais": 38,
+        "posicao_projetada": 18,
+        "posicao_media_estimada": 17.6598,
+        "faixa_posicao_80": {
+          "melhor": 17,
+          "pior": 18
+        },
+        "pontos_projetados": 40,
+        "faixa_pontos_80": {
+          "min": 38,
+          "max": 42
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 0.0344
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "16f0a4d3a7f538e88729f76b9700edca46f029f8a86ade930fb041327e7a76f9",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 18,
+        "pontos_atuais": 38,
+        "posicao_projetada": 18,
+        "posicao_media_estimada": 17.6283,
+        "faixa_posicao_80": {
+          "melhor": 17,
+          "pior": 18
+        },
+        "pontos_projetados": 40,
+        "faixa_pontos_80": {
+          "min": 38,
+          "max": 42
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 0.07875
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "cc4b5d32713e0420a2d91c674b9aa72ea1c64d67ca9377a0200937b786dad8e4",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 18,
+        "pontos_atuais": 38,
+        "posicao_projetada": 18,
+        "posicao_media_estimada": 17.6283,
+        "faixa_posicao_80": {
+          "melhor": 17,
+          "pior": 18
+        },
+        "pontos_projetados": 40,
+        "faixa_pontos_80": {
+          "min": 38,
+          "max": 42
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 0.14805
+        }
       }
     ],
     "Mirassol": [
@@ -66178,6 +66854,84 @@
           "campeao": 0.0,
           "libertadores": 0.0,
           "sul_americana": 12.73435
+        }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "160ac87adfb1f478986a8b6bb97bf61bfa457bf49d92c92f4a76e5a90b4d6584",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 17,
+        "pontos_atuais": 41,
+        "posicao_projetada": 16,
+        "posicao_media_estimada": 15.8932,
+        "faixa_posicao_80": {
+          "melhor": 14,
+          "pior": 18
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 41,
+          "max": 47
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 12.81805
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "4b26ffb90788bde6c945e9f3b6fb78245d29f95fa4bb3193dccfae1eccb2129b",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 17,
+        "pontos_atuais": 41,
+        "posicao_projetada": 16,
+        "posicao_media_estimada": 15.6943,
+        "faixa_posicao_80": {
+          "melhor": 13,
+          "pior": 18
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 41,
+          "max": 47
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 15.0365
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "4eb703156cf4364da5a4b3fd5e25ac0b45b583f82473cce81f31aae7170f109e",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 17,
+        "pontos_atuais": 41,
+        "posicao_projetada": 16,
+        "posicao_media_estimada": 15.6943,
+        "faixa_posicao_80": {
+          "melhor": 13,
+          "pior": 18
+        },
+        "pontos_projetados": 44,
+        "faixa_pontos_80": {
+          "min": 41,
+          "max": 47
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 19.7667
         }
       }
     ],
@@ -79861,6 +80615,84 @@
           "libertadores": 20.0156,
           "sul_americana": 79.9836
         }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "12915846e928075cb400b56390b0830965ceb00c334b657df3e00db9000b5da5",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 9,
+        "pontos_atuais": 50,
+        "posicao_projetada": 8,
+        "posicao_media_estimada": 8.5685,
+        "faixa_posicao_80": {
+          "melhor": 7,
+          "pior": 10
+        },
+        "pontos_projetados": 53,
+        "faixa_pontos_80": {
+          "min": 50,
+          "max": 56
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 19.86385,
+          "sul_americana": 80.1353
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "770e63c5a9e712b815bf7e9129e8dc745b90743cbfa33c91db9e2232b43456e0",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 9,
+        "pontos_atuais": 50,
+        "posicao_projetada": 8,
+        "posicao_media_estimada": 8.6368,
+        "faixa_posicao_80": {
+          "melhor": 7,
+          "pior": 10
+        },
+        "pontos_projetados": 53,
+        "faixa_pontos_80": {
+          "min": 50,
+          "max": 56
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 25.7729,
+          "sul_americana": 74.2271
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "c9202c8eaaf9042f420095e9903ab9cb4f00f5c8611a81ae8ac73131716ecd3b",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 9,
+        "pontos_atuais": 50,
+        "posicao_projetada": 8,
+        "posicao_media_estimada": 8.6368,
+        "faixa_posicao_80": {
+          "melhor": 7,
+          "pior": 10
+        },
+        "pontos_projetados": 53,
+        "faixa_pontos_80": {
+          "min": 50,
+          "max": 56
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 16.2929,
+          "sul_americana": 83.706
+        }
       }
     ],
     "São Paulo": [
@@ -84802,6 +85634,84 @@
           "campeao": 0.0,
           "libertadores": 0.2527,
           "sul_americana": 99.5755
+        }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "32df8f327d038b6b63bccae09cda9369abf16d6de655027d4c569bc374f75d2a",
+        "jogos_atuais": 37,
+        "rodada_referencia": 37,
+        "posicao_atual": 10,
+        "pontos_atuais": 48,
+        "posicao_projetada": 11,
+        "posicao_media_estimada": 10.6038,
+        "faixa_posicao_80": {
+          "melhor": 10,
+          "pior": 11
+        },
+        "pontos_projetados": 49,
+        "faixa_pontos_80": {
+          "min": 48,
+          "max": 51
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.24855,
+          "sul_americana": 99.5875
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "1c8a42f545f44ecc10a540d9cde3f6a75b9e5f703f17750430c15e36321df749",
+        "jogos_atuais": 37,
+        "rodada_referencia": 37,
+        "posicao_atual": 10,
+        "pontos_atuais": 48,
+        "posicao_projetada": 11,
+        "posicao_media_estimada": 10.5358,
+        "faixa_posicao_80": {
+          "melhor": 10,
+          "pior": 11
+        },
+        "pontos_projetados": 49,
+        "faixa_pontos_80": {
+          "min": 48,
+          "max": 51
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.4456,
+          "sul_americana": 99.5544
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "c56b9d59aab92b78a7a39a60cd57b05e50e9c5e16823a00a8334bdace9513b3c",
+        "jogos_atuais": 37,
+        "rodada_referencia": 37,
+        "posicao_atual": 10,
+        "pontos_atuais": 48,
+        "posicao_projetada": 11,
+        "posicao_media_estimada": 10.5358,
+        "faixa_posicao_80": {
+          "melhor": 10,
+          "pior": 11
+        },
+        "pontos_projetados": 49,
+        "faixa_pontos_80": {
+          "min": 48,
+          "max": 51
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.2368,
+          "sul_americana": 99.7358
         }
       }
     ],
@@ -89745,6 +90655,84 @@
           "libertadores": 3.24845,
           "sul_americana": 95.5728
         }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "c1664802d79526cd15f4f436da5ca629b5795ffe774c502654c8425d0f970bd6",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 11,
+        "pontos_atuais": 47,
+        "posicao_projetada": 10,
+        "posicao_media_estimada": 10.2979,
+        "faixa_posicao_80": {
+          "melhor": 9,
+          "pior": 12
+        },
+        "pontos_projetados": 50,
+        "faixa_pontos_80": {
+          "min": 47,
+          "max": 53
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 3.20945,
+          "sul_americana": 95.60925
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "16fc723555e1f1b9f541d4f21a6a0f41b0597bef9eb799125d38c3cd20500485",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 11,
+        "pontos_atuais": 47,
+        "posicao_projetada": 10,
+        "posicao_media_estimada": 10.2599,
+        "faixa_posicao_80": {
+          "melhor": 9,
+          "pior": 12
+        },
+        "pontos_projetados": 50,
+        "faixa_pontos_80": {
+          "min": 47,
+          "max": 53
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 3.1391,
+          "sul_americana": 96.2033
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "34a1b8d41129973a06a6a552169758c2c2abea94b054c5dce4cc9f076a070d54",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 11,
+        "pontos_atuais": 47,
+        "posicao_projetada": 10,
+        "posicao_media_estimada": 10.2599,
+        "faixa_posicao_80": {
+          "melhor": 9,
+          "pior": 12
+        },
+        "pontos_projetados": 50,
+        "faixa_pontos_80": {
+          "min": 47,
+          "max": 53
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 4.949,
+          "sul_americana": 95.051
+        }
       }
     ],
     "Vitória": [
@@ -94686,6 +95674,84 @@
           "campeao": 0.0,
           "libertadores": 0.0,
           "sul_americana": 65.5065
+        }
+      },
+      {
+        "gerado_em": "2026-11-27T21:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "59048be4bb1e88bf613db52be16d6a8c873b81f8c97ec1a8a6c4b7b51bf00780",
+        "hash_previsao_clube": "08e9bed48b4f5026d505b6c3c3a9101e2a951562eb3b375a5c3073d65e26bcd1",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 13,
+        "pontos_atuais": 44,
+        "posicao_projetada": 12,
+        "posicao_media_estimada": 12.8715,
+        "faixa_posicao_80": {
+          "melhor": 11,
+          "pior": 15
+        },
+        "pontos_projetados": 46,
+        "faixa_pontos_80": {
+          "min": 44,
+          "max": 48
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 65.50725
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "5c12388c49debeadaa4bf548907282e7a257940081a7c5f601a49da090b9f4cd",
+        "hash_previsao_clube": "54096c0e831406d06e8db49e2592d2beedeaacd78002acea2d954c24d0d1251f",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 13,
+        "pontos_atuais": 44,
+        "posicao_projetada": 12,
+        "posicao_media_estimada": 12.643,
+        "faixa_posicao_80": {
+          "melhor": 11,
+          "pior": 14
+        },
+        "pontos_projetados": 46,
+        "faixa_pontos_80": {
+          "min": 44,
+          "max": 48
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 84.2728
+        }
+      },
+      {
+        "gerado_em": "2026-11-28T22:55:00-03:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_snapshot": "b6317a912d629e287edf909b0b68f22745d9383228f581981da52cc8db520484",
+        "hash_previsao_clube": "ca6b99724e0edc95fce609a7b4b455dac051e580ab8145d419b3965ce10cc204",
+        "jogos_atuais": 36,
+        "rodada_referencia": 36,
+        "posicao_atual": 13,
+        "pontos_atuais": 44,
+        "posicao_projetada": 12,
+        "posicao_media_estimada": 12.643,
+        "faixa_posicao_80": {
+          "melhor": 11,
+          "pior": 14
+        },
+        "pontos_projetados": 46,
+        "faixa_pontos_80": {
+          "min": 44,
+          "max": 48
+        },
+        "probabilidades_pct": {
+          "campeao": 0.0,
+          "libertadores": 0.0,
+          "sul_americana": 73.1977
         }
       }
     ]
