@@ -17,10 +17,10 @@
     "jogos_foco": 1,
     "descobertas_antecipadas": 4,
     "busca_streams_executada": true,
-    "candidatos_oficiais_encontrados": 27,
+    "candidatos_oficiais_encontrados": 26,
     "search_api_fallback_chamadas": 0,
-    "search_api_jogos_elegiveis": 1,
-    "search_api_jogos_pulados_grade_estavel": 0,
+    "search_api_jogos_elegiveis": 0,
+    "search_api_jogos_pulados_grade_estavel": 1,
     "transmissoes_publicadas": 5,
     "sem_transmissao": 0,
     "erros": 0
@@ -94,7 +94,7 @@
         "CazéTV"
       ],
       "manual": false,
-      "descoberta_antecipada": true
+      "descoberta_antecipada": false
     },
     {
       "event_id": "401841331",
@@ -108,7 +108,7 @@
         "GE TV"
       ],
       "manual": false,
-      "descoberta_antecipada": false
+      "descoberta_antecipada": true
     },
     {
       "event_id": "cbf-2026-378",
@@ -278,7 +278,7 @@
       "url": "https://www.youtube.com/watch?v=ULhxGt-NxyM",
       "fonte": "getv",
       "canal": "ge tv",
-      "titulo": "AO VIVO: WASHINGTON COMMANDERS X ARIZONA CARDINALS | NFL 2026/27 | SEMANA 12 | ge tv",
+      "titulo": "REDZONE QUE COFFEE!: WASHINGTON COMMANDERS X ARIZONA CARDINALS | NFL 2026/27 | SEMANA 12 | ge tv",
       "status": "live",
       "inicio_programado": "2026-11-29T17:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
@@ -424,16 +424,6 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "sa_p_JplCXg",
-      "url": "https://www.youtube.com/watch?v=sa_p_JplCXg",
-      "fonte": "cazetv",
-      "canal": "CazéTV",
-      "titulo": "AO VIVO: BORUSSIA DORTMUND X BAYER LEVERKUSEN | BUNDESLIGA 26/27 | 11ª RODADA",
-      "status": "live",
-      "inicio_programado": "2026-11-29T14:30:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
       "video_id": "wKgVH7z4Bco",
       "url": "https://www.youtube.com/watch?v=wKgVH7z4Bco",
       "fonte": "cazetv",
@@ -444,7 +434,13 @@
       "motivo": "não identifica com segurança os dois clubes"
     }
   ],
-  "search_api_pulados": [],
+  "search_api_pulados": [
+    {
+      "event_id": "401841334",
+      "jogo": "Corinthians x Grêmio",
+      "motivo": "grade exclusiva confirmada sem GE TV/SBT/CazéTV"
+    }
+  ],
   "sem_transmissao": [],
   "erros": [],
   "quota_estimada_youtube": {
@@ -456,5 +452,5 @@
     },
     "observacao": "A descoberta usa /streams + uploads em todos os jogos. search.list fica restrito aos canais oficiais de GE TV/SBT/CazéTV, à janela crítica e a jogos cuja grade ainda torna esses canais plausíveis."
   },
-  "atualizado_em": "2026-11-29T17:06:15-03:00"
+  "atualizado_em": "2026-11-29T17:26:50-03:00"
 }
