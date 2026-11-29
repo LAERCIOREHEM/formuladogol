@@ -215,7 +215,14 @@ jobs:
           from urllib.request import Request,urlopen
           with urlopen(Request("https://formuladogol.com.br/?cf_recovery=1",headers={"Cache-Control":"no-cache"}),timeout=20) as r:
               html=r.read().decode()
-          raise SystemExit(0 if "sl02-cf-r2-1" not in html else 1)
+          from urllib.error import HTTPError
+          try:
+              with urlopen(Request("https://formuladogol.com.br/analises/continentais-2026-final-brasileiros.html?cf_recovery=1",headers={"Cache-Control":"no-cache"}),timeout=20) as r:
+                  article=r.read().decode()
+          except HTTPError as exc:
+              if exc.code!=404:raise
+              article=""
+          raise SystemExit(0 if "sl02-cf-r2-1" not in html or 'data-fdg-editorial-id="continentais-2026-final-brasileiros"' not in article else 1)
           PY
             then
               cf_recovery=true
@@ -231,6 +238,7 @@ jobs:
               echo 'HF1: visual-only path set certified; live services are not paused.'
             else
               if [ "$cf_recovery" = true ]; then
+                python research/fdg2027/sl02-release/public_browser.py self-test
                 python research/fdg2027/sl02-release/public_browser.py preflight --certified-recovery-root .
               else
                 python research/fdg2027/sl02-release/public_browser.py preflight
@@ -1398,9 +1406,8 @@ jobs:
                   assert artigo.get("fase_encerrada"), f"{artigo['slug']}: fase continental ausente"
                   assert 'data-fdg-analise-competicao="continentais"' in text, f"{artigo['slug']}: marcador continental ausente"
                   assert text.count('class="analysis-cup-tie"') == confrontos, f"{artigo['slug']}: confrontos continentais divergentes"
-                  assert "Partida 1 de 2" in text or "PARTIDA 1 DE 2" in text, f"{artigo['slug']}: identificação da ida ausente"
-                  assert "Partida 2 de 2" in text or "PARTIDA 2 DE 2" in text, f"{artigo['slug']}: identificação da volta ausente"
-                  assert "AGREGADO" in text, f"{artigo['slug']}: agregado ausente"
+                  from scripts.validar_artefatos_analises import validate_continental_match_format
+                  validate_continental_match_format(artigo, text)
                   expected_videos = int(artigo.get("melhores_momentos_vinculados") or 0)
                   total_cards = text.count('class="analysis-cup-video-card analysis-inline-video"') + text.count('class="analysis-cup-video-card analysis-cup-video-external"')
                   assert total_cards == expected_videos, f"{artigo['slug']}: melhores momentos continentais divergentes ({total_cards}/{expected_videos})"

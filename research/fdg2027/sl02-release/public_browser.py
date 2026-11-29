@@ -69,6 +69,43 @@ def reconcile_certified_public_final(agenda, games, now, root):
     assert not any(str(g.get("event_id"))==eid and not g.get("concluido") and g.get("estado")!="post" for g in local_agenda["jogos"])
     print("CF-R2: reconciled exact stale public final against certified local FINAL",flush=True)
     return {**agenda,"jogos":[g for g in agenda["jogos"] if g is not pending[0]]}
+def reconcile_certified_league_finals(agenda,games,af,public_results,local_results,local_games,local_agenda,local_af,now):
+    """Resolve obsolete public PRE only from the candidate's complete, verified FINAL archive."""
+    from visual_guard import verify_data
+    verify_data(public_results,local_results,af,local_af)
+    assert len(games["jogos"])==af["restantes"],"Original public AF/calendar mismatch"
+    final={str(x["event_id"]):x for x in local_results["resultados"]}
+    old_final={str(x["event_id"]) for x in public_results["resultados"]}
+    pending={str(x["event_id"]) for x in local_games["jogos"]}
+    assert not set(final)&pending
+    assert len(final)+len(pending)==380
+    def name(x,side):
+        v=x.get(side)
+        return str(v.get("nome") if isinstance(v,dict) else v or "").strip()
+    def validate(row):
+        eid=str(row.get("event_id"))
+        f=final[eid]
+        assert row.get("estado")=="pre" and date(row["data_iso"])<now
+        assert f["estado"]=="post" and f.get("finalizado_em")
+        assert date(f["finalizado_em"])<=now
+        assert date(row["data_iso"])==date(f["data_iso"]), "Divergent kickoff for "+eid
+        assert all(name(row,s) and name(row,s)==name(f,s) for s in ("mandante","visitante")), "Divergent teams for "+eid
+        assert all(isinstance(f.get(k),int) and f[k]>=0 for k in ("placar_mandante","placar_visitante"))
+        assert eid not in pending
+        assert not any(str(g.get("event_id"))==eid and g.get("estado")!="post" and not g.get("concluido") for g in local_agenda["jogos"])
+    removed=set()
+    for row in games["jogos"]:
+        eid=str(row.get("event_id"))
+        if eid in final and eid not in old_final:
+            validate(row);removed.add(eid)
+    assert len(removed)<=local_af["concluidos"]-af["concluidos"]
+    for row in agenda["jogos"]:
+        eid=str(row.get("event_id"))
+        if eid in removed:validate(row)
+    if removed:print("CF-R2 reconciled certified domestic FINALs:",sorted(removed),flush=True)
+    return ({**agenda,"jogos":[g for g in agenda["jogos"] if str(g.get("event_id")) not in removed]},
+            {**games,"jogos":[g for g in games["jogos"] if str(g.get("event_id")) not in removed]},
+            {**af,"concluidos":af["concluidos"]+len(removed),"restantes":af["restantes"]-len(removed)})
 def preflight(root=None):
     now=datetime.now(TZ)
     agenda=read("/dados-br/agenda-clubes-br.json");games=read("/jogos.json");af=read("/dados-br/af-core-manifest.json")
@@ -78,7 +115,13 @@ def preflight(root=None):
         local=lambda path:json.loads((root/path).read_text(encoding="utf-8"))
         lp=local("dados-br/probabilidades-brasileirao.json")
         base=lp["base_corrente"]
-        guard(local("dados-br/agenda-clubes-br.json"),local("jogos.json"),{"concluidos":base["partidas_concluidas"],"restantes":base["partidas_restantes"]},now)
+        lf={"concluidos":base["partidas_concluidas"],"restantes":base["partidas_restantes"],"calculado_em":lp["calculado_em"]}
+        audit=local("dados-br/auditoria-probabilidades.json")
+        assert lp["hash_entrada"]==audit["hash_entrada"]
+        assert lp["simulacao"]["quantidade"]==2000000 and len(lp["clubes"])==20
+        la=local("dados-br/agenda-clubes-br.json");lg=local("jogos.json")
+        guard(la,lg,lf,now)
+        agenda,games,af=reconcile_certified_league_finals(agenda,games,af,read("/resultados.json"),local("resultados.json"),lg,la,lf,now)
     result=guard(agenda,games,af,now)
     print("SL02 SAFE WINDOW PASS",json.dumps(result),flush=True)
 def selftest():
@@ -91,6 +134,22 @@ def selftest():
         try:guard(a,{"jogos":[g]},f,now)
         except AssertionError:pass
         else:raise AssertionError("Unsafe kickoff allowed")
+    # Exact domestic PRE->FINAL proof, and rejection of wrong teams or live state.
+    from copy import deepcopy
+    rows=[{"event_id":str(i),"placar_mandante":0,"placar_visitante":0} for i in range(379)]
+    prev={"resultados":rows}
+    pending={"event_id":"fixture","estado":"pre","data_iso":"2026-11-26T15:00","mandante":{"nome":"A"},"visitante":{"nome":"B"}}
+    result={**pending,"estado":"post","finalizado_em":"2026-11-26T17:00:00-03:00","placar_mandante":1,"placar_visitante":2}
+    oldaf={"concluidos":379,"restantes":1,"calculado_em":"2026-11-26T14:00:00-03:00"}
+    newaf={"concluidos":380,"restantes":0,"calculado_em":"2026-11-26T17:30:00-03:00"}
+    ar={**a,"jogos":[pending]}
+    rr={"resultados":rows+[result]}
+    aa,gg,ff=reconcile_certified_league_finals(ar,{"jogos":[pending]},oldaf,prev,rr,{"jogos":[]},a,newaf,now)
+    assert not gg["jogos"] and ff["concluidos"]==380 and not aa["jogos"]
+    for bad in ({**pending,"estado":"in"},{**pending,"mandante":{"nome":"X"}},{**pending,"data_iso":"2026-11-26T15:30"}):
+        try:reconcile_certified_league_finals(ar,{"jogos":[bad]},oldaf,prev,rr,{"jogos":[]},a,newaf,now)
+        except AssertionError:pass
+        else:raise AssertionError("Invalid FINAL reconciliation accepted")
     print("SL02 schedule guard fixture PASS")
 async def browser(out):
     from playwright.async_api import async_playwright
