@@ -266,3 +266,11 @@
 #fdg-main tr[data-cf-zone]>.hf-sticky{border-left:0}
 #fdg-main tr[data-cf-zone] .hf-pos{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:5px;font-weight:800;color:#fff;background:var(--cf-zone)}
 #fdg-main tr[data-cf-zone="direct"]{--cf-zone:#176345}#fdg-main tr[data-cf-zone="preliminary"]{--cf-zone:#205680}#fdg-main tr[data-cf-zone="conditional"]{--cf-zone:#715722}#fdg-main tr[data-cf-zone="sula"]{--cf-zone:#665127}#fdg-main tr[data-cf-zone="relegation"]{--cf-zone:#762f3d}#fdg-main tr[data-cf-zone="neutral"] .hf-pos{background:none;color:inherit}#fdg-main tr[data-cf-zone="conditional"] .hf-pos{outline:1px dashed #e5bd72;outline-offset:1px}
+
+/* R7 — compact, accessible channel names. No unauthenticated third-party images. */
+#fdg-main .r7-watch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line,#52616b40);border-bottom:1px solid var(--line,#52616b40);margin:5px 0}
+#fdg-main .r7-watch-label{font-size:11px;font-weight:700;opacity:.85;white-space:nowrap}
+#fdg-main .r7-watch-channels{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;flex:1}
+#fdg-main .r7-channel{display:inline-flex;align-items:center;gap:4px;border-radius:5px;padding:4px 7px;font-weight:800;font-size:12px;line-height:1.2;background:#253b55;color:#fff;text-decoration:none;white-space:nowrap}
+#fdg-main .r7-channel[data-channel="Premiere"]{background:#096936}#fdg-main .r7-channel[data-channel="Globo"]{background:#225da8}#fdg-main .r7-channel[data-channel="SporTV"]{background:#15467d}#fdg-main .r7-channel[data-channel="GE TV"]{background:#11633c}#fdg-main .r7-channel[data-channel="Prime Video"]{background:#095c86}#fdg-main .r7-channel[data-channel="CazéTV"]{background:#f0c23d;color:#171717}
+#fdg-main a.r7-channel:focus-visible{outline:2px solid currentColor;outline-offset:2px}#fdg-main .r7-watch-pending{font-size:12px;opacity:.85}
