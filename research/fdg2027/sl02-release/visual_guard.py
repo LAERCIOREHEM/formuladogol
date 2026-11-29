@@ -18,6 +18,7 @@ ALLOWED=VISUAL|{PREFIX+x for x in ("HF1.md","HF2.md","R1.md","UX-HF1.md","UX-HF2
 # R5: limited derived-only frontend changes; existing anti-regression remains mandatory.
 ALLOWED|={PREFIX+x for x in ("afp_r5_public.py","afp_r5_export.py","afp-r5-squad.json","afp_public.py","AFP-R5.md")}|{".github/workflows/fdg-afp-r5.yml"}
 ALLOWED|={PREFIX+x for x in ('test_ux_r6.py','UX-R6.md')}
+ALLOWED|={PREFIX+x for x in ("test_live_r2_browser.py","LIVE-R2.md","test_live_r2_publication.py")}|{"docs/implementation-contracts/FDG-LIVE-R2.json"}
 # Exact, already browser-certified R4 release. No generic research path exception.
 R4_BASE="f44954f131aca0ddf35fba275a028980c4fe8aea"
 R4_MERGE="025104f061cb449851b19d4a8c1a6afc8348e5c5"
