@@ -33,9 +33,47 @@ def guard(agenda,games,af,now,margin=75):
     nxt=min(upcoming) if upcoming else None
     if nxt:assert nxt-now>=timedelta(minutes=margin),"Insufficient safe window: "+nxt.isoformat()
     return {"now":now.isoformat(),"next_kickoff":nxt.isoformat() if nxt else None,"margin_minutes":margin,"finals":af["concluidos"],"remaining":af["restantes"],"live":0}
-def preflight():
+def reconcile_certified_public_final(agenda, games, now, root):
+    """Only reconcile the specific stale public FINAL against documentary and AF proof.
+    Never ignore another overdue or live fixture, and never mutate public data."""
+    eid="401912519"
+    pending=[g for g in agenda["jogos"] if str(g.get("event_id"))==eid and not g.get("concluido") and g.get("estado")!="post"]
+    if not pending:return agenda
+    assert len(pending)==1 and pending[0].get("estado")=="pre" and date(pending[0]["data_iso"])<now
+    assert not any(str(g.get("event_id"))==eid for g in games["jogos"])
+    def local(path):return json.loads((root/path).read_text(encoding="utf-8"))
+    snap=local("dados-br/competicoes-af-previsao/libertadores.json")
+    e=[g for g in snap["eventos"] if str(g["event_id"])==eid]
+    assert len(e)==1
+    e=e[0]
+    assert e["concluido"] is True and e["estado"]=="post" and e["fase_ordem"]==900
+    assert e["mandante"]["espn_id"]=="2029" and e["visitante"]["espn_id"]=="8"
+    assert (e["mandante"]["placar"],e["visitante"]["placar"],e["vencedor"])==(1,0,"Palmeiras")
+    assert len(set(e["fonte_final_documental"].values()))==2
+    assert date(e["data_iso"])==date(pending[0]["data_iso"])
+    prob=local("dados-br/probabilidades-brasileirao.json")
+    audit=local("dados-br/auditoria-probabilidades.json")
+    assert prob["simulacao"]["quantidade"]==2000000 and len(prob["clubes"])==20
+    assert prob["integracao_continental"]["hash_snapshots"]==audit["integracao_continental"]["hash_snapshots"]
+    assert audit["integracao_continental"]["competicoes"]["libertadores"]["campeao"]=="Palmeiras"
+    b=next(c for c in prob["clubes"] if c["clube"]=="Bahia")
+    assert b["probabilidades_detalhes"]["libertadores"]["certeza_estrutural"] is True
+    assert b["probabilidades_pct"]["libertadores"]==100 and b["probabilidades_pct"]["sul_americana"]==0
+    local_agenda=local("dados-br/agenda-clubes-br.json")
+    assert not any(str(g.get("event_id"))==eid and not g.get("concluido") and g.get("estado")!="post" for g in local_agenda["jogos"])
+    print("CF-R2: reconciled exact stale public final against certified local FINAL",flush=True)
+    return {**agenda,"jogos":[g for g in agenda["jogos"] if g is not pending[0]]}
+def preflight(root=None):
     now=datetime.now(TZ)
-    result=guard(read("/dados-br/agenda-clubes-br.json"),read("/jogos.json"),read("/dados-br/af-core-manifest.json"),now)
+    agenda=read("/dados-br/agenda-clubes-br.json");games=read("/jogos.json");af=read("/dados-br/af-core-manifest.json")
+    if root is not None:
+        agenda=reconcile_certified_public_final(agenda,games,now,root)
+        # Also require the candidate's own schedule to be safe and coherent.
+        local=lambda path:json.loads((root/path).read_text(encoding="utf-8"))
+        lp=local("dados-br/probabilidades-brasileirao.json")
+        base=lp["base_corrente"]
+        guard(local("dados-br/agenda-clubes-br.json"),local("jogos.json"),{"concluidos":base["partidas_concluidas"],"restantes":base["partidas_restantes"]},now)
+    result=guard(agenda,games,af,now)
     print("SL02 SAFE WINDOW PASS",json.dumps(result),flush=True)
 def selftest():
     now=date("2026-11-26T18:00:00-03:00")
@@ -241,8 +279,8 @@ async def browser(out):
     (out/"public-browser.json").write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
     print("SL02 REAL PUBLIC BROWSER PASS",json.dumps(evidence,ensure_ascii=False),flush=True)
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("action",choices=("self-test","preflight","browser"));p.add_argument("--output",type=Path)
+    p=argparse.ArgumentParser();p.add_argument("action",choices=("self-test","preflight","browser"));p.add_argument("--output",type=Path);p.add_argument("--certified-recovery-root",type=Path)
     a=p.parse_args()
     if a.action=="self-test":selftest()
-    elif a.action=="preflight":preflight()
+    elif a.action=="preflight":preflight(a.certified_recovery_root)
     else:asyncio.run(browser(a.output))

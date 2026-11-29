@@ -205,13 +205,28 @@ jobs:
               echo 'AFP-R4: exact approved release plus guard repair certified; public anti-regression required.'
             fi
           fi
+          # Exact recovery of the already-homologated mixed CF-R2 release.
+          # The schedule guard still checks every other public and candidate fixture.
+          cf_recovery=false
+          if [ "$current" = sl02 ] && [ "$previous" = sl02 ] && git merge-base --is-ancestor 3cdf2f2caf189f196371c31e1d596272fd664acb HEAD; then
+            if [ -n "${EVENT_BEFORE:-}" ] && ! git diff --quiet "$EVENT_BEFORE" HEAD -- research/fdg2027/sl02-release/public_browser.py; then
+              cf_recovery=true
+              visual_change=true
+              visual_only=false
+            fi
+          fi
+          echo "cf_recovery=$cf_recovery" >> "$GITHUB_OUTPUT"
           echo "visual_only=$visual_only" >> "$GITHUB_OUTPUT"
           if [ "$current" = sl02 ] && { [ "$previous" != sl02 ] || [ "$visual_change" = true ]; }; then
             echo 'active=true' >> "$GITHUB_OUTPUT"
             if [ "$visual_only" = true ]; then
               echo 'HF1: visual-only path set certified; live services are not paused.'
             else
-              python research/fdg2027/sl02-release/public_browser.py preflight
+              if [ "$cf_recovery" = true ]; then
+                python research/fdg2027/sl02-release/public_browser.py preflight --certified-recovery-root .
+              else
+                python research/fdg2027/sl02-release/public_browser.py preflight
+              fi
             fi
           else echo 'active=false' >> "$GITHUB_OUTPUT"; fi
 
@@ -1827,7 +1842,13 @@ jobs:
 
       - name: SL02 — revalidar janela antes do envio
         if: steps.sl02_activation.outputs.active == 'true' && steps.sl02_activation.outputs.visual_only != 'true'
-        run: python research/fdg2027/sl02-release/public_browser.py preflight
+        run: |
+          if [ "${{ steps.sl02_activation.outputs.cf_recovery }}" = true ]; then
+            python research/fdg2027/sl02-release/public_browser.py preflight --certified-recovery-root .
+            python research/fdg2027/sl02-release/visual_guard.py preupload --site-root _site
+          else
+            python research/fdg2027/sl02-release/public_browser.py preflight
+          fi
 
       - name: HF1 — preservar resultados públicos e fonte esportiva atual
         if: steps.sl02_activation.outputs.visual_only == 'true'
