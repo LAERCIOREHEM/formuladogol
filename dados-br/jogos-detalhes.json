@@ -1,13 +1,13 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-11-29T20:36:39.318094-03:00",
+  "gerado_em": "2026-11-29T20:43:17.589471-03:00",
   "fonte": "ESPN summary + scoreboard",
-  "total_jogos": 368,
-  "total_com_estatisticas": 368,
+  "total_jogos": 369,
+  "total_com_estatisticas": 369,
   "total_com_publico": 365,
-  "total_com_eventos": 368,
-  "total_com_jogadores": 368,
-  "total_eventos_validados": 368,
+  "total_com_eventos": 369,
+  "total_com_jogadores": 369,
+  "total_eventos_validados": 369,
   "total_eventos_pendentes_detalhes": 0,
   "jogos": {
     "401841330": {
@@ -1143,6 +1143,570 @@
       "motivo_resultado_manual": "",
       "preservado_de_execucao_anterior": false,
       "atualizado_em": "2026-11-29T20:36:39.233993-03:00"
+    },
+    "401841334": {
+      "event_id": "401841334",
+      "event_id_fonte_detalhes": "401841334",
+      "rodada": 37,
+      "data_iso": "2026-11-29T18:30",
+      "mandante": "Corinthians",
+      "visitante": "Grêmio",
+      "placar_mandante": 3,
+      "placar_visitante": 1,
+      "estadio": "Neo Química Arena",
+      "publico": null,
+      "publico_tipo": "",
+      "publico_fonte": "",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "68.7%",
+          "away": "31.3%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "9",
+          "away": "4"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "3",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "40%",
+          "away": "50%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "13",
+          "away": "9"
+        },
+        {
+          "nome": "Defesas",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "nome": "Passes",
+          "home": "726",
+          "away": "328"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "678",
+          "away": "245"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "70%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "6",
+          "away": "19"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "12",
+          "away": "7"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "2",
+          "away": "9"
+        },
+        {
+          "nome": "Cortes",
+          "home": "15",
+          "away": "11"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "3",
+          "away": "2"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "0"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "68.7%",
+          "away": "31.3%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "9",
+          "away": "4"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "3",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "40%",
+          "away": "50%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "13",
+          "away": "9"
+        },
+        {
+          "nome": "Defesas",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "nome": "Passes",
+          "home": "726",
+          "away": "328"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "678",
+          "away": "245"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "70%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "6",
+          "away": "19"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "12",
+          "away": "7"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "2",
+          "away": "9"
+        },
+        {
+          "nome": "Cortes",
+          "home": "15",
+          "away": "11"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "3",
+          "away": "2"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "0"
+        }
+      ],
+      "gols": [
+        {
+          "minuto": "9'",
+          "jogador": "Yuri Alberto",
+          "time": "Corinthians",
+          "assistencias": [],
+          "descricao": "Goal 70 Goal! Corinthians 1, Grêmio 0. Yuri Alberto (Corinthians) right footed shot from the centre of the box to the bottom left corner following a corner. Yuri Alberto Goal"
+        },
+        {
+          "minuto": "14'",
+          "jogador": "Kaio",
+          "time": "Corinthians",
+          "assistencias": [
+            "Fabrizio Angileri"
+          ],
+          "descricao": "Goal 70 Goal! Corinthians 2, Grêmio 0. Kaio César (Corinthians) left footed shot from the centre of the box to the bottom right corner. Assisted by Fabrizio Angileri. Kaio Goal"
+        },
+        {
+          "minuto": "17'",
+          "jogador": "Fabián Balbuena",
+          "time": "Corinthians",
+          "assistencias": [],
+          "descricao": "Own Goal 97 Own Goal by Fabián Balbuena, Grêmio. Corinthians 3, Grêmio 0. Fabián Balbuena Own Goal"
+        },
+        {
+          "minuto": "45'+2'",
+          "jogador": "Francis Amuzu",
+          "time": "Grêmio",
+          "assistencias": [],
+          "descricao": "Goal 70 Goal! Corinthians 3, Grêmio 1. Francis Amuzu (Grêmio) left footed shot from the left side of the box to the bottom right corner. Francis Amuzu Goal"
+        }
+      ],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "8'",
+          "jogador": "Mathías Villasanti",
+          "time": "Grêmio",
+          "descricao": "Yellow Card 94 Mathías Villasanti (Grêmio) is shown the yellow card. Mathías Villasanti Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "13'",
+          "jogador": "Wallace",
+          "time": "Grêmio",
+          "descricao": "Yellow Card 94 Wallace (Grêmio) is shown the yellow card. Wallace Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "28'",
+          "jogador": "Memphis Depay",
+          "time": "Corinthians",
+          "descricao": "Yellow Card 94 Memphis Depay (Corinthians) is shown the yellow card. Memphis Depay Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "45'+1'",
+          "jogador": "André Carrillo",
+          "time": "Corinthians",
+          "descricao": "Yellow Card 94 André Carrillo (Corinthians) is shown the yellow card for a bad foul. André Carrillo Yellow Card"
+        },
+        {
+          "tipo": "vermelho",
+          "minuto": "53'",
+          "jogador": "Wallace",
+          "time": "Grêmio",
+          "descricao": "Red Card 93 Second yellow card to Wallace (Grêmio) for a bad foul. Wallace Red Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "71'",
+          "jogador": "Kaio",
+          "time": "Corinthians",
+          "descricao": "Yellow Card 94 Kaio César (Corinthians) is shown the yellow card for a bad foul. Kaio Yellow Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "148189",
+          "nome": "André Carrillo",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "194090",
+          "nome": "André Ramalho",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "338898",
+          "nome": "Breno Bidon",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "195756",
+          "nome": "Fabrizio Angileri",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "168981",
+          "nome": "Gustavo Henrique",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "257051",
+          "nome": "Hugo Souza",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "347456",
+          "nome": "Kaio",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "272533",
+          "nome": "Mateuzinho",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "287774",
+          "nome": "Matheus Bidu",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "159255",
+          "nome": "Memphis Depay",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "266666",
+          "nome": "Yuri Alberto",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "236099",
+          "nome": "Raniele",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "270562",
+          "nome": "Rodrigo Garro",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "252576",
+          "nome": "Carlos Vinícius",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "24388",
+          "nome": "Cristian Pavón",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "213879",
+          "nome": "Dodi",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "199101",
+          "nome": "Fabián Balbuena",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "269079",
+          "nome": "Francis Amuzu",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "314603",
+          "nome": "Gustavo Martins",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "213260",
+          "nome": "João Pedro",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "229121",
+          "nome": "Marlon",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "238449",
+          "nome": "Mathías Villasanti",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "383983",
+          "nome": "Wallace",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "198983",
+          "nome": "Weverton",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "95558",
+          "nome": "Caio Paulista",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "194929",
+          "nome": "Danilo Barbosa",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "358811",
+          "nome": "Diego Caito",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "226787",
+          "nome": "Filip Krovinovic",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "146109",
+          "nome": "Wálter Kannemann",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Corinthians": 3,
+          "Grêmio": 1
+        },
+        "gols_extraidos": {
+          "Corinthians": 3,
+          "Grêmio": 1
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Corinthians": {
+            "amarelo": 3,
+            "vermelho": 0
+          },
+          "Grêmio": {
+            "amarelo": 2,
+            "vermelho": 1
+          }
+        },
+        "cartoes_extraidos": {
+          "Corinthians": {
+            "amarelo": 3,
+            "vermelho": 0
+          },
+          "Grêmio": {
+            "amarelo": 2,
+            "vermelho": 1
+          }
+        },
+        "cartoes_completos": true,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-11-29T20:43:17.503655-03:00"
     },
     "401841332": {
       "event_id": "401841332",
