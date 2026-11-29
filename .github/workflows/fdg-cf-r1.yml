@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements-af-previsao.txt
+      - run: node --check research/fdg2027/sl02-release/app.js
+      - run: node tests/test_cf_r1_zones.mjs
+      - run: node --test tests/test_r35_r1_libertadores.mjs
       - run: python tests/test_cf_r1_documental.py
       - run: python scripts/atualizar_competicoes_af_previsao.py --self-test
       - run: python scripts/af_previsao_continental.py --self-test

@@ -186,3 +186,10 @@
 
 /* AFP-R5: one rating, neutral midpoint, compact existing theme. */
 .afp-note{font-weight:750;font-variant-numeric:tabular-nums;text-align:right}.afp-note.afp-high{color:var(--accent,#16834c)}.afp-note.afp-good{color:var(--text)}.afp-note.afp-mid{color:var(--text)}.afp-note.afp-low,.afp-note.afp-weak{color:var(--muted)}.afp-note.afp-missing{color:var(--muted)}.afp-squad-table{width:100%;table-layout:fixed;min-width:0}.afp-squad-table th,.afp-squad-table td{white-space:normal;overflow-wrap:anywhere;padding:8px 5px;min-width:0}.afp-squad-table th:first-child{width:12%}.afp-squad-table th:nth-child(2){width:44%}.afp-squad-table small{display:block;font-size:.7rem;color:var(--muted);font-weight:400}.afp-squad-table .team{white-space:normal;min-width:0;max-width:100%}.afp-club-switch .controls{flex-wrap:wrap}.afp-club-switch .pill{flex:1 1 auto}.afp-squad .section-head small{display:block;overflow-wrap:anywhere}
+
+/* CF-R1: scoped position bands and explicit conditional labels. */
+#fdg-main .cf-zone-legend{display:grid;gap:5px;margin:8px 0 12px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--raised);font-size:13px}
+#fdg-main .cf-zone-keys{display:flex;flex-wrap:wrap;gap:5px 12px}#fdg-main .cf-zone-keys span{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+#fdg-main .cf-zone-direct{--cf-zone:#269e6d}#fdg-main .cf-zone-preliminary{--cf-zone:#398ac9}#fdg-main .cf-zone-conditional{--cf-zone:#b18124}#fdg-main .cf-zone-sula{--cf-zone:#9c7b3e}#fdg-main .cf-zone-relegation{--cf-zone:#d15465}#fdg-main .cf-zone-neutral{--cf-zone:transparent}
+#fdg-main .cf-zone-dot{width:9px;height:9px;border-radius:2px;background:var(--cf-zone)}#fdg-main tr[data-cf-zone]>.hf-sticky{border-left:4px solid var(--cf-zone)}#fdg-main tr[data-cf-zone="conditional"]>.hf-sticky{border-left-style:dashed}
+#fdg-main .cf-zone-note{color:var(--muted);font-size:12px;margin:6px 0}

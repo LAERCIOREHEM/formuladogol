@@ -19,6 +19,8 @@ const sandbox={state:{
   tabela:table,probabilidadesBrasileirao:odds,
   vagasLibertadores2027:{copa,libertadores,sulamericana}
 }};
+const beforeLib=structuredClone(libertadores);
+beforeLib.eventos=beforeLib.eventos.map(e=>Number(e.fase_ordem)===900?{...e,concluido:false,estado:'pre',vencedor:null}:e);
 const evaluate=(patch={})=>{
   const state=structuredClone(sandbox.state);
   if (patch.table) state.tabela=patch.table;
@@ -36,7 +38,7 @@ const withChampion=(source,team)=>{
 };
 
 test('R35 minimum confirmed zone is G6 with 4 groups + 2 preliminary',()=>{
- const zone=evaluate();
+ const zone=evaluate({libertadores:beforeLib});
  assert.equal(zone.guaranteedG6,true);
  assert.equal(zone.direct,4);
  assert.equal(zone.preliminary,2);
@@ -47,11 +49,11 @@ test('R35 minimum confirmed zone is G6 with 4 groups + 2 preliminary',()=>{
  assert.ok(html.includes('vagasLibertadores2027(state.tabela || [])'));
 });
 test('future group reallocation is conditional, never inferred from a finalist alone',()=>{
- assert.equal(evaluate({copa:null}).guarantee,5);
+ assert.equal(evaluate({copa:null,libertadores:beforeLib}).guarantee,5);
  assert.equal(evaluate({libertadores:withChampion(libertadores,'Estudiantes')}).guarantee,6);
  assert.equal(evaluate({libertadores:withChampion(libertadores,'Palmeiras')}).guarantee,7);
  const gremioDown=table.map(x=>x.time==='Grêmio'?{...x,pos:18,jogos:38}:x);
- assert.equal(evaluate({table:gremioDown}).guarantee,7);
+ assert.equal(evaluate({table:gremioDown,libertadores:beforeLib}).guarantee,7);
  assert.equal(evaluate({table:gremioDown,libertadores:withChampion(libertadores,'Palmeiras')}).guarantee,8);
  const g9=[...gremioDown.map(x=>x.time==='Atlético-MG'?{...x,pos:7}:x)];
  assert.equal(evaluate({table:g9,libertadores:withChampion(libertadores,'Palmeiras'),sulamericana:withChampion(sulamericana,'Atlético-MG')}).guarantee,9);
