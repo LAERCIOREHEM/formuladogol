@@ -1,10 +1,10 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-11-29T08:30:39.179746-03:00",
+  "gerado_em": "2026-11-29T09:58:57.350763-03:00",
   "fonte": "ESPN summary + scoreboard",
   "total_jogos": 364,
   "total_com_estatisticas": 364,
-  "total_com_publico": 363,
+  "total_com_publico": 364,
   "total_com_eventos": 364,
   "total_com_jogadores": 364,
   "total_eventos_validados": 364,
@@ -20,9 +20,9 @@
       "placar_mandante": 1,
       "placar_visitante": 2,
       "estadio": "Joao Havelange Stadium",
-      "publico": null,
-      "publico_tipo": "",
-      "publico_fonte": "",
+      "publico": 32903,
+      "publico_tipo": "presente",
+      "publico_fonte": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026",
       "arbitro": "",
       "stats": [
         {
@@ -561,7 +561,9 @@
       "origem_resultado": "",
       "motivo_resultado_manual": "",
       "preservado_de_execucao_anterior": false,
-      "atualizado_em": "2026-11-29T08:30:37.102643-03:00"
+      "atualizado_em": "2026-11-29T08:30:37.102643-03:00",
+      "publico_pagante": 30347,
+      "dados_publico_fonte_adicional": "Camada de IA sobre reportagem do jogo"
     },
     "401841337": {
       "event_id": "401841337",
@@ -206064,5 +206066,7 @@
       "renda": 588128,
       "dados_publico_fonte_adicional": "Gato Mestre/ge: público, pagantes e renda da rodada"
     }
-  }
+  },
+  "total_com_publico_pagante": 326,
+  "total_com_renda": 363
 }

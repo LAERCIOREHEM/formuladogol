@@ -2,30 +2,23 @@
   "schema_version": 1,
   "contrato": "publico_presente_ou_total",
   "jogos_finalizados": 364,
-  "jogos_com_publico": 363,
-  "jogos_sem_publico": 1,
-  "publico_total": 9062633,
+  "jogos_com_publico": 364,
+  "jogos_sem_publico": 0,
+  "publico_total": 9095536,
   "jogos_com_renda": 363,
-  "aguardando_fonte": [
-    {
-      "event_id": "401841336",
-      "mandante": "Botafogo",
-      "visitante": "Bahia",
-      "estado": "AGUARDANDO_FONTE"
-    }
-  ],
+  "aguardando_fonte": [],
   "divergencias": [],
   "total_divergencias": 0,
   "por_partida": [
     {
       "event_id": "401841336",
-      "tipo_publico": "",
-      "publico_presente": null,
-      "publico_pagante": null,
+      "tipo_publico": "presente",
+      "publico_presente": 32903,
+      "publico_pagante": 30347,
       "renda": null,
-      "fonte_publico": "",
-      "origem": "",
-      "estado": "AGUARDANDO_FONTE"
+      "fonte_publico": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026",
+      "origem": "openai:web_search",
+      "estado": "CONFIRMADO"
     },
     {
       "event_id": "401841337",
@@ -3658,5 +3651,5 @@
       "estado": "CONFIRMADO"
     }
   ],
-  "gerado_em": "2026-11-29T01:01:39.916444-03:00"
+  "gerado_em": "2026-11-29T09:58:58.388516-03:00"
 }
