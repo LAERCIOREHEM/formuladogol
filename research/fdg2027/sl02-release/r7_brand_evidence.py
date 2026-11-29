@@ -14,11 +14,19 @@ SOURCES={
 "espn":["https://espn.design/","https://espnpressroom.com/feature/espns-new-brand-identity-built-for-how-fans-live-sports/","https://www.espn.com.br/"],
 "disney-plus":["https://press.disneyplus.com/about/disney-plus-logo-2024"],
 "paramount-plus":["https://www.paramountplus.com/br/"]}
+# Round 2: named copies with explicit original attribution, plus official distributor asset.
+SOURCES["globo"] += ["https://commons.wikimedia.org/wiki/File:TV_Globo_logo_(April_2025).png","https://commons.wikimedia.org/wiki/File:TV_Globo_2025.svg"]
+SOURCES["sportv"] += ["https://commons.wikimedia.org/wiki/File:SporTV_2021.png","https://commons.wikimedia.org/wiki/File:Logotipo_do_SporTV_(2021).svg"]
+SOURCES["premiere"] += ["https://commons.wikimedia.org/wiki/File:Premiere_(2017)_logo.png","https://commons.wikimedia.org/wiki/File:Logotipo_do_Premiere_(2017).svg"]
+SOURCES["ge-tv"] += ["https://commons.wikimedia.org/wiki/File:GE_TV_logo.png","https://commons.wikimedia.org/wiki/File:Logo_GE_TV.svg"]
+SOURCES["record"] += ["https://commons.wikimedia.org/wiki/File:Logomarca_da_Record_(2023).webp"]
+SOURCES["espn"] += ["https://commons.wikimedia.org/wiki/File:ESPN_wordmark.svg"]
 DIRECT={
+"sportv":[("https://commons.wikimedia.org/wiki/File:Logotipo_do_SporTV_(2021).svg","https://mondrian.claro.com.br/channels/default/sportv.svg")],
 "disney-plus":[("https://press.disneyplus.com/about/disney-plus-logo-2024","https://lumiere-a.akamaihd.net/v1/images/a8e5567d1658de062d95d079ebf536b0_4096x2309_6dedcc02.png?region=0,3,4096,2304")],
 "paramount-plus":[("https://www.paramountplus.com/br/","https://wwwimage-us.pplusstatic.com/base/files/cbs_page_attribute/33/18/6/image_da86bcff-040c-4c35-9029-c18dd033115e.svg")],
 "cazetv":[("https://commons.wikimedia.org/wiki/File:Caz%C3%A9TV_wordmark.svg","https://upload.wikimedia.org/wikipedia/commons/9/9b/Caz%C3%A9TV_wordmark.svg")]}
-HOSTS=("globo.com","glbimg.com","globoads.com","casacazetv.com.br","wikimedia.org","aboutamazon.com","amazon.com","media-amazon.com","primevideo.com","r7.com","record.com.br","sbt.com.br","espn.com","espn.com.br","espncdn.com","espn.design","espnpressroom.com","disneyplus.com","akamaihd.net","paramountplus.com","pplusstatic.com","paramountpressexpress.com","paramount.com")
+HOSTS=("claro.com.br","globo.com","glbimg.com","globoads.com","casacazetv.com.br","wikimedia.org","aboutamazon.com","amazon.com","media-amazon.com","primevideo.com","r7.com","record.com.br","sbt.com.br","espn.com","espn.com.br","espncdn.com","espn.design","espnpressroom.com","disneyplus.com","akamaihd.net","paramountplus.com","pplusstatic.com","paramountpressexpress.com","paramount.com")
 def allowed(u):
     p=urllib.parse.urlsplit(u)
     return p.scheme=="https" and not p.username and not p.password and p.port in (None,443) and any(p.hostname==h or (p.hostname or "").endswith("."+h) for h in HOSTS)
@@ -55,6 +63,7 @@ def collect(brand):
             for v in re.findall(r'https?://[^"\'\s<>\\]+?\.(?:svg|png|webp|jpe?g)(?:\?[^"\'\s<>\\]*)?',data.decode("utf8","replace"),re.I):p.items.append((html.unescape(v),"embedded URL"))
             for v,desc in p.items:
                 u=urllib.parse.urljoin(final,v);score=rank(brand,u,desc)
+                if "commons.wikimedia.org/wiki/File:" in page and ("thumb.wikimedia.org" in u or "upload.wikimedia.org" in u) and score>=5:score+=10
                 if allowed(u) and score>=5:candidates.append((score,page,u,desc[:180]))
         except Exception as e:results.append({"page":page,"error":str(e)})
     seen=set();count=0
