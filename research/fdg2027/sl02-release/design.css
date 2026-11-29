@@ -274,3 +274,14 @@
 #fdg-main .r7-channel{display:inline-flex;align-items:center;gap:4px;border-radius:5px;padding:4px 7px;font-weight:800;font-size:12px;line-height:1.2;background:#253b55;color:#fff;text-decoration:none;white-space:nowrap}
 #fdg-main .r7-channel[data-channel="Premiere"]{background:#096936}#fdg-main .r7-channel[data-channel="Globo"]{background:#225da8}#fdg-main .r7-channel[data-channel="SporTV"]{background:#15467d}#fdg-main .r7-channel[data-channel="GE TV"]{background:#11633c}#fdg-main .r7-channel[data-channel="Prime Video"]{background:#095c86}#fdg-main .r7-channel[data-channel="CazéTV"]{background:#f0c23d;color:#171717}
 #fdg-main a.r7-channel:focus-visible{outline:2px solid currentColor;outline-offset:2px}#fdg-main .r7-watch-pending{font-size:12px;opacity:.85}
+
+/* R7-R1 — fixed supports; optical corrections are supplied by the verified catalog. */
+#fdg-main .r7-watch{padding:0;gap:6px;min-height:36px;justify-content:center}
+#fdg-main .r7-watch-channels{gap:6px;justify-content:center;flex:0 1 auto}
+#fdg-main .r7-channel-logo{box-sizing:border-box;position:relative;display:inline-flex;justify-content:center;align-items:center;width:54px;height:30px;padding:2px;background:#fff;color:#18242e;border:1px solid #c4ced6;border-radius:5px;flex:0 0 auto}
+#fdg-main .r7-channel-logo[data-channel]{background:#fff;color:#18242e}
+#fdg-main .r7-logo{display:block;width:calc(46px * var(--r7-opt-w,1));height:calc(24px * var(--r7-opt-h,1));object-fit:contain;max-width:100%;max-height:100%}
+#fdg-main .r7-logo[hidden],#fdg-main .r7-logo-fallback[hidden]{display:none}
+#fdg-main .r7-logo-fallback{font-size:10px;white-space:normal;text-align:center;line-height:1.1}
+#fdg-main a.r7-channel-logo::after{content:"";position:absolute;inset:-7px 0;min-height:44px}
+@media(min-width:768px){#fdg-main .r7-watch{min-height:40px;gap:8px}#fdg-main .r7-watch-channels{gap:8px}#fdg-main .r7-channel-logo{width:64px;height:34px}#fdg-main .r7-logo{width:calc(56px * var(--r7-opt-w,1));height:calc(28px * var(--r7-opt-h,1))}#fdg-main a.r7-channel-logo::after{inset:-5px 0}}
