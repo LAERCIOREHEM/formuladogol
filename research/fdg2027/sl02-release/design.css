@@ -285,3 +285,7 @@
 #fdg-main .r7-logo-fallback{font-size:10px;white-space:normal;text-align:center;line-height:1.1}
 #fdg-main a.r7-channel-logo::after{content:"";position:absolute;inset:-7px 0;min-height:44px}
 @media(min-width:768px){#fdg-main .r7-watch{min-height:40px;gap:8px}#fdg-main .r7-watch-channels{gap:8px}#fdg-main .r7-channel-logo{width:64px;height:34px}#fdg-main .r7-logo{width:calc(56px * var(--r7-opt-w,1));height:calc(28px * var(--r7-opt-h,1))}#fdg-main a.r7-channel-logo::after{inset:-5px 0}}
+
+#fdg-main .r7-channel-logo.r7-plate-dark[data-channel]{background:#18304a;color:#fff;border-color:#465a70}
+#fdg-main .r7-channel-logo.r7-plate-light[data-channel]{background:#fff;color:#18242e}
+#fdg-main .r7-watch-channels{max-width:100%}

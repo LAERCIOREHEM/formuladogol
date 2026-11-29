@@ -20,6 +20,14 @@ async def run(site,out):
                         if r.request.url.startswith(origin+"/"):await r.continue_()
                         else:await r.abort()
                     await ctx.route("**/*",local)
+                    # Preview-only route override: exercise real local candidate images
+                    # independently of the unmodified catalog's release provenance gate.
+                    async def candidate_catalog(r):
+                        c=json.loads((site/"dados-br/emissoras.json").read_text())
+                        for v in c["channels"].values():
+                            if v.get("variants") and v.get("optical"):v["status"]="verified"
+                        await r.fulfill(json=c)
+                    await ctx.route("**/dados-br/emissoras.json",candidate_catalog)
                     page=await ctx.new_page()
                     errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
                     await page.goto(origin+"/estatisticas.html#games/next")
