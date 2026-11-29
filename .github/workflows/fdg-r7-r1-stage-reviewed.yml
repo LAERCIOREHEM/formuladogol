@@ -1,0 +1,48 @@
+name: R7-R1 — Stage reviewed brand files
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/fdg-r7-r1-stage-reviewed.yml'
+      - 'research/fdg2027/sl02-release/r7_stage_reviewed.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fdg-r7-r1-stage-reviewed
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.event.pull_request.number == 93 && github.head_ref == 'fdg2027/ux-r7-r1-broadcast-identity' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retrieve exact previously inspected artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 46270162308 --repo LAERCIOREHEM/formuladogol --name r7-brand-evidence --dir "$RUNNER_TEMP/reviewed"
+      - name: Normalize inspected images and verify pinned source hashes
+        run: |
+          python3 -m pip install --disable-pip-version-check pillow==11.3.0 cairosvg==2.7.1
+          python3 research/fdg2027/sl02-release/r7_stage_reviewed.py "$RUNNER_TEMP/reviewed"
+      - name: Commit only reviewed local files to draft branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- img/broadcasters/ dados-br/emissoras.json
+          git diff --cached --quiet && exit 0
+          git commit -m "feat(r7-r1): stage ten visually reviewed local broadcaster assets"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/fdg2027/ux-r7-r1-broadcast-identity
