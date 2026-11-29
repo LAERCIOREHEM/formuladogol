@@ -63,6 +63,12 @@ async def run(site,out):
           await ctx.route("**/*",route)
           async def step(ms=11000):
             await page.clock.run_for(ms)
+          async def check_club_bounds():
+            for w in (320,360,390,430,768,1440):
+              await page.set_viewport_size({'width':w,'height':900})
+              bad=await page.locator('.hf-standings tbody tr[data-club], .hf-matrix tbody tr[data-prob-club], .r1-compact tbody tr[data-prob-club]').evaluate_all('''rows=>rows.flatMap(r=>{const cell=r.cells[0],button=cell.querySelector('.hf-club-button'),name=button?.querySelector('.team>span:last-child');if(!name)return [];const range=document.createRange();range.selectNodeContents(name);const a=range.getBoundingClientRect(),c=cell.getBoundingClientRect(),b=button.getBoundingClientRect();return a.right>c.right+1||a.left<c.left-1||a.bottom>c.bottom+1||b.right>c.right+1?[{club:r.dataset.club||r.dataset.probClub,text:a.toJSON(),cell:c.toJSON()}]:[]})''')
+              assert not bad,(w,theme,bad)
+            await page.set_viewport_size({'width':width,'height':900})
           async def tablepts(points,gp):
             row=page.locator(".hf-standings tr[data-club="+json.dumps(home,ensure_ascii=False)+"]")
             await expect(row).to_have_count(1,timeout=15000)
@@ -75,10 +81,13 @@ async def run(site,out):
           print("LIVE-R2 fixture",width,theme,eid,home,away,flush=True)
           await page.goto(origin+"/estatisticas.html#stats/table")
           await expect(page.locator("#fdg-main")).to_have_attribute("aria-busy","false",timeout=30000)
-          await step(11000);await tablepts(basepts+1,basegp)
+          await step(11000)
+          print('LIVE-R2 first tick',counts,await page.locator('#fdg-main').evaluate('(e)=>({...e.dataset})'),errors,flush=True)
           assert counts["state"]>0,"Shared live endpoint was not requested"
+          await tablepts(basepts+1,basegp)
           print("LIVE-R2 kickoff projected",width,theme,counts,flush=True)
           phase["h"]=1;await step();await tablepts(basepts+3,basegp+1)
+          await check_club_bounds()
           await page.screenshot(path=str(out/f"{width}-{theme}-goal-table.png"))
           phase["a"]=1;await step();await tablepts(basepts+1,basegp+1)
           phase["a"]=0;await step();await tablepts(basepts+3,basegp+1) # VAR
@@ -91,6 +100,7 @@ async def run(site,out):
           phase["h"]=0;await step();await expect(pr.locator(".hf-points")).to_have_text(str(basepts+1))
           assert before is not None and before==await pr.locator("[data-indicator]").first.get_attribute("data-source")
           phase["h"]=1;await step();await expect(pr.locator(".hf-points")).to_have_text(str(basepts+3))
+          await check_club_bounds()
           await page.screenshot(path=str(out/f"{width}-{theme}-prob.png"))
           await page.get_by_role("tab",name="Jogadores").click()
           await expect(page.locator("#fdg-main")).to_have_attribute("aria-busy","false")
