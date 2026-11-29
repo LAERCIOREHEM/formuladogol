@@ -68,6 +68,11 @@ def main(w,mode):
         if old.get("official_finals")==official() and (old["seasons"]["2026"]["coverage"]["detailed"]==len(official()) or dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(old["as_of"])<dt.timedelta(hours=24)):
             save(w/"candidate-private.json",prior);certify(w);return
     # Same authorized collector in the isolated PR; no write to main.
+    if mode=="pr":
+        pr=gh([f'repos/{os.environ["GITHUB_REPOSITORY"]}/pulls/95'])
+        # A superseded queued CI may not consume the shared quota.
+        head=subprocess.check_output(["git","rev-parse","HEAD^2"],text=True).strip()
+        assert pr["head"]["sha"]==head,"superseded PR; do not collect"
     report=collect_candidate(w,state,private,keys,prior)
     save(w/"candidate-report.json",report)
     if report["status"]=="CANDIDATE_PRIVATE":certify(w)

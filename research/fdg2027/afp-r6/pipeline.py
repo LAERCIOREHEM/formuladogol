@@ -125,6 +125,28 @@ def ensure_current_aggregates(state,season):
         assert g is None or g>=games,"season appearance aggregate pending"
         # Provider stoppage-time convention can differ; appearances remain authoritative.
         assert m is None or m>0,"season minutes not yet available"
+def ensure_new_appearances(state,old,new,ids):
+    def index(rows):
+        out={}
+        for x in rows:
+            pid=str(a.b.get(x,"player","id"))
+            for s in a.b.arr(x.get("statistics")):
+                if a.b.get(s,"league","id")==71 and a.b.get(s,"league","season")==2026:
+                    out[pid,str(a.b.get(s,"team","id"))]=u.count(a.b.get(s,"games","appearences"))
+        return out
+    before=index(old);after=index(new);inc=C.Counter()
+    for fid in ids:
+        raw=state["historical"][fid]
+        for group in a.b.arr(raw.get("players")):
+            tid=str(a.b.get(group,"team","id"))
+            for x in a.b.arr(group.get("players")):
+                pid=str(a.b.get(x,"player","id"));ss=a.b.arr(x.get("statistics"))
+                if ss and (u.count(a.b.get(ss[0],"games","minutes")) or 0)>0:inc[pid,tid]+=1
+    for key,n in inc.items():
+        if before.get(key) is not None:
+            assert after.get(key) is not None and after[key]>=before[key]+n,"new FINAL aggregate not yet updated"
+        elif after.get(key) is not None:
+            assert after[key]>=n,"new participant aggregate not yet updated"
 def collect_candidate(w,state,private,keys,prior=None):
     budget=Budget(os.environ.get("API_FOOTBALL_KEY",""))
     initial=budget.status()
@@ -139,7 +161,9 @@ def collect_candidate(w,state,private,keys,prior=None):
     finals=a.load(ROOT/"resultados.json")["resultados"]
     bypair={a.key_public(g):g for g in finals}
     assert len(bypair)==len(finals)
-    cat={fid:f for fid,f in cat.items() if a.key_provider(f) in bypair}
+    # Season totals cannot be certified against a provider ledger already
+    # ahead of the official FINALs. Defer instead of incorporating future data.
+    assert all(a.key_provider(f) in bypair for f in cat.values()),"provider FINAL ahead of official ledger"
     for f in cat.values():
         g=bypair[a.key_provider(f)]
         assert (a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))==(g["placar_mandante"],g["placar_visitante"]),"FINAL mismatch"
@@ -172,6 +196,7 @@ def collect_candidate(w,state,private,keys,prior=None):
         valid,detail=r3.assess(state["historical"].get(fid,{}),cat[fid])
         assert valid and detail,"new FINAL individual detail pending"
     ensure_current_aggregates(state,season)
+    if prior:ensure_new_appearances(state,prior["season"],season,set(cat)-set(oldcat))
     roster=a.load(ROOT/"dados-br/elencos.json")["elencos"]
     players,clubs,audit,gaps=u.collect(state,season,roster)
     stints=[u.stint(pid,c,v) for pid,cs in players.items() for c,v in cs.items()]
