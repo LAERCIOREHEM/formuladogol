@@ -208,7 +208,7 @@ jobs:
           # Exact recovery of the already-homologated mixed CF-R2 release.
           # The schedule guard still checks every other public and candidate fixture.
           cf_recovery=false
-          if [ "$current" = sl02 ] && [ "$previous" = sl02 ] && git merge-base --is-ancestor 3cdf2f2caf189f196371c31e1d596272fd664acb HEAD; then
+          if [ "$current" = sl02 ] && [ "$previous" = sl02 ] && [ "$visual_change" = true ] && [ "$visual_only" = false ] && git merge-base --is-ancestor 3cdf2f2caf189f196371c31e1d596272fd664acb HEAD; then
             # Keep recovery eligible across concurrent data commits until the
             # public revision catches up. The Python proof is mandatory.
             if python - <<'PY'
