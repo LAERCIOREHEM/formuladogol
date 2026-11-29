@@ -1,13 +1,13 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-11-29T20:28:39.369741-03:00",
+  "gerado_em": "2026-11-29T20:36:39.318094-03:00",
   "fonte": "ESPN summary + scoreboard",
-  "total_jogos": 367,
-  "total_com_estatisticas": 367,
+  "total_jogos": 368,
+  "total_com_estatisticas": 368,
   "total_com_publico": 365,
-  "total_com_eventos": 367,
-  "total_com_jogadores": 367,
-  "total_eventos_validados": 367,
+  "total_com_eventos": 368,
+  "total_com_jogadores": 368,
+  "total_eventos_validados": 368,
   "total_eventos_pendentes_detalhes": 0,
   "jogos": {
     "401841330": {
@@ -578,6 +578,571 @@
       "motivo_resultado_manual": "",
       "preservado_de_execucao_anterior": false,
       "atualizado_em": "2026-11-29T20:28:39.285835-03:00"
+    },
+    "401841331": {
+      "event_id": "401841331",
+      "event_id_fonte_detalhes": "401841331",
+      "rodada": 37,
+      "data_iso": "2026-11-29T18:30",
+      "mandante": "Internacional",
+      "visitante": "Bragantino",
+      "placar_mandante": 1,
+      "placar_visitante": 0,
+      "estadio": "Estadio Beira-Rio",
+      "publico": null,
+      "publico_tipo": "",
+      "publico_fonte": "",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "38.9%",
+          "away": "61.1%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "11",
+          "away": "7"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "3",
+          "away": "3"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "12",
+          "away": "23"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "nome": "Passes",
+          "home": "265",
+          "away": "416"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "173",
+          "away": "333"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "70%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "22",
+          "away": "17"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "9",
+          "away": "7"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "1",
+          "away": "24"
+        },
+        {
+          "nome": "Cortes",
+          "home": "25",
+          "away": "22"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "7",
+          "away": "9"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "2",
+          "away": "3"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "2"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "38.9%",
+          "away": "61.1%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "11",
+          "away": "7"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "3",
+          "away": "3"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "12",
+          "away": "23"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "nome": "Passes",
+          "home": "265",
+          "away": "416"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "173",
+          "away": "333"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "70%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "22",
+          "away": "17"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "9",
+          "away": "7"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "1",
+          "away": "24"
+        },
+        {
+          "nome": "Cortes",
+          "home": "25",
+          "away": "22"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "7",
+          "away": "9"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "2",
+          "away": "3"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "2"
+        }
+      ],
+      "gols": [
+        {
+          "minuto": "9'",
+          "jogador": "Matheus Bahia",
+          "time": "Internacional",
+          "assistencias": [],
+          "descricao": "Goal - Volley 173 Goal! Internacional 1, RB Bragantino 0. Matheus Bahia (Internacional) left footed shot from the centre of the box to the high centre of the goal. Matheus Bahia Goal - Volley"
+        }
+      ],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "41'",
+          "jogador": "Gustavinho",
+          "time": "Bragantino",
+          "descricao": "Yellow Card 94 Gustavinho (RB Bragantino) is shown the yellow card for a bad foul. Gustavinho Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "73'",
+          "jogador": "Lucas Barbosa",
+          "time": "Bragantino",
+          "descricao": "Yellow Card 94 Lucas Barbosa (RB Bragantino) is shown the yellow card. Lucas Barbosa Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "83'",
+          "jogador": "Gabriel Mercado",
+          "time": "Internacional",
+          "descricao": "Yellow Card 94 Gabriel Mercado (Internacional) is shown the yellow card for a bad foul. Gabriel Mercado Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "90'+1'",
+          "jogador": "Bruno Gomes",
+          "time": "Internacional",
+          "descricao": "Yellow Card 94 Bruno Gomes (Internacional) is shown the yellow card for a bad foul. Bruno Gomes Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "90'+4'",
+          "jogador": "Alix Vinicius",
+          "time": "Bragantino",
+          "descricao": "Yellow Card 94 Alix (RB Bragantino) is shown the yellow card. Alix Vinicius Yellow Card"
+        },
+        {
+          "tipo": "vermelho",
+          "minuto": "90'+8'",
+          "jogador": "Vanderlan",
+          "time": "Bragantino",
+          "descricao": "Red Card 93 Vanderlan (RB Bragantino) is shown the red card for violent conduct. Vanderlan Red Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "257335",
+          "nome": "Alix Vinicius",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "307934",
+          "nome": "Fabinho",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "267902",
+          "nome": "Fernando",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "357358",
+          "nome": "Gustavinho",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "334375",
+          "nome": "Gustavo Marques",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "287035",
+          "nome": "Isidro Pitta",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "229555",
+          "nome": "Juninho Capixaba",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "248584",
+          "nome": "Lucas Barbosa",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "279941",
+          "nome": "Ramires",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "418512",
+          "nome": "Ryan Augusto",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "145092",
+          "nome": "Tiago Volpi",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "333314",
+          "nome": "Henry Mosquera",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "421416",
+          "nome": "Jhuan Nunes",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "335360",
+          "nome": "José Herrera",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "339001",
+          "nome": "Rodriguinho",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "307933",
+          "nome": "Vanderlan",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "165232",
+          "nome": "Alan Patrick",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "309131",
+          "nome": "Brian Aguirre",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "295006",
+          "nome": "Bruno Gomes",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "200562",
+          "nome": "Guillermo Maripán",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "417352",
+          "nome": "João Bezerra",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "222664",
+          "nome": "Juninho",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "361392",
+          "nome": "Kauan",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "304656",
+          "nome": "Matheus Bahia",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "286704",
+          "nome": "Rodrigo Villagra",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "213239",
+          "nome": "Thiago Maia",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "287903",
+          "nome": "Vitinho",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "188485",
+          "nome": "Bruno Henrique",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "76818",
+          "nome": "Gabriel Mercado",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "270246",
+          "nome": "Johan Carbonero",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "289499",
+          "nome": "Paulinho",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "229574",
+          "nome": "Ronaldo",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Internacional": 1,
+          "Bragantino": 0
+        },
+        "gols_extraidos": {
+          "Internacional": 1,
+          "Bragantino": 0
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Internacional": {
+            "amarelo": 2,
+            "vermelho": 0
+          },
+          "Bragantino": {
+            "amarelo": 3,
+            "vermelho": 1
+          }
+        },
+        "cartoes_extraidos": {
+          "Internacional": {
+            "amarelo": 2,
+            "vermelho": 0
+          },
+          "Bragantino": {
+            "amarelo": 3,
+            "vermelho": 1
+          }
+        },
+        "cartoes_completos": true,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-11-29T20:36:39.233993-03:00"
     },
     "401841332": {
       "event_id": "401841332",
