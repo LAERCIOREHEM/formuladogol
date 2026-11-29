@@ -17,7 +17,7 @@
     "jogos_foco": 1,
     "descobertas_antecipadas": 3,
     "busca_streams_executada": true,
-    "candidatos_oficiais_encontrados": 29,
+    "candidatos_oficiais_encontrados": 28,
     "search_api_fallback_chamadas": 0,
     "search_api_jogos_elegiveis": 0,
     "search_api_jogos_pulados_grade_estavel": 1,
@@ -83,12 +83,12 @@
       "descoberta_antecipada": true
     },
     {
-      "event_id": "401841331",
+      "event_id": "401841328",
       "rodada": 37,
       "competicao_chave": "brasileirao",
       "competicao_nome": "Brasileirão",
-      "jogo": "Internacional x Bragantino",
-      "data_iso": "2026-11-29T18:30:00-03:00",
+      "jogo": "Atlético-MG x Vasco da Gama",
+      "data_iso": "2026-11-29T19:30:00-03:00",
       "principal": "",
       "fontes_encontradas": [],
       "manual": false,
@@ -160,16 +160,17 @@
       "event_id": "401841334",
       "jogo": "Corinthians x Grêmio",
       "fonte": "cazetv",
-      "video_id": "iOWUTfGzqGE",
-      "url": "https://www.youtube.com/watch?v=iOWUTfGzqGE",
+      "video_id": "rJ6wCu6W4Vs",
+      "url": "https://www.youtube.com/watch?v=rJ6wCu6W4Vs",
       "titulo": "AO VIVO: PALMEIRAS TETRACAMPEÃO DA LIBERTADORES E JOGO DECISIVO PARA O TIMÃO E O GRÊMIO | SEIS EM UM",
-      "status": "upcoming",
-      "confianca": 0.95,
+      "status": "live",
+      "confianca": 0.8792,
       "motivos": [
         "os dois clubes aparecem no título",
         "identifica Brasileirão/competição",
         "identifica transmissão ao vivo",
-        "horário compatível (0 min de diferença)"
+        "transmissão já está ao vivo",
+        "horário compatível (145 min de diferença)"
       ]
     }
   ],
@@ -405,16 +406,6 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "rJ6wCu6W4Vs",
-      "url": "https://www.youtube.com/watch?v=rJ6wCu6W4Vs",
-      "fonte": "cazetv",
-      "canal": "CazéTV",
-      "titulo": "AO VIVO: LYON X MÔNACO | LIGUE 1 26/27 | 12ª RODADA",
-      "status": "live",
-      "inicio_programado": "2026-11-29T16:05:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
       "video_id": "wHqAslKmJI8",
       "url": "https://www.youtube.com/watch?v=wHqAslKmJI8",
       "fonte": "cazetv",
@@ -437,19 +428,19 @@
   ],
   "search_api_pulados": [
     {
-      "event_id": "401841331",
-      "jogo": "Internacional x Bragantino",
+      "event_id": "401841328",
+      "jogo": "Atlético-MG x Vasco da Gama",
       "motivo": "grade estável confirmada sem indício de GE TV/SBT/CazéTV"
     }
   ],
   "sem_transmissao": [
     {
-      "event_id": "401841331",
+      "event_id": "401841328",
       "rodada": 37,
       "competicao_chave": "brasileirao",
       "competicao_nome": "Brasileirão",
-      "jogo": "Internacional x Bragantino",
-      "data_iso": "2026-11-29T18:30:00-03:00",
+      "jogo": "Atlético-MG x Vasco da Gama",
+      "data_iso": "2026-11-29T19:30:00-03:00",
       "motivo": "nenhuma transmissão oficial validada em GE TV, SBT ou CazéTV"
     }
   ],
@@ -463,5 +454,5 @@
     },
     "observacao": "A descoberta usa /streams + uploads em todos os jogos. search.list fica restrito aos canais oficiais de GE TV/SBT/CazéTV, à janela crítica e a jogos cuja grade ainda torna esses canais plausíveis."
   },
-  "atualizado_em": "2026-11-29T18:41:30-03:00"
+  "atualizado_em": "2026-11-29T18:47:19-03:00"
 }
