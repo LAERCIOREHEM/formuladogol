@@ -1,0 +1,30 @@
+name: R7-R1 — Official brand acquisition evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/fdg-r7-r1-brand-evidence.yml'
+      - 'research/fdg2027/sl02-release/r7_brand_evidence.py'
+permissions:
+  contents: read
+concurrency:
+  group: fdg-r7-r1-brand-evidence
+  cancel-in-progress: true
+jobs:
+  collect:
+    if: github.event.pull_request.number == 93 && github.head_ref == 'fdg2027/ux-r7-r1-broadcast-identity' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve bounded public brand candidates
+        run: python3 research/fdg2027/sl02-release/r7_brand_evidence.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r7-brand-evidence
+          path: r7-brand-evidence/
+          retention-days: 7
+          if-no-files-found: error
