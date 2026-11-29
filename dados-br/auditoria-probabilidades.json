@@ -3,11 +3,11 @@
   "projeto": "AF-Previsão",
   "versao_modelo": "AF-Previsão 1.3",
   "etapa": "Execução 5 — histórico encadeado e avaliação científica preparada",
-  "gerado_em": "2026-11-28T22:55:00-03:00",
-  "referencia_esportiva_em": "2026-11-28T22:55:00-03:00",
-  "calculado_em": "2026-11-29T00:39:34-03:00",
+  "gerado_em": "2026-11-29T17:55:00-03:00",
+  "referencia_esportiva_em": "2026-11-29T17:55:00-03:00",
+  "calculado_em": "2026-11-29T18:07:25-03:00",
   "status": "ok",
-  "hash_entrada": "dd95400ffbf42144d6bf7d2ca335fb89924d0f68ce66a09630cf4e678b8bcf71",
+  "hash_entrada": "63b39d92898d194beae9fe2690dc074c68c332b173b0d089199ac02b03dafa13",
   "responsavel": {
     "nome": "Laércio Rehem",
     "formacao": "Matemático pela Universidade Federal da Bahia (UFBA), Analista de Sistemas",
@@ -20,302 +20,302 @@
       2024,
       2025
     ],
-    "partidas_2026_concluidas": 364,
-    "partidas_2026_restantes": 16,
+    "partidas_2026_concluidas": 365,
+    "partidas_2026_restantes": 15,
     "partidas_calendario": 380,
-    "concluidos_reconhecidos_no_calendario": 364,
+    "concluidos_reconhecidos_no_calendario": 365,
     "comparacao_resultados_tabela": {
-      "partidas_concluidas": 364,
-      "soma_jogos_tabela": 728,
+      "partidas_concluidas": 365,
+      "soma_jogos_tabela": 730,
       "resultado": "íntegro"
     }
   },
   "modelo": {
     "selecionado_execucao_1": "poisson_map_bayesiano",
-    "data_ajuste": "2026-11-29",
+    "data_ajuste": "2026-11-30",
     "desvio_prior": 0.4,
     "meia_vida_dias": 365.0,
-    "intercepto_log": 0.04474555,
-    "vantagem_mando_log": 0.33478533,
-    "multiplicador_mando": 1.39764032,
+    "intercepto_log": 0.04717503,
+    "vantagem_mando_log": 0.33257649,
+    "multiplicador_mando": 1.39455656,
     "forcas_clubes": [
       {
         "clube": "Flamengo",
-        "ataque_log": 0.45214247,
-        "defesa_log": 0.35183257,
-        "multiplicador_ataque": 1.57167585,
-        "multiplicador_protecao_defensiva": 1.42167048,
+        "ataque_log": 0.45057047,
+        "defesa_log": 0.3530691,
+        "multiplicador_ataque": 1.56920712,
+        "multiplicador_protecao_defensiva": 1.42342951,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": 0.7875,
-          "ajuste_defesa_pct": 0.5447,
-          "ajuste_forca_pct": 0.666,
+          "ajuste_ataque_pct": 0.7941,
+          "ajuste_defesa_pct": 0.5459,
+          "ajuste_forca_pct": 0.6699,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Palmeiras",
-        "ataque_log": 0.31387095,
-        "defesa_log": 0.40572859,
-        "multiplicador_ataque": 1.36871309,
-        "multiplicador_protecao_defensiva": 1.50039527,
+        "ataque_log": 0.31233468,
+        "defesa_log": 0.40696599,
+        "multiplicador_ataque": 1.36661199,
+        "multiplicador_protecao_defensiva": 1.50225301,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -1.6768,
-          "ajuste_defesa_pct": 0.2267,
-          "ajuste_forca_pct": -0.7296,
+          "ajuste_ataque_pct": -1.6699,
+          "ajuste_defesa_pct": 0.2244,
+          "ajuste_forca_pct": -0.7272,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Cruzeiro",
-        "ataque_log": 0.17940011,
-        "defesa_log": 0.16669862,
-        "multiplicador_ataque": 1.19649938,
-        "multiplicador_protecao_defensiva": 1.18139816,
+        "ataque_log": 0.17785999,
+        "defesa_log": 0.1679621,
+        "multiplicador_ataque": 1.19465804,
+        "multiplicador_protecao_defensiva": 1.18289177,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": 1.2802,
-          "ajuste_defesa_pct": 1.7927,
-          "ajuste_forca_pct": 1.5362,
+          "ajuste_ataque_pct": 1.2815,
+          "ajuste_defesa_pct": 1.7943,
+          "ajuste_forca_pct": 1.5375,
           "classificacao": "leve melhora"
         }
       },
       {
         "clube": "Fluminense",
-        "ataque_log": 0.10452563,
-        "defesa_log": 0.18716658,
-        "multiplicador_ataque": 1.11018385,
-        "multiplicador_protecao_defensiva": 1.20582814,
+        "ataque_log": 0.10303231,
+        "defesa_log": 0.18843108,
+        "multiplicador_ataque": 1.10852723,
+        "multiplicador_protecao_defensiva": 1.20735387,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -1.2602,
-          "ajuste_defesa_pct": 2.5345,
-          "ajuste_forca_pct": 0.6193,
+          "ajuste_ataque_pct": -1.2694,
+          "ajuste_defesa_pct": 2.5383,
+          "ajuste_forca_pct": 0.6164,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Athletico-PR",
-        "ataque_log": 0.15803182,
-        "defesa_log": 0.01496633,
-        "multiplicador_ataque": 1.17120346,
-        "multiplicador_protecao_defensiva": 1.01507889,
+        "ataque_log": 0.15654231,
+        "defesa_log": 0.01612384,
+        "multiplicador_ataque": 1.16946024,
+        "multiplicador_protecao_defensiva": 1.01625453,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -0.1415,
-          "ajuste_defesa_pct": -2.0128,
-          "ajuste_forca_pct": -1.0816,
+          "ajuste_ataque_pct": -0.1449,
+          "ajuste_defesa_pct": -2.0146,
+          "ajuste_forca_pct": -1.0841,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Bahia",
-        "ataque_log": 0.09879614,
-        "defesa_log": 0.03944758,
-        "multiplicador_ataque": 1.10384125,
-        "multiplicador_protecao_defensiva": 1.04023597,
+        "ataque_log": 0.09735119,
+        "defesa_log": 0.04067774,
+        "multiplicador_ataque": 1.1022474,
+        "multiplicador_protecao_defensiva": 1.04151642,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -1.1513,
-          "ajuste_defesa_pct": 0.8146,
-          "ajuste_forca_pct": -0.1732,
-          "classificacao": "estável"
-        }
-      },
-      {
-        "clube": "Atlético-MG",
-        "ataque_log": 0.0008688,
-        "defesa_log": 0.13631001,
-        "multiplicador_ataque": 1.00086917,
-        "multiplicador_protecao_defensiva": 1.14603712,
-        "tendencia_recente": {
-          "jogos_considerados": 12,
-          "ajuste_ataque_pct": -2.5175,
-          "ajuste_defesa_pct": 1.5484,
-          "ajuste_forca_pct": -0.5053,
-          "classificacao": "estável"
-        }
-      },
-      {
-        "clube": "Bragantino",
-        "ataque_log": 0.01330611,
-        "defesa_log": 0.05689514,
-        "multiplicador_ataque": 1.01339503,
-        "multiplicador_protecao_defensiva": 1.0585448,
-        "tendencia_recente": {
-          "jogos_considerados": 12,
-          "ajuste_ataque_pct": -0.5794,
-          "ajuste_defesa_pct": 1.5046,
-          "ajuste_forca_pct": 0.4572,
+          "ajuste_ataque_pct": -1.1522,
+          "ajuste_defesa_pct": 0.818,
+          "ajuste_forca_pct": -0.1719,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Santos",
-        "ataque_log": 0.07830814,
-        "defesa_log": -0.02574648,
-        "multiplicador_ataque": 1.08145585,
-        "multiplicador_protecao_defensiva": 0.97458213,
+        "ataque_log": 0.10301883,
+        "defesa_log": -0.03397152,
+        "multiplicador_ataque": 1.10851229,
+        "multiplicador_protecao_defensiva": 0.96659904,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -1.5337,
-          "ajuste_defesa_pct": 1.1299,
-          "ajuste_forca_pct": -0.2108,
+          "ajuste_ataque_pct": -0.4496,
+          "ajuste_defesa_pct": 0.6005,
+          "ajuste_forca_pct": 0.0741,
+          "classificacao": "estável"
+        }
+      },
+      {
+        "clube": "Atlético-MG",
+        "ataque_log": -0.00056973,
+        "defesa_log": 0.1374887,
+        "multiplicador_ataque": 0.99943043,
+        "multiplicador_protecao_defensiva": 1.14738875,
+        "tendencia_recente": {
+          "jogos_considerados": 12,
+          "ajuste_ataque_pct": -2.5147,
+          "ajuste_defesa_pct": 1.5512,
+          "ajuste_forca_pct": -0.5025,
+          "classificacao": "estável"
+        }
+      },
+      {
+        "clube": "Bragantino",
+        "ataque_log": 0.01168813,
+        "defesa_log": 0.05822113,
+        "multiplicador_ataque": 1.01175671,
+        "multiplicador_protecao_defensiva": 1.05994936,
+        "tendencia_recente": {
+          "jogos_considerados": 12,
+          "ajuste_ataque_pct": -0.5956,
+          "ajuste_defesa_pct": 1.5236,
+          "ajuste_forca_pct": 0.4584,
           "classificacao": "estável"
         }
       },
       {
         "clube": "São Paulo",
-        "ataque_log": -0.04149318,
-        "defesa_log": 0.11932587,
-        "multiplicador_ataque": 0.95935588,
-        "multiplicador_protecao_defensiva": 1.12673703,
+        "ataque_log": -0.04297294,
+        "defesa_log": 0.12053462,
+        "multiplicador_ataque": 0.95793731,
+        "multiplicador_protecao_defensiva": 1.12809979,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -1.0386,
-          "ajuste_defesa_pct": 0.9687,
-          "ajuste_forca_pct": -0.04,
+          "ajuste_ataque_pct": -1.0408,
+          "ajuste_defesa_pct": 0.9694,
+          "ajuste_forca_pct": -0.0407,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Vasco da Gama",
-        "ataque_log": 0.08669849,
-        "defesa_log": -0.08890418,
-        "multiplicador_ataque": 1.09056781,
-        "multiplicador_protecao_defensiva": 0.91493324,
+        "ataque_log": 0.08556607,
+        "defesa_log": -0.08781796,
+        "multiplicador_ataque": 1.08933353,
+        "multiplicador_protecao_defensiva": 0.9159276,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -0.4782,
-          "ajuste_defesa_pct": 2.0456,
-          "ajuste_forca_pct": 0.7758,
+          "ajuste_ataque_pct": -0.4745,
+          "ajuste_defesa_pct": 2.0389,
+          "ajuste_forca_pct": 0.7744,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Coritiba",
-        "ataque_log": -0.09279513,
-        "defesa_log": -0.11484204,
-        "multiplicador_ataque": 0.91138019,
-        "multiplicador_protecao_defensiva": 0.89150695,
+        "ataque_log": -0.09432679,
+        "defesa_log": -0.11327984,
+        "multiplicador_ataque": 0.90998534,
+        "multiplicador_protecao_defensiva": 0.89290075,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -2.9485,
-          "ajuste_defesa_pct": 2.076,
-          "ajuste_forca_pct": -0.4679,
+          "ajuste_ataque_pct": -2.9577,
+          "ajuste_defesa_pct": 2.0923,
+          "ajuste_forca_pct": -0.4647,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Vitória",
-        "ataque_log": -0.07267334,
-        "defesa_log": -0.06486723,
-        "multiplicador_ataque": 0.92990454,
-        "multiplicador_protecao_defensiva": 0.93719188,
+        "ataque_log": -0.06367429,
+        "defesa_log": -0.08614722,
+        "multiplicador_ataque": 0.93831057,
+        "multiplicador_protecao_defensiva": 0.91745915,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": 0.369,
-          "ajuste_defesa_pct": -0.6565,
-          "ajuste_forca_pct": -0.145,
+          "ajuste_ataque_pct": 0.6489,
+          "ajuste_defesa_pct": -1.4086,
+          "ajuste_forca_pct": -0.3852,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Botafogo",
-        "ataque_log": 0.11035451,
-        "defesa_log": 0.02268467,
-        "multiplicador_ataque": 1.11667387,
-        "multiplicador_protecao_defensiva": 1.02294393,
+        "ataque_log": 0.10893096,
+        "defesa_log": 0.02362805,
+        "multiplicador_ataque": 1.11508536,
+        "multiplicador_protecao_defensiva": 1.02390941,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -2.997,
-          "ajuste_defesa_pct": -1.0921,
-          "ajuste_forca_pct": -2.0492,
+          "ajuste_ataque_pct": -2.9888,
+          "ajuste_defesa_pct": -1.0964,
+          "ajuste_forca_pct": -2.0472,
           "classificacao": "leve queda"
         }
       },
       {
         "clube": "Corinthians",
-        "ataque_log": 0.00222426,
-        "defesa_log": 0.08336956,
-        "multiplicador_ataque": 1.00222674,
-        "multiplicador_protecao_defensiva": 1.08694343,
+        "ataque_log": 0.00066754,
+        "defesa_log": 0.08460861,
+        "multiplicador_ataque": 1.00066776,
+        "multiplicador_protecao_defensiva": 1.08829104,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": 0.4124,
-          "ajuste_defesa_pct": 1.7376,
-          "ajuste_forca_pct": 1.0728,
+          "ajuste_ataque_pct": 0.4095,
+          "ajuste_defesa_pct": 1.7379,
+          "ajuste_forca_pct": 1.0715,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Grêmio",
-        "ataque_log": -0.00422786,
-        "defesa_log": 0.0153854,
-        "multiplicador_ataque": 0.99578106,
-        "multiplicador_protecao_defensiva": 1.01550436,
+        "ataque_log": -0.00572759,
+        "defesa_log": 0.01674984,
+        "multiplicador_ataque": 0.99428878,
+        "multiplicador_protecao_defensiva": 1.01689091,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -0.4059,
-          "ajuste_defesa_pct": 3.0927,
-          "ajuste_forca_pct": 1.3283,
+          "ajuste_ataque_pct": -0.4104,
+          "ajuste_defesa_pct": 3.0901,
+          "ajuste_forca_pct": 1.3247,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Mirassol",
-        "ataque_log": 0.04908938,
-        "defesa_log": 0.08500673,
-        "multiplicador_ataque": 1.05031423,
-        "multiplicador_protecao_defensiva": 1.08872439,
+        "ataque_log": 0.04742895,
+        "defesa_log": 0.08645409,
+        "multiplicador_ataque": 1.0485717,
+        "multiplicador_protecao_defensiva": 1.09030131,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -3.1525,
-          "ajuste_defesa_pct": 2.085,
-          "ajuste_forca_pct": -0.5682,
+          "ajuste_ataque_pct": -3.1521,
+          "ajuste_defesa_pct": 2.0777,
+          "ajuste_forca_pct": -0.5716,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Internacional",
-        "ataque_log": -0.00597472,
-        "defesa_log": -0.01619075,
-        "multiplicador_ataque": 0.99404309,
-        "multiplicador_protecao_defensiva": 0.98393961,
+        "ataque_log": -0.00760933,
+        "defesa_log": -0.01486829,
+        "multiplicador_ataque": 0.99241955,
+        "multiplicador_protecao_defensiva": 0.9852417,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -0.1254,
-          "ajuste_defesa_pct": -0.2468,
-          "ajuste_forca_pct": -0.1861,
+          "ajuste_ataque_pct": -0.1429,
+          "ajuste_defesa_pct": -0.2502,
+          "ajuste_forca_pct": -0.1966,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Remo",
-        "ataque_log": -0.04884489,
-        "defesa_log": -0.22136124,
-        "multiplicador_ataque": 0.95232883,
-        "multiplicador_protecao_defensiva": 0.80142712,
+        "ataque_log": -0.05024636,
+        "defesa_log": -0.22007086,
+        "multiplicador_ataque": 0.95099511,
+        "multiplicador_protecao_defensiva": 0.80246193,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -0.0092,
-          "ajuste_defesa_pct": -0.1384,
-          "ajuste_forca_pct": -0.0738,
+          "ajuste_ataque_pct": -0.0057,
+          "ajuste_defesa_pct": -0.1429,
+          "ajuste_forca_pct": -0.0743,
           "classificacao": "estável"
         }
       },
       {
         "clube": "Chapecoense",
-        "ataque_log": -0.16100507,
-        "defesa_log": -0.36137213,
-        "multiplicador_ataque": 0.85128776,
-        "multiplicador_protecao_defensiva": 0.69671968,
+        "ataque_log": -0.16232732,
+        "defesa_log": -0.35994894,
+        "multiplicador_ataque": 0.85016288,
+        "multiplicador_protecao_defensiva": 0.69771195,
         "tendencia_recente": {
           "jogos_considerados": 12,
-          "ajuste_ataque_pct": -1.1578,
-          "ajuste_defesa_pct": 0.8653,
-          "ajuste_forca_pct": -0.1514,
+          "ajuste_ataque_pct": -1.1535,
+          "ajuste_defesa_pct": 0.861,
+          "ajuste_forca_pct": -0.1513,
           "classificacao": "estável"
         }
       }
@@ -328,12 +328,12 @@
     "convergencia": {
       "erro_padrao_maximo_pontos_percentuais": 0.035355,
       "margem_95_maxima_pontos_percentuais": 0.069296,
-      "maior_diferenca_entre_metades_pontos_percentuais": 0.0896
+      "maior_diferenca_entre_metades_pontos_percentuais": 0.109
     },
     "desempate_residual": {
-      "simulacoes_com_empate_apos_pontos_vitorias_saldo_gols": 20667,
-      "percentual_simulacoes": 1.03335,
-      "pares_residuais": 20734
+      "simulacoes_com_empate_apos_pontos_vitorias_saldo_gols": 14457,
+      "percentual_simulacoes": 0.72285,
+      "pares_residuais": 14489
     }
   },
   "tendencia_recente": {
@@ -350,22 +350,22 @@
       "limite_ajuste_taxa_partida_pct": 10.0,
       "regra": "A forma recente é apenas um ajuste conservador sobre o modelo MAP; nunca substitui campanha acumulada, mando, força ofensiva/defensiva ou tabela restante."
     },
-    "maior_ajuste_absoluto_forca_pct": 2.0492,
-    "maior_ajuste_absoluto_taxa_partida_pct": 6.0578,
+    "maior_ajuste_absoluto_forca_pct": 2.0472,
+    "maior_ajuste_absoluto_taxa_partida_pct": 6.0551,
     "observacao": "Ajuste complementar sem sazonalidade, limitado e separado entre ataque e defesa."
   },
   "sensibilidade_dixon_coles": {
     "rho_testado": 0.08,
     "aplicado_na_producao": false,
     "motivo": "A Execução 1 mostrou melhora de calibração, mas piora nas três regras próprias de pontuação. A versão 1.0 mantém rho=0 e publica esta sensibilidade para reavaliação versionada.",
-    "diferenca_media_absoluta_1x2_pontos_percentuais": 1.226103,
-    "diferenca_maxima_1x2_pontos_percentuais": 2.125978,
+    "diferenca_media_absoluta_1x2_pontos_percentuais": 1.216455,
+    "diferenca_maxima_1x2_pontos_percentuais": 2.127226,
     "alteracao_media_massa_placares_baixos_pontos_percentuais": 0.0
   },
   "diagnostico_af_score": {
     "disponivel": true,
     "cobertura_clubes": 20,
-    "correlacao_pearson_com_forca_map": 0.88252,
+    "correlacao_pearson_com_forca_map": 0.885846,
     "aplicado_na_producao": false,
     "motivo": "O AF-Score não possui série histórica homogênea em 2023–2025. Incluí-lo agora impediria backtesting temporal equivalente e poderia introduzir vazamento."
   },
@@ -389,11 +389,11 @@
         "principais_chances_titulo": [
           {
             "clube": "Palmeiras",
-            "probabilidade_pct": 53.04235
+            "probabilidade_pct": 53.02375
           },
           {
             "clube": "Grêmio",
-            "probabilidade_pct": 46.95765
+            "probabilidade_pct": 46.97625
           }
         ]
       },
@@ -428,9 +428,9 @@
   },
   "cobertura_dados": {
     "brasileirao": {
-      "referencia_esportiva_em": "2026-11-28T22:55:00-03:00",
-      "partidas_concluidas": 364,
-      "partidas_restantes": 16
+      "referencia_esportiva_em": "2026-11-29T17:55:00-03:00",
+      "partidas_concluidas": 365,
+      "partidas_restantes": 15
     },
     "copas": {
       "todas_consideradas": true,
@@ -438,7 +438,7 @@
         {
           "chave": "copa_do_brasil",
           "nome": "Copa do Brasil",
-          "gerado_em": "2026-11-26T22:12:52-03:00",
+          "gerado_em": "2026-11-29T13:31:51-03:00",
           "fase_atual": {
             "status": "em_andamento",
             "ordem": 900,
@@ -448,12 +448,12 @@
           },
           "eventos_finalizados": 154,
           "eventos_pendentes": 1,
-          "modo_coleta": "completa"
+          "modo_coleta": "incremental"
         },
         {
           "chave": "libertadores",
           "nome": "CONMEBOL Libertadores",
-          "gerado_em": "2026-11-29T00:38:15-03:00",
+          "gerado_em": "2026-11-29T13:31:52-03:00",
           "fase_atual": {
             "status": "encerrada",
             "ordem": 900,
@@ -463,12 +463,12 @@
           },
           "eventos_finalizados": 155,
           "eventos_pendentes": 0,
-          "modo_coleta": "reconciliacao_documental_cf_r1"
+          "modo_coleta": "incremental"
         },
         {
           "chave": "sul_americana",
           "nome": "CONMEBOL Sudamericana",
-          "gerado_em": "2026-11-26T22:12:57-03:00",
+          "gerado_em": "2026-11-29T13:31:52-03:00",
           "fase_atual": {
             "status": "encerrada",
             "ordem": 900,
@@ -478,12 +478,12 @@
           },
           "eventos_finalizados": 157,
           "eventos_pendentes": 0,
-          "modo_coleta": "completa"
+          "modo_coleta": "incremental"
         }
       ],
-      "referencia_mais_antiga_em": "2026-11-26T22:12:52-03:00",
-      "referencia_mais_recente_em": "2026-11-29T00:38:15-03:00",
-      "snapshots_atualizados_em": "2026-11-29T00:38:15-03:00"
+      "referencia_mais_antiga_em": "2026-11-29T13:31:51-03:00",
+      "referencia_mais_recente_em": "2026-11-29T13:31:52-03:00",
+      "snapshots_atualizados_em": "2026-11-29T13:31:52-03:00"
     }
   },
   "validacoes": {
