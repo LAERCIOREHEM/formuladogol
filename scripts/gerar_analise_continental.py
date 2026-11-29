@@ -1287,6 +1287,33 @@ def retro_before_from_global(rank: int, ties: Sequence[Mapping[str, Any]]) -> di
     snapshots = history.get('snapshots') or []
     if not snapshots:
         return None
+    if rank == 900:
+        # A final única não tem jogo de ida. Use a última fotografia real
+        # anterior à PRIMEIRA final continental, jamais uma fotografia pós-jogo.
+        def stamp(value):
+            try:
+                dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+                return dt if dt.tzinfo is not None else None
+            except (ValueError, TypeError):
+                return None
+        starts = [stamp(e.get("data_iso")) for tie in ties for e in tie["pernas"]]
+        if not starts or any(dt is None for dt in starts):
+            return None
+        cutoff = min(starts)
+        candidates = []
+        for snap in snapshots:
+            dt = stamp(snap.get("calculado_em") or snap.get("gerado_em"))
+            if dt is not None and dt < cutoff:
+                candidates.append((dt, snap))
+        if not candidates:
+            return None
+        baseline = max(candidates, key=lambda pair: pair[0])[1]
+        pseudo = dict(baseline)
+        pseudo["calculado_em"] = baseline.get("calculado_em") or baseline.get("gerado_em")
+        mark = build_mark(rank, ties, pseudo, "antes", "historico_global_pre_primeira_final")
+        mark["descricao"] = "Última fotografia histórica anterior à primeira final continental; diferenças também podem incluir resultados do Brasileirão ocorridos no intervalo."
+        mark["hash_marco"] = mark_hash(mark)
+        return mark
     last = snapshots[-1]
     components = last.get('estado_componentes') or {}
     br_hash = components.get('brasileirao_resultados')
