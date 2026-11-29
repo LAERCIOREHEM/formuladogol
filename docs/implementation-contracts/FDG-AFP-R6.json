@@ -1,0 +1,33 @@
+{
+  "id": "FDG-AFP-R6",
+  "authorization": "2026-11-29T21:32:02Z",
+  "base": "dc5d0e5d3fc850691035b52b6943308683f4c96a",
+  "season": 2026,
+  "dependencies": {
+    "live_r2_pr": 94,
+    "merge_requires_live_r2_public_certification": true
+  },
+  "budget": {
+    "module_daily": 80,
+    "shared_reference_daily": 150,
+    "operational_reference_daily": 100,
+    "initial_conservative_provider_current_ceiling": 80,
+    "reserve": 12,
+    "minimum_seconds_between_paid_calls": 12
+  },
+  "requirements": [
+    "Authenticated plan and actual quota",
+    "Recover pinned encrypted R4.1 and R3 sources",
+    "Incremental fixture collection and season aggregate consistency",
+    "R5 technical score unchanged; baseline reproducibility",
+    "Stable public keys, transfer stints and low-minute players",
+    "Dynamic coverage, null preservation and identity quarantine",
+    "Atomic AF-Player/AF-Squad derived revision and AF-Score alignment",
+    "Post-FINAL automatic trigger with durable idempotency and bounded retries",
+    "History per certified revision and round without fabricated retroactivity",
+    "Player/squad deltas, charts and editorial highlights",
+    "No private/raw provider data published; terms and experimental disclosure retained",
+    "CI and public certification; no 2027 activation or LIVE-R2 disruption"
+  ],
+  "status": "IN_PROGRESS"
+}

@@ -1,0 +1,37 @@
+name: FDG-AFP-R6 — quota and private recovery readiness
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/fdg2027/afp-r6/**'
+      - '.github/workflows/fdg-afp-r6.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fdg-afp-r6-private
+  cancel-in-progress: false
+jobs:
+  readiness:
+    if: github.head_ref == 'fdg2027/afp-r6-continuous' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify subscription and actual quota without paid calls
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          AFP_QUOTA_REPORT: ${{ runner.temp }}/afp-quota.json
+        run: python research/fdg2027/afp-r6/quota.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: afp-r6-quota
+          path: ${{ runner.temp }}/afp-quota.json
+          if-no-files-found: error
+          retention-days: 7
