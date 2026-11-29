@@ -1,0 +1,27 @@
+name: FDG-CF-R1 documentary final validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/atualizar_competicoes_af_previsao.py
+      - dados-br/ajustes-competicoes.json
+      - tests/test_cf_r1_documental.py
+      - .github/workflows/fdg-cf-r1.yml
+permissions:
+  contents: read
+jobs:
+  final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-af-previsao.txt
+      - run: python tests/test_cf_r1_documental.py
+      - run: python scripts/atualizar_competicoes_af_previsao.py --self-test
+      - run: python scripts/af_previsao_continental.py --self-test
+      - run: python scripts/gerar_analise_continental.py --self-test

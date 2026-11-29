@@ -189,6 +189,32 @@ def apply_confirmed_event_overrides(
             if field in override and event.get(field) != override[field]:
                 event[field] = copy.deepcopy(override[field])
                 changed += 1
+        # CF-R1: a documented final is keyed by event and both participants.
+        # Never overwrite a conflicting structured final or fabricate a penalty result.
+        final = override.get("resultado_final")
+        if final is not None:
+            sources = payload.get("fontes") or {}
+            primary = str(sources.get(override.get("fonte")) or "")
+            secondary = str(sources.get(final.get("fonte_confirmacao")) or "")
+            home, away = event["mandante"], event["visitante"]
+            h, v = final["placar_mandante"], final["placar_visitante"]
+            if not (primary.startswith("https://www.cbf.com.br/") and
+                    secondary.startswith("https://www.reuters.com/") and
+                    event.get("fase_ordem") == final["fase_ordem"] == 900 and
+                    str(home.get("espn_id")) == final["mandante_id"] and
+                    str(away.get("espn_id")) == final["visitante_id"] and
+                    type(h) is int and type(v) is int and min(h, v) >= 0 and h != v and
+                    final["vencedor"] == (home if h > v else away).get("nome")):
+                raise ValueError("CF-R1: identidade ou fonte do FINAL documental incompatível")
+            if event.get("concluido") and (home.get("placar"), away.get("placar"), event.get("vencedor")) != (h, v, final["vencedor"]):
+                raise ValueError("CF-R1: FINAL estruturado diverge do registro documental")
+            if not event.get("concluido"):
+                home.update(placar=h, vencedor=h > v)
+                away.update(placar=v, vencedor=v > h)
+                event.update(estado="post", concluido=True, status="Finalizado",
+                             vencedor=final["vencedor"], penaltis=False, vencedor_penaltis=None)
+                changed += 1
+            event["fonte_final_documental"] = {"primaria": primary, "confirmacao": secondary}
         source_key = str(override.get("fonte") or "")
         event["ajuste_editorial"] = {
             "fonte": source_key,
@@ -2069,6 +2095,23 @@ def run_update(
         cache_minutes = effective_cache_minutes(
             previous, max_age_minutes, live_cache_minutes, live_window_hours
         )
+        # Apply a verified FINAL even when ESPN is unavailable or a cache is fresh.
+        # Rebuild the normal snapshot and run the existing validation pipeline.
+        if previous:
+            corrected = copy.deepcopy(previous.get("eventos") or [])
+            apply_confirmed_event_overrides(spec, corrected)
+            new_final = any(e.get("concluido") and not old.get("concluido")
+                            for old, e in zip(previous.get("eventos") or [], corrected))
+            if new_final:
+                snapshot = build_snapshot_from_normalized(spec, corrected,
+                    collection={**(previous.get("coleta") or {}), "modo": "reconciliacao_documental_cf_r1"})
+                validate_snapshot(snapshot, spec)
+                structural = validate_competition_snapshot_structure(snapshot)
+                snapshot["validacao_af"] = {"status": "pronto", "fase": structural.get("fase"),
+                    "fase_ordem": structural.get("fase_ordem"), "chaves": structural.get("chaves"),
+                    "equipes_ativas": structural.get("equipes_ativas")}
+                write_json_atomic(path, snapshot)
+                previous = snapshot
         if not force and snapshot_is_fresh(path, cache_minutes):
             previous = load_json(path)
             audit_rows.append(
