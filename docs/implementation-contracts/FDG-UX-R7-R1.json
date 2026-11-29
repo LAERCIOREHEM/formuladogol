@@ -1,0 +1,184 @@
+{
+  "id": "FDG-UX-R7-R1",
+  "title": "Broadcast Visual Identity & Scope Fidelity",
+  "authorized_at": "2026-11-29T12:38:59Z",
+  "base": "974c99793ef903b8e2f3d2b74ed8418488a74ef6",
+  "requirements": [
+    {
+      "id": "AC-01",
+      "description": "Logotipos oficiais para todas as emissoras suportadas",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-02",
+      "description": "Arquivos armazenados localmente",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-03",
+      "description": "Proporções originais preservadas",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-04",
+      "description": "Peso visual equivalente entre marcas",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-05",
+      "description": "Ajuste óptico individual",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-06",
+      "description": "Nenhuma logo desproporcional",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-07",
+      "description": "Altura dos cards preservada",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-08",
+      "description": "Centralização correta de uma ou várias emissoras",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-09",
+      "description": "Links oficiais e específicos quando disponíveis",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-10",
+      "description": "Nenhum link ou canal inventado",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-11",
+      "description": "Temas claro e escuro homologados",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-12",
+      "description": "Ausência de overflow e sobreposição",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-13",
+      "description": "AF-Previsão, G7/G8 e simulador preservados",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-14",
+      "description": "Contrato de implementação registrado no GitHub",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-15",
+      "description": "Inspeção efetiva das capturas de tela",
+      "mandatory": true,
+      "initial_status": "pending"
+    },
+    {
+      "id": "AC-16",
+      "description": "Certificação pública em desktop e mobile",
+      "mandatory": true,
+      "initial_status": "pending"
+    }
+  ],
+  "visual": {
+    "widths": [
+      320,
+      360,
+      390,
+      430,
+      768,
+      1024,
+      1366,
+      1440,
+      1920,
+      2560
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "states": [
+      "one",
+      "two",
+      "three",
+      "many",
+      "pending",
+      "missing-logo",
+      "200%-zoom"
+    ],
+    "mobile": {
+      "support": [
+        54,
+        30
+      ],
+      "max_logo": [
+        46,
+        24
+      ],
+      "gap": 6,
+      "line": 36
+    },
+    "desktop": {
+      "support": [
+        64,
+        34
+      ],
+      "max_logo": [
+        56,
+        28
+      ],
+      "gap": 8,
+      "line": 40
+    },
+    "target_touch_px": 44,
+    "individual_optical_adjustments": true,
+    "preserve_aspect_ratio": true
+  },
+  "channels": [
+    "GE TV",
+    "Premiere",
+    "CazéTV",
+    "Globo",
+    "SporTV",
+    "Prime Video",
+    "Record",
+    "SBT",
+    "ESPN",
+    "Disney+",
+    "Paramount+"
+  ],
+  "constraints": [
+    "Preserve verified broadcast selection and links; distinguish match-specific link and service URL.",
+    "No invented channel, link or mark; authenticated source and integrity for every local asset.",
+    "No horizontal scrolling, carousel, repeated visible names or unnecessary card expansion.",
+    "Preserve AF-Previsão 1.3, AF-Score, AF-Player, G7/G8, simulator, live, notifications, SEO, all existing functions and 2026 data; 2027 stays inactive.",
+    "No new recurring costs, paid APIs or infrastructure."
+  ],
+  "gates": {
+    "pre_merge": "All prepublication requirements pass with concrete evidence; manual visual inspection is mandatory, not inferred from automated screenshots.",
+    "post_deploy": "Certify actual public desktop and mobile revision; do not mark complete until all 16 have evidence.",
+    "partial_delivery": "blocked",
+    "scope_change": "requires user approval"
+  }
+}
