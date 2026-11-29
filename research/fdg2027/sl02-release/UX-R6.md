@@ -1,0 +1,2 @@
+# FDG-UX-R6
+Presentation-only release. Simulator uses the existing AF-Previsão modal scores, aggregate, validScore and stored predictions. Compact result with expandable original table; mobile inputs numeric. AF-Squad and AF-Score unchanged. Comparative delta = squad rank minus score rank; no causal implication. All 20 clubs shown; coverage details remain explicit on Squad. 20 viewport/theme combinations, 60 screenshots and geometry evidence. Human visual inspection is mandatory before merge; no automated green-only release. Season 2026 remains active.
