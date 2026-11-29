@@ -17,112 +17,6 @@
     "acessos": "canais de direitos e plataformas de acesso são campos distintos; Claro tv+/Globoplay são opções para canais contratados, não novos detentores de direitos"
   },
   "jogos": {
-    "401912519": {
-      "event_id": "401912519",
-      "rodada": 0,
-      "mandante": "Palmeiras",
-      "visitante": "Estudiantes de La Plata",
-      "data_iso": "2026-11-28T17:00:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "GE TV",
-        "Globo",
-        "Paramount+",
-        "Disney+ / ESPN"
-      ],
-      "origem": "snapshot anterior preservado",
-      "confianca": "preservado",
-      "estavel": false,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "snapshot anterior preservado",
-          "canais": [
-            "GE TV",
-            "Globo",
-            "Paramount+",
-            "Disney+ / ESPN"
-          ],
-          "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
-          "autoridade": 10,
-          "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "GE TV no YouTube",
-          "url": "https://www.youtube.com/@getv/streams",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "TV Globo no Globoplay",
-          "url": "https://globoplay.globo.com/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Paramount+",
-          "url": "https://www.paramountplus.com/br/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Disney+ (ESPN)",
-          "url": "https://www.disneyplus.com/pt-br/",
-          "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841336": {
-      "event_id": "401841336",
-      "rodada": 37,
-      "mandante": "Botafogo",
-      "visitante": "Bahia",
-      "data_iso": "2026-11-28T21:00:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "Premiere",
-        "SporTV"
-      ],
-      "origem": "Guardião IA verificado",
-      "confianca": "confirmado",
-      "estavel": true,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "Guardião IA verificado",
-          "canais": [
-            "Premiere",
-            "SporTV"
-          ],
-          "referencia": "https://ge.globo.com/rj/futebol/brasileirao-serie-a/noticia/2026/11/28/botafogo-x-bahia-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml | https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2026/botafogo-x-bahia/832252",
-          "capturado_em": "2026-11-28T21:07:37-03:00",
-          "autoridade": 900,
-          "detalhe": "grade completa reconciliada por web_search; confiança=0.99; checkpoint=-15"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "SporTV no Globoplay",
-          "url": "https://globoplay.globo.com/canais/sportv-us/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "SporTV na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        }
-      ]
-    },
     "401841333": {
       "event_id": "401841333",
       "rodada": 37,
@@ -134,21 +28,21 @@
         "Premiere",
         "Globo"
       ],
-      "origem": "snapshot anterior preservado",
-      "confianca": "preservado",
-      "estavel": false,
+      "origem": "override editorial — transmissoes.json",
+      "confianca": "manual",
+      "estavel": true,
       "exclusivo": false,
       "fontes": [
         {
-          "fonte": "snapshot anterior preservado",
+          "fonte": "override editorial — transmissoes.json",
           "canais": [
-            "Premiere",
-            "Globo"
+            "Globo",
+            "Premiere"
           ],
-          "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
-          "autoridade": 10,
-          "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
+          "referencia": "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/26/brasileirao-2026-veja-onde-assistir-ao-vivo-aos-jogos-da-37a-rodada.ghtml",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
+          "autoridade": 1000,
+          "detalhe": "grade editorial verificada"
         }
       ],
       "acessos": [
@@ -177,20 +71,34 @@
       "data_iso": "2026-11-29T16:00:00-03:00",
       "tipo": "tv_ou_streaming_oficial",
       "canais": [
-        "GE TV"
+        "GE TV",
+        "Premiere",
+        "Globo"
       ],
-      "origem": "YouTube oficial validado",
-      "confianca": "confirmado",
-      "estavel": false,
+      "origem": "override editorial — transmissoes.json + YouTube oficial validado",
+      "confianca": "manual",
+      "estavel": true,
       "exclusivo": false,
       "fontes": [
+        {
+          "fonte": "override editorial — transmissoes.json",
+          "canais": [
+            "GE TV",
+            "Globo",
+            "Premiere"
+          ],
+          "referencia": "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/26/brasileirao-2026-veja-onde-assistir-ao-vivo-aos-jogos-da-37a-rodada.ghtml",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
+          "autoridade": 1000,
+          "detalhe": "grade editorial verificada"
+        },
         {
           "fonte": "YouTube oficial validado",
           "canais": [
             "GE TV"
           ],
           "referencia": "https://www.youtube.com/watch?v=ItY99vTq4BM",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 120,
           "detalhe": "vídeo oficial público validado por channelId; embed conforme status.embeddable"
         }
@@ -200,6 +108,21 @@
           "nome": "Assistir na GE TV",
           "url": "https://www.youtube.com/watch?v=ItY99vTq4BM",
           "tipo": "player_oficial"
+        },
+        {
+          "nome": "Premiere no Globoplay",
+          "url": "https://globoplay.globo.com/canais/premiere/",
+          "tipo": "acesso_oficial"
+        },
+        {
+          "nome": "Premiere na Claro tv+",
+          "url": "https://www.clarotvmais.com.br/",
+          "tipo": "acesso_oficial"
+        },
+        {
+          "nome": "TV Globo no Globoplay",
+          "url": "https://globoplay.globo.com/",
+          "tipo": "acesso_oficial"
         }
       ]
     },
@@ -213,20 +136,20 @@
       "canais": [
         "Prime Video"
       ],
-      "origem": "snapshot anterior preservado",
-      "confianca": "preservado",
+      "origem": "override editorial — transmissoes.json",
+      "confianca": "manual",
       "estavel": true,
-      "exclusivo": false,
+      "exclusivo": true,
       "fontes": [
         {
-          "fonte": "snapshot anterior preservado",
+          "fonte": "override editorial — transmissoes.json",
           "canais": [
             "Prime Video"
           ],
-          "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
-          "autoridade": 10,
-          "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
+          "referencia": "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/26/brasileirao-2026-veja-onde-assistir-ao-vivo-aos-jogos-da-37a-rodada.ghtml",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
+          "autoridade": 1000,
+          "detalhe": "grade editorial verificada; exclusiva"
         }
       ],
       "acessos": [
@@ -245,20 +168,31 @@
       "data_iso": "2026-11-29T18:30:00-03:00",
       "tipo": "tv_ou_streaming_oficial",
       "canais": [
-        "GE TV"
+        "GE TV",
+        "Premiere"
       ],
-      "origem": "YouTube oficial validado",
-      "confianca": "confirmado",
-      "estavel": false,
+      "origem": "override editorial — transmissoes.json + YouTube oficial validado",
+      "confianca": "manual",
+      "estavel": true,
       "exclusivo": false,
       "fontes": [
+        {
+          "fonte": "override editorial — transmissoes.json",
+          "canais": [
+            "Premiere"
+          ],
+          "referencia": "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/26/brasileirao-2026-veja-onde-assistir-ao-vivo-aos-jogos-da-37a-rodada.ghtml",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
+          "autoridade": 1000,
+          "detalhe": "grade editorial verificada"
+        },
         {
           "fonte": "YouTube oficial validado",
           "canais": [
             "GE TV"
           ],
           "referencia": "https://www.youtube.com/watch?v=TtchwqtN58k",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 120,
           "detalhe": "vídeo oficial público validado por channelId; embed conforme status.embeddable"
         }
@@ -268,6 +202,16 @@
           "nome": "Assistir na GE TV",
           "url": "https://www.youtube.com/watch?v=TtchwqtN58k",
           "tipo": "player_oficial"
+        },
+        {
+          "nome": "Premiere no Globoplay",
+          "url": "https://globoplay.globo.com/canais/premiere/",
+          "tipo": "acesso_oficial"
+        },
+        {
+          "nome": "Premiere na Claro tv+",
+          "url": "https://www.clarotvmais.com.br/",
+          "tipo": "acesso_oficial"
         }
       ]
     },
@@ -281,20 +225,20 @@
       "canais": [
         "Premiere"
       ],
-      "origem": "snapshot anterior preservado",
-      "confianca": "preservado",
-      "estavel": false,
+      "origem": "override editorial — transmissoes.json",
+      "confianca": "manual",
+      "estavel": true,
       "exclusivo": false,
       "fontes": [
         {
-          "fonte": "snapshot anterior preservado",
+          "fonte": "override editorial — transmissoes.json",
           "canais": [
             "Premiere"
           ],
-          "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
-          "autoridade": 10,
-          "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
+          "referencia": "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/26/brasileirao-2026-veja-onde-assistir-ao-vivo-aos-jogos-da-37a-rodada.ghtml",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
+          "autoridade": 1000,
+          "detalhe": "grade editorial verificada"
         }
       ],
       "acessos": [
@@ -318,22 +262,24 @@
       "data_iso": "2026-11-29T19:30:00-03:00",
       "tipo": "tv_ou_streaming_oficial",
       "canais": [
-        "Premiere"
+        "Premiere",
+        "SporTV"
       ],
-      "origem": "snapshot anterior preservado",
-      "confianca": "preservado",
-      "estavel": false,
+      "origem": "override editorial — transmissoes.json",
+      "confianca": "manual",
+      "estavel": true,
       "exclusivo": false,
       "fontes": [
         {
-          "fonte": "snapshot anterior preservado",
+          "fonte": "override editorial — transmissoes.json",
           "canais": [
-            "Premiere"
+            "Premiere",
+            "SporTV"
           ],
-          "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
-          "autoridade": 10,
-          "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
+          "referencia": "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/26/brasileirao-2026-veja-onde-assistir-ao-vivo-aos-jogos-da-37a-rodada.ghtml",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
+          "autoridade": 1000,
+          "detalhe": "grade editorial verificada"
         }
       ],
       "acessos": [
@@ -344,6 +290,16 @@
         },
         {
           "nome": "Premiere na Claro tv+",
+          "url": "https://www.clarotvmais.com.br/",
+          "tipo": "acesso_oficial"
+        },
+        {
+          "nome": "SporTV no Globoplay",
+          "url": "https://globoplay.globo.com/canais/sportv-us/",
+          "tipo": "acesso_oficial"
+        },
+        {
+          "nome": "SporTV na Claro tv+",
           "url": "https://www.clarotvmais.com.br/",
           "tipo": "acesso_oficial"
         }
@@ -370,7 +326,7 @@
             "CazéTV"
           ],
           "referencia": "https://www.youtube.com/watch?v=djYK6lMheNs",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 120,
           "detalhe": "vídeo oficial público validado por channelId; embed conforme status.embeddable"
         }
@@ -416,7 +372,7 @@
             "Disney+ / ESPN"
           ],
           "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 10,
           "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
         }
@@ -489,8 +445,8 @@
           "canais": [
             "Globo"
           ],
-          "referencia": "https://ge.globo.com/pr/futebol/times/coritiba/noticia/2026/11/27/coritiba-pode-se-classificar-para-a-sul-americana-nesta-rodada-veja-as-contas.ghtml",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "referencia": "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/29/vitoria-x-santos-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 85,
           "detalhe": "clubes e provedores identificados no mesmo bloco de conteúdo"
         }
@@ -511,52 +467,28 @@
       "data_iso": "2026-12-02T21:30:00-03:00",
       "tipo": "tv_ou_streaming_oficial",
       "canais": [
-        "Premiere",
-        "SporTV",
-        "Disney+ / ESPN"
+        "Globo"
       ],
-      "origem": "snapshot anterior preservado",
-      "confianca": "preservado",
+      "origem": "GE guia editorial",
+      "confianca": "confirmado",
       "estavel": false,
       "exclusivo": false,
       "fontes": [
         {
-          "fonte": "snapshot anterior preservado",
+          "fonte": "GE guia editorial",
           "canais": [
-            "Premiere",
-            "SporTV",
-            "Disney+ / ESPN"
+            "Globo"
           ],
-          "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
-          "autoridade": 10,
-          "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
+          "referencia": "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/29/vitoria-x-santos-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
+          "autoridade": 85,
+          "detalhe": "clubes e provedores identificados no mesmo bloco de conteúdo"
         }
       ],
       "acessos": [
         {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "SporTV no Globoplay",
-          "url": "https://globoplay.globo.com/canais/sportv-us/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "SporTV na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Disney+ (ESPN)",
-          "url": "https://www.disneyplus.com/pt-br/",
+          "nome": "TV Globo no Globoplay",
+          "url": "https://globoplay.globo.com/",
           "tipo": "acesso_oficial"
         }
       ]
@@ -586,7 +518,7 @@
             "Globo"
           ],
           "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 10,
           "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
         }
@@ -643,7 +575,7 @@
             "Prime Video"
           ],
           "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 10,
           "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
         }
@@ -711,7 +643,7 @@
             "Globo"
           ],
           "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 10,
           "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
         }
@@ -762,7 +694,7 @@
             "SporTV"
           ],
           "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 10,
           "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
         }
@@ -811,7 +743,7 @@
             "Prime Video"
           ],
           "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 10,
           "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
         }
@@ -853,7 +785,7 @@
             "Prime Video"
           ],
           "referencia": "dados-br/transmissoes-tv.json",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 10,
           "detalhe": "usado somente quando nenhuma fonte automática respondeu com dado válido"
         }
@@ -917,7 +849,7 @@
             "GE TV"
           ],
           "referencia": "https://www.youtube.com/watch?v=QE3W-jo8a5E",
-          "capturado_em": "2026-11-28T21:16:07-03:00",
+          "capturado_em": "2026-11-29T13:56:19-03:00",
           "autoridade": 120,
           "detalhe": "vídeo oficial público validado por channelId; embed conforme status.embeddable"
         }
@@ -931,5 +863,5 @@
       ]
     }
   },
-  "atualizado_em": "2026-11-28T21:16:07-03:00"
+  "atualizado_em": "2026-11-29T13:56:19-03:00"
 }
