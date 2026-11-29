@@ -609,7 +609,9 @@ async def run_browser(site,out,origin):
         await page.locator("#fdg-main[aria-busy=false]").wait_for()
         await page.get_by_role("tab",name="Probabilidades",exact=True).focus()
         await page.keyboard.press("ArrowRight")
-        await page.wait_for_function("location.hash==='#stats/table'&&document.querySelector('#fdg-main[aria-busy=false]')")
+        # Use browser-native URL/DOM waiting, not eval-based predicates under CSP.
+        await page.wait_for_url("**/*#stats/table")
+        await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
         if await page.locator("tbody tr[data-club]").count()!=20:fail.append("keyboard tab")
         pwa=await page.evaluate("""async()=>{try{let r=await navigator.serviceWorker.getRegistration();if(!r)r=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;return {scope:r.scope,script:r.active?.scriptURL||r.installing?.scriptURL,permission:Notification.permission}}catch(e){return {error:String(e)}}}""")
         if not pwa.get("scope","").startswith(origin+"/") or not pwa.get("script","").split("?")[0].endswith("/sw.js") or pwa.get("permission")=="granted":fail.append("local PWA registration")

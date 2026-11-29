@@ -1,0 +1,40 @@
+import asyncio,json,sys,threading
+from pathlib import Path
+from http.server import ThreadingHTTPServer
+from functools import partial
+from playwright.async_api import async_playwright
+from abrir_previa import Handler
+async def run(site,out):
+    out.mkdir(parents=True,exist_ok=True)
+    server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(site)))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    origin=f"http://127.0.0.1:{server.server_port}"
+    try:
+        async with async_playwright() as p:
+            browser=await p.chromium.launch()
+            for w in (320,390,768,1440,1920):
+                for theme in ("dark","light"):
+                    ctx=await browser.new_context(viewport={"width":w,"height":920},service_workers="block")
+                    await ctx.add_init_script(f"localStorage.setItem('fdg-sl02:theme','{theme}')")
+                    async def local(r):
+                        if r.request.url.startswith(origin+"/"):await r.continue_()
+                        else:await r.abort()
+                    await ctx.route("**/*",local)
+                    page=await ctx.new_page()
+                    errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+                    await page.goto(origin+"/estatisticas.html#games/next")
+                    await page.locator(".ux-match .r7-watch").first.wait_for(timeout=30000)
+                    assert await page.locator(".ux-match").count()==await page.locator(".r7-watch").count()
+                    assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                    assert await page.locator(".r7-watch").evaluate_all("(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)")
+                    assert await page.locator(".ux-match-prob").count()>0
+                    await page.screenshot(path=str(out/f"{w}-{theme}-r7.png"),full_page=True)
+                    await page.get_by_role("button",name="Resultados",exact=True).click()
+                    await page.locator("[data-match-state=final]").first.wait_for()
+                    assert await page.locator(".r7-watch").count()==0
+                    assert not errors,errors
+                    await ctx.close()
+            await browser.close()
+    finally:server.shutdown()
+    print("R7 browser 10 viewport/theme combinations PASS")
+if __name__=="__main__":asyncio.run(run(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve()))

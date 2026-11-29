@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   readiness:
-    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index' || github.head_ref == 'fdg2027/ux-r5-navigation' || github.head_ref == 'fdg2027/afp-r4-final' || github.head_ref == 'fdg2027/afp-r5-unified' || github.head_ref == 'fdg2027/ux-r6-premium-experience' || github.head_ref == 'fdg2027/ux-r6-live-density-repair')
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index' || github.head_ref == 'fdg2027/ux-r5-navigation' || github.head_ref == 'fdg2027/afp-r4-final' || github.head_ref == 'fdg2027/afp-r5-unified' || github.head_ref == 'fdg2027/ux-r6-premium-experience' || github.head_ref == 'fdg2027/ux-r6-live-density-repair' || github.head_ref == 'fdg2027/ux-r7-transmissoes')
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     steps:
@@ -74,6 +74,10 @@ jobs:
           python research/fdg2027/sl02-release/test_afp_real_browser.py "$RUNNER_TEMP/sl02-candidate"
           python research/fdg2027/sl02-release/test_ux_r5.py "$RUNNER_TEMP/sl02-candidate"
           python research/fdg2027/sl02-release/test_ux_r6.py "$RUNNER_TEMP/sl02-candidate" "$RUNNER_TEMP/sl02-browser/r6"
+          if [ "$GITHUB_HEAD_REF" = fdg2027/ux-r7-transmissoes ]; then
+            node tests/test_ux_r7_transmissoes.mjs
+            python research/fdg2027/sl02-release/test_ux_r7.py "$RUNNER_TEMP/sl02-candidate" "$RUNNER_TEMP/sl02-browser/r7"
+          fi
       - name: Package loopback preview (never upload to Pages)
         if: always()
         run: |

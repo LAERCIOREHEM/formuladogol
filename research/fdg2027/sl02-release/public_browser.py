@@ -185,7 +185,7 @@ async def browser(out):
             assert await page.get_by_text("2026 · Vigente",exact=True).count()==1
             assert await page.get_by_text("2027 · Em breve",exact=True).count()==1
             # R1: confirm the actual public revision, responsive default and original AF values.
-            assert await page.locator('script[src*="/sl02/app.js?v=sl02-cf-r2-1"]').count()==1
+            assert await page.locator('script[src*="/sl02/app.js?v=sl02-ux-r7-1"]').count()==1
             assert await page.locator("#sl02-pulse-details").count()==1
             assert not await page.locator("#sl02-pulse-details").evaluate("(e)=>e.open")
             assert not await page.locator("#sl02-freshness").is_visible()
@@ -232,7 +232,9 @@ async def browser(out):
             await page.screenshot(path=str(out/f"producao-{width}-probabilidades-claro.png"))
             await page.get_by_role("button",name="Alternar tema").click()
             await page.get_by_role("tab",name="Classificação",exact=True).click()
-            await page.wait_for_function("location.hash==='#stats/table'&&document.querySelectorAll('tbody tr[data-club]').length===20&&document.querySelector('#fdg-main[aria-busy=false]')")
+            await page.wait_for_url("**/*#stats/table")
+            await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
+            assert await page.locator("tbody tr[data-club]").count()==20
             assert await page.locator(".hf-standings thead th").count()==10
             await page.screenshot(path=str(out/f"producao-{width}-classificacao.png"))
             await page.get_by_role("tab",name="Simulador",exact=True).click()
