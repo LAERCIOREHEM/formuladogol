@@ -1,15 +1,32 @@
 {
   "schema_version": 1,
   "contrato": "publico_presente_ou_total",
-  "jogos_finalizados": 363,
+  "jogos_finalizados": 364,
   "jogos_com_publico": 363,
-  "jogos_sem_publico": 0,
+  "jogos_sem_publico": 1,
   "publico_total": 9062633,
   "jogos_com_renda": 363,
-  "aguardando_fonte": [],
+  "aguardando_fonte": [
+    {
+      "event_id": "401841336",
+      "mandante": "Botafogo",
+      "visitante": "Bahia",
+      "estado": "AGUARDANDO_FONTE"
+    }
+  ],
   "divergencias": [],
   "total_divergencias": 0,
   "por_partida": [
+    {
+      "event_id": "401841336",
+      "tipo_publico": "",
+      "publico_presente": null,
+      "publico_pagante": null,
+      "renda": null,
+      "fonte_publico": "",
+      "origem": "",
+      "estado": "AGUARDANDO_FONTE"
+    },
     {
       "event_id": "401841337",
       "tipo_publico": "presente",
@@ -3641,5 +3658,5 @@
       "estado": "CONFIRMADO"
     }
   ],
-  "gerado_em": "2026-11-28T07:51:33.259441-03:00"
+  "gerado_em": "2026-11-29T01:01:39.916444-03:00"
 }
