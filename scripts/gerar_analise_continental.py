@@ -1660,6 +1660,12 @@ def update_phase_cycle_state(history: dict[str, Any], rank: int, ties: Sequence[
 
 
 def current_stats_marks(rank: int, ties: Sequence[Mapping[str, Any]], history: dict[str, Any], snaps: Mapping[str, Mapping[str, Any]] | None = None) -> tuple[dict[str, Any] | None, dict[str, Any] | None, bool]:
+    if rank == 900 and snaps is not None:
+        for comp, snapshot in snaps.items():
+            finals = [e for e in snapshot.get('eventos', []) if int(e.get('fase_ordem') or 0) == 900]
+            if len(finals) != 1 or not finals[0].get('concluido') or finals[0].get('estado') != 'post' or not finals[0].get('vencedor'):
+                raise ContinentalEditorialError('CF-R2: final continental ainda não certificada: ' + comp)
+        validate_probability_alignment(snaps, ties, load(PROB_PATH, {}) or {})
     before_id, after_id = mark_ids(rank)
     before = find_mark(history, before_id)
     after = find_mark(history, after_id)

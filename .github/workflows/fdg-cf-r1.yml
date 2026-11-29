@@ -1,4 +1,4 @@
-name: FDG-CF-R1 documentary final validation
+name: FDG-CF-R2 — Continental emergency certification
 on:
   pull_request:
     branches: [main]
@@ -12,7 +12,7 @@ permissions:
 jobs:
   final:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,6 +24,7 @@ jobs:
       - run: node --check research/fdg2027/sl02-release/app.js
       - run: node tests/test_cf_r1_zones.mjs
       - run: node --test tests/test_r35_r1_libertadores.mjs
+      - run: python tests/test_cf_r2_math.py
       - run: python tests/test_cf_r1_documental.py
       - run: python scripts/atualizar_competicoes_af_previsao.py --self-test
       - run: python scripts/af_previsao_continental.py --self-test

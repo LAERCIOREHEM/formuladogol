@@ -5,13 +5,13 @@
   "status": "ok",
   "origem": {
     "arquivo": "dados-br/auditoria-historica-placares-af-2026.json",
-    "sha256_arquivo": "cc4b2faaad7ada66a412fefc217dcbd160d1a8b6f696d31b9221974e662a78c8",
-    "hash_jogos_e1": "dce6f066f0ce767bc327beb8c123a746c663f420ef2d1acb458b6633ffe1992d",
-    "data_fonte_resultados": "2026-11-27T22:01:28.225392-03:00"
+    "sha256_arquivo": "8ebacf1dbd500936a7b3a6251ee5bcdcfcf9d21d3d215a1f5b2854daf518d665",
+    "hash_jogos_e1": "53f7791647b6376e54a8475d41e7485d4cd93d0ef7840bbee2152a3c1dc8f697",
+    "data_fonte_resultados": "2026-11-28T22:59:23.871709-03:00"
   },
   "resumo": {
-    "resultados_auditados": 363,
-    "previsoes_certificadas": 181,
+    "resultados_auditados": 364,
+    "previsoes_certificadas": 182,
     "sem_snapshot_certificado": 182,
     "quarentena_por_conflito": 0,
     "sem_horario_factual": 0
@@ -12159,10 +12159,62 @@
         "versao_modelo": "AF-Previsão 1.3",
         "top3_origem": "nativo_documentado"
       }
+    },
+    {
+      "identidade_partida": "botafogo|bahia",
+      "event_ids": [
+        "401841336"
+      ],
+      "rodada_auditada": 37,
+      "mandante": "Botafogo",
+      "visitante": "Bahia",
+      "inicio_factual": "2026-11-29T00:00:00+00:00",
+      "placar_final_auditado": {
+        "mandante": 1,
+        "visitante": 2
+      },
+      "situacao": "comprovado",
+      "placar_previsto": {
+        "mandante": 1,
+        "visitante": 1
+      },
+      "gols_projetados": {
+        "mandante": 1.5339,
+        "visitante": 1.0861
+      },
+      "probabilidades_ved_pct": {
+        "mandante": 47.6184,
+        "empate": 25.4996,
+        "visitante": 26.882
+      },
+      "palpite_resultado_top1": "mandante",
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.1286
+        },
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 11.1671
+        },
+        {
+          "mandante": 2,
+          "visitante": 1,
+          "probabilidade_pct": 9.3022
+        }
+      ],
+      "prova": {
+        "commit": "debf3e4d60e29da1d0526d7d85a31ba64e4cca64",
+        "gerado_em": "2026-11-28T00:55:00+00:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "top3_origem": "nativo_documentado"
+      }
     }
   ],
   "integridade": {
     "algoritmo": "SHA-256",
-    "hash_jogos": "d7a9ff8f5ce7b6c48add0acfe4584419092086149e9a9603c0340f9c4226e0ca"
+    "hash_jogos": "ad07da34c3d20615783007b5f7fdff7b85b4d41fcbe04587a1b27ea3bad72f84"
   }
 }

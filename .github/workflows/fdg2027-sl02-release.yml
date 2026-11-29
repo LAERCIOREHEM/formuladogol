@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   readiness:
-    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index' || github.head_ref == 'fdg2027/ux-r5-navigation' || github.head_ref == 'fdg2027/afp-r4-final' || github.head_ref == 'fdg2027/afp-r5-unified')
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index' || github.head_ref == 'fdg2027/ux-r5-navigation' || github.head_ref == 'fdg2027/afp-r4-final' || github.head_ref == 'fdg2027/afp-r5-unified' || github.head_ref == 'fdg2027/ux-r6-premium-experience' || github.head_ref == 'fdg2027/ux-r6-live-density-repair')
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +44,7 @@ jobs:
           node --check research/fdg2027/sl02-release/shell.js
           python research/fdg2027/sl02-release/public_browser.py self-test
           python research/fdg2027/sl02-release/visual_guard.py self-test
-          if [ "$GITHUB_HEAD_REF" = fdg2027/sl02-hf1 ] || [ "$GITHUB_HEAD_REF" = fdg2027/sl02-hf2 ] || [ "$GITHUB_HEAD_REF" = fdg2027/sl02-r1-density ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-hf1-statistical-clarity ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-hf2-match-experience ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-hf2-r1-banner-official-media ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-hf3-single-masthead ] || [ "$GITHUB_HEAD_REF" = fdg2027/afp-r2-index ] || [ "$GITHUB_HEAD_REF" = fdg2027/afp-r5-unified ]; then
+          if [ "$GITHUB_HEAD_REF" = fdg2027/sl02-hf1 ] || [ "$GITHUB_HEAD_REF" = fdg2027/sl02-hf2 ] || [ "$GITHUB_HEAD_REF" = fdg2027/sl02-r1-density ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-hf1-statistical-clarity ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-hf2-match-experience ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-hf2-r1-banner-official-media ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-hf3-single-masthead ] || [ "$GITHUB_HEAD_REF" = fdg2027/afp-r2-index ] || [ "$GITHUB_HEAD_REF" = fdg2027/afp-r5-unified ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-r6-premium-experience ] || [ "$GITHUB_HEAD_REF" = fdg2027/ux-r6-live-density-repair ]; then
             test "$(python research/fdg2027/sl02-release/visual_guard.py classify --before '${{ github.event.pull_request.base.sha }}' --after '${{ github.event.pull_request.head.sha }}')" = true
           fi
           # Window preflight is a release gate, not a PR test; fixtures above certify the guard.
@@ -73,6 +73,7 @@ jobs:
           python research/fdg2027/sl02-release/test_afp_public_browser.py "$RUNNER_TEMP/sl02-candidate"
           python research/fdg2027/sl02-release/test_afp_real_browser.py "$RUNNER_TEMP/sl02-candidate"
           python research/fdg2027/sl02-release/test_ux_r5.py "$RUNNER_TEMP/sl02-candidate"
+          python research/fdg2027/sl02-release/test_ux_r6.py "$RUNNER_TEMP/sl02-candidate" "$RUNNER_TEMP/sl02-browser/r6"
       - name: Package loopback preview (never upload to Pages)
         if: always()
         run: |

@@ -185,6 +185,48 @@ def apply_g6_continental_certainty(teams, structural, cup_snapshot, certifier):
     return certified
 
 
+
+def apply_g7_continental_certainty(teams, structural, cup_snapshot, lib_snapshot, certifier):
+    """Two independent repasses: Palmeiras guaranteed G4, cup finalists
+    Palmeiras/Grêmio, and Palmeiras officially Libertadores champion.
+    Never infer a title from simulation or edit empirical counts.
+    """
+    if not cup_g6_guaranteed(cup_snapshot, structural):
+        return []
+    finals = [e for e in lib_snapshot.get("eventos", []) if int(e.get("fase_ordem") or 0) == 900]
+    if (lib_snapshot.get("status") != "ok" or len(finals) != 1
+        or finals[0].get("concluido") is not True or finals[0].get("estado") != "post"
+        or finals[0].get("vencedor") != "Palmeiras"):
+        return []
+    certified = []
+    for item in teams:
+        name = item["clube"]
+        worst = (structural.get(name, {}).get("rebaixamento") or {}).get("pior_posicao_possivel")
+        if worst is None or int(worst) > 7:
+            continue
+        p = item["probabilidades_pct"]
+        for key, expected in (("libertadores", 100), ("sul_americana", 0), ("sem_competicao_continental", 0)):
+            detail = item["probabilidades_detalhes"][key]
+            if float(p[key]) != expected or int(detail["ocorrencias"]) != (int(detail["simulacoes"]) if expected else 0):
+                raise ValueError(f"G7 matemático contradiz Monte Carlo: {name} {key}")
+        if item["probabilidades_detalhes"]["libertadores"].get("certeza_estrutural"):
+            continue
+        reason = (f"No máximo {worst}º lugar pelos limites matemáticos de pontos e confrontos. "
+                  "Palmeiras garantido no G4, finalista da Copa do Brasil e campeão confirmado da Libertadores: "
+                  "dois repasses garantem G7. A fase de entrada ainda depende do cenário.")
+        for key in ("libertadores", "sul_americana", "sem_competicao_continental"):
+            certifier(item["probabilidades_detalhes"][key], key == "libertadores", reason)
+            certifier(item["decomposicao_chances"][key]["total"], key == "libertadores", reason)
+        for detail in item["decomposicao_chances"]["sul_americana"]["vias"].values():
+            if int(detail["ocorrencias"]) != 0:
+                raise ValueError(f"Via Sul-Americana contradiz G7: {name}")
+            certifier(detail, False, reason)
+        item["situacao_matematica"] = {**item.get("situacao_matematica", {}),
+            "destino_continental": "libertadores_confirmado",
+            "fundamento_continental": reason, "limite_posicao_pior": int(worst)}
+        certified.append(name)
+    return certified
+
 def certify_cup_finalist_exclusion(teams, cup_snapshot, config):
     """Prova de exclusão da Sula para finalistas elegíveis à Copa 2026.
 
