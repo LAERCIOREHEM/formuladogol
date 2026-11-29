@@ -19,6 +19,7 @@ ALLOWED=VISUAL|{PREFIX+x for x in ("HF1.md","HF2.md","R1.md","UX-HF1.md","UX-HF2
 ALLOWED|={PREFIX+x for x in ("afp_r5_public.py","afp_r5_export.py","afp-r5-squad.json","afp_public.py","AFP-R5.md")}|{".github/workflows/fdg-afp-r5.yml"}
 ALLOWED|={PREFIX+x for x in ('test_ux_r6.py','UX-R6.md')}
 ALLOWED|={PREFIX+x for x in ("test_live_r2_browser.py","LIVE-R2.md","test_live_r2_publication.py","probe_live_r2.py")}|{"docs/implementation-contracts/FDG-LIVE-R2.json"}
+ALLOWED|={PREFIX+x for x in ("afp_r6_public.py","test_afp_real_browser.py")}|{".github/workflows/fdg-afp-r6.yml",".github/workflows/atualizar-brasileirao.yml","docs/implementation-contracts/FDG-AFP-R6.json"}|{"research/fdg2027/afp-r6/"+x for x in ("pipeline.py","quota.py","ledger.py","runtime.py","approved-snapshot.json")}
 # Exact, already browser-certified R4 release. No generic research path exception.
 R4_BASE="f44954f131aca0ddf35fba275a028980c4fe8aea"
 R4_MERGE="025104f061cb449851b19d4a8c1a6afc8348e5c5"

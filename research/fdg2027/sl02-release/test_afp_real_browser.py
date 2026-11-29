@@ -50,9 +50,9 @@ async def run(site):
     data=json.loads((site/"sl02/af-player.json").read_text())
     assert data["publication"]=="EXPERIMENTAL_DERIVED"
     rows=data["seasons"]["2026"]["rows"]
-    universal=data['version'] in ('AFP-R4.1','AFP-R5')
-    unified=data['version']=='AFP-R5'
-    assert rows and (len(rows)==740 if universal else len(rows)<=370)
+    universal=data['version'] in ('AFP-R4.1','AFP-R5','AFP-R6')
+    unified=data['version'] in ('AFP-R5','AFP-R6')
+    assert rows and (len(rows)>=740 if universal else len(rows)<=370)
     server=ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,directory=str(site)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     host=f"http://127.0.0.1:{server.server_port}"

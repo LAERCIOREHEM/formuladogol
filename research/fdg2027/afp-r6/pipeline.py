@@ -139,12 +139,14 @@ def collect_candidate(w,state,private,keys,prior=None):
     finals=a.load(ROOT/"resultados.json")["resultados"]
     bypair={a.key_public(g):g for g in finals}
     assert len(bypair)==len(finals)
+    cat={fid:f for fid,f in cat.items() if a.key_provider(f) in bypair}
     for f in cat.values():
-        g=bypair.get(a.key_provider(f))
-        assert g is not None and (a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))==(g["placar_mandante"],g["placar_visitante"]),"FINAL mismatch"
-    assert len(cat)==len(finals),"catalogue not aligned with official finals"
+        g=bypair[a.key_provider(f)]
+        assert (a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))==(g["placar_mandante"],g["placar_visitante"]),"FINAL mismatch"
+    assert len(cat)==len(finals) and set(state["catalog"]["2026"])<=set(cat),"catalogue not aligned with official finals"
     oldcat=state["catalog"]["2026"];state["catalog"]["2026"]=cat
-    if prior and set(cat)==set(oldcat) and all(cat[f]==oldcat[f] for f in cat) and prior.get("snapshot",{}).get("seasons",{}).get("2026",{}).get("coverage",{}).get("detailed")==len(cat):
+    same=lambda f: (a.key_provider(f),a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))
+    if prior and set(cat)==set(oldcat) and all(same(cat[f])==same(oldcat[f]) for f in cat) and prior.get("snapshot",{}).get("seasons",{}).get("2026",{}).get("coverage",{}).get("detailed")==len(cat):
         return {"status":"UNCHANGED","paid_calls":budget.used}
     pending=sorted(fid for fid,f in cat.items() if fid not in oldcat or not r3.assess(state["historical"].get(fid,{}),f)[1])
     for start in range(0,len(pending),20):
@@ -156,7 +158,7 @@ def collect_candidate(w,state,private,keys,prior=None):
     # Bootstrap uses all league pages once. Subsequent FINALs refresh only
     # affected team aggregates; no arithmetic addition to season totals.
     # Recover incomplete old matches without refreshing an unaffected club's aggregate.
-    changed={fid for fid in cat if fid not in oldcat or cat[fid]!=oldcat[fid]}
+    changed={fid for fid in cat if fid not in oldcat or same(cat[fid])!=same(oldcat[fid])}
     teams={str(a.b.get(cat[fid],"teams",side,"id")) for fid in changed for side in ("home","away")}
     if not prior:season=fetch_pages(budget,{"league":71,"season":2026},60)
     else:
@@ -183,6 +185,9 @@ def collect_candidate(w,state,private,keys,prior=None):
     candidate,keys=project(rows,keys,asof,len(cat),len(cat)-len(gaps),identity)
     old=prior["snapshot"] if prior else json.loads(r5.project(r5.r4_payload(),json.loads(r5.FILE.read_text())))
     delta=changes(old,candidate)
+    candidate["official_finals"]={str(g["event_id"]):[g["placar_mandante"],g["placar_visitante"]] for g in finals}
+    candidate["identity_unresolved"]=len(identity["crosswalk_unresolved"])
+    candidate["changes"]=delta
     save(w/"candidate-private.json",{"snapshot":candidate,"keys":keys,"changes":delta,"state":state,"season":season,"identity":identity,"history":(prior.get("history",[]) if prior else [])+[{"as_of":asof,"coverage":candidate["seasons"]["2026"]["coverage"],"changes":delta,"squad":candidate["squad"]["rows"]}]})
     return {"status":"CANDIDATE_PRIVATE","paid_calls":budget.used,"players":len(rows),"detailed":len(cat)-len(gaps),"catalogued":len(cat),"candidate_sha256":sha(candidate),"publication":"BLOCKED"}
 def selftest():

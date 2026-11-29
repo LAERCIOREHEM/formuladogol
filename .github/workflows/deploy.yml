@@ -11,6 +11,8 @@ on:
       - 'research/fdg2027/sl02-release/release-mode.json'
       - 'research/fdg2027/sl02-release/release.py'
       - 'research/fdg2027/sl02-release/overlay.py'
+      - 'research/fdg2027/afp-r6/approved-snapshot.json'
+      - 'research/fdg2027/sl02-release/afp_r6_public.py'
       - 'research/fdg2027/sl02-release/app.js'
       - 'research/fdg2027/sl02-release/design.css'
       - 'research/fdg2027/sl02-release/shell.js'
@@ -179,6 +181,20 @@ jobs:
         run: |
           set -euo pipefail
           current="$(python -c 'import json; print(json.load(open("research/fdg2027/sl02-release/release-mode.json"))["mode"])')"
+          # Dispatch from an ordinary data publisher has no event.before. Resolve
+          # the actual deployed commit rather than misclassifying it as legacy.
+          if [ -z "${EVENT_BEFORE:-}" ]; then
+            EVENT_BEFORE="$(python - <<'PY'
+          import json,re
+          from urllib.request import urlopen,Request
+          with urlopen(Request("https://formuladogol.com.br/dados-br/status-deploy.json",headers={"Cache-Control":"no-cache"}),timeout=15) as r:
+              sha=json.load(r).get("source_commit","")
+          assert re.fullmatch("[a-f0-9]{40}",sha)
+          print(sha)
+          PY
+          )"
+            git cat-file -e "$EVENT_BEFORE^{commit}"
+          fi
           previous=legacy
           if [ -n "${EVENT_BEFORE:-}" ]; then
             old="$(git show "$EVENT_BEFORE:research/fdg2027/sl02-release/release-mode.json" 2>/dev/null || true)"

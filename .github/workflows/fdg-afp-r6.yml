@@ -1,5 +1,8 @@
-name: FDG-AFP-R6 — quota and private recovery readiness
+name: FDG-AFP-R6 — post-FINAL player and squad rankings
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/20 * * * *'
   pull_request:
     branches: [main]
     paths:
@@ -7,19 +10,20 @@ on:
       - '.github/workflows/fdg-afp-r6.yml'
 permissions:
   contents: write
-  actions: read
+  actions: write
 concurrency:
   group: fdg-afp-r6-private
   cancel-in-progress: false
 jobs:
   readiness:
-    if: github.head_ref == 'fdg2027/afp-r6-continuous' && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.event_name == 'pull_request' && github.head_ref == 'fdg2027/afp-r6-continuous' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -50,23 +54,61 @@ jobs:
           done
       - name: Reproduce published R5 and inventory exact gaps (zero paid calls)
         run: python research/fdg2027/afp-r6/pipeline.py baseline "$AFP_WORK"
-      - name: Collect bounded private candidate (no public deploy)
+      - name: Recover durable checkpoint and compute derived candidate
         env:
           GH_TOKEN: ${{ github.token }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
         run: |
           set -euo pipefail
-          python research/fdg2027/afp-r6/pipeline.py candidate "$AFP_WORK"
+          mode=production
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then mode=pr; fi
+          python research/fdg2027/afp-r6/runtime.py "$AFP_WORK" "$mode"
           if [ -f "$AFP_WORK/candidate-private.json" ]; then
             printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --compress-algo zlib --output "$AFP_WORK/checkpoint.json.gpg" "$AFP_WORK/candidate-private.json"
           fi
       - uses: actions/upload-artifact@v4
+        id: private_checkpoint
         with:
           name: afp-r6-private-checkpoint
           path: ${{ env.AFP_WORK }}/checkpoint.json.gpg
           retention-days: 90
           if-no-files-found: ignore
+      - name: Register encrypted checkpoint for the next FINAL
+        if: steps.private_checkpoint.outputs.artifact-id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKPOINT_ID: ${{ steps.private_checkpoint.outputs.artifact-id }}
+          CHECKPOINT_DIGEST: ${{ steps.private_checkpoint.outputs.artifact-digest }}
+        run: |
+          PYTHONPATH=research/fdg2027/afp-r6 python - <<'PY'
+          import os
+          from ledger import Ledger
+          Ledger().set_checkpoint({"artifact_id":int(os.environ["CHECKPOINT_ID"]),"digest":"sha256:"+os.environ["CHECKPOINT_DIGEST"],"run_id":int(os.environ["GITHUB_RUN_ID"])})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afp-r6-derived-candidate
+          path: ${{ env.AFP_WORK }}/approved-snapshot.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Publish both rankings atomically after certification
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [ -f "$AFP_WORK/approved-snapshot.json" ] || exit 0
+          p=research/fdg2027/afp-r6/approved-snapshot.json
+          if [ -f "$p" ] && cmp -s "$AFP_WORK/approved-snapshot.json" "$p"; then exit 0; fi
+          cp "$AFP_WORK/approved-snapshot.json" "$p"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$p"
+          git commit -m "data(AFP-R6): certified post-FINAL player and squad rankings"
+          # No force; a concurrent publication causes a safe retry, never data rollback.
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
       - uses: actions/upload-artifact@v4
         if: always()
         with:
