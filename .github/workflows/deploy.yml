@@ -208,7 +208,7 @@ jobs:
           # Exact recovery of the already-homologated mixed CF-R2 release.
           # The schedule guard still checks every other public and candidate fixture.
           cf_recovery=false
-          if [ "$current" = sl02 ] && [ "$previous" = sl02 ] && git merge-base --is-ancestor 3cdf2f2caf189f196371c31e1d596272fd664acb HEAD; then
+          if [ "$current" = sl02 ] && [ "$previous" = sl02 ] && [ "$visual_change" = true ] && [ "$visual_only" = false ] && git merge-base --is-ancestor 3cdf2f2caf189f196371c31e1d596272fd664acb HEAD; then
             # Keep recovery eligible across concurrent data commits until the
             # public revision catches up. The Python proof is mandatory.
             if python - <<'PY'
@@ -222,7 +222,7 @@ jobs:
           except HTTPError as exc:
               if exc.code!=404:raise
               article=""
-          raise SystemExit(0 if "sl02-cf-r2-1" not in html or 'data-fdg-editorial-id="continentais-2026-final-brasileiros"' not in article else 1)
+          raise SystemExit(0 if 'data-fdg-editorial-id="continentais-2026-final-brasileiros"' not in article else 1)
           PY
             then
               cf_recovery=true

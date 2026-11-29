@@ -1,5 +1,5 @@
 """Private R6 bootstrap and incremental candidate. Nothing in this module publishes."""
-import collections as C, datetime as dt, hashlib, json, os, sys
+import collections as C, datetime as dt, hashlib, json, os, sys, copy
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
@@ -75,7 +75,57 @@ def changes(old,new):
         rank=None if not p or p["position"]!=r["position"] or p["position_rank"] is None or r["position_rank"] is None else p["position_rank"]-r["position_rank"]
         out.append({"key":k,"delta":d,"position_delta":rank,"new":p is None})
     return sorted(out,key=lambda x:x["key"])
-def collect_candidate(w,state,private,keys):
+def fetch_pages(budget,params,max_pages):
+    season=[];seen=set();total=None
+    for page in range(1,max_pages+1):
+        d=budget.call("players",{**params,"page":page})
+        paging=d.get("paging",{});rows=a.b.arr(d.get("response"));n=paging.get("total")
+        assert paging.get("current")==page and type(n) is int and 1<=n<=max_pages and (total is None or total==n) and rows
+        total=n;pid=[str(a.b.get(x,"player","id") or "") for x in rows]
+        assert "" not in pid and len(set(pid))==len(pid) and not seen.intersection(pid)
+        seen.update(pid);season.extend(rows)
+        if page==total:break
+    assert page==total,"incomplete season aggregate"
+    return season
+def merge_team(old,fresh,tid):
+    def belongs(s):return str(a.b.get(s,"team","id"))==tid and a.b.get(s,"league","id")==71 and a.b.get(s,"league","season")==2026
+    index={str(a.b.get(x,"player","id")):copy.deepcopy(x) for x in old}
+    old_ids={pid for pid,x in index.items() if any(belongs(s) and u.participation(s) for s in x["statistics"])}
+    new_ids={str(a.b.get(x,"player","id")) for x in fresh if any(belongs(s) and u.participation(s) for s in x["statistics"])}
+    assert old_ids<=new_ids,"team aggregate dropped previously observed player"
+    for x in index.values():x["statistics"]=[s for s in x["statistics"] if not belongs(s)]
+    for x in fresh:
+        pid=str(a.b.get(x,"player","id"));matched=[s for s in x["statistics"] if belongs(s)]
+        assert len(matched)<=1,"duplicate team season stint"
+        if matched:
+            y=index.setdefault(pid,{"player":x["player"],"statistics":[]});y["statistics"]+=matched
+    return list(index.values())
+def ensure_current_aggregates(state,season):
+    # Season totals must at least contain all observed detailed appearances and
+    # minutes per player/team. Historical incomplete fixtures cannot be filled with zero.
+    observed=C.defaultdict(lambda:[0,0]);aggregate={}
+    for f in state["catalog"]["2026"].values():
+        fid=r2.football_id(f);raw=state["historical"].get(fid,{})
+        if not r3.assess(raw,f)[0]:continue
+        for group in a.b.arr(raw.get("players")):
+            tid=str(a.b.get(group,"team","id"))
+            for x in a.b.arr(group.get("players")):
+                pid=str(a.b.get(x,"player","id"));ss=a.b.arr(x.get("statistics"))
+                mins=u.count(a.b.get(ss[0],"games","minutes")) if ss else None
+                if mins and mins>0:
+                    q=observed[pid,tid];q[0]+=1;q[1]+=mins
+    for x in season:
+        pid=str(a.b.get(x,"player","id"))
+        for s in a.b.arr(x.get("statistics")):
+            if a.b.get(s,"league","id")==71 and a.b.get(s,"league","season")==2026:
+                aggregate[pid,str(a.b.get(s,"team","id"))]=(u.count(a.b.get(s,"games","appearences")),u.count(a.b.get(s,"games","minutes")))
+    for k,(games,mins) in observed.items():
+        if k not in aggregate:continue # retain observed-only identities per R5
+        g,m=aggregate[k]
+        assert g is None or g>=games,"season appearance aggregate pending"
+        # Provider stoppage-time convention can differ; appearances remain authoritative.
+        assert m is None or m>0,"season minutes not yet available"
+def collect_candidate(w,state,private,keys,prior=None):
     budget=Budget(os.environ.get("API_FOOTBALL_KEY",""))
     initial=budget.status()
     if not eligible(initial):
@@ -94,6 +144,8 @@ def collect_candidate(w,state,private,keys):
         assert g is not None and (a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))==(g["placar_mandante"],g["placar_visitante"]),"FINAL mismatch"
     assert len(cat)==len(finals),"catalogue not aligned with official finals"
     oldcat=state["catalog"]["2026"];state["catalog"]["2026"]=cat
+    if prior and set(cat)==set(oldcat) and all(cat[f]==oldcat[f] for f in cat) and prior.get("snapshot",{}).get("seasons",{}).get("2026",{}).get("coverage",{}).get("detailed")==len(cat):
+        return {"status":"UNCHANGED","paid_calls":budget.used}
     pending=sorted(fid for fid,f in cat.items() if fid not in oldcat or not r3.assess(state["historical"].get(fid,{}),f)[1])
     for start in range(0,len(pending),20):
         wanted=pending[start:start+20]
@@ -101,18 +153,23 @@ def collect_candidate(w,state,private,keys):
         rows=a.b.arr(d.get("response"));returned=[r2.football_id(f) for f in rows]
         assert len(returned)==len(set(returned)) and set(returned)<=set(wanted)
         for f in rows:r3.store(state,f,cat[r2.football_id(f)])
-    # R5 prioritizes whole-season totals. Refresh all pages, never add match
-    # totals to stale season aggregates (that would double count appearances).
-    season=[];seen=set();total=None
-    for page in range(1,61):
-        d=budget.call("players",{"league":71,"season":2026,"page":page})
-        paging=d.get("paging",{});rows=a.b.arr(d.get("response"));n=paging.get("total")
-        assert paging.get("current")==page and type(n) is int and 1<=n<=60 and (total is None or total==n) and rows
-        total=n;pid=[str(a.b.get(x,"player","id") or "") for x in rows]
-        assert "" not in pid and len(set(pid))==len(pid) and not seen.intersection(pid)
-        seen.update(pid);season.extend(rows)
-        if page==total:break
-    assert page==total,"incomplete season aggregate"
+    # Bootstrap uses all league pages once. Subsequent FINALs refresh only
+    # affected team aggregates; no arithmetic addition to season totals.
+    # Recover incomplete old matches without refreshing an unaffected club's aggregate.
+    changed={fid for fid in cat if fid not in oldcat or cat[fid]!=oldcat[fid]}
+    teams={str(a.b.get(cat[fid],"teams",side,"id")) for fid in changed for side in ("home","away")}
+    if not prior:season=fetch_pages(budget,{"league":71,"season":2026},60)
+    else:
+        season=copy.deepcopy(prior["season"])
+        for tid in sorted(teams):
+            fresh=fetch_pages(budget,{"league":71,"season":2026,"team":tid},10)
+            season=merge_team(season,fresh,tid)
+    # A newly finalized fixture must have complete detail; never present lagging
+    # season aggregates as current. Check all involved participant stints.
+    for fid in changed:
+        valid,detail=r3.assess(state["historical"].get(fid,{}),cat[fid])
+        assert valid and detail,"new FINAL individual detail pending"
+    ensure_current_aggregates(state,season)
     roster=a.load(ROOT/"dados-br/elencos.json")["elencos"]
     players,clubs,audit,gaps=u.collect(state,season,roster)
     stints=[u.stint(pid,c,v) for pid,cs in players.items() for c,v in cs.items()]
@@ -124,9 +181,9 @@ def collect_candidate(w,state,private,keys):
     assert set(keys)<=set(str(x["id"]) for x in rows),"participant regression"
     asof=dt.datetime.now(dt.timezone.utc).isoformat()
     candidate,keys=project(rows,keys,asof,len(cat),len(cat)-len(gaps),identity)
-    old=json.loads(r5.project(r5.r4_payload(),json.loads(r5.FILE.read_text())))
+    old=prior["snapshot"] if prior else json.loads(r5.project(r5.r4_payload(),json.loads(r5.FILE.read_text())))
     delta=changes(old,candidate)
-    save(w/"candidate-private.json",{"snapshot":candidate,"keys":keys,"changes":delta,"state":state,"season":season,"identity":identity})
+    save(w/"candidate-private.json",{"snapshot":candidate,"keys":keys,"changes":delta,"state":state,"season":season,"identity":identity,"history":(prior.get("history",[]) if prior else [])+[{"as_of":asof,"coverage":candidate["seasons"]["2026"]["coverage"],"changes":delta,"squad":candidate["squad"]["rows"]}]})
     return {"status":"CANDIDATE_PRIVATE","paid_calls":budget.used,"players":len(rows),"detailed":len(cat)-len(gaps),"catalogued":len(cat),"candidate_sha256":sha(candidate),"publication":"BLOCKED"}
 def selftest():
     keys={"1":"p1","2":"p2"}
@@ -146,6 +203,8 @@ if __name__=="__main__":
         elif mode=="baseline":setup(w)
         elif mode=="candidate":
             state,season,private,keys=setup(w)
-            report=collect_candidate(w,state,private,keys)
+            prior=a.load(w/"checkpoint.json") if (w/"checkpoint.json").exists() else None
+            if prior:state,keys=prior["state"],prior["keys"]
+            report=collect_candidate(w,state,private,keys,prior)
             save(w/"candidate-report.json",report);print("AFP-R6 CANDIDATE "+json.dumps(report,sort_keys=True))
         else:raise ValueError("mode")

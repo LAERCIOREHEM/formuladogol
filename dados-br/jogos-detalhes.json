@@ -1,10 +1,10 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-11-29T18:10:34.913640-03:00",
+  "gerado_em": "2026-11-29T19:01:42.814578-03:00",
   "fonte": "ESPN summary + scoreboard",
   "total_jogos": 366,
   "total_com_estatisticas": 366,
-  "total_com_publico": 364,
+  "total_com_publico": 365,
   "total_com_eventos": 366,
   "total_com_jogadores": 366,
   "total_eventos_validados": 366,
@@ -600,7 +600,9 @@
       "origem_resultado": "",
       "motivo_resultado_manual": "",
       "preservado_de_execucao_anterior": false,
-      "atualizado_em": "2026-11-29T18:10:32.427875-03:00"
+      "atualizado_em": "2026-11-29T18:10:32.427875-03:00",
+      "publico_pagante": 28861,
+      "renda": 12123110
     },
     "401841333": {
       "event_id": "401841333",
@@ -612,9 +614,9 @@
       "placar_mandante": 2,
       "placar_visitante": 2,
       "estadio": "Couto Pereira",
-      "publico": null,
-      "publico_tipo": "",
-      "publico_fonte": "",
+      "publico": 31080,
+      "publico_tipo": "presente",
+      "publico_fonte": "https://esporte.ig.com.br/parceiros/jogada10/2026-11-29/flamengo-e-coritiba-empatam-pelo-brasileirao--pedro-deixa-o-dele.html.amp",
       "arbitro": "",
       "stats": [
         {
@@ -1178,7 +1180,8 @@
       "origem_resultado": "",
       "motivo_resultado_manual": "",
       "preservado_de_execucao_anterior": false,
-      "atualizado_em": "2026-11-29T18:10:34.829192-03:00"
+      "atualizado_em": "2026-11-29T18:10:34.829192-03:00",
+      "renda": 1773351.5
     },
     "401841336": {
       "event_id": "401841336",
@@ -207236,5 +207239,7 @@
       "renda": 588128,
       "dados_publico_fonte_adicional": "Gato Mestre/ge: público, pagantes e renda da rodada"
     }
-  }
+  },
+  "total_com_publico_pagante": 327,
+  "total_com_renda": 365
 }

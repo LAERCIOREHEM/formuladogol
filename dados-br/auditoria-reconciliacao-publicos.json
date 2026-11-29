@@ -1,15 +1,42 @@
 {
   "schema_version": 1,
   "contrato": "publico_presente_ou_total",
-  "jogos_finalizados": 364,
-  "jogos_com_publico": 364,
-  "jogos_sem_publico": 0,
-  "publico_total": 9095536,
-  "jogos_com_renda": 363,
-  "aguardando_fonte": [],
+  "jogos_finalizados": 366,
+  "jogos_com_publico": 365,
+  "jogos_sem_publico": 1,
+  "publico_total": 9126616,
+  "jogos_com_renda": 365,
+  "aguardando_fonte": [
+    {
+      "event_id": "401841332",
+      "mandante": "Vitória",
+      "visitante": "Santos",
+      "estado": "AGUARDANDO_FONTE"
+    }
+  ],
   "divergencias": [],
   "total_divergencias": 0,
   "por_partida": [
+    {
+      "event_id": "401841332",
+      "tipo_publico": "",
+      "publico_presente": null,
+      "publico_pagante": 28861,
+      "renda": 12123110.0,
+      "fonte_publico": "",
+      "origem": "cloudflare-postgame-fastlane",
+      "estado": "AGUARDANDO_FONTE"
+    },
+    {
+      "event_id": "401841333",
+      "tipo_publico": "presente",
+      "publico_presente": 31080,
+      "publico_pagante": null,
+      "renda": 1773351.5,
+      "fonte_publico": "https://esporte.ig.com.br/parceiros/jogada10/2026-11-29/flamengo-e-coritiba-empatam-pelo-brasileirao--pedro-deixa-o-dele.html.amp",
+      "origem": "cloudflare-postgame-fastlane",
+      "estado": "CONFIRMADO"
+    },
     {
       "event_id": "401841336",
       "tipo_publico": "presente",
@@ -3651,5 +3678,5 @@
       "estado": "CONFIRMADO"
     }
   ],
-  "gerado_em": "2026-11-29T09:58:58.388516-03:00"
+  "gerado_em": "2026-11-29T19:01:43.754333-03:00"
 }

@@ -289,3 +289,17 @@
 #fdg-main .r7-channel-logo.r7-plate-dark[data-channel]{background:#18304a;color:#fff;border-color:#465a70}
 #fdg-main .r7-channel-logo.r7-plate-light[data-channel]{background:#fff;color:#18242e}
 #fdg-main .r7-watch-channels{max-width:100%}
+
+/* LIVE-R2 factual badges, not model certainty. */
+#fdg-main .fdg-live-r2-badge{display:inline-block;font-size:9px;line-height:1.1;color:#ef4444;white-space:nowrap;margin-inline:3px;font-weight:700}#fdg-main .fdg-live-r2-badge[data-live-phase=POST_PENDING]{color:#b7791f}#fdg-main .fdg-live-r2-status{border-inline-start:3px solid #ef4444;overflow-wrap:anywhere}#fdg-main .fdg-live-r2-status small{display:block;margin-top:4px}
+
+/* LIVE-R2: constrain full club names to their own column at every width. */
+#fdg-main .hf-table-scroll .hf-club-button{min-width:0;max-width:100%;box-sizing:border-box}
+#fdg-main .hf-table-scroll .hf-club-button>.team{flex:1 1 0%;min-width:0;max-width:100%;overflow:visible}
+#fdg-main .hf-table-scroll .hf-club-button>.team>.crest{flex-shrink:0}
+#fdg-main .hf-table-scroll .hf-club-button>.team>span:last-child{display:block;flex:1 1 0%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.15}
+#fdg-main .hf-table-scroll .hf-club-button>.hf-chevron{flex:0 0 auto}
+#fdg-main .hf-table-scroll .hf-club-button .fdg-live-r2-badge{display:block;margin:3px 0 0;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+#fdg-main .hf-table-scroll .hf-matrix tbody tr[data-prob-club]:has(.fdg-live-r2-badge) .hf-club-button{height:auto!important;min-height:36px!important;max-height:none!important}
+#fdg-main .hf-table-scroll .hf-matrix tbody tr[data-prob-club]:has(.fdg-live-r2-badge) .hf-club-button .team{max-height:none}
+@media(max-width:600px){#fdg-main .hf-table-scroll .hf-standings .hf-club-col{width:158px}#fdg-main .hf-table-scroll .hf-club-button{gap:4px}}
