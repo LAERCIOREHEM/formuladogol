@@ -1,0 +1,151 @@
+"""Private R6 bootstrap and incremental candidate. Nothing in this module publishes."""
+import collections as C, datetime as dt, hashlib, json, os, sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[2]
+sys.path.insert(0,str(HERE.parent/"sl02-release"))
+import afp_r5_export as r5
+sys.path.insert(0,str(HERE.parent/"afp-r4-audit"))
+import reconcile as recon
+from quota import Budget,eligible
+u=r5.u;a=u.a;study=u.study;r3=a.r3;r2=a.r2
+def encode(x):return (json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
+def save(p,x):p.write_bytes(encode(x))
+def sha(x):return hashlib.sha256(encode(x)).hexdigest()
+def setup(w):
+    assert ROOT not in w.parents and ROOT!=w
+    assert r5.derive(w)==r5.FILE.read_bytes(),"R5 exact squad reproduction failed"
+    private=a.load(w/"private.json")
+    prior=json.loads(r5.r4_payload())["seasons"]["2026"]["rows"]
+    order=sorted(private["rows"],key=lambda r:(r["name"].casefold(),r["id"]))
+    keys={str(r["id"]):p["key"] for r,p in zip(order,prior)}
+    assert len(keys)==740 and len(set(keys.values()))==740
+    state,season,rec=study.recovered(w)
+    cat=state["catalog"]["2026"]
+    finals=a.load(ROOT/"resultados.json")["resultados"]
+    # Compare independently by club pair and score; never accept date-only matching.
+    public={a.key_public(g):g for g in finals}
+    assert len(public)==len(finals)
+    mapped={}
+    for fid,f in cat.items():
+        pair=a.key_provider(f);g=public.get(pair)
+        if g is None:continue
+        if (a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))!=(g["placar_mandante"],g["placar_visitante"]):continue
+        mapped[fid]=str(g["event_id"])
+    detail=sum(r3.assess(state["historical"].get(fid,{}),f)[1] for fid,f in cat.items())
+    report={"r5_exact_reproduction":True,"baseline_players":len(keys),"catalogued":len(cat),"detailed":detail,"historical_gaps":len(cat)-detail,"current_official_finals":len(finals),"matched_official_finals":len(mapped),"official_unmatched":len(finals)-len(set(mapped.values())),"paid_calls":0,"publication":"BLOCKED","stage":"BASELINE_VERIFIED"}
+    save(w/"baseline-report.json",report);save(w/"private-keys.json",keys)
+    print("AFP-R6 BASELINE "+json.dumps(report,sort_keys=True))
+    return state,season,private,keys
+def stable_keys(rows,keys):
+    out=dict(keys);n=max((int(k[1:]) for k in out.values()),default=0)
+    for pid in sorted(str(r["id"]) for r in rows):
+        if pid not in out:n+=1;out[pid]="p"+str(n)
+    if len(set(out.values()))!=len(out):raise ValueError("key collision")
+    return out
+def project(rows,keys,asof,catalogued,detailed,identity):
+    keys=stable_keys(rows,keys);strong=set(identity["crosswalk_corroborated"].values());weak=set(identity["crosswalk_candidates"].values())
+    refs=u.references(rows);groups=C.defaultdict(list);out=[]
+    for r in rows:
+        clubs=sorted({s["club"] for s in r["stints"]});assert clubs
+        for st in r["stints"]:
+            u.rate(st,refs);groups[st["club"]].append(st)
+        m=r["minutes"];band=max([v for v in (1,180,450,900,1350,1800) if m is not None and m>=v],default=None)
+        out.append({"key":keys[str(r["id"])],"name":r["name"],"club":r["last_observed_club"] or clubs[0],"clubs":clubs,"position":r["role"] or "U","rating":r["performance"],"confidence":r["confidence"],"coverage":r["coverage"],"minute_band":band,"identity":"corroborated" if r["id"] in strong else "candidate" if r["id"] in weak else "provider_only"})
+    for row in out:
+        row["position_rank"]=None if row["rating"] is None else 1+sum(x["position"]==row["position"] and x["rating"] is not None and x["rating"]>row["rating"] for x in out)
+    squad=[]
+    for club,ss in sorted(groups.items()):
+        known=[x for x in ss if type(x["minutes"]) in (float,int) and x["minutes"]>0]
+        rated=[x for x in known if x["performance"] is not None]
+        den=sum(x["minutes"] for x in rated);total=sum(x["minutes"] for x in known)
+        assert den>0 and total>=den
+        squad.append({"club":club,"rating":round(sum(x["performance"]*x["minutes"] for x in rated)/den,5),"participants":len(ss),"rated":len(rated),"known_minutes_coverage":round(100*den/total,4),"unknown_minutes_stints":len(ss)-len(known)})
+    out.sort(key=lambda x:(x["name"].casefold(),x["key"]))
+    assert len(out)==len({x["key"] for x in out}) and len(squad)==20 and 0<detailed<=catalogued<=380
+    assert sum(x["participants"] for x in squad)==sum(len(x["clubs"]) for x in out)
+    return {"schema":1,"version":"AFP-R6","publication":"EXPERIMENTAL_DERIVED","as_of":asof,"seasons":{"2026":{"as_of":asof,"coverage":{"catalogued":catalogued,"detailed":detailed},"rows":out}},"squad":{"schema":1,"as_of":asof,"rows":squad}},keys
+def changes(old,new):
+    def index(d):return {x["key"]:x for x in d["seasons"]["2026"]["rows"]}
+    before=index(old);after=index(new);out=[]
+    for k,r in after.items():
+        p=before.get(k)
+        # No fabricated delta for new/unrated identities or changed roles.
+        d=None if not p or p["rating"] is None or r["rating"] is None else round(r["rating"]-p["rating"],6)
+        rank=None if not p or p["position"]!=r["position"] or p["position_rank"] is None or r["position_rank"] is None else p["position_rank"]-r["position_rank"]
+        out.append({"key":k,"delta":d,"position_delta":rank,"new":p is None})
+    return sorted(out,key=lambda x:x["key"])
+def collect_candidate(w,state,private,keys):
+    budget=Budget(os.environ.get("API_FOOTBALL_KEY",""))
+    initial=budget.status()
+    if not eligible(initial):
+        print("AFP-R6 COLLECTION DEFERRED: shared-account conservative gate; zero paid calls")
+        return {"status":"DEFERRED","paid_calls":0}
+    raw=budget.call("fixtures",{"league":71,"season":2026})
+    cat=r2.complete_catalog(raw,2026)
+    ids={r2.football_id(f) for f in a.b.arr(raw.get("response")) if a.b.get(f,"league","id")==71 and a.b.get(f,"league","season")==2026}
+    assert len(ids)==380 and "" not in ids and set(state["catalog"]["2026"])<=set(cat)
+    # Refuse mismatched FINALs and provider-only matches before generating candidate.
+    finals=a.load(ROOT/"resultados.json")["resultados"]
+    bypair={a.key_public(g):g for g in finals}
+    assert len(bypair)==len(finals)
+    for f in cat.values():
+        g=bypair.get(a.key_provider(f))
+        assert g is not None and (a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))==(g["placar_mandante"],g["placar_visitante"]),"FINAL mismatch"
+    assert len(cat)==len(finals),"catalogue not aligned with official finals"
+    oldcat=state["catalog"]["2026"];state["catalog"]["2026"]=cat
+    pending=sorted(fid for fid,f in cat.items() if fid not in oldcat or not r3.assess(state["historical"].get(fid,{}),f)[1])
+    for start in range(0,len(pending),20):
+        wanted=pending[start:start+20]
+        d=budget.call("fixtures",{"ids":"-".join(wanted)})
+        rows=a.b.arr(d.get("response"));returned=[r2.football_id(f) for f in rows]
+        assert len(returned)==len(set(returned)) and set(returned)<=set(wanted)
+        for f in rows:r3.store(state,f,cat[r2.football_id(f)])
+    # R5 prioritizes whole-season totals. Refresh all pages, never add match
+    # totals to stale season aggregates (that would double count appearances).
+    season=[];seen=set();total=None
+    for page in range(1,61):
+        d=budget.call("players",{"league":71,"season":2026,"page":page})
+        paging=d.get("paging",{});rows=a.b.arr(d.get("response"));n=paging.get("total")
+        assert paging.get("current")==page and type(n) is int and 1<=n<=60 and (total is None or total==n) and rows
+        total=n;pid=[str(a.b.get(x,"player","id") or "") for x in rows]
+        assert "" not in pid and len(set(pid))==len(pid) and not seen.intersection(pid)
+        seen.update(pid);season.extend(rows)
+        if page==total:break
+    assert page==total,"incomplete season aggregate"
+    roster=a.load(ROOT/"dados-br/elencos.json")["elencos"]
+    players,clubs,audit,gaps=u.collect(state,season,roster)
+    stints=[u.stint(pid,c,v) for pid,cs in players.items() for c,v in cs.items()]
+    groups=C.defaultdict(list)
+    for st in stints:groups[st["id"]].append(st)
+    rows=[u.combine(pid,ss) for pid,ss in groups.items()];u.rank_all(rows)
+    evidence,_=recon.public_details(state)
+    rows,_,identity=recon.crosswalk(state,season,rows,evidence,private["hunter_evidence"])
+    assert set(keys)<=set(str(x["id"]) for x in rows),"participant regression"
+    asof=dt.datetime.now(dt.timezone.utc).isoformat()
+    candidate,keys=project(rows,keys,asof,len(cat),len(cat)-len(gaps),identity)
+    old=json.loads(r5.project(r5.r4_payload(),json.loads(r5.FILE.read_text())))
+    delta=changes(old,candidate)
+    save(w/"candidate-private.json",{"snapshot":candidate,"keys":keys,"changes":delta,"state":state,"season":season,"identity":identity})
+    return {"status":"CANDIDATE_PRIVATE","paid_calls":budget.used,"players":len(rows),"detailed":len(cat)-len(gaps),"catalogued":len(cat),"candidate_sha256":sha(candidate),"publication":"BLOCKED"}
+def selftest():
+    keys={"1":"p1","2":"p2"}
+    assert stable_keys([{"id":"2"},{"id":"1"},{"id":"3"}],keys)=={"1":"p1","2":"p2","3":"p3"}
+    def snap(r):return {"seasons":{"2026":{"rows":r}}}
+    old=snap([{"key":"p1","rating":60,"position":"F","position_rank":3}])
+    new=snap([{"key":"p1","rating":62,"position":"F","position_rank":1},{"key":"p2","rating":70,"position":"M","position_rank":2}])
+    assert changes(old,new)==[{"key":"p1","delta":2,"position_delta":2,"new":False},{"key":"p2","delta":None,"position_delta":None,"new":True}]
+    u.selftest();print("R6 stable identity and history delta tests PASS")
+if __name__=="__main__":
+    os.umask(0o077)
+    mode=sys.argv[1]
+    if mode=="test":selftest()
+    else:
+        w=Path(sys.argv[2]).resolve();assert ROOT not in w.parents and ROOT!=w
+        if mode=="download":r5.prior.download(w);study.download(w,"recovered")
+        elif mode=="baseline":setup(w)
+        elif mode=="candidate":
+            state,season,private,keys=setup(w)
+            report=collect_candidate(w,state,private,keys)
+            save(w/"candidate-report.json",report);print("AFP-R6 CANDIDATE "+json.dumps(report,sort_keys=True))
+        else:raise ValueError("mode")

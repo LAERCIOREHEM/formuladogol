@@ -28,6 +28,32 @@ jobs:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           AFP_QUOTA_REPORT: ${{ runner.temp }}/afp-quota.json
         run: python research/fdg2027/afp-r6/quota.py
+      - name: Synthetic R5 mathematics and stable identity tests
+        run: |
+          python -m py_compile research/fdg2027/afp-r6/*.py
+          python research/fdg2027/afp-r6/pipeline.py test
+      - name: Recover exact encrypted R5 and historical checkpoints
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${#ARCHIVE_KEY}" -ge 32
+          w="$(mktemp -d "$RUNNER_TEMP/afp-r6.XXXXXXXX")"
+          echo "AFP_WORK=$w" >> "$GITHUB_ENV"
+          python research/fdg2027/afp-r6/pipeline.py download "$w"
+          for pair in "private.gpg:private.json" "recovered.tar.gpg:recovered.tar"; do
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/${pair#*:}" --decrypt "$w/${pair%%:*}" 2>"$w/gpg.log"
+          done
+      - name: Reproduce published R5 and inventory exact gaps (zero paid calls)
+        run: python research/fdg2027/afp-r6/pipeline.py baseline "$AFP_WORK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afp-r6-baseline-aggregate
+          path: ${{ env.AFP_WORK }}/baseline-report.json
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -35,3 +61,7 @@ jobs:
           path: ${{ runner.temp }}/afp-quota.json
           if-no-files-found: error
           retention-days: 7
+      - name: Cleanup private workspace
+        if: always()
+        run: |
+          if [[ "${AFP_WORK:-}" == "$RUNNER_TEMP"/afp-r6.* ]]; then rm -rf -- "$AFP_WORK"; fi
