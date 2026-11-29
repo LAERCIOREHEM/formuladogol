@@ -494,6 +494,12 @@ def main() -> None:
     write(OUT, payload)
     print(json.dumps(payload["resumo"], ensure_ascii=False, indent=2))
     if critical:
+        # Preserve the exact event identities and reasons for recovery. Never
+        # downgrade a contradictory record or publish an uncertified ledger.
+        for event_error in event_errors:
+            print("EVENT_INCONSISTENCY:", event_error, flush=True)
+        for issue in duplicate_events + narrative_false_positives:
+            print("EVENT_DETAIL:", issue, flush=True)
         raise RuntimeError("Auditoria de estatísticas falhou: " + " | ".join(critical))
     print(f"OK: auditoria em {OUT.relative_to(ROOT)}")
 

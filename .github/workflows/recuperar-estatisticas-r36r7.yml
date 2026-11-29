@@ -76,6 +76,18 @@ jobs:
             echo "::warning::Main avançou; recalculando sobre o novo ledger."
           done
           exit 1
+      - name: Preserve exact failure evidence without publishing
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdg-statistical-recovery-diagnostic
+          path: |
+            dados-br/auditoria-estatisticas.json
+            dados-br/auditoria-jogos-detalhes.json
+            dados-br/auditoria-cobertura-resultados.json
+            dados-br/jogos-detalhes.json
+          retention-days: 3
+          if-no-files-found: warn
       - name: Disparar Pages e verificar publicação por meio do smoke existente
         if: steps.publish.outputs.published == 'true'
         env:
