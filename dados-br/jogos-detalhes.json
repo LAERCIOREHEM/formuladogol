@@ -1,15 +1,607 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-11-29T13:31:32.474059-03:00",
+  "gerado_em": "2026-11-29T18:08:23.458382-03:00",
   "fonte": "ESPN summary + scoreboard",
-  "total_jogos": 364,
-  "total_com_estatisticas": 364,
+  "total_jogos": 365,
+  "total_com_estatisticas": 365,
   "total_com_publico": 364,
-  "total_com_eventos": 364,
-  "total_com_jogadores": 364,
-  "total_eventos_validados": 364,
+  "total_com_eventos": 365,
+  "total_com_jogadores": 365,
+  "total_eventos_validados": 365,
   "total_eventos_pendentes_detalhes": 0,
   "jogos": {
+    "401841332": {
+      "event_id": "401841332",
+      "event_id_fonte_detalhes": "401841332",
+      "rodada": 37,
+      "data_iso": "2026-11-29T16:00",
+      "mandante": "Vitória",
+      "visitante": "Santos",
+      "placar_mandante": 2,
+      "placar_visitante": 3,
+      "estadio": "Estadio Manoel Barradas",
+      "publico": null,
+      "publico_tipo": "",
+      "publico_fonte": "",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "41.5%",
+          "away": "58.5%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "18",
+          "away": "12"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "6",
+          "away": "5"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "4",
+          "away": "4"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "17",
+          "away": "17"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "4"
+        },
+        {
+          "nome": "Passes",
+          "home": "338",
+          "away": "507"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "286",
+          "away": "441"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "80%",
+          "away": "90%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "7",
+          "away": "14"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "5",
+          "away": "10"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "6",
+          "away": "9"
+        },
+        {
+          "nome": "Cortes",
+          "home": "20",
+          "away": "33"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "5",
+          "away": "6"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "2",
+          "away": "3"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "2",
+          "away": "1"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "41.5%",
+          "away": "58.5%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "18",
+          "away": "12"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "6",
+          "away": "5"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "4",
+          "away": "4"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "17",
+          "away": "17"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "4"
+        },
+        {
+          "nome": "Passes",
+          "home": "338",
+          "away": "507"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "286",
+          "away": "441"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "80%",
+          "away": "90%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "7",
+          "away": "14"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "5",
+          "away": "10"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "6",
+          "away": "9"
+        },
+        {
+          "nome": "Cortes",
+          "home": "20",
+          "away": "33"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "5",
+          "away": "6"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "2",
+          "away": "3"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "2",
+          "away": "1"
+        }
+      ],
+      "gols": [
+        {
+          "minuto": "25'",
+          "jogador": "Willian Arão",
+          "time": "Santos",
+          "assistencias": [
+            "Neymar"
+          ],
+          "descricao": "Goal - Header 137 Goal! Vitória 0, Santos 1. Willian Arão (Santos) header from the centre of the box to the top left corner. Assisted by Neymar with a cross following a corner. Willian Arão Goal - Header"
+        },
+        {
+          "minuto": "42'",
+          "jogador": "Gabriel Baralhas",
+          "time": "Vitória",
+          "assistencias": [
+            "Renê"
+          ],
+          "descricao": "Goal 70 Goal! Vitória 1, Santos 1. Gabriel Baralhas (Vitória) right footed shot from outside the box to the top right corner. Assisted by Renê. Gabriel Baralhas Goal"
+        },
+        {
+          "minuto": "62'",
+          "jogador": "Neymar",
+          "time": "Santos",
+          "assistencias": [],
+          "descricao": "Goal - Free-kick 138 Goal! Vitória 1, Santos 2. Neymar (Santos) from a free kick with a right footed shot to the top right corner. Neymar Goal - Free-kick"
+        },
+        {
+          "minuto": "83'",
+          "jogador": "Neymar",
+          "time": "Santos",
+          "assistencias": [],
+          "descricao": "Penalty - Scored 98 Goal! Vitória 1, Santos 3. Neymar (Santos) converts the penalty with a right footed shot to the top left corner. Neymar Penalty - Scored"
+        },
+        {
+          "minuto": "90'+4'",
+          "jogador": "Renê",
+          "time": "Vitória",
+          "assistencias": [
+            "Renato Kayzer"
+          ],
+          "descricao": "Goal - Header 137 Goal! Vitória 2, Santos 3. Renê (Vitória) header from very close range to the bottom left corner. Assisted by Renato Kayzer with a headed pass. Renê Goal - Header"
+        }
+      ],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "26'",
+          "jogador": "Gabriel Bontempo",
+          "time": "Santos",
+          "descricao": "Yellow Card 94 Gabriel Bontempo (Santos) is shown the yellow card for a bad foul. Gabriel Bontempo Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "33'",
+          "jogador": "Gonzalo Escobar",
+          "time": "Santos",
+          "descricao": "Yellow Card 94 Gonzalo Escobar (Santos) is shown the yellow card for a bad foul. Gonzalo Escobar Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "51'",
+          "jogador": "Zé Vitor",
+          "time": "Vitória",
+          "descricao": "Yellow Card 94 Zé Vitor (Vitória) is shown the yellow card for a bad foul. Zé Vitor Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "65'",
+          "jogador": "Renato Kayzer",
+          "time": "Vitória",
+          "descricao": "Yellow Card 94 Renato Kayzer (Vitória) is shown the yellow card for a bad foul. Renato Kayzer Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "86'",
+          "jogador": "Gustavo Henrique",
+          "time": "Santos",
+          "descricao": "Yellow Card 94 Gustavo Henrique (Santos) is shown the yellow card for a bad foul. Gustavo Henrique Yellow Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "216254",
+          "nome": "Arthur",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "322630",
+          "nome": "Diogenes",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "198940",
+          "nome": "Everton",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "182522",
+          "nome": "Gabriel Barbosa",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "399179",
+          "nome": "Gabriel Bontempo",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "399297",
+          "nome": "Gustavo Henrique",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "403721",
+          "nome": "João Alencar",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "198546",
+          "nome": "Luan Peres",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "132948",
+          "nome": "Neymar",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "182187",
+          "nome": "Rodinei",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "173621",
+          "nome": "Willian Arão",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "269813",
+          "nome": "Benjamín Rollheiser",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "270486",
+          "nome": "Christian Oliva",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "236353",
+          "nome": "Gonzalo Escobar",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "235894",
+          "nome": "Igor",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "130372",
+          "nome": "Philippe Coutinho",
+          "time": "Santos",
+          "team_id": "2674",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "271773",
+          "nome": "Cacá",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "252315",
+          "nome": "Caique",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "379661",
+          "nome": "Diego Tarzia",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "200206",
+          "nome": "Emanuel Britez",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "256044",
+          "nome": "Erick",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "269852",
+          "nome": "Gabriel Baralhas",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "284450",
+          "nome": "Jamerson",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "287941",
+          "nome": "Lucas Arcanjo",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "218972",
+          "nome": "Matheus",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "269915",
+          "nome": "Ramon",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "379359",
+          "nome": "Renê",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "198392",
+          "nome": "Marinho",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "315766",
+          "nome": "Matheusinho",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "141626",
+          "nome": "Osvaldo",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "227314",
+          "nome": "Renato Kayzer",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "383950",
+          "nome": "Zé Vitor",
+          "time": "Vitória",
+          "team_id": "3457",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Vitória": 2,
+          "Santos": 3
+        },
+        "gols_extraidos": {
+          "Vitória": 2,
+          "Santos": 3
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Vitória": {
+            "amarelo": 2,
+            "vermelho": 0
+          },
+          "Santos": {
+            "amarelo": 3,
+            "vermelho": 0
+          }
+        },
+        "cartoes_extraidos": {
+          "Vitória": {
+            "amarelo": 2,
+            "vermelho": 0
+          },
+          "Santos": {
+            "amarelo": 3,
+            "vermelho": 0
+          }
+        },
+        "cartoes_completos": true,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-11-29T18:08:23.373272-03:00"
+    },
     "401841336": {
       "event_id": "401841336",
       "event_id_fonte_detalhes": "401841336",
