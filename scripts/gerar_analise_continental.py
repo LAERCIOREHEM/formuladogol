@@ -2143,8 +2143,36 @@ def self_test() -> None:
     fixture_dossier = continental_editorial_dossier(600, ties, {})
     validate_continental_editorial(editorial_copy(600, ties), fixture_dossier)
     for rank_check in PHASES:
-        # Cada rank precisa passar no validador REAL, não só na lista de termos:
-        # o fallback genérico também nascia curto demais (109 palavras).
+        # Final has a strict factual contract; do not use round-of-16 ties
+        # under rank 900. Exercise the real copy desk with a final fixture.
+        if rank_check == 900:
+            from unittest.mock import patch
+            def final_fixture(comp, a, b, score_a, score_b, winner, br):
+                return {'competicao': comp, 'fase_ordem': 900, 'times': [a,b],
+                        'agregado': [score_a,score_b], 'vencedor': winner,
+                        'eliminado': b if winner == a else a,
+                        'brasileiros': [br], 'br_classificados': [br] if winner == br else [],
+                        'penaltis': False, 'pernas': []}
+            final_ties = [
+                final_fixture('libertadores','Palmeiras','Estudiantes de La Plata',1,0,'Palmeiras','Palmeiras'),
+                final_fixture('sul_americana','Boca Juniors','Atlético-MG',2,0,'Boca Juniors','Atlético-MG'),
+            ]
+            original_load = load
+            proof = {'clubes':[{'clube':'Bahia','probabilidades_detalhes':
+                     {'libertadores':{'certeza_estrutural':True,'exibicao':'100%'}}}]}
+            with patch.dict(globals(), {'load': lambda path, default=None:
+                            proof if path == PROB_PATH else original_load(path, default)}):
+                validate_continental_editorial(
+                    editorial_copy(900, final_ties, context=editorial_verified_context(900)),
+                    continental_editorial_dossier(900, final_ties, {}),
+                )
+                try:
+                    editorial_copy(900, ties)
+                except ContinentalEditorialError:
+                    pass
+                else:
+                    raise AssertionError('final copy accepted round-of-16 data')
+            continue
         validate_continental_editorial(
             editorial_copy(rank_check, ties, context=editorial_verified_context(rank_check)),
             continental_editorial_dossier(rank_check, ties, {}),
