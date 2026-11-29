@@ -37,7 +37,7 @@ async def run(site,out):
           phase={"state":"in","h":0,"a":0,"facts":True,"failed":False};override={};errors=[];counts={"state":0,"summary":0}
           ctx=await browser.new_context(viewport={"width":width,"height":900},service_workers="block")
           await ctx.add_init_script(f"localStorage.setItem('fdg-sl02:theme','{theme}')")
-          page=await ctx.new_page();await page.clock.install(time=kickoff+timedelta(minutes=10))
+          page=await ctx.new_page();virtual_now=kickoff+timedelta(minutes=10);await page.clock.set_fixed_time(virtual_now)
           page.on("pageerror",lambda e:errors.append(str(e)))
           def scoreboard():
             status={"displayClock":"25'","period":1,"type":{"state":phase["state"],"completed":phase["state"]=="post","shortDetail":"Final" if phase["state"]=="post" else "25'","description":"Final" if phase["state"]=="post" else "Em andamento"}}
@@ -62,7 +62,12 @@ async def run(site,out):
             else:await r.abort()
           await ctx.route("**/*",route)
           async def step(ms=11000):
-            await page.clock.run_for(ms)
+            # Real browser timers/HTTP IO; Playwright virtual run_for previously advanced
+            # AbortController deadlines before the intercepted HTTP response was serviced.
+            nonlocal virtual_now
+            virtual_now+=timedelta(milliseconds=ms)
+            await page.clock.set_fixed_time(virtual_now)
+            await asyncio.sleep(ms/1000)
           async def check_club_bounds():
             for w in (320,360,390,430,768,1440):
               await page.set_viewport_size({'width':w,'height':900})
@@ -81,6 +86,8 @@ async def run(site,out):
           print("LIVE-R2 fixture",width,theme,eid,home,away,flush=True)
           await page.goto(origin+"/estatisticas.html#stats/table")
           await expect(page.locator("#fdg-main")).to_have_attribute("aria-busy","false",timeout=30000)
+          await check_club_bounds()
+          await page.screenshot(path=str(out/f'{width}-{theme}-initial-table.png'))
           await step(11000)
           print('LIVE-R2 first tick',counts,await page.locator('#fdg-main').evaluate('(e)=>({...e.dataset})'),errors,flush=True)
           assert counts["state"]>0,"Shared live endpoint was not requested"
@@ -112,7 +119,7 @@ async def run(site,out):
           phase["h"]=0;await step();await rankvalue(assist,ba)
           phase["h"]=1;phase["facts"]=False;await step();await rankvalue(assist,ba)
           phase["facts"]=True;await step();await rankvalue(assist,ba+1)
-          phase["state"]="post";await page.clock.set_system_time(kickoff+timedelta(minutes=110));await step()
+          phase["state"]="post";virtual_now=kickoff+timedelta(minutes=110);await page.clock.set_fixed_time(virtual_now);await step()
           await rankvalue(assist,ba+1)
           await page.get_by_role("tab",name="Classificação").click()
           await expect(page.locator("#fdg-main")).to_have_attribute("aria-busy","false");await step()
@@ -136,7 +143,7 @@ async def run(site,out):
             raw=encode(v);override[k]=raw
             if k in nm["files"]:nm["files"][k].update(sha256=digest(raw),bytes=len(raw))
           override["dados-br/fdg-data-pulse.json"]=encode(nm);override["dados-br/af-core-manifest.json"]=encode(nc)
-          await page.clock.run_for(65000);await tablepts(basepts+3,basegp+1)
+          await step(65000);await tablepts(basepts+3,basegp+1)
           await expect(page.locator('[data-live-phase="POST_PENDING"]')).to_have_count(0,timeout=15000)
           await page.get_by_role("tab",name="Jogadores").click();await expect(page.locator("#fdg-main")).to_have_attribute("aria-busy","false")
           await page.get_by_role("button",name="Assistências",exact=True).click();await step();await rankvalue(assist,ba+1)
