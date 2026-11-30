@@ -179,6 +179,21 @@ jobs:
         run: |
           set -euo pipefail
           current="$(python -c 'import json; print(json.load(open("research/fdg2027/sl02-release/release-mode.json"))["mode"])')"
+          # workflow_dispatch has no event.before. Compare against the deployed
+          # artifact instead of classifying ordinary sporting updates as legacy.
+          if [ -z "${EVENT_BEFORE:-}" ]; then
+            EVENT_BEFORE="$(python - <<'PY'
+          import json,re
+          from urllib.request import urlopen,Request
+          with urlopen(Request("https://formuladogol.com.br/dados-br/status-deploy.json",headers={"Cache-Control":"no-cache"}),timeout=15) as r:
+              sha=json.load(r).get("source_commit","")
+          assert re.fullmatch("[a-f0-9]{40}",sha)
+          print(sha)
+          PY
+          )"
+            git cat-file -e "$EVENT_BEFORE^{commit}"
+            git merge-base --is-ancestor "$EVENT_BEFORE" HEAD
+          fi
           previous=legacy
           if [ -n "${EVENT_BEFORE:-}" ]; then
             old="$(git show "$EVENT_BEFORE:research/fdg2027/sl02-release/release-mode.json" 2>/dev/null || true)"
