@@ -1,0 +1,42 @@
+name: PMDG — offline documentation governance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '.github/pull_request_template.md'
+      - '.github/workflows/**'
+      - 'scripts/**'
+      - 'cloudflare/**'
+      - 'research/**'
+      - 'js/**'
+      - 'css/**'
+      - 'supabase/**'
+      - '*.html'
+      - '*.py'
+      - '*.js'
+      - '*.css'
+      - '*.yml'
+      - '*.yaml'
+permissions:
+  contents: read
+concurrency:
+  group: pmdg-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Validate canonical documentation (offline)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 docs/tools/validate_pmdg.py --base "$BASE_SHA"
