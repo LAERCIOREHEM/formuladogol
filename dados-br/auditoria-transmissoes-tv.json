@@ -7,9 +7,9 @@
     "jogos_sem_transmissao_14d": 0,
     "jogos_sem_transmissao_fora_14d": 0,
     "jogos_criticos_sem_transmissao_72h": 0,
-    "registros_preservados": 2,
+    "registros_preservados": 4,
     "jogos_guardiao_ia": 0,
-    "jogos_estaveis_sem_reconsulta_editorial": 2,
+    "jogos_estaveis_sem_reconsulta_editorial": 6,
     "fontes_com_falha": 2
   },
   "fontes": {
@@ -26,18 +26,18 @@
         "Copa do Brasil: https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: nenhuma tabela detalhada oficial da CBF pôde ser lida :: https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: falha ao buscar página oficial: https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada :: curl_cffi=SSLError: Failed to perform, curl: (35) TLS connect error: error:00000000:invalid library (0):OPENSSL_internal:invalid library (0). See https://curl.se/libcurl/c/libcurl-errors.html first for more details. | urllib=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)> | urllib-cbf-fallback=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
         "Copa do Brasil: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: nenhuma tabela detalhada oficial da CBF pôde ser lida :: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: falha ao buscar página oficial: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada :: curl_cffi=SSLError: Failed to perform, curl: (35) TLS connect error: error:00000000:invalid library (0):OPENSSL_internal:invalid library (0). See https://curl.se/libcurl/c/libcurl-errors.html first for more details. | urllib=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)> | urllib-cbf-fallback=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
       ],
-      "duracao_ms": 20421
+      "duracao_ms": 18121
     },
     "ge_agenda": {
       "ok": true,
-      "jogos_com_canal": 9,
-      "duracao_ms": 3791
+      "jogos_com_canal": 5,
+      "duracao_ms": 3312
     },
     "ge_artigos": {
       "ok": true,
       "artigos_consultados": 7,
-      "jogos_com_canal": 2,
-      "duracao_ms": 24173
+      "jogos_com_canal": 0,
+      "duracao_ms": 20836
     },
     "espn": {
       "ok": false,
@@ -51,6 +51,24 @@
   "sem_transmissao": [],
   "sem_transmissao_futura": [],
   "preservados": [
+    {
+      "event_id": "cbf-2026-375",
+      "jogo": "Bragantino x Fluminense",
+      "canais": [
+        "Premiere",
+        "Globo",
+        "Prime Video"
+      ]
+    },
+    {
+      "event_id": "cbf-2026-376",
+      "jogo": "Cruzeiro x Internacional",
+      "canais": [
+        "Premiere",
+        "Globo",
+        "Prime Video"
+      ]
+    },
     {
       "event_id": "cbf-2026-373",
       "jogo": "Santos x Botafogo",
@@ -81,5 +99,5 @@
     "https://ge.globo.com/mg/futebol/brasileirao-serie-a/noticia/2026/11/29/atletico-mg-x-vasco-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
     "https://ge.globo.com/sp/tem-esporte/futebol/brasileirao-serie-a/noticia/2026/11/29/mirassol-x-athletico-pr-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml"
   ],
-  "atualizado_em": "2026-11-30T01:31:16-03:00"
+  "atualizado_em": "2026-11-30T01:41:19-03:00"
 }
