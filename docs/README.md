@@ -1,4 +1,4 @@
-# PMDG-V1 — índice canônico
+# PMDG-V1.1 — índice canônico
 Snapshot inicial: 30/11/2026, main `69a4750bc1000b9b31df56fa2454919b962b7fef`. Este índice organiza, não substitui, contratos específicos e evidência executável. Estado é datado, não telemetria em tempo real.
 
 | Documento | Responsabilidade |
@@ -26,3 +26,6 @@ Snapshot inicial: 30/11/2026, main `69a4750bc1000b9b31df56fa2454919b962b7fef`. E
 
 ## Acervo preservado
 [CONTEXTO.md](CONTEXTO.md) e [DOCUMENTACAO.md](DOCUMENTACAO.md) são baselines de agosto/2026, úteis para detalhes legados, não estado corrente. [Knowledge Base operacional](operations/README.md), [contratos](operations/CONTRACTS.md), [índice de incidentes](operations/incidents/FDG-INC-INDEX.md) e [RAG/MCP](operations/runbooks/OPS-INTELLIGENCE-RAG-MCP.md) permanecem autoridades especializadas. [Governança dos agentes](../AGENTS.md). Não duplicar runbooks nem indexar automaticamente conteúdo novo no runtime RAG.
+
+## Persistência contínua
+A documentação deve ser atualizada a cada marco relevante, sem depender do encerramento da conversa. Consulte [AGENTS.md](../AGENTS.md) para a regra canônica e [SESSION_HANDOFF](SESSION_HANDOFF.md) para o último checkpoint. A main continua referência canônica; trabalho não integrado deve ser localizado pela branch e PR, com estado separado e autorização preservada. Não confundir documentação datada com telemetria contínua automática.

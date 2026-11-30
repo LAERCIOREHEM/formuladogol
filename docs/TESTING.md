@@ -11,3 +11,6 @@
 
 ## Evidência inicial
 [CURRENT_STATE](CURRENT_STATE.md): Pages SUCCESS, reconciliação SUCCESS, dois smokes FAILURE, AFP-R6 FAILURE. PMDG não reroda esses jobs.
+
+## PMDG-V1.1 — aceitação de checkpoint
+Antes de reportar conclusão de um marco relevante, revisar a atualização de CURRENT_STATE e SESSION_HANDOFF, documentos impactados, evidências e estado distinto de main/branch/produção. Para diagnósticos sem código, a exigência documental é a mesma; o validador offline verifica estrutura e parte do diff, não detecta conversas ou decisões não registradas. Usar a CI existente, sem cron ou novo workflow; sem aprovar merge só por checklist. Registrar bloqueio se persistência não for possível.
