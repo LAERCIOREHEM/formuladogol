@@ -358,8 +358,10 @@ def merge_documented_attendance(
     return output
 
 
-def preservar_publico_publicado(details, previous, results):
-    """Usa o último valor público validado somente quando a nova coleta o omite."""
+def preservar_publico_publicado(details, previous, results, complements=None):
+    """Preserva lacunas transitórias, nunca campos retirados por quarentena documental."""
+    source_rows = (complements or {}).get("jogos") or {}
+    field_map = {"publico": "publico", "publico_pagante": "pagantes", "renda": "renda"}
     old = {str(g.get("event_id") or ""): g for g in previous.get("jogos", [])}
     output = dict(details)
     for result in results:
@@ -370,7 +372,14 @@ def preservar_publico_publicado(details, previous, results):
         if team_name(result.get("mandante")) != team_name(prior.get("mandante")) or team_name(result.get("visitante")) != team_name(prior.get("visitante")):
             continue
         row = dict(output.get(eid) or {})
+        source = source_rows.get(eid) or {}
+        integrity = source.get("integridade_factual") or {}
+        quarantined = set(integrity.get("campos") or []) if integrity.get("estado") == "quarentena" else set()
         for field in ("publico", "publico_pagante", "renda"):
+            documentary_field = field_map[field]
+            # A new verified value in details is preserved; only the historical fallback is blocked.
+            if documentary_field in quarantined or source.get(documentary_field + "_status") == "em_verificacao":
+                continue
             value = prior.get(field)
             if row.get(field) in (None, "", 0, "0") and isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
                 row[field] = value
@@ -381,7 +390,22 @@ def preservar_publico_publicado(details, previous, results):
     return output
 
 
+def self_test_attendance_quarantine():
+    match = {"event_id": "401841336", "mandante": {"nome": "Botafogo"},
+             "visitante": {"nome": "Bahia"}, "placar_mandante": 1, "placar_visitante": 2}
+    prior = {"jogos": [{**match, "publico": 32903, "publico_pagante": 30347, "renda": 500000}]}
+    quarantined = {"jogos": {"401841336": {
+        "publico_status": "em_verificacao", "pagantes_status": "em_verificacao",
+        "integridade_factual": {"estado": "quarentena", "campos": ["publico", "pagantes"]}}}}
+    clean = preservar_publico_publicado({}, prior, [match], quarantined)["401841336"]
+    assert clean == {"renda": 500000}
+    assert preservar_publico_publicado({}, prior, [match])["401841336"]["publico"] == 32903
+    newer = preservar_publico_publicado({"401841336": {"publico": 34000, "publico_pagante": 31000}}, prior, [match], quarantined)["401841336"]
+    assert newer == {"publico": 34000, "publico_pagante": 31000, "renda": 500000}
+
+
 def main() -> None:
+    self_test_attendance_quarantine()
     table_data = read_json(ROOT / "tabela.json", {})
     results_data = read_json(ROOT / "resultados.json", {})
     details_data = read_json(ROOT / "dados-br" / "jogos-detalhes.json", {})
@@ -397,7 +421,7 @@ def main() -> None:
     verified = read_json(ROOT / "dados-br" / "correcoes" / "publicos-verificados.json", {})
     details = merge_documented_attendance(details, complements, verified, results)
     # Preserva a cobertura documental anteriormente publicada, por ID e placar.
-    details = preservar_publico_publicado(details, read_json(OUT, {}), results)
+    details = preservar_publico_publicado(details, read_json(OUT, {}), results, complements)
     if len(table) != 20:
         raise RuntimeError(f"tabela.json deve ter 20 clubes; recebido {len(table)}")
     if not results:
