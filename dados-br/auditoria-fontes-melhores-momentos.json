@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-11-29T21:35:49-03:00",
+  "atualizado_em": "2026-11-30T00:46:51-03:00",
   "fonte": "auditoria local das fontes dos melhores momentos",
   "politica": {
     "regra": "GE/Globo/sportv/Premiere/Globoplay, Amazon Prime Video e CazéTV são prioritários. UOL Esporte é aceito como fallback após 48 horas ou por vínculo manual conferido.",
@@ -14,26 +14,17 @@
   },
   "resumo": {
     "jogos_resultados": 370,
-    "jogos_com_video": 369,
+    "jogos_com_video": 370,
     "ge_globo": 350,
     "amazon_prime_video": 6,
-    "cazetv": 10,
+    "cazetv": 11,
     "uol_esporte": 3,
     "outros": 0,
-    "sem_video": 1,
+    "sem_video": 0,
     "percentual_fontes_preferidas": 100.0
   },
   "outros_sites_ainda_em_uso": [],
-  "sem_video": [
-    {
-      "event_id": "401841328",
-      "rodada": 37,
-      "mandante": "Atlético-MG",
-      "visitante": "Vasco da Gama",
-      "placar_mandante": 0,
-      "placar_visitante": 2
-    }
-  ],
+  "sem_video": [],
   "detalhamento": {
     "ge_globo": [
       {
@@ -5525,6 +5516,22 @@
         "confianca": 1.0
       },
       {
+        "event_id": "401841328",
+        "rodada": 37,
+        "mandante": "Atlético-MG",
+        "visitante": "Vasco da Gama",
+        "placar_mandante": 0,
+        "placar_visitante": 2,
+        "categoria_fonte": "ge_globo",
+        "origem_vinculo": "automatico",
+        "fonte": "GE TV / YouTube",
+        "fonte_busca": "cloudflare-fastlane-youtube-uploads",
+        "channel_title": "GE TV",
+        "titulo": "ATLÉTICO-MG 0 X 2 VASCO | MELHORES MOMENTOS | 37ª RODADA | BRASILEIRÃO 2026 | ge.globo",
+        "url": "https://www.youtube.com/watch?v=ToRC7r8wzbk",
+        "confianca": 1.0
+      },
+      {
         "event_id": "401841336",
         "rodada": 37,
         "mandante": "Botafogo",
@@ -5550,8 +5557,8 @@
         "categoria_fonte": "ge_globo",
         "origem_vinculo": "automatico",
         "fonte": "GE TV / YouTube",
-        "fonte_busca": "",
-        "channel_title": "",
+        "fonte_busca": "cloudflare-fastlane-youtube-uploads",
+        "channel_title": "GE TV",
         "titulo": "CORITIBA 2 X 2 FLAMENGO | MELHORES MOMENTOS | 37ª RODADA | BRASILEIRÃO 2026 | ge.globo",
         "url": "https://www.youtube.com/watch?v=6L36UcDWtOI",
         "confianca": 1.0
@@ -5582,26 +5589,10 @@
         "categoria_fonte": "ge_globo",
         "origem_vinculo": "automatico",
         "fonte": "GE TV / YouTube",
-        "fonte_busca": "",
-        "channel_title": "",
-        "titulo": "CONFUSÃO GENERALIZADA NO FIM DE INTERNACIONAL 1 X 0 BRAGANTINO | ge.globo",
-        "url": "https://www.youtube.com/watch?v=70baKumSFFg",
-        "confianca": 1.0
-      },
-      {
-        "event_id": "401841330",
-        "rodada": 37,
-        "mandante": "Mirassol",
-        "visitante": "Athletico-PR",
-        "placar_mandante": 3,
-        "placar_visitante": 0,
-        "categoria_fonte": "ge_globo",
-        "origem_vinculo": "automatico",
-        "fonte": "GE TV / YouTube",
-        "fonte_busca": "",
-        "channel_title": "",
-        "titulo": "MIRASSOL 3 X 0 ATHLETICO | MELHORES MOMENTOS | 37ª RODADA | BRASILEIRÃO 2026 | ge.globo",
-        "url": "https://www.youtube.com/watch?v=PRKV28lIhFA",
+        "fonte_busca": "cloudflare-fastlane-youtube-uploads",
+        "channel_title": "GE TV",
+        "titulo": "INTERNACIONAL 1 X 0 BRAGANTINO | MELHORES MOMENTOS | 37ª RODADA | BRASILEIRÃO 2026 | ge.globo",
+        "url": "https://www.youtube.com/watch?v=vuMo-La_fZ0",
         "confianca": 1.0
       },
       {
@@ -5630,8 +5621,8 @@
         "categoria_fonte": "ge_globo",
         "origem_vinculo": "automatico",
         "fonte": "GE TV / YouTube",
-        "fonte_busca": "",
-        "channel_title": "",
+        "fonte_busca": "cloudflare-fastlane-youtube-uploads",
+        "channel_title": "GE TV",
         "titulo": "VITÓRIA 2 X 3 SANTOS | MELHORES MOMENTOS | CAMPEONATO BRASILEIRO 2026 | 37ª RODADA | ge tv",
         "url": "https://www.youtube.com/watch?v=vPbrxr-4rBo",
         "confianca": 1.0
@@ -5894,6 +5885,22 @@
         "channel_title": "CazéTV",
         "titulo": "MELHORES MOMENTOS: CHAPECOENSE 3 X 0 PALMEIRAS | BRASILEIRÃO 2026 | 37ª RODADA",
         "url": "https://www.youtube.com/watch?v=janLQYFTOw0",
+        "confianca": 1.0
+      },
+      {
+        "event_id": "401841330",
+        "rodada": 37,
+        "mandante": "Mirassol",
+        "visitante": "Athletico-PR",
+        "placar_mandante": 3,
+        "placar_visitante": 0,
+        "categoria_fonte": "cazetv",
+        "origem_vinculo": "automatico",
+        "fonte": "CazéTV / YouTube",
+        "fonte_busca": "cloudflare-fastlane-youtube-uploads",
+        "channel_title": "CazéTV",
+        "titulo": "MELHORES MOMENTOS: MIRASSOL 3 X 0 ATHLETICO-PR | BRASILEIRÃO 2026 | 37ª RODADA",
+        "url": "https://www.youtube.com/watch?v=OIo9vn2WsQQ",
         "confianca": 1.0
       }
     ],
