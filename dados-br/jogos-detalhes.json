@@ -1,10 +1,10 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-11-29T20:43:17.589471-03:00",
+  "gerado_em": "2026-11-29T21:11:39.831697-03:00",
   "fonte": "ESPN summary + scoreboard",
   "total_jogos": 369,
   "total_com_estatisticas": 369,
-  "total_com_publico": 365,
+  "total_com_publico": 366,
   "total_com_eventos": 369,
   "total_com_jogadores": 369,
   "total_eventos_validados": 369,
@@ -589,9 +589,9 @@
       "placar_mandante": 1,
       "placar_visitante": 0,
       "estadio": "Estadio Beira-Rio",
-      "publico": null,
-      "publico_tipo": "",
-      "publico_fonte": "",
+      "publico": 28650,
+      "publico_tipo": "presente",
+      "publico_fonte": "https://www.estadao.com.br/esportes/futebol/inter-bate-o-red-bull-bragantino-continua-no-z-4-e-depende-de-tropecos-de-rivais-para-nao-cair",
       "arbitro": "",
       "stats": [
         {
@@ -1142,7 +1142,8 @@
       "origem_resultado": "",
       "motivo_resultado_manual": "",
       "preservado_de_execucao_anterior": false,
-      "atualizado_em": "2026-11-29T20:36:39.233993-03:00"
+      "atualizado_em": "2026-11-29T20:36:39.233993-03:00",
+      "renda": 1126244
     },
     "401841334": {
       "event_id": "401841334",
@@ -208937,5 +208938,7 @@
       "renda": 588128,
       "dados_publico_fonte_adicional": "Gato Mestre/ge: público, pagantes e renda da rodada"
     }
-  }
+  },
+  "total_com_publico_pagante": 327,
+  "total_com_renda": 366
 }

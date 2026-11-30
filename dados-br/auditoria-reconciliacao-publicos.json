@@ -1,12 +1,24 @@
 {
   "schema_version": 1,
   "contrato": "publico_presente_ou_total",
-  "jogos_finalizados": 366,
-  "jogos_com_publico": 365,
-  "jogos_sem_publico": 1,
-  "publico_total": 9126616,
-  "jogos_com_renda": 365,
+  "jogos_finalizados": 369,
+  "jogos_com_publico": 366,
+  "jogos_sem_publico": 3,
+  "publico_total": 9155266,
+  "jogos_com_renda": 366,
   "aguardando_fonte": [
+    {
+      "event_id": "401841330",
+      "mandante": "Mirassol",
+      "visitante": "Athletico-PR",
+      "estado": "AGUARDANDO_FONTE"
+    },
+    {
+      "event_id": "401841334",
+      "mandante": "Corinthians",
+      "visitante": "Grêmio",
+      "estado": "AGUARDANDO_FONTE"
+    },
     {
       "event_id": "401841332",
       "mandante": "Vitória",
@@ -17,6 +29,36 @@
   "divergencias": [],
   "total_divergencias": 0,
   "por_partida": [
+    {
+      "event_id": "401841330",
+      "tipo_publico": "",
+      "publico_presente": null,
+      "publico_pagante": null,
+      "renda": null,
+      "fonte_publico": "",
+      "origem": "",
+      "estado": "AGUARDANDO_FONTE"
+    },
+    {
+      "event_id": "401841331",
+      "tipo_publico": "presente",
+      "publico_presente": 28650,
+      "publico_pagante": null,
+      "renda": 1126244.0,
+      "fonte_publico": "https://www.estadao.com.br/esportes/futebol/inter-bate-o-red-bull-bragantino-continua-no-z-4-e-depende-de-tropecos-de-rivais-para-nao-cair",
+      "origem": "cloudflare-postgame-fastlane",
+      "estado": "CONFIRMADO"
+    },
+    {
+      "event_id": "401841334",
+      "tipo_publico": "",
+      "publico_presente": null,
+      "publico_pagante": null,
+      "renda": null,
+      "fonte_publico": "",
+      "origem": "",
+      "estado": "AGUARDANDO_FONTE"
+    },
     {
       "event_id": "401841332",
       "tipo_publico": "",
@@ -3678,5 +3720,5 @@
       "estado": "CONFIRMADO"
     }
   ],
-  "gerado_em": "2026-11-29T19:01:43.754333-03:00"
+  "gerado_em": "2026-11-29T21:11:40.601949-03:00"
 }
