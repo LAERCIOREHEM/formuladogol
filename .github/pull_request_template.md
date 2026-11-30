@@ -8,7 +8,8 @@
 
 ## Checklist PMDG
 - [ ] Li AGENTS e contratos pertinentes; preservei dados, segurança e funcionalidades.
-- [ ] Atualizei CURRENT_STATE, SESSION_HANDOFF e documentos impactados; CHANGELOG/DECISIONS quando aplicável (ou justificativa para alteração puramente documental/gerada).
+- [ ] Persisti imediatamente CURRENT_STATE, SESSION_HANDOFF e documentos impactados no checkpoint (inclusive diagnóstico/decisão sem código); CHANGELOG/DECISIONS quando aplicável.
 - [ ] Registrei pendências, riscos e próxima ação; sem secrets/PII.
 - [ ] Validação documental e testes proporcionais executados; indiquei failures/skips.
 - [ ] Sem chamadas pagas, merge ou deploy não autorizados.
+- [ ] Registrei branch, base/head verificáveis, PR, trabalho não integrado, autorizações, testes e próxima ação; não dependi do encerramento da conversa. Agrupei as atualizações com a implementação e não criei execuções desnecessárias.

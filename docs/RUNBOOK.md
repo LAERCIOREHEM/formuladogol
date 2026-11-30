@@ -13,5 +13,5 @@ Localizar primeiro step que falhou, SHA, fonte, janela e guarda; distinguir dado
 ## Alertas
 [Sincronização autor de gol](operations/runbooks/LIVE-GOAL-SCORER-SYNC.md), [notificações](NOTIFICACOES_OPERACAO.md), [entrega editorial](FDG-EDITORIAL-MAIL-R36.md): investigar claim e log SMTP antes de qualquer reenvio; não reenviar R36. [RAG/MCP](operations/runbooks/OPS-INTELLIGENCE-RAG-MCP.md) para diagnóstico sem escrita.
 
-## Encerramento
-Registre SHA, CI, publicação, evidência, riscos, próxima ação e atualize documentação conforme [AGENTS](../AGENTS.md). Nunca iniciar execução de produção apenas para atualizar docs.
+## Checkpoint contínuo (não depende do encerramento)
+A cada implementação, hotfix, release, diagnóstico relevante ou decisão, registre imediatamente SHA/base, branch, PR, CI, publicação (se houver), evidência, riscos, autorizações/restrições e próxima ação; atualize CURRENT_STATE, SESSION_HANDOFF e documentos impactados conforme [AGENTS](../AGENTS.md). Persista na branch permitida, antes da resposta conclusiva; não aguarde encerramento. Ao retomar, leia também os checkpoints de branches/PRs não integradas. Não invente SHA futuro, nem confunda estado em branch com produção. Nunca iniciar execução de produção apenas para atualizar docs.

@@ -1,9 +1,9 @@
 # Estado verificado — 30/11/2026 (BRT)
-Base main: [69a4750bc100](https://github.com/LAERCIOREHEM/formuladogol/commit/69a4750bc1000b9b31df56fa2454919b962b7fef). Snapshot, revalidar antes de atuar.
+Base main verificada neste checkpoint (30/11/2026, 18h16 BRT): [17b7c40f0e33](https://github.com/LAERCIOREHEM/formuladogol/commit/17b7c40f0e332c746d51ac4f2d67bc1ae5d9035e). Snapshot datado; revalidar antes de atuar. SHA da publicação esportiva pode ser diferente do SHA da main.
 
 | Componente | Evidência / situação |
 |---|---|
-| Pages | [46426612749](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426612749) SUCCESS neste SHA (10h15 BRT); não implica todos os smokes verdes |
+| Pages | [46426612749](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426612749) SUCCESS no SHA 69a4750bc100 (10h15 BRT); não implica todos os smokes verdes |
 | Worker Push | [46426172164](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426172164) SUCCESS no merge da PR96; log Hunter posterior reporta policy 18 |
 | UI SL02 | [release-mode](../research/fdg2027/sl02-release/release-mode.json): sl02, season 2026 |
 | AF-Previsão | 1.3 vigente segundo [E12](../research/fdg2027/e12/README.md); 2.0 shadow, NO-GO |
@@ -18,4 +18,7 @@ Base main: [69a4750bc100](https://github.com/LAERCIOREHEM/formuladogol/commit/69
 Não foi consultado runtime diretamente nesta auditoria; resultados são metadados/logs GitHub e arquivos versionados. Cotas/billing atuais não inferíveis. [Pendências](KNOWN_ISSUES.md), [handoff](SESSION_HANDOFF.md).
 
 ## PMDG-V1 — governança documental
-[#97](https://github.com/LAERCIOREHEM/formuladogol/pull/97): CI inicial [46439652255](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46439652255) SUCCESS; merge exclusivamente documental autorizado em 30/11 às 11h55 BRT. Estado final verificável pela PR e pela presença dos arquivos na main. Não confundir SHA documental com SHA publicado; nenhum deploy solicitado.
+[#97](https://github.com/LAERCIOREHEM/formuladogol/pull/97) MERGED em 30/11/2026 às 11h57min53s BRT, commit [d90647d](https://github.com/LAERCIOREHEM/formuladogol/commit/d90647dad1e601898cf0e90ba543ad2a3dfe36b0); [CI definitiva 46444614057](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46444614057) SUCCESS. Após o merge, main avançou por atualização de elencos ESPN: [46491331281](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46491331281) SUCCESS, diff entre d90647d e 17b7c40f0e33 limitado a dados-br/elencos.json e dados-br/auditoria-elencos.json. Sem novo deploy Pages/Worker nos runs recentes consultados. Auditoria público/renda permanece 370/369/369, zero divergências e evento 401841336 pendente.
+
+## PMDG-V1.1 — Continuous Session Persistence
+Solicitada em 30/11/2026 às 18h16 BRT. Branch `docs/pmdg-v1-1-continuous-persistence`, [PR vinculada à branch](https://github.com/LAERCIOREHEM/formuladogol/pulls?q=is%3Apr+head%3Adocs%2Fpmdg-v1-1-continuous-persistence). Atualização exclusivamente documental, estende PMDG-V1 com checkpoint obrigatório por entrega/diagnóstico/decisão, inclusive trabalho não integrado. Situação: alteração preparada em branch; merge não autorizado nesta intervenção, CI e head final consultáveis na PR. Sem alterações de código de produção, workflows ou dados; sem dispatch de produção ou API paga. A autorização anterior da #97 não se estende à V1.1.
