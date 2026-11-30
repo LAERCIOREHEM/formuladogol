@@ -1,0 +1,103 @@
+# Changelog — índice verificável de PRs
+Gerado do inventário GitHub em 30/11/2026. Datas UTC do merge; títulos são metadados, não certificação de deploy. PR fechada sem merge não é release. Para PRs novas, acrescentar resumo/impacto/evidência; não reescrever história. PMDG-V1: camada documental e CI offline, proposta nesta branch.
+
+| PR | Título | Estado na consulta |
+|---|---|---|
+| [#96](https://github.com/LAERCIOREHEM/formuladogol/pull/96) | R37 — Hunter documentary integrity & paid retry guard | merge 2026-11-30 |
+| [#95](https://github.com/LAERCIOREHEM/formuladogol/pull/95) | FDG-AFP-R6 — Continuous Player & Squad Intelligence | aberta |
+| [#94](https://github.com/LAERCIOREHEM/formuladogol/pull/94) | FDG-LIVE-R2 — Real-Time Intelligence Restoration & Publication Recovery | merge 2026-11-29 |
+| [#93](https://github.com/LAERCIOREHEM/formuladogol/pull/93) | FDG-UX-R7-R1 — Broadcast Visual Identity & Scope Fidelity | merge 2026-11-29 |
+| [#92](https://github.com/LAERCIOREHEM/formuladogol/pull/92) | FDG-UX-R7 — Transmissões verificadas nos cards de jogos | merge 2026-11-29 |
+| [#91](https://github.com/LAERCIOREHEM/formuladogol/pull/91) | FDG-UX-R6-R1 — Live density certification repair | merge 2026-11-29 |
+| [#90](https://github.com/LAERCIOREHEM/formuladogol/pull/90) | FDG-CF-R2 — Continental Qualification & Editorial Emergency Recovery | merge 2026-11-29 |
+| [#89](https://github.com/LAERCIOREHEM/formuladogol/pull/89) | FDG-UX-R6 — Premium Simulator, Squad Ranking & Comparative Intelligence | merge 2026-11-29 |
+| [#88](https://github.com/LAERCIOREHEM/formuladogol/pull/88) | FDG-AFP-R5 — Unified Ratings, Ranking Clarity & Squad Intelligence | merge 2026-11-28 |
+| [#87](https://github.com/LAERCIOREHEM/formuladogol/pull/87) | FDG-AFP-R4-FINAL — Universal Ranking Production Release | merge 2026-11-28 |
+| [#86](https://github.com/LAERCIOREHEM/formuladogol/pull/86) | FDG-UX-R5 — Navigation Intelligence, Simulator Discoverability, Data Freshness & Historical Heritage | merge 2026-11-28 |
+| [#85](https://github.com/LAERCIOREHEM/formuladogol/pull/85) | FDG-R37-HF2 — Postgame Attendance & Revenue Fastlane Excellence | merge 2026-11-28 |
+| [#84](https://github.com/LAERCIOREHEM/formuladogol/pull/84) | FDG-AFP-R2 — AF-Player Index, Ranking Consistency & Statistical Explainability | merge 2026-11-28 |
+| [#83](https://github.com/LAERCIOREHEM/formuladogol/pull/83) | FDG-LIVE-HF1 — Real-Time Statistics Intelligence & Multi-Source Resilience | merge 2026-11-28 |
+| [#82](https://github.com/LAERCIOREHEM/formuladogol/pull/82) | FDG-UX-HF3 — Single Global Masthead & Permanent Navigation Regression | merge 2026-11-28 |
+| [#81](https://github.com/LAERCIOREHEM/formuladogol/pull/81) | FDG-AFP-R1 — Incremental checkpoint and historical preservation | merge 2026-11-27 |
+| [#80](https://github.com/LAERCIOREHEM/formuladogol/pull/80) | FDG-AFP-R1 — Certified-only integration into Jogadores | merge 2026-11-27 |
+| [#79](https://github.com/LAERCIOREHEM/formuladogol/pull/79) | FDG-AFP-R1 — Browser runner compatibility | merge 2026-11-27 |
+| [#78](https://github.com/LAERCIOREHEM/formuladogol/pull/78) | FDG-AFP-R1 — AF-Player Intelligence, Historical Recovery & Public Ranking Certification | merge 2026-11-27 |
+| [#77](https://github.com/LAERCIOREHEM/formuladogol/pull/77) | FDG-UX-HF2-R1 — Full-width desktop banner & official highlights only | merge 2026-11-27 |
+| [#76](https://github.com/LAERCIOREHEM/formuladogol/pull/76) | FDG-UX-HF2 — Match Experience, Agenda Unification & Editorial Game Cards | merge 2026-11-27 |
+| [#75](https://github.com/LAERCIOREHEM/formuladogol/pull/75) | FDG-UX-HF1 — Statistical Clarity, Probability Density & Club Intelligence Redesign | merge 2026-11-27 |
+| [#74](https://github.com/LAERCIOREHEM/formuladogol/pull/74) | SL02-R1 — Visual Density, Information Hierarchy & Mobile Excellence [PREVIEW ONLY] | merge 2026-11-27 |
+| [#73](https://github.com/LAERCIOREHEM/formuladogol/pull/73) | SL02-HF2 — Live Header Cleanup, Single Brand Hero & Above-the-Fold Recovery | merge 2026-11-26 |
+| [#72](https://github.com/LAERCIOREHEM/formuladogol/pull/72) | SL02-HF1 — Header Expansion, Probability UX Semantics & Mobile Table Recovery | merge 2026-11-26 |
+| [#71](https://github.com/LAERCIOREHEM/formuladogol/pull/71) | SL02 — Integração técnica & Release Readiness (isolada) | merge 2026-11-26 |
+| [#70](https://github.com/LAERCIOREHEM/formuladogol/pull/70) | SL02 — Redesign & Multi-Season Experience \| prévia 2026 | aberta |
+| [#69](https://github.com/LAERCIOREHEM/formuladogol/pull/69) | SL01 — Preparação & Preservação \| baseline 2026 isolado | merge 2026-11-26 |
+| [#68](https://github.com/LAERCIOREHEM/formuladogol/pull/68) | HOTFIX R36 — Editorial Mail Idempotency & Durable Delivery | merge 2026-11-26 |
+| [#67](https://github.com/LAERCIOREHEM/formuladogol/pull/67) | E12 — Production Certification (research completion, NO-GO) | merge 2026-11-26 |
+| [#66](https://github.com/LAERCIOREHEM/formuladogol/pull/66) | E11 — Reliability & Cost Governance (isolated reference) | merge 2026-11-26 |
+| [#65](https://github.com/LAERCIOREHEM/formuladogol/pull/65) | E10 — Season Transition & UX Excellence (isolated preview) | merge 2026-11-26 |
+| [#64](https://github.com/LAERCIOREHEM/formuladogol/pull/64) | E09 — Dynamic Pre-Match Forecast (isolated shadow ledger) | merge 2026-11-26 |
+| [#63](https://github.com/LAERCIOREHEM/formuladogol/pull/63) | E08 — Historical Backtesting (preregistered, shadow only) | merge 2026-11-26 |
+| [#62](https://github.com/LAERCIOREHEM/formuladogol/pull/62) | E07 — AF-Previsão 2.0 (isolated shadow research) | merge 2026-11-26 |
+| [#61](https://github.com/LAERCIOREHEM/formuladogol/pull/61) | FDG 2027 E06 — Competitive Context Engine (research) | merge 2026-11-26 |
+| [#60](https://github.com/LAERCIOREHEM/formuladogol/pull/60) | FDG 2027 E05 — AF-Lineup Intelligence (research) | merge 2026-11-26 |
+| [#59](https://github.com/LAERCIOREHEM/formuladogol/pull/59) | FDG 2027 E04 — AF-Player Engine (research) | merge 2026-11-26 |
+| [#58](https://github.com/LAERCIOREHEM/formuladogol/pull/58) | FDG 2027 E03 — Historical Player Recovery & Canonical Dataset | merge 2026-11-26 |
+| [#57](https://github.com/LAERCIOREHEM/formuladogol/pull/57) | FDG 2027 E01 — Multi-Season Foundation (shadow) | merge 2026-11-26 |
+| [#56](https://github.com/LAERCIOREHEM/formuladogol/pull/56) | CF-COST-SHIELD R1 \| Prove central live and billing before client rollout | aberta |
+| [#55](https://github.com/LAERCIOREHEM/formuladogol/pull/55) | CF-COST-SHIELD R1 \| Central coordinator, durable stop and D1 protection | merge 2026-11-19 |
+| [#54](https://github.com/LAERCIOREHEM/formuladogol/pull/54) | FDG — R35 \| Postgame Accuracy & Alert Reliability | merge 2026-11-19 |
+| [#53](https://github.com/LAERCIOREHEM/formuladogol/pull/53) | HOTFIX R35 — Corrigir certificação pós-deploy para partidas já encerradas e AF atualizado | merge 2026-11-19 |
+| [#52](https://github.com/LAERCIOREHEM/formuladogol/pull/52) | HOTFIX pós-FINAL — corrigir teste CBF que bloqueia deploy dos 347 resultados e estatísticas | merge 2026-11-19 |
+| [#51](https://github.com/LAERCIOREHEM/formuladogol/pull/51) | HOTFIX pós-FINAL — Atualizar contratos legados para filas independentes sem remover travas | merge 2026-11-19 |
+| [#50](https://github.com/LAERCIOREHEM/formuladogol/pull/50) | HOTFIX geral pós-FINAL — prioridade imediata, pipelines paralelos e recuperação canônica no navegador | merge 2026-11-19 |
+| [#49](https://github.com/LAERCIOREHEM/formuladogol/pull/49) | HOTFIX pós-FINAL — impedir cancelamento de deploys do AF na fila | merge 2026-11-19 |
+| [#48](https://github.com/LAERCIOREHEM/formuladogol/pull/48) | HOTFIX pós-FINAL — destravar publicação ESPN mantendo acurácia agregada | merge 2026-11-19 |
+| [#47](https://github.com/LAERCIOREHEM/formuladogol/pull/47) | HOTFIX — Alertas inteligentes de deploy: primeira falha, etapa e recuperação | merge 2026-11-19 |
+| [#46](https://github.com/LAERCIOREHEM/formuladogol/pull/46) | HOTFIX produção: preservar a fonte CBF na agenda regenerada e no deploy Pages | merge 2026-11-18 |
+| [#45](https://github.com/LAERCIOREHEM/formuladogol/pull/45) | HOTFIX — Corrigir falha de 21 fixtures no teste CBF R37/R38 sem afetar Grêmio x Bahia | merge 2026-11-18 |
+| [#44](https://github.com/LAERCIOREHEM/formuladogol/pull/44) | HOTFIX produção — Grêmio x Bahia 21h30 com fonte CBF e smoke no domínio real | merge 2026-11-18 |
+| [#43](https://github.com/LAERCIOREHEM/formuladogol/pull/43) | HOTFIX AF — Corrigir certeza continental e reconciliação E1/E2/E3 após atualização da rodada | merge 2026-11-18 |
+| [#42](https://github.com/LAERCIOREHEM/formuladogol/pull/42) | HOTFIX R35 — impedir horário ESPN de sobrescrever CBF e certificar deploy Pages | merge 2026-11-18 |
+| [#41](https://github.com/LAERCIOREHEM/formuladogol/pull/41) | HOTFIX urgente — Grêmio x Bahia 18/11 às 21h30 (CBF oficial) | merge 2026-11-18 |
+| [#40](https://github.com/LAERCIOREHEM/formuladogol/pull/40) | R38 E2 — Propagar token Analytics Read no deploy do Push Worker | merge 2026-11-18 |
+| [#39](https://github.com/LAERCIOREHEM/formuladogol/pull/39) | R38 Etapa 2 — Workers GraphQL Analytics reconciliation (read-only) | merge 2026-11-18 |
+| [#38](https://github.com/LAERCIOREHEM/formuladogol/pull/38) | HOTFIX R38 — Etapa 1: recuperar métricas Billing V1 e diagnosticar lacunas | merge 2026-11-18 |
+| [#37](https://github.com/LAERCIOREHEM/formuladogol/pull/37) | HOTFIX: reconhecer métricas comerciais do Workers na API Billing V1 | merge 2026-11-17 |
+| [#36](https://github.com/LAERCIOREHEM/formuladogol/pull/36) | HOTFIX Cloudflare — auditoria de CPU por ciclo e custos segregados | merge 2026-11-16 |
+| [#35](https://github.com/LAERCIOREHEM/formuladogol/pull/35) | AF pós-FINAL — disparar certificação também a partir do Fastlane e do updater completo | merge 2026-11-15 |
+| [#34](https://github.com/LAERCIOREHEM/formuladogol/pull/34) | HOTFIX AF pós-FINAL — atualizar auditoria E1–E4 e avaliação em RESULTADOS e páginas de jogos | merge 2026-11-15 |
+| [#33](https://github.com/LAERCIOREHEM/formuladogol/pull/33) | HOTFIX UX — R1: centralizar placares em Jogos/Ao Vivo e valorizar acertos em Resultados | merge 2026-11-10 |
+| [#32](https://github.com/LAERCIOREHEM/formuladogol/pull/32) | AF-Previsão E4 — Acurácia e calibração de placares com certificação E1–E3 | merge 2026-11-10 |
+| [#31](https://github.com/LAERCIOREHEM/formuladogol/pull/31) | AF-Previsão E3 — RESULTADOS históricos certificados com acerto V/E/D e placar | merge 2026-11-10 |
+| [#30](https://github.com/LAERCIOREHEM/formuladogol/pull/30) | AF-Previsão E2 — Top-3 de placares em JOGOS e AO VIVO, responsivo | merge 2026-11-10 |
+| [#29](https://github.com/LAERCIOREHEM/formuladogol/pull/29) | AF-Previsão E1 — recuperação documental dos placares históricos pré-jogo | merge 2026-11-10 |
+| [#28](https://github.com/LAERCIOREHEM/formuladogol/pull/28) | AF-Previsão: UX de confiança e calibração + aferição por partida única | merge 2026-11-09 |
+| [#27](https://github.com/LAERCIOREHEM/formuladogol/pull/27) | ci(health): smoke real Pages / Health v14 sem falsos alertas críticos | merge 2026-11-04 |
+| [#26](https://github.com/LAERCIOREHEM/formuladogol/pull/26) | fix(health): impedir alerta crítico falso de Site / Pages por erro HTTP isolado | merge 2026-11-04 |
+| [#25](https://github.com/LAERCIOREHEM/formuladogol/pull/25) | ci(AF): smoke de produção permanente para Chapecoense 0% / 0% / 100% | merge 2026-11-04 |
+| [#24](https://github.com/LAERCIOREHEM/formuladogol/pull/24) | fix(AF R24): Chapecoense 0% / 0% / 100% com prova continental propagada em todos os campos | merge 2026-11-04 |
+| [#23](https://github.com/LAERCIOREHEM/formuladogol/pull/23) | fix(AF): Chapecoense rebaixada matematicamente, prova aritmética antes de Monte Carlo | merge 2026-11-04 |
+| [#22](https://github.com/LAERCIOREHEM/formuladogol/pull/22) | fix(deploy): impedir que smoke antigo bloqueie perfil Hunter v11 e Push R10.3 | merge 2026-11-01 |
+| [#21](https://github.com/LAERCIOREHEM/formuladogol/pull/21) | fix(deploy): corrigir falha Cloudflare D1 overloaded e publicar guardião R10.3 | merge 2026-11-01 |
+| [#20](https://github.com/LAERCIOREHEM/formuladogol/pull/20) | ci(push): verificar no Worker a proteção R10.3 contra falsos T+3 | merge 2026-11-01 |
+| [#19](https://github.com/LAERCIOREHEM/formuladogol/pull/19) | fix(push): impedir e-mails falsos T+3 Copa do Brasil quando ESPN ainda está PRE | merge 2026-11-01 |
+| [#18](https://github.com/LAERCIOREHEM/formuladogol/pull/18) | ci(hunter): confirmar em produção proteção temporal v11 e Coritiba × Vitória | merge 2026-10-31 |
+| [#17](https://github.com/LAERCIOREHEM/formuladogol/pull/17) | fix(data): publicar Coritiba × Vitória 23.570 e R$609.791 nos JSONs do site | fechada sem merge |
+| [#16](https://github.com/LAERCIOREHEM/formuladogol/pull/16) | fix(hunter): Coritiba 2×0 Vitória — 23.570 presentes e bloqueio de fontes históricas | merge 2026-10-31 |
+| [#15](https://github.com/LAERCIOREHEM/formuladogol/pull/15) | ci(sula): validar final e horário diretamente no site publicado | merge 2026-10-31 |
+| [#14](https://github.com/LAERCIOREHEM/formuladogol/pull/14) | fix(Sul-Americana): final Atlético-MG × Boca às 20h, Disney+ e JOGOS sem ocultação | merge 2026-10-31 |
+| [#13](https://github.com/LAERCIOREHEM/formuladogol/pull/13) | fix(publico): Grêmio 2×0 Athletico — 35.025 presentes, renda R$ 1.527.422,60 | merge 2026-10-30 |
+| [#12](https://github.com/LAERCIOREHEM/formuladogol/pull/12) | test(hunter): prova em produção da revisão integrada R10R29.1 | merge 2026-10-29 |
+| [#11](https://github.com/LAERCIOREHEM/formuladogol/pull/11) | fix(hunter): resolver fichas ignoradas no rodapé + smoke real pós-deploy | merge 2026-10-29 |
+| [#10](https://github.com/LAERCIOREHEM/formuladogol/pull/10) | fix(hunter): correção integrada de descoberta, leitura, validação, fila e público/renda R33 | merge 2026-10-29 |
+| [#9](https://github.com/LAERCIOREHEM/formuladogol/pull/9) | R10R26 — restabelecer coleta continental, AF pós-FINAL e editorial das semifinais | merge 2026-10-21 |
+| [#8](https://github.com/LAERCIOREHEM/formuladogol/pull/8) | R10R25 — corrigir vídeo histórico 2009 e blindar identidade dos melhores momentos | merge 2026-10-20 |
+| [#7](https://github.com/LAERCIOREHEM/formuladogol/pull/7) | R10R24 — Editorial: sincronizar 100% dos melhores momentos com Cloudflare Fastlane | merge 2026-10-20 |
+| [#6](https://github.com/LAERCIOREHEM/formuladogol/pull/6) | R10R23 — publicar editorial de rodada automaticamente após fechamento | merge 2026-10-20 |
+| [#5](https://github.com/LAERCIOREHEM/formuladogol/pull/5) | R10R22 — AF Fastlane: recuperação segura de dessincronia ESPN e AF pendente | merge 2026-10-20 |
+| [#4](https://github.com/LAERCIOREHEM/formuladogol/pull/4) | R10R21 — Corrigir recuperação progressiva do ge/Gato Mestre por partida | merge 2026-10-19 |
+| [#3](https://github.com/LAERCIOREHEM/formuladogol/pull/3) | R10R20 HF1 — synchronize production health and smoke contracts with v16 | merge 2026-10-19 |
+| [#2](https://github.com/LAERCIOREHEM/formuladogol/pull/2) | R10R20 — Matchday Source First: Remo x Bragantino and postgame fast-recovery | merge 2026-10-19 |
+| [#1](https://github.com/LAERCIOREHEM/formuladogol/pull/1) | R10R19 — AI provider reliability: dedup Workers AI, Gemini cooldown, actionable health telemetry | merge 2026-10-18 |
+
+Histórico anterior às PRs: [baseline](CONTEXTO.md), [incidentes](operations/incidents/FDG-INC-INDEX.md), [documentação](DOCUMENTACAO.md) e arquivos LEIA-ME legados da raiz. Não recuperados todos os diffs/conversas; consulte git log por arquivo.
