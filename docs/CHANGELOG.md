@@ -1,8 +1,9 @@
 # Changelog — índice verificável de PRs
-Gerado do inventário GitHub em 30/11/2026. Datas UTC do merge; títulos são metadados, não certificação de deploy. PR fechada sem merge não é release. Para PRs novas, acrescentar resumo/impacto/evidência; não reescrever história. PMDG-V1: camada documental e CI offline, proposta nesta branch.
+Gerado do inventário GitHub em 30/11/2026. Datas UTC do merge; títulos são metadados, não certificação de deploy. PR fechada sem merge não é release. Para PRs novas, acrescentar resumo/impacto/evidência; não reescrever história. PMDG-V1: camada documental e CI offline; merge autorizado em 30/11 às 11h55 BRT, sem deploy; verificar estado final da PR.
 
 | PR | Título | Estado na consulta |
 |---|---|---|
+| [#97](https://github.com/LAERCIOREHEM/formuladogol/pull/97) | PMDG-V1 — Project Memory & Documentation Governance | merge autorizado em 30/11; consultar estado final |
 | [#96](https://github.com/LAERCIOREHEM/formuladogol/pull/96) | R37 — Hunter documentary integrity & paid retry guard | merge 2026-11-30 |
 | [#95](https://github.com/LAERCIOREHEM/formuladogol/pull/95) | FDG-AFP-R6 — Continuous Player & Squad Intelligence | aberta |
 | [#94](https://github.com/LAERCIOREHEM/formuladogol/pull/94) | FDG-LIVE-R2 — Real-Time Intelligence Restoration & Publication Recovery | merge 2026-11-29 |

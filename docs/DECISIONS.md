@@ -11,4 +11,4 @@ Cada nova entrada: ID/data, contexto, decisão, alternativas, justificativa, con
 | ADR-006 | Reserva durável antes de envio editorial | retry SMTP ambíguo | [R36](FDG-EDITORIAL-MAIL-R36.md) |
 | ADR-007 | Quarentena de fonte pré-jogo de outro confronto; espaçamento pago | retries repetitivos e números de outra partida | [#96](https://github.com/LAERCIOREHEM/formuladogol/pull/96), merge; smokes pendentes |
 | ADR-008 | Atualização AFP pós-FINAL, ledger 80/24h, pausa 30/11 | reset artificial ou bypass | [#95](https://github.com/LAERCIOREHEM/formuladogol/pull/95), em desenvolvimento |
-| ADR-009 | PMDG: índice canônico, documentação datada, CI offline de PR | substituir acervo/RAG ou agendar scraping | esta PR, proposta até merge autorizado |
+| ADR-009 | PMDG: índice canônico, documentação datada, CI offline de PR | substituir acervo/RAG ou agendar scraping | [#97](https://github.com/LAERCIOREHEM/formuladogol/pull/97), merge documental autorizado 30/11/2026; verificar integração efetiva |

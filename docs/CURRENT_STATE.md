@@ -16,3 +16,6 @@ Base main: [69a4750bc100](https://github.com/LAERCIOREHEM/formuladogol/commit/69
 | Outras PRs abertas | [#70](https://github.com/LAERCIOREHEM/formuladogol/pull/70) preview SL02; [#56](https://github.com/LAERCIOREHEM/formuladogol/pull/56) prova Cost Shield R1. Reavaliar obsolescência; não fechar automaticamente |
 
 Não foi consultado runtime diretamente nesta auditoria; resultados são metadados/logs GitHub e arquivos versionados. Cotas/billing atuais não inferíveis. [Pendências](KNOWN_ISSUES.md), [handoff](SESSION_HANDOFF.md).
+
+## PMDG-V1 — governança documental
+[#97](https://github.com/LAERCIOREHEM/formuladogol/pull/97): CI inicial [46439652255](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46439652255) SUCCESS; merge exclusivamente documental autorizado em 30/11 às 11h55 BRT. Estado final verificável pela PR e pela presença dos arquivos na main. Não confundir SHA documental com SHA publicado; nenhum deploy solicitado.
