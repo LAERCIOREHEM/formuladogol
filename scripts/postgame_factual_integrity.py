@@ -111,6 +111,11 @@ def self_test() -> None:
     assert not low["critical"] and WARNING_REVENUE_PER_ATTENDEE_LOW in low["warnings"]
     verified, verdict2 = quarantine_row({"publico": 1000, "renda": 1000}, verified={"renda": 1000})
     assert verified["renda"] == 1000 and not verdict2["critical"]
+    wrong = {'publico':32903,'pagantes':30347,'fonte': 'https://www.'+WRONG_R37_SOURCE,'renda':None}
+    clean, evidence = quarantine_row(wrong)
+    assert 'publico' not in clean and 'pagantes' not in clean and 'PREMATCH_OTHER_FIXTURE' in evidence['critical']
+    clean, evidence = quarantine_row({'publico':32903,'pagantes':30347,'fonte':'https://independent.example/document'})
+    assert clean['publico']==32903 and clean['pagantes']==30347
     print("SELF-TEST OK: R10R16.1 factual integrity policy")
 
 

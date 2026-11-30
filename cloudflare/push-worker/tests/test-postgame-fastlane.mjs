@@ -643,3 +643,10 @@ assert.equal(hasLabeledFinancialEvidence('Renda bruta: R$ 1.234.567,89', ['renda
 const {latePaidCooldown}=await import('../src/postgame-fastlane.js');
 assert.equal(latePaidCooldown(2000,new Date(100000).toISOString(),100000+3600000),true);
 assert.equal(latePaidCooldown(2000,new Date(100000).toISOString(),100000+12*3600000),false);
+
+{
+ const {evaluateAttendanceSourceChronology}=await import('../src/postgame-search-profile.js');
+ const fixture={kickoff:'2026-11-29T00:00:00Z'};
+ assert.equal(evaluateAttendanceSourceChronology(fixture,'https://example.com/2026/11/27/article','2026-11-27T19:09:00-03:00','').accepted,false);
+ assert.equal(evaluateAttendanceSourceChronology(fixture,'https://example.com/2026/11/28/article','2026-11-28T23:20:00-03:00','').accepted,true);
+}

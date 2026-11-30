@@ -22,6 +22,7 @@ from postgame_factual_integrity import (
     INCIDENT_PUBLIC_REVENUE_COLLISION,
     inspect_factual_integrity,
     quarantine_row,
+    rejected_r37_source,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -150,6 +151,9 @@ def apply_public_rows(payload: dict[str, Any], rows: list[dict[str, Any]], stamp
         publico = as_number(source.get("publico"))
         pagantes = as_number(source.get("publico_pagante"))
         renda = as_number(source.get("renda"))
+        if eid == '401841336':
+            if publico == 32903 and rejected_r37_source(sources.get('publico')):publico = None
+            if pagantes == 30347 and rejected_r37_source(sources.get('publico_pagante') or sources.get('publico')):pagantes = None
         incoming_verdict = inspect_factual_integrity(publico, pagantes, renda)
         if INCIDENT_PUBLIC_REVENUE_COLLISION in (incoming_verdict.get("critical") or []):
             # Público continua aproveitável; somente renda é descartada e será
