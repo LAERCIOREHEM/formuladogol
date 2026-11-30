@@ -31,6 +31,9 @@ root=HERE.parents[2]
 wf=(root/".github/workflows/fdg-afp-r6.yml").read_text()
 assert "workflow_dispatch:" in wf and "schedule:" in wf and "git push origin HEAD:main" in wf and "gh workflow run deploy.yml --ref main" in wf
 assert "gh workflow run fdg-afp-r6.yml --ref main" in (root/".github/workflows/atualizar-brasileirao.yml").read_text()
+if "--offline" in sys.argv:
+    print("AFP-R6 offline PASS: team replacement, dedup, transfer retention, reservation ceiling and automatic trigger")
+    sys.exit(0)
 assert FILE.is_file();d=validate(json.loads(FILE.read_bytes()))
 assert len(d["squad"]["rows"])==20 and len(d["official_finals"])>=363
 assert len(d["seasons"]["2026"]["rows"])>=740

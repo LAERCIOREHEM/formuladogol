@@ -43,6 +43,7 @@ jobs:
           python -m py_compile research/fdg2027/afp-r6/*.py
           python research/fdg2027/afp-r6/pipeline.py test
           python research/fdg2027/afp-r6/ledger.py
+          python research/fdg2027/afp-r6/test_hf1.py --offline
       - name: Recover exact encrypted R5 and historical checkpoints
         env:
           GH_TOKEN: ${{ github.token }}
@@ -112,7 +113,10 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           set -euo pipefail
-          test -s "$AFP_WORK/approved-snapshot.json"
+          if [ ! -s "$AFP_WORK/approved-snapshot.json" ]; then
+            echo "::error title=AFP-R6 real candidate pending::No certified ranking was produced; inspect candidate-report.json. Do not merge while quota or provider evidence is pending."
+            exit 1
+          fi
           cp "$AFP_WORK/approved-snapshot.json" research/fdg2027/afp-r6/approved-snapshot.json
           python -m pip install pillow==11.3.0 beautifulsoup4==4.13.4 playwright==1.52.0
           python -m pip install -r requirements-af-previsao.txt
