@@ -1,28 +1,16 @@
 {
   "schema_version": 1,
   "contrato": "publico_presente_ou_total",
-  "jogos_finalizados": 369,
-  "jogos_com_publico": 366,
-  "jogos_sem_publico": 3,
-  "publico_total": 9155266,
-  "jogos_com_renda": 366,
+  "jogos_finalizados": 370,
+  "jogos_com_publico": 369,
+  "jogos_sem_publico": 1,
+  "publico_total": 9238666,
+  "jogos_com_renda": 368,
   "aguardando_fonte": [
     {
-      "event_id": "401841330",
-      "mandante": "Mirassol",
-      "visitante": "Athletico-PR",
-      "estado": "AGUARDANDO_FONTE"
-    },
-    {
-      "event_id": "401841334",
-      "mandante": "Corinthians",
-      "visitante": "Grêmio",
-      "estado": "AGUARDANDO_FONTE"
-    },
-    {
-      "event_id": "401841332",
-      "mandante": "Vitória",
-      "visitante": "Santos",
+      "event_id": "401841328",
+      "mandante": "Atlético-MG",
+      "visitante": "Vasco da Gama",
       "estado": "AGUARDANDO_FONTE"
     }
   ],
@@ -30,7 +18,7 @@
   "total_divergencias": 0,
   "por_partida": [
     {
-      "event_id": "401841330",
+      "event_id": "401841328",
       "tipo_publico": "",
       "publico_presente": null,
       "publico_pagante": null,
@@ -38,6 +26,16 @@
       "fonte_publico": "",
       "origem": "",
       "estado": "AGUARDANDO_FONTE"
+    },
+    {
+      "event_id": "401841330",
+      "tipo_publico": "presente",
+      "publico_presente": 7295,
+      "publico_pagante": null,
+      "renda": 163520.0,
+      "fonte_publico": "https://www.futebolinterior.com.br/mirassol-3-x-0-athletico-pr-leao-vence-e-respira-fora-do-z-4",
+      "origem": "cloudflare-postgame-fastlane",
+      "estado": "CONFIRMADO"
     },
     {
       "event_id": "401841331",
@@ -51,23 +49,23 @@
     },
     {
       "event_id": "401841334",
-      "tipo_publico": "",
-      "publico_presente": null,
-      "publico_pagante": null,
-      "renda": null,
-      "fonte_publico": "",
-      "origem": "",
-      "estado": "AGUARDANDO_FONTE"
+      "tipo_publico": "presente",
+      "publico_presente": 46860,
+      "publico_pagante": 46432,
+      "renda": 2590488.28,
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "origem": "cloudflare-postgame-fastlane",
+      "estado": "CONFIRMADO"
     },
     {
       "event_id": "401841332",
-      "tipo_publico": "",
-      "publico_presente": null,
+      "tipo_publico": "presente",
+      "publico_presente": 29245,
       "publico_pagante": 28861,
       "renda": 12123110.0,
-      "fonte_publico": "",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml",
       "origem": "cloudflare-postgame-fastlane",
-      "estado": "AGUARDANDO_FONTE"
+      "estado": "CONFIRMADO"
     },
     {
       "event_id": "401841333",
@@ -3720,5 +3718,5 @@
       "estado": "CONFIRMADO"
     }
   ],
-  "gerado_em": "2026-11-29T21:11:40.601949-03:00"
+  "gerado_em": "2026-11-29T22:21:48.871870-03:00"
 }
