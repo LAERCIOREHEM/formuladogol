@@ -298,6 +298,7 @@ export function evaluateAttendanceSourceChronology(task, sourceUrl = '', publish
   // Fonte datada ou metadado antigo bloqueia, ainda que os clubes sejam iguais.
   for (const [kind, date] of [['url',byUrl],['published_at',byMetadata]]) {
     if (!date) continue;
+    if(date<gameDate)return reject(kind+'_prematch:'+date+':'+gameDate,date);
     const delta = daysBetweenIso(gameDate,date);
     if (delta == null || delta > 3) return reject(kind+'_date_mismatch:'+date+':'+gameDate,date);
   }
@@ -318,7 +319,7 @@ export function evaluateAttendanceSourceChronology(task, sourceUrl = '', publish
   }
   if (dates.length) {
     const first = dates[0], delta = daysBetweenIso(gameDate,first);
-    return delta!=null && delta<=3
+    return first>=gameDate && delta!=null && delta<=3
       ? { accepted:true, reason:'visible_publication_date', sourceDate:first, gameDate }
       : reject('article_date_mismatch:'+first+':'+gameDate,first);
   }

@@ -636,3 +636,10 @@ console.log('R10R33 chronology safeguard Coritiba-Vitória: PASS');
  assert.equal(attendanceSourceQuality('https://m.supervasco.com/noticias/vasco-recebeu-19370-torcedores-contra-o-internacional-460174.html',task),'robust');
  assert.equal(attendanceSourceQuality('https://vasconoticias.com.br/noticias/publico-e-renda-de-vasco-2-x-1-internacional-em-sao-januario/',task),'robust');
 }
+
+// R37: when only revenue is missing, attendance is not revenue evidence.
+assert.equal(hasLabeledFinancialEvidence('Público presente: 32.903 pagantes 30.347', ['renda']),false);
+assert.equal(hasLabeledFinancialEvidence('Renda bruta: R$ 1.234.567,89', ['renda']),true);
+const {latePaidCooldown}=await import('../src/postgame-fastlane.js');
+assert.equal(latePaidCooldown(2000,new Date(100000).toISOString(),100000+3600000),true);
+assert.equal(latePaidCooldown(2000,new Date(100000).toISOString(),100000+12*3600000),false);
