@@ -1,15 +1,1714 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-11-29T19:01:42.814578-03:00",
+  "gerado_em": "2026-11-29T21:11:39.831697-03:00",
   "fonte": "ESPN summary + scoreboard",
-  "total_jogos": 366,
-  "total_com_estatisticas": 366,
-  "total_com_publico": 365,
-  "total_com_eventos": 366,
-  "total_com_jogadores": 366,
-  "total_eventos_validados": 366,
+  "total_jogos": 369,
+  "total_com_estatisticas": 369,
+  "total_com_publico": 366,
+  "total_com_eventos": 369,
+  "total_com_jogadores": 369,
+  "total_eventos_validados": 369,
   "total_eventos_pendentes_detalhes": 0,
   "jogos": {
+    "401841330": {
+      "event_id": "401841330",
+      "event_id_fonte_detalhes": "401841330",
+      "rodada": 37,
+      "data_iso": "2026-11-29T18:30",
+      "mandante": "Mirassol",
+      "visitante": "Athletico-PR",
+      "placar_mandante": 3,
+      "placar_visitante": 0,
+      "estadio": "Estadio Municipal José Maria de Campos Maia",
+      "publico": null,
+      "publico_tipo": "",
+      "publico_fonte": "",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "47%",
+          "away": "53%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "10",
+          "away": "13"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "5",
+          "away": "5"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "1",
+          "away": "5"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "50%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "17",
+          "away": "6"
+        },
+        {
+          "nome": "Defesas",
+          "home": "5",
+          "away": "3"
+        },
+        {
+          "nome": "Passes",
+          "home": "474",
+          "away": "524"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "409",
+          "away": "454"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "90%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "6",
+          "away": "18"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "18",
+          "away": "13"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "3",
+          "away": "26"
+        },
+        {
+          "nome": "Cortes",
+          "home": "26",
+          "away": "11"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "3",
+          "away": "4"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "3",
+          "away": "1"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "0",
+          "away": "0"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "47%",
+          "away": "53%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "10",
+          "away": "13"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "5",
+          "away": "5"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "1",
+          "away": "5"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "50%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "17",
+          "away": "6"
+        },
+        {
+          "nome": "Defesas",
+          "home": "5",
+          "away": "3"
+        },
+        {
+          "nome": "Passes",
+          "home": "474",
+          "away": "524"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "409",
+          "away": "454"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "90%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "6",
+          "away": "18"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "18",
+          "away": "13"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "3",
+          "away": "26"
+        },
+        {
+          "nome": "Cortes",
+          "home": "26",
+          "away": "11"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "3",
+          "away": "4"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "3",
+          "away": "1"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "0",
+          "away": "0"
+        }
+      ],
+      "gols": [
+        {
+          "minuto": "15'",
+          "jogador": "Carlos Eduardo",
+          "time": "Mirassol",
+          "assistencias": [
+            "Zé Roberto"
+          ],
+          "descricao": "Goal 70 Goal! Mirassol 1, Athletico Paranaense 0. Eduardo (Mirassol) right footed shot from the centre of the box to the centre of the goal. Assisted by Zé Roberto.Goal confirmed following VAR Review. Carlos Eduardo Goal"
+        },
+        {
+          "minuto": "23'",
+          "jogador": "Edson Carioca",
+          "time": "Mirassol",
+          "assistencias": [
+            "Igor Formiga"
+          ],
+          "descricao": "Goal 70 Goal! Mirassol 2, Athletico Paranaense 0. Edson Carioca (Mirassol) right footed shot from the centre of the box to the centre of the goal. Assisted by Igor Formiga following a corner. Edson Carioca Goal"
+        },
+        {
+          "minuto": "63'",
+          "jogador": "Luiz Gustavo",
+          "time": "Mirassol",
+          "assistencias": [],
+          "descricao": "Own Goal 97 Own Goal by Luiz Gustavo, Athletico Paranaense. Mirassol 3, Athletico Paranaense 0. Luiz Gustavo Own Goal"
+        }
+      ],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "28'",
+          "jogador": "Lucas Oliveira",
+          "time": "Mirassol",
+          "descricao": "Yellow Card 94 Lucas Oliveira (Mirassol) is shown the yellow card for a bad foul. Lucas Oliveira Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "45'+3'",
+          "jogador": "Zé Roberto",
+          "time": "Mirassol",
+          "descricao": "Yellow Card 94 Zé Roberto (Mirassol) is shown the yellow card for a bad foul. Zé Roberto Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "59'",
+          "jogador": "Jádson",
+          "time": "Athletico-PR",
+          "descricao": "Yellow Card 94 Jádson (Athletico Paranaense) is shown the yellow card for a bad foul. Jádson Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "67'",
+          "jogador": "Igor Marques",
+          "time": "Mirassol",
+          "descricao": "Yellow Card 94 Igor Formiga (Mirassol) is shown the yellow card for a bad foul. Igor Marques Yellow Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "360826",
+          "nome": "Dantas",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "287688",
+          "nome": "Gastón Benavídez",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "173351",
+          "nome": "Jádson",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "361359",
+          "nome": "João Cruz",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "270242",
+          "nome": "Juan Felipe Aguirre",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "340596",
+          "nome": "Kerwin Vargas",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "380327",
+          "nome": "Leozinho",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "309499",
+          "nome": "Lucas Esquivel",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "113352",
+          "nome": "Luiz Gustavo",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "322655",
+          "nome": "Mycael",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "197049",
+          "nome": "Stiven Mendoza",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "296574",
+          "nome": "Bruno Zapelli",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "361357",
+          "nome": "Eduardo",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "315789",
+          "nome": "Filipinho",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "198761",
+          "nome": "Gilberto",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "378910",
+          "nome": "Jorge Rivaldo",
+          "time": "Athletico-PR",
+          "team_id": "3458",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "250388",
+          "nome": "Alesson",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "174782",
+          "nome": "Carlos Eduardo",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "325101",
+          "nome": "Denilson",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "94310",
+          "nome": "Edson Carioca",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "299967",
+          "nome": "Igor Marques",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "250899",
+          "nome": "João Victor",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "233888",
+          "nome": "Lucas Oliveira",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "203715",
+          "nome": "Neto Moura",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "115379",
+          "nome": "Reinaldo",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "196851",
+          "nome": "Walter",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "201623",
+          "nome": "Zé Roberto",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "314915",
+          "nome": "Bruno Santos",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "218974",
+          "nome": "Carlos Eduardo",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "198273",
+          "nome": "Chico",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "358337",
+          "nome": "João Wellington",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "198108",
+          "nome": "Victor Luis",
+          "time": "Mirassol",
+          "team_id": "9169",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Mirassol": 3,
+          "Athletico-PR": 0
+        },
+        "gols_extraidos": {
+          "Mirassol": 3,
+          "Athletico-PR": 0
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Mirassol": {
+            "amarelo": 3,
+            "vermelho": 0
+          },
+          "Athletico-PR": {
+            "amarelo": 1,
+            "vermelho": 0
+          }
+        },
+        "cartoes_extraidos": {
+          "Mirassol": {
+            "amarelo": 3,
+            "vermelho": 0
+          },
+          "Athletico-PR": {
+            "amarelo": 1,
+            "vermelho": 0
+          }
+        },
+        "cartoes_completos": true,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-11-29T20:28:39.285835-03:00"
+    },
+    "401841331": {
+      "event_id": "401841331",
+      "event_id_fonte_detalhes": "401841331",
+      "rodada": 37,
+      "data_iso": "2026-11-29T18:30",
+      "mandante": "Internacional",
+      "visitante": "Bragantino",
+      "placar_mandante": 1,
+      "placar_visitante": 0,
+      "estadio": "Estadio Beira-Rio",
+      "publico": 28650,
+      "publico_tipo": "presente",
+      "publico_fonte": "https://www.estadao.com.br/esportes/futebol/inter-bate-o-red-bull-bragantino-continua-no-z-4-e-depende-de-tropecos-de-rivais-para-nao-cair",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "38.9%",
+          "away": "61.1%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "11",
+          "away": "7"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "3",
+          "away": "3"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "12",
+          "away": "23"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "nome": "Passes",
+          "home": "265",
+          "away": "416"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "173",
+          "away": "333"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "70%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "22",
+          "away": "17"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "9",
+          "away": "7"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "1",
+          "away": "24"
+        },
+        {
+          "nome": "Cortes",
+          "home": "25",
+          "away": "22"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "7",
+          "away": "9"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "2",
+          "away": "3"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "2"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "38.9%",
+          "away": "61.1%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "11",
+          "away": "7"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "3",
+          "away": "3"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "2",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "40%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "12",
+          "away": "23"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "nome": "Passes",
+          "home": "265",
+          "away": "416"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "173",
+          "away": "333"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "70%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "22",
+          "away": "17"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "9",
+          "away": "7"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "1",
+          "away": "24"
+        },
+        {
+          "nome": "Cortes",
+          "home": "25",
+          "away": "22"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "7",
+          "away": "9"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "2",
+          "away": "3"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "2"
+        }
+      ],
+      "gols": [
+        {
+          "minuto": "9'",
+          "jogador": "Matheus Bahia",
+          "time": "Internacional",
+          "assistencias": [],
+          "descricao": "Goal - Volley 173 Goal! Internacional 1, RB Bragantino 0. Matheus Bahia (Internacional) left footed shot from the centre of the box to the high centre of the goal. Matheus Bahia Goal - Volley"
+        }
+      ],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "41'",
+          "jogador": "Gustavinho",
+          "time": "Bragantino",
+          "descricao": "Yellow Card 94 Gustavinho (RB Bragantino) is shown the yellow card for a bad foul. Gustavinho Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "73'",
+          "jogador": "Lucas Barbosa",
+          "time": "Bragantino",
+          "descricao": "Yellow Card 94 Lucas Barbosa (RB Bragantino) is shown the yellow card. Lucas Barbosa Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "83'",
+          "jogador": "Gabriel Mercado",
+          "time": "Internacional",
+          "descricao": "Yellow Card 94 Gabriel Mercado (Internacional) is shown the yellow card for a bad foul. Gabriel Mercado Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "90'+1'",
+          "jogador": "Bruno Gomes",
+          "time": "Internacional",
+          "descricao": "Yellow Card 94 Bruno Gomes (Internacional) is shown the yellow card for a bad foul. Bruno Gomes Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "90'+4'",
+          "jogador": "Alix Vinicius",
+          "time": "Bragantino",
+          "descricao": "Yellow Card 94 Alix (RB Bragantino) is shown the yellow card. Alix Vinicius Yellow Card"
+        },
+        {
+          "tipo": "vermelho",
+          "minuto": "90'+8'",
+          "jogador": "Vanderlan",
+          "time": "Bragantino",
+          "descricao": "Red Card 93 Vanderlan (RB Bragantino) is shown the red card for violent conduct. Vanderlan Red Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "257335",
+          "nome": "Alix Vinicius",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "307934",
+          "nome": "Fabinho",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "267902",
+          "nome": "Fernando",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "357358",
+          "nome": "Gustavinho",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "334375",
+          "nome": "Gustavo Marques",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "287035",
+          "nome": "Isidro Pitta",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "229555",
+          "nome": "Juninho Capixaba",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "248584",
+          "nome": "Lucas Barbosa",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "279941",
+          "nome": "Ramires",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "418512",
+          "nome": "Ryan Augusto",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "145092",
+          "nome": "Tiago Volpi",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "333314",
+          "nome": "Henry Mosquera",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "421416",
+          "nome": "Jhuan Nunes",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "335360",
+          "nome": "José Herrera",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "339001",
+          "nome": "Rodriguinho",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "307933",
+          "nome": "Vanderlan",
+          "time": "Bragantino",
+          "team_id": "6079",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "165232",
+          "nome": "Alan Patrick",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "309131",
+          "nome": "Brian Aguirre",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "295006",
+          "nome": "Bruno Gomes",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "200562",
+          "nome": "Guillermo Maripán",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "417352",
+          "nome": "João Bezerra",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "222664",
+          "nome": "Juninho",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "361392",
+          "nome": "Kauan",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "304656",
+          "nome": "Matheus Bahia",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "286704",
+          "nome": "Rodrigo Villagra",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "213239",
+          "nome": "Thiago Maia",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "287903",
+          "nome": "Vitinho",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "188485",
+          "nome": "Bruno Henrique",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "76818",
+          "nome": "Gabriel Mercado",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "270246",
+          "nome": "Johan Carbonero",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "289499",
+          "nome": "Paulinho",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "229574",
+          "nome": "Ronaldo",
+          "time": "Internacional",
+          "team_id": "1936",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Internacional": 1,
+          "Bragantino": 0
+        },
+        "gols_extraidos": {
+          "Internacional": 1,
+          "Bragantino": 0
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Internacional": {
+            "amarelo": 2,
+            "vermelho": 0
+          },
+          "Bragantino": {
+            "amarelo": 3,
+            "vermelho": 1
+          }
+        },
+        "cartoes_extraidos": {
+          "Internacional": {
+            "amarelo": 2,
+            "vermelho": 0
+          },
+          "Bragantino": {
+            "amarelo": 3,
+            "vermelho": 1
+          }
+        },
+        "cartoes_completos": true,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-11-29T20:36:39.233993-03:00",
+      "renda": 1126244
+    },
+    "401841334": {
+      "event_id": "401841334",
+      "event_id_fonte_detalhes": "401841334",
+      "rodada": 37,
+      "data_iso": "2026-11-29T18:30",
+      "mandante": "Corinthians",
+      "visitante": "Grêmio",
+      "placar_mandante": 3,
+      "placar_visitante": 1,
+      "estadio": "Neo Química Arena",
+      "publico": null,
+      "publico_tipo": "",
+      "publico_fonte": "",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "68.7%",
+          "away": "31.3%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "9",
+          "away": "4"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "3",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "40%",
+          "away": "50%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "13",
+          "away": "9"
+        },
+        {
+          "nome": "Defesas",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "nome": "Passes",
+          "home": "726",
+          "away": "328"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "678",
+          "away": "245"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "70%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "6",
+          "away": "19"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "12",
+          "away": "7"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "2",
+          "away": "9"
+        },
+        {
+          "nome": "Cortes",
+          "home": "15",
+          "away": "11"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "3",
+          "away": "2"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "0"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "68.7%",
+          "away": "31.3%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "9",
+          "away": "4"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "3",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "40%",
+          "away": "50%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "13",
+          "away": "9"
+        },
+        {
+          "nome": "Defesas",
+          "home": "1",
+          "away": "2"
+        },
+        {
+          "nome": "Passes",
+          "home": "726",
+          "away": "328"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "678",
+          "away": "245"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "70%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "6",
+          "away": "19"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "12",
+          "away": "7"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "2",
+          "away": "9"
+        },
+        {
+          "nome": "Cortes",
+          "home": "15",
+          "away": "11"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "4",
+          "away": "2"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "3",
+          "away": "2"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "0"
+        }
+      ],
+      "gols": [
+        {
+          "minuto": "9'",
+          "jogador": "Yuri Alberto",
+          "time": "Corinthians",
+          "assistencias": [],
+          "descricao": "Goal 70 Goal! Corinthians 1, Grêmio 0. Yuri Alberto (Corinthians) right footed shot from the centre of the box to the bottom left corner following a corner. Yuri Alberto Goal"
+        },
+        {
+          "minuto": "14'",
+          "jogador": "Kaio",
+          "time": "Corinthians",
+          "assistencias": [
+            "Fabrizio Angileri"
+          ],
+          "descricao": "Goal 70 Goal! Corinthians 2, Grêmio 0. Kaio César (Corinthians) left footed shot from the centre of the box to the bottom right corner. Assisted by Fabrizio Angileri. Kaio Goal"
+        },
+        {
+          "minuto": "17'",
+          "jogador": "Fabián Balbuena",
+          "time": "Corinthians",
+          "assistencias": [],
+          "descricao": "Own Goal 97 Own Goal by Fabián Balbuena, Grêmio. Corinthians 3, Grêmio 0. Fabián Balbuena Own Goal"
+        },
+        {
+          "minuto": "45'+2'",
+          "jogador": "Francis Amuzu",
+          "time": "Grêmio",
+          "assistencias": [],
+          "descricao": "Goal 70 Goal! Corinthians 3, Grêmio 1. Francis Amuzu (Grêmio) left footed shot from the left side of the box to the bottom right corner. Francis Amuzu Goal"
+        }
+      ],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "8'",
+          "jogador": "Mathías Villasanti",
+          "time": "Grêmio",
+          "descricao": "Yellow Card 94 Mathías Villasanti (Grêmio) is shown the yellow card. Mathías Villasanti Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "13'",
+          "jogador": "Wallace",
+          "time": "Grêmio",
+          "descricao": "Yellow Card 94 Wallace (Grêmio) is shown the yellow card. Wallace Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "28'",
+          "jogador": "Memphis Depay",
+          "time": "Corinthians",
+          "descricao": "Yellow Card 94 Memphis Depay (Corinthians) is shown the yellow card. Memphis Depay Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "45'+1'",
+          "jogador": "André Carrillo",
+          "time": "Corinthians",
+          "descricao": "Yellow Card 94 André Carrillo (Corinthians) is shown the yellow card for a bad foul. André Carrillo Yellow Card"
+        },
+        {
+          "tipo": "vermelho",
+          "minuto": "53'",
+          "jogador": "Wallace",
+          "time": "Grêmio",
+          "descricao": "Red Card 93 Second yellow card to Wallace (Grêmio) for a bad foul. Wallace Red Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "71'",
+          "jogador": "Kaio",
+          "time": "Corinthians",
+          "descricao": "Yellow Card 94 Kaio César (Corinthians) is shown the yellow card for a bad foul. Kaio Yellow Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "148189",
+          "nome": "André Carrillo",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "194090",
+          "nome": "André Ramalho",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "338898",
+          "nome": "Breno Bidon",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "195756",
+          "nome": "Fabrizio Angileri",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "168981",
+          "nome": "Gustavo Henrique",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "257051",
+          "nome": "Hugo Souza",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "347456",
+          "nome": "Kaio",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "272533",
+          "nome": "Mateuzinho",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "287774",
+          "nome": "Matheus Bidu",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "159255",
+          "nome": "Memphis Depay",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "266666",
+          "nome": "Yuri Alberto",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "236099",
+          "nome": "Raniele",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "270562",
+          "nome": "Rodrigo Garro",
+          "time": "Corinthians",
+          "team_id": "874",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "252576",
+          "nome": "Carlos Vinícius",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "24388",
+          "nome": "Cristian Pavón",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "213879",
+          "nome": "Dodi",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "199101",
+          "nome": "Fabián Balbuena",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "269079",
+          "nome": "Francis Amuzu",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "314603",
+          "nome": "Gustavo Martins",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "213260",
+          "nome": "João Pedro",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "229121",
+          "nome": "Marlon",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "238449",
+          "nome": "Mathías Villasanti",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "383983",
+          "nome": "Wallace",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "198983",
+          "nome": "Weverton",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "95558",
+          "nome": "Caio Paulista",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "194929",
+          "nome": "Danilo Barbosa",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "358811",
+          "nome": "Diego Caito",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "226787",
+          "nome": "Filip Krovinovic",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "146109",
+          "nome": "Wálter Kannemann",
+          "time": "Grêmio",
+          "team_id": "6273",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Corinthians": 3,
+          "Grêmio": 1
+        },
+        "gols_extraidos": {
+          "Corinthians": 3,
+          "Grêmio": 1
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Corinthians": {
+            "amarelo": 3,
+            "vermelho": 0
+          },
+          "Grêmio": {
+            "amarelo": 2,
+            "vermelho": 1
+          }
+        },
+        "cartoes_extraidos": {
+          "Corinthians": {
+            "amarelo": 3,
+            "vermelho": 0
+          },
+          "Grêmio": {
+            "amarelo": 2,
+            "vermelho": 1
+          }
+        },
+        "cartoes_completos": true,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-11-29T20:43:17.503655-03:00"
+    },
     "401841332": {
       "event_id": "401841332",
       "event_id_fonte_detalhes": "401841332",
@@ -207241,5 +208940,5 @@
     }
   },
   "total_com_publico_pagante": 327,
-  "total_com_renda": 365
+  "total_com_renda": 366
 }

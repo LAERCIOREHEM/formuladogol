@@ -3,6 +3,7 @@ import os,json,time,urllib.request,urllib.parse,urllib.error,datetime as dt
 from ledger import Ledger,SHARED_RESERVE
 from pathlib import Path
 ROOT="https://v3.football.api-sports.io"
+class Deferred(RuntimeError):pass
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):raise ValueError("redirect forbidden")
 class Budget:
@@ -32,14 +33,14 @@ class Budget:
         end=dt.datetime.fromisoformat(s["end"].replace("Z","+00:00"))
         return {"plan":str(s["plan"]),"active":s["active"] is True,"end":end.isoformat(),"current":current,"limit_day":limit,"remaining":limit-current,"minute_limit":int(h.get("x-ratelimit-limit","0")),"minute_remaining":int(h.get("x-ratelimit-remaining","0")),"observed_at":dt.datetime.now(dt.timezone.utc).isoformat()}
     def call(self,path,params):
-        if self.halted or self.used>=self.limit:raise RuntimeError("module budget exhausted")
+        if self.halted or self.used>=self.limit or self.ledger.available()==0:raise Deferred("module quota exhausted")
         # Module ledger is independent of unrelated account usage. Provider headroom
         # reserves 150 calls for other services. Independent external clients cannot
         # be transactionally controlled by this repository; provider status is rechecked.
         wait=12-(time.monotonic()-self.last)
         if wait>0:time.sleep(wait)
         q=self.status()
-        if not eligible(q):raise RuntimeError("shared quota, expiry or minute guard")
+        if not eligible(q):raise Deferred("shared quota, expiry or minute guard")
         self.ledger.reserve() # CAS before paid call; errors never refund a reservation
         self.used+=1;self.last=time.monotonic()
         doc,h=self._get(path,params)
@@ -55,6 +56,7 @@ def main():
     q["collection_allowed"]=eligible(q);q["paid_calls"]=0
     q["module_remaining"]=Ledger().available() if os.environ.get("GH_TOKEN") else None
     q["shared_provider_reserve"]=SHARED_RESERVE
+    if q["module_remaining"] is not None:q["collection_allowed"]=q["collection_allowed"] and q["module_remaining"]>0
     Path(os.environ["AFP_QUOTA_REPORT"]).write_text(json.dumps(q,indent=2)+"\n")
     print("AFP-R6 QUOTA "+json.dumps(q,sort_keys=True))
 if __name__=="__main__":main()

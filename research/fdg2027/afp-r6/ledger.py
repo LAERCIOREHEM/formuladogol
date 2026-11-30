@@ -38,6 +38,10 @@ class Ledger:
         self.write(n,sha,"ops(afp): reserve one provider call before request")
     def available(self):
         d,_=self.read();return LIMIT-len(check(d,int(time.time())))
+    def progress(self):
+        d,_=self.read();return d.get("progress")
+    def set_progress(self,pointer):
+        d,sha=self.read();d["progress"]=pointer;self.write(d,sha,"ops(afp): register encrypted resumable collection")
     def checkpoint(self):
         d,_=self.read();return d.get("checkpoint")
     def set_checkpoint(self,pointer):

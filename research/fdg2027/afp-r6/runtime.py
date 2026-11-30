@@ -7,8 +7,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent/"sl02-release"))
 from afp_r6_public import validate,FILE
 def official():
     return {str(g["event_id"]):[g["placar_mandante"],g["placar_visitante"]] for g in a.load(ROOT/"resultados.json")["resultados"]}
-def recover(w):
-    pointer=Ledger().checkpoint()
+def recover(w,partial=False):
+    pointer=Ledger().progress() if partial else Ledger().checkpoint()
+    if partial and not pointer:return False
     if not pointer:
         # First controlled recovery run, pinned to the reviewed branch head.
         run=46321546446
@@ -20,13 +21,14 @@ def recover(w):
         pointer={"artifact_id":ar[0]["id"],"digest":ar[0]["digest"],"run_id":run}
     repo=os.environ["GITHUB_REPOSITORY"];aid=int(pointer["artifact_id"])
     m=gh([f"repos/{repo}/actions/artifacts/{aid}"])
-    assert not m["expired"] and m["name"]=="afp-r6-private-checkpoint" and m["digest"]==pointer["digest"] and m["workflow_run"]["id"]==pointer["run_id"]
+    assert not m["expired"] and m["name"]==("afp-r6-private-progress" if partial else "afp-r6-private-checkpoint") and m["digest"]==pointer["digest"] and m["workflow_run"]["id"]==pointer["run_id"]
     raw=subprocess.check_output(["gh","api",f"repos/{repo}/actions/artifacts/{aid}/zip"],timeout=180)
     assert hashlib.sha256(raw).hexdigest()==m["digest"].removeprefix("sha256:")
+    name="progress.json" if partial else "checkpoint.json"
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        assert z.namelist()==["checkpoint.json.gpg"]
-        (w/"checkpoint.json.gpg").write_bytes(z.read("checkpoint.json.gpg"))
-    subprocess.run(["gpg","--batch","--yes","--pinentry-mode","loopback","--passphrase-fd","0","--output",str(w/"checkpoint.json"),"--decrypt",str(w/"checkpoint.json.gpg")],input=os.environ["ARCHIVE_KEY"].encode()+b"\n",check=True,capture_output=True)
+        assert z.namelist()==[name+".gpg"]
+        (w/(name+".gpg")).write_bytes(z.read(name+".gpg"))
+    subprocess.run(["gpg","--batch","--yes","--pinentry-mode","loopback","--passphrase-fd","0","--output",str(w/name),"--decrypt",str(w/(name+".gpg"))],input=os.environ["ARCHIVE_KEY"].encode()+b"\n",check=True,capture_output=True)
     return True
 def normalize_snapshot(c):
     d=c["snapshot"]
@@ -73,9 +75,12 @@ def main(w,mode):
         # A superseded queued CI may not consume the shared quota.
         head=subprocess.check_output(["git","rev-parse","HEAD^2"],text=True).strip()
         assert pr["head"]["sha"]==head,"superseded PR; do not collect"
-    report=collect_candidate(w,state,private,keys,prior)
+    recover(w,partial=True)
+    report=collect_candidate(w,state,private,keys,prior,season)
     save(w/"candidate-report.json",report)
     if report["status"]=="CANDIDATE_PRIVATE":certify(w)
+    elif report["status"]=="DEFERRED":
+        print("AFP-R6 DEFERRED:",report.get("reason","quota or subscription guard"))
     elif mode=="pr":raise RuntimeError("R6 actual candidate not certified: "+str(report["status"]))
 if __name__=="__main__":
     os.umask(0o077)

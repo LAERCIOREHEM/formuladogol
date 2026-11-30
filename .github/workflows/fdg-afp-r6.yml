@@ -72,6 +72,35 @@ jobs:
           if [ -f "$AFP_WORK/candidate-private.json" ]; then
             printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --compress-algo zlib --output "$AFP_WORK/checkpoint.json.gpg" "$AFP_WORK/candidate-private.json"
           fi
+      - name: Encrypt partial progress even when collection is interrupted
+        if: always() && env.AFP_WORK != ''
+        env:
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -s "$AFP_WORK/progress.json" ]; then
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --compress-algo zlib --output "$AFP_WORK/progress.json.gpg" "$AFP_WORK/progress.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && env.AFP_WORK != ''
+        id: private_progress
+        with:
+          name: afp-r6-private-progress
+          path: ${{ env.AFP_WORK }}/progress.json.gpg
+          retention-days: 90
+          if-no-files-found: ignore
+      - name: Register partial collection before browser tests
+        if: always() && steps.private_progress.outputs.artifact-id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROGRESS_ID: ${{ steps.private_progress.outputs.artifact-id }}
+          PROGRESS_DIGEST: ${{ steps.private_progress.outputs.artifact-digest }}
+        run: |
+          PYTHONPATH=research/fdg2027/afp-r6 python - <<'PY'
+          import os
+          from ledger import Ledger
+          Ledger().set_progress({"artifact_id":int(os.environ["PROGRESS_ID"]),"digest":"sha256:"+os.environ["PROGRESS_DIGEST"].removeprefix("sha256:"),"run_id":int(os.environ["GITHUB_RUN_ID"])})
+          PY
       - uses: actions/upload-artifact@v4
         id: private_checkpoint
         with:

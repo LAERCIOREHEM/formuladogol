@@ -7,7 +7,7 @@ sys.path.insert(0,str(HERE.parent/"sl02-release"))
 import afp_r5_export as r5
 sys.path.insert(0,str(HERE.parent/"afp-r4-audit"))
 import reconcile as recon
-from quota import Budget,eligible
+from quota import Budget,eligible,Deferred
 u=r5.u;a=u.a;study=u.study;r3=a.r3;r2=a.r2
 def encode(x):return (json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
 def save(p,x):p.write_bytes(encode(x))
@@ -147,56 +147,105 @@ def ensure_new_appearances(state,old,new,ids):
             assert after.get(key) is not None and after[key]>=before[key]+n,"new FINAL aggregate not yet updated"
         elif after.get(key) is not None:
             assert after[key]>=n,"new participant aggregate not yet updated"
-def collect_candidate(w,state,private,keys,prior=None):
+def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
     budget=Budget(os.environ.get("API_FOOTBALL_KEY",""))
     initial=budget.status()
-    if not eligible(initial):
+    if not eligible(initial) or budget.ledger.available()==0:
         print("AFP-R6 COLLECTION DEFERRED: shared-account conservative gate; zero paid calls")
         return {"status":"DEFERRED","paid_calls":0}
-    raw=budget.call("fixtures",{"league":71,"season":2026})
-    cat=r2.complete_catalog(raw,2026)
-    ids={r2.football_id(f) for f in a.b.arr(raw.get("response")) if a.b.get(f,"league","id")==71 and a.b.get(f,"league","season")==2026}
-    assert len(ids)==380 and "" not in ids and set(state["catalog"]["2026"])<=set(cat)
-    # Refuse mismatched FINALs and provider-only matches before generating candidate.
+    # Bind partial progress to the exact official result set AND the prior
+    # certified revision. Never reuse team totals across a new FINAL.
     finals=a.load(ROOT/"resultados.json")["resultados"]
+    target={str(g["event_id"]):[g["placar_mandante"],g["placar_visitante"]] for g in finals}
+    base_digest=sha(prior["snapshot"]) if prior else "R5"
+    progress_path=w/"progress.json"
+    progress=a.load(progress_path) if progress_path.exists() else {}
+    if progress.get("target")!=target or progress.get("base")!=base_digest:
+        progress={"schema":1,"target":target,"base":base_digest,"fixtures":{},"teams":{}}
+    assert progress["schema"]==1
+    def persist():
+        tmp=progress_path.with_suffix(".tmp");save(tmp,progress);os.replace(tmp,progress_path)
+    def defer(reason):
+        persist()
+        return {"status":"DEFERRED","reason":reason,"paid_calls":budget.used,"publication":"BLOCKED"}
     bypair={a.key_public(g):g for g in finals}
     assert len(bypair)==len(finals)
-    # Season totals cannot be certified against a provider ledger already
-    # ahead of the official FINALs. Defer instead of incorporating future data.
-    assert all(a.key_provider(f) in bypair for f in cat.values()),"provider FINAL ahead of official ledger"
-    for f in cat.values():
-        g=bypair[a.key_provider(f)]
-        assert (a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))==(g["placar_mandante"],g["placar_visitante"]),"FINAL mismatch"
-    assert len(cat)==len(finals) and set(state["catalog"]["2026"])<=set(cat),"catalogue not aligned with official finals"
-    oldcat=state["catalog"]["2026"];state["catalog"]["2026"]=cat
-    same=lambda f: (a.key_provider(f),a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))
-    if prior and set(cat)==set(oldcat) and all(same(cat[f])==same(oldcat[f]) for f in cat) and prior.get("snapshot",{}).get("seasons",{}).get("2026",{}).get("coverage",{}).get("detailed")==len(cat):
-        return {"status":"UNCHANGED","paid_calls":budget.used}
-    pending=sorted(fid for fid,f in cat.items() if fid not in oldcat or not r3.assess(state["historical"].get(fid,{}),f)[1])
-    for start in range(0,len(pending),20):
-        wanted=pending[start:start+20]
-        d=budget.call("fixtures",{"ids":"-".join(wanted)})
-        rows=a.b.arr(d.get("response"));returned=[r2.football_id(f) for f in rows]
-        assert len(returned)==len(set(returned)) and set(returned)<=set(wanted)
-        for f in rows:r3.store(state,f,cat[r2.football_id(f)])
-    # Bootstrap uses all league pages once. Subsequent FINALs refresh only
-    # affected team aggregates; no arithmetic addition to season totals.
-    # Recover incomplete old matches without refreshing an unaffected club's aggregate.
-    changed={fid for fid in cat if fid not in oldcat or same(cat[fid])!=same(oldcat[fid])}
-    teams={str(a.b.get(cat[fid],"teams",side,"id")) for fid in changed for side in ("home","away")}
-    if not prior:season=fetch_pages(budget,{"league":71,"season":2026},60)
-    else:
-        season=copy.deepcopy(prior["season"])
+    oldcat=state["catalog"]["2026"]
+    try:
+        cat=progress.get("catalogue")
+        if cat is None:
+            raw=budget.call("fixtures",{"league":71,"season":2026})
+            cat=r2.complete_catalog(raw,2026)
+            ids={r2.football_id(f) for f in a.b.arr(raw.get("response")) if a.b.get(f,"league","id")==71 and a.b.get(f,"league","season")==2026}
+            assert len(ids)==380 and "" not in ids
+            if len(cat)!=len(finals) or not all(a.key_provider(f) in bypair for f in cat.values()):
+                return defer("official and provider FINAL ledgers not aligned")
+            if not all((a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))==(bypair[a.key_provider(f)]["placar_mandante"],bypair[a.key_provider(f)]["placar_visitante"]) for f in cat.values()):
+                return defer("FINAL score discrepancy")
+            assert set(oldcat)<=set(cat),"provider catalogue regression"
+            progress["catalogue"]=cat;persist()
+        assert len(cat)==len(finals) and set(oldcat)<=set(cat)
+        state["catalog"]["2026"]=cat
+        same=lambda f:(a.key_provider(f),a.b.get(f,"goals","home"),a.b.get(f,"goals","away"))
+        changed={fid for fid in cat if fid not in oldcat or same(cat[fid])!=same(oldcat[fid])}
+        for fid,f in progress["fixtures"].items():
+            if fid in cat:r3.store(state,f,cat[fid])
+        # New FINALs first. Player-stat completeness is distinct from the
+        # optional historical lineup/event coverage measured by R3.
+        pending=sorted(fid for fid in changed if not r3.assess(state["historical"].get(fid,{}),cat[fid])[0])
+        for i in range(0,len(pending),20):
+            wanted=pending[i:i+20]
+            d=budget.call("fixtures",{"ids":"-".join(wanted)})
+            rows=a.b.arr(d.get("response"));returned=[r2.football_id(f) for f in rows]
+            assert len(returned)==len(set(returned)) and set(returned)<=set(wanted)
+            for f in rows:
+                fid=r2.football_id(f)
+                if r3.assess(f,cat[fid])[0]:
+                    r3.store(state,f,cat[fid]);progress["fixtures"][fid]=state["historical"][fid]
+            persist()
+        # Dedicated players endpoint handles delayed/missing embedded detail.
+        for fid in pending:
+            if r3.assess(state["historical"].get(fid,{}),cat[fid])[0]:continue
+            d=budget.call("fixtures/players",{"fixture":fid})
+            f={**cat[fid],"players":a.b.arr(d.get("response"))}
+            if r3.assess(f,cat[fid])[0]:
+                r3.store(state,f,cat[fid]);progress["fixtures"][fid]=state["historical"][fid];persist()
+        if any(not r3.assess(state["historical"].get(fid,{}),cat[fid])[0] for fid in changed):
+            return defer("new FINAL player statistics pending; no season pagination attempted")
+        teams={str(a.b.get(cat[fid],"teams",side,"id")) for fid in changed for side in ("home","away")}
+        # The exact R3 season source was already used by R4/R5. Reuse it
+        # instead of spending ~45 calls on a full league bootstrap.
+        season=copy.deepcopy(prior["season"] if prior else baseline_season)
+        assert season,"missing exact R5 season aggregate baseline"
+        # Cache each completed, validated team response for this FINAL set.
         for tid in sorted(teams):
-            fresh=fetch_pages(budget,{"league":71,"season":2026,"team":tid},10)
-            season=merge_team(season,fresh,tid)
-    # A newly finalized fixture must have complete detail; never present lagging
-    # season aggregates as current. Check all involved participant stints.
-    for fid in changed:
-        valid,detail=r3.assess(state["historical"].get(fid,{}),cat[fid])
-        assert valid and detail,"new FINAL individual detail pending"
+            if tid not in progress["teams"]:
+                fresh=fetch_pages(budget,{"league":71,"season":2026,"team":tid},10)
+                merge_team(season,fresh,tid) # validate before saving
+                progress["teams"][tid]=fresh;persist()
+            season=merge_team(season,progress["teams"][tid],tid)
+        # Historical gaps are lower priority than new FINALs. One bounded
+        # batch per run; do not spend the entire budget chasing old lineups.
+        gaps=[fid for fid in sorted(cat) if not r3.assess(state["historical"].get(fid,{}),cat[fid])[1]]
+        if gaps and budget.ledger.available()>10 and not progress.get("gap_batch_attempted"):
+            wanted=gaps[:20]
+            d=budget.call("fixtures",{"ids":"-".join(wanted)})
+            rows=a.b.arr(d.get("response"));returned=[r2.football_id(f) for f in rows]
+            assert len(returned)==len(set(returned)) and set(returned)<=set(wanted)
+            for f in rows:
+                fid=r2.football_id(f)
+                if r3.assess(f,cat[fid])[0]:
+                    r3.store(state,f,cat[fid]);progress["fixtures"][fid]=state["historical"][fid]
+            progress["gap_batch_attempted"]=True;persist()
+    except Deferred as exc:
+        return defer(str(exc))
+    # Validate the delta against the exact old source, even on first bootstrap.
+    try:
+        ensure_new_appearances(state,prior["season"] if prior else baseline_season,season,set(cat)-set(oldcat))
+    except AssertionError:
+        # Stale team aggregates must be fetched again, but keep fixture work.
+        progress["teams"]={};return defer("season aggregates have not incorporated new FINALs")
     ensure_current_aggregates(state,season)
-    if prior:ensure_new_appearances(state,prior["season"],season,set(cat)-set(oldcat))
     roster=a.load(ROOT/"dados-br/elencos.json")["elencos"]
     players,clubs,audit,gaps=u.collect(state,season,roster)
     stints=[u.stint(pid,c,v) for pid,cs in players.items() for c,v in cs.items()]
@@ -235,6 +284,6 @@ if __name__=="__main__":
             state,season,private,keys=setup(w)
             prior=a.load(w/"checkpoint.json") if (w/"checkpoint.json").exists() else None
             if prior:state,keys=prior["state"],prior["keys"]
-            report=collect_candidate(w,state,private,keys,prior)
+            report=collect_candidate(w,state,private,keys,prior,season)
             save(w/"candidate-report.json",report);print("AFP-R6 CANDIDATE "+json.dumps(report,sort_keys=True))
         else:raise ValueError("mode")

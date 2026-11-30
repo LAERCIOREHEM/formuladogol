@@ -4,7 +4,7 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 from pipeline import merge_team,changes
-from ledger import transition
+from ledger import transition,check,WINDOW
 from runtime import validate,FILE
 def stat(team,games):
     return {"team":{"id":team},"league":{"id":71,"season":2026},"games":{"appearences":games,"minutes":games*60}}
@@ -19,6 +19,14 @@ try:merge_team(old,[player(3,stat(1,1))],"1")
 except AssertionError:pass
 else:raise AssertionError("dropped transferred player")
 assert merge_team(out,fresh,"1")==out
+# No reset or refund when an interrupted run already reserved 80 calls.
+d={"schema":1,"reservations":[]}
+for i in range(80):d=transition(d,100000+i*13,str(i))
+assert len(check(d,101100))==80
+try:transition(d,101100,"blocked")
+except RuntimeError:pass
+else:raise AssertionError("quota reset on retry")
+assert len(check(d,100000+WINDOW))==79
 root=HERE.parents[2]
 wf=(root/".github/workflows/fdg-afp-r6.yml").read_text()
 assert "workflow_dispatch:" in wf and "schedule:" in wf and "git push origin HEAD:main" in wf and "gh workflow run deploy.yml --ref main" in wf
