@@ -1,15 +1,543 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-11-29T21:11:39.831697-03:00",
+  "gerado_em": "2026-11-29T21:33:22.663771-03:00",
   "fonte": "ESPN summary + scoreboard",
-  "total_jogos": 369,
-  "total_com_estatisticas": 369,
+  "total_jogos": 370,
+  "total_com_estatisticas": 370,
   "total_com_publico": 366,
-  "total_com_eventos": 369,
-  "total_com_jogadores": 369,
-  "total_eventos_validados": 369,
+  "total_com_eventos": 370,
+  "total_com_jogadores": 370,
+  "total_eventos_validados": 370,
   "total_eventos_pendentes_detalhes": 0,
   "jogos": {
+    "401841328": {
+      "event_id": "401841328",
+      "event_id_fonte_detalhes": "401841328",
+      "rodada": 37,
+      "data_iso": "2026-11-29T19:30",
+      "mandante": "Atlético-MG",
+      "visitante": "Vasco da Gama",
+      "placar_mandante": 0,
+      "placar_visitante": 2,
+      "estadio": "Arena MRV",
+      "publico": null,
+      "publico_tipo": "",
+      "publico_fonte": "",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "63%",
+          "away": "37%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "17",
+          "away": "7"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "7",
+          "away": "2"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "40%",
+          "away": "30%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "14",
+          "away": "15"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "6"
+        },
+        {
+          "nome": "Passes",
+          "home": "572",
+          "away": "333"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "506",
+          "away": "286"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "90%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "8",
+          "away": "23"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "5",
+          "away": "10"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "6",
+          "away": "14"
+        },
+        {
+          "nome": "Cortes",
+          "home": "12",
+          "away": "41"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "10",
+          "away": "4"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "2",
+          "away": "1"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "63%",
+          "away": "37%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "17",
+          "away": "7"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "7",
+          "away": "2"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "1",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "40%",
+          "away": "30%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "14",
+          "away": "15"
+        },
+        {
+          "nome": "Defesas",
+          "home": "2",
+          "away": "6"
+        },
+        {
+          "nome": "Passes",
+          "home": "572",
+          "away": "333"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "506",
+          "away": "286"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "90%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "8",
+          "away": "23"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "5",
+          "away": "10"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "6",
+          "away": "14"
+        },
+        {
+          "nome": "Cortes",
+          "home": "12",
+          "away": "41"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "10",
+          "away": "4"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "2",
+          "away": "2"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "2",
+          "away": "1"
+        }
+      ],
+      "gols": [
+        {
+          "minuto": "28'",
+          "jogador": "Bruno Duarte",
+          "time": "Vasco da Gama",
+          "assistencias": [],
+          "descricao": "Goal 70 Goal! Atlético Mineiro 0, Vasco da Gama 1. Bruno Duarte (Vasco da Gama) left footed shot from very close range to the bottom left corner. Bruno Duarte Goal"
+        },
+        {
+          "minuto": "80'",
+          "jogador": "Alan Lescano",
+          "time": "Vasco da Gama",
+          "assistencias": [
+            "Loide Augusto"
+          ],
+          "descricao": "Goal 70 Goal! Atlético Mineiro 0, Vasco da Gama 2. Alan Lescano (Vasco da Gama) left footed shot from the left side of the box to the bottom right corner. Assisted by Loide Augusto following a fast break. Alan Lescano Goal"
+        }
+      ],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "39'",
+          "jogador": "Lucas Freitas",
+          "time": "Vasco da Gama",
+          "descricao": "Yellow Card 94 Lucas Freitas (Vasco da Gama) is shown the yellow card for a bad foul. Lucas Freitas Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "44'",
+          "jogador": "Brenner",
+          "time": "Vasco da Gama",
+          "descricao": "Yellow Card 94 Brenner (Vasco da Gama) is shown the yellow card for a bad foul. Brenner Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "59'",
+          "jogador": "Renan Lodi",
+          "time": "Atlético-MG",
+          "descricao": "Yellow Card 94 Renan Lodi (Atlético Mineiro) is shown the yellow card for a bad foul. Renan Lodi Yellow Card"
+        },
+        {
+          "tipo": "amarelo",
+          "minuto": "82'",
+          "jogador": "Alan Franco",
+          "time": "Atlético-MG",
+          "descricao": "Yellow Card 94 Alan Franco (Atlético Mineiro) is shown the yellow card. Alan Franco Yellow Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "262111",
+          "nome": "Alan Franco",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "158272",
+          "nome": "Bernard",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "223953",
+          "nome": "Éverson",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "161559",
+          "nome": "Fred",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "307756",
+          "nome": "Kevin Castaño",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "304699",
+          "nome": "Natanael",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "245858",
+          "nome": "Renan Lodi",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "268693",
+          "nome": "Ruan",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "252197",
+          "nome": "Tomás Cuello",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "334382",
+          "nome": "Victor Hugo",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "398934",
+          "nome": "Vitão",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "336386",
+          "nome": "Alexsander",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "417568",
+          "nome": "Cauã Soares",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "205074",
+          "nome": "Gustavo Scarpa",
+          "time": "Atlético-MG",
+          "team_id": "7632",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "336485",
+          "nome": "Alan Lescano",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "330924",
+          "nome": "Andrés Gómez",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "257744",
+          "nome": "Brenner",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "292259",
+          "nome": "Bruno Duarte",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "334756",
+          "nome": "Cuiabano",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "285142",
+          "nome": "Gabriel Pereira",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "43711",
+          "nome": "José Luis Rodríguez",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "205464",
+          "nome": "Léo Jardim",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "312657",
+          "nome": "Lucas Freitas",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "271473",
+          "nome": "Santiago Sosa",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "201717",
+          "nome": "Thiago Mendes",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "196873",
+          "nome": "Jair",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "318606",
+          "nome": "Loide",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "287862",
+          "nome": "Lucas Piton",
+          "time": "Vasco da Gama",
+          "team_id": "3454",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Atlético-MG": 0,
+          "Vasco da Gama": 2
+        },
+        "gols_extraidos": {
+          "Atlético-MG": 0,
+          "Vasco da Gama": 2
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Atlético-MG": {
+            "amarelo": 2,
+            "vermelho": 0
+          },
+          "Vasco da Gama": {
+            "amarelo": 2,
+            "vermelho": 0
+          }
+        },
+        "cartoes_extraidos": {
+          "Atlético-MG": {
+            "amarelo": 2,
+            "vermelho": 0
+          },
+          "Vasco da Gama": {
+            "amarelo": 2,
+            "vermelho": 0
+          }
+        },
+        "cartoes_completos": true,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-11-29T21:33:22.579581-03:00"
+    },
     "401841330": {
       "event_id": "401841330",
       "event_id_fonte_detalhes": "401841330",
@@ -208938,7 +209466,5 @@
       "renda": 588128,
       "dados_publico_fonte_adicional": "Gato Mestre/ge: público, pagantes e renda da rodada"
     }
-  },
-  "total_com_publico_pagante": 327,
-  "total_com_renda": 366
+  }
 }
