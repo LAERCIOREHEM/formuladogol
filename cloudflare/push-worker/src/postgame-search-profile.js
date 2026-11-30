@@ -289,7 +289,7 @@ function daysBetweenIso(a, b) {
 // Qualquer fonte SEM data em URL exige dataPublished ou data de publicacao
 // explicitamente comprovada no cabecalho da reportagem. Rejeicao fail-closed.
 export function evaluateAttendanceSourceChronology(task, sourceUrl = '', publishedAt = '', sourceText = '') {
-  const gameDate = text(task?.kickoff || task?.data_iso).slice(0,10);
+  const gameDate = brazilKickoffDate(task?.kickoff || task?.data_iso);
   const reject = (reason, sourceDate = '') => ({ accepted:false, reason, sourceDate, gameDate });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(gameDate)) return reject('game_date_missing');
 
@@ -300,6 +300,7 @@ export function evaluateAttendanceSourceChronology(task, sourceUrl = '', publish
     if (!date) continue;
     const delta = daysBetweenIso(gameDate,date);
     if (delta == null || delta > 3) return reject(kind+'_date_mismatch:'+date+':'+gameDate,date);
+    if(date<gameDate)return reject(kind+'_prematch:'+date+':'+gameDate,date);
   }
   if (byUrl || byMetadata) return { accepted:true, reason:'dated_source', sourceDate:byMetadata||byUrl, gameDate };
 
@@ -318,7 +319,7 @@ export function evaluateAttendanceSourceChronology(task, sourceUrl = '', publish
   }
   if (dates.length) {
     const first = dates[0], delta = daysBetweenIso(gameDate,first);
-    return delta!=null && delta<=3
+    return first>=gameDate && delta!=null && delta<=3
       ? { accepted:true, reason:'visible_publication_date', sourceDate:first, gameDate }
       : reject('article_date_mismatch:'+first+':'+gameDate,first);
   }

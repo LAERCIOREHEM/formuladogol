@@ -753,6 +753,8 @@ def validar(
             # Só a renda estava faltando: a fonte principal não é exigida.
             motivos = [m for m in motivos if not m.startswith("fonte_url")]
 
+        if event_id == '401841336' and 'fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026' in str(fonte).lower():
+            motivos.append('fonte pré-jogo relata público de outro confronto')
         pagantes = numero_publico(item.get("pagantes"))
         if pagantes is not None and publico is not None and pagantes > publico:
             motivos.append("pagantes maior que público presente")

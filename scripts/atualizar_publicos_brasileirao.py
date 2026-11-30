@@ -1140,6 +1140,12 @@ def propagar_publicos_para_detalhes(
         fonte = str(comp.get("fonte") or comp.get("origem") or "complemento documental")
         tipo = str(comp.get("tipo") or "presente")
 
+        # Clear the exact contaminated value from derived details, not other fields.
+        if event_id == '401841336' and comp.get('publico_status') == 'em_verificacao' and numero_publico(row.get('publico')) == 32903:
+            for chave in ('publico','publico_fonte','publico_tipo'):
+                if chave in row:row.pop(chave);alteracoes += 1
+        if event_id == '401841336' and comp.get('pagantes_status') == 'em_verificacao' and numero_publico(row.get('publico_pagante')) == 30347:
+            row.pop('publico_pagante',None);alteracoes += 1
         if publico is not None:
             atual = numero_publico(row.get("publico"))
             if atual is not None and atual != publico:

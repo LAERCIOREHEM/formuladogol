@@ -8,7 +8,11 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
-POLICY_VERSION = 1
+POLICY_VERSION = 2
+WRONG_R37_SOURCE = 'fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026'
+
+def rejected_r37_source(value: Any) -> bool:
+    return WRONG_R37_SOURCE in str(value or '').lower()
 INCIDENT_PUBLIC_REVENUE_COLLISION = "PUBLIC_REVENUE_FIELD_COLLISION"
 WARNING_REVENUE_PER_ATTENDEE_LOW = "REVENUE_PER_ATTENDEE_LOW"
 LOW_REVENUE_PER_ATTENDEE = 5.0
@@ -71,11 +75,21 @@ def quarantine_row(row: dict[str, Any], *, verified: dict[str, Any] | None = Non
         if vr is not None and cr is not None and abs(vr - cr) < 0.005:
             verdict = {**verdict, "critical": [x for x in verdict["critical"] if x != INCIDENT_PUBLIC_REVENUE_COLLISION], "quarantine_fields": [x for x in verdict["quarantine_fields"] if x != "renda"], "verified_override": True}
 
+    # The article explicitly attributes these numbers to Barcelona-EQU, not Bahia.
+    for field, expected, source in (("publico", 32903, "fonte_publico"), ("pagantes", 30347, "fonte_pagantes")):
+        if _number(current.get(field)) == expected and rejected_r37_source(current.get(source) or current.get("fonte")):
+            verdict["critical"].append("PREMATCH_OTHER_FIXTURE")
+            verdict["quarantine_fields"].append(field)
+    verdict["critical"] = list(dict.fromkeys(verdict["critical"]))
     for field in verdict.get("quarantine_fields") or []:
         if field == "renda":
             current.pop("renda", None)
             current.pop("fonte_renda", None)
             current["renda_status"] = "em_verificacao"
+        elif field == "publico":
+            current.pop("publico", None)
+            current.pop("fonte_publico", None)
+            current["publico_status"] = "em_verificacao"
         elif field == "pagantes":
             current.pop("pagantes", None)
             current.pop("fonte_pagantes", None)
@@ -97,6 +111,11 @@ def self_test() -> None:
     assert not low["critical"] and WARNING_REVENUE_PER_ATTENDEE_LOW in low["warnings"]
     verified, verdict2 = quarantine_row({"publico": 1000, "renda": 1000}, verified={"renda": 1000})
     assert verified["renda"] == 1000 and not verdict2["critical"]
+    wrong = {'publico':32903,'pagantes':30347,'fonte': 'https://www.'+WRONG_R37_SOURCE,'renda':None}
+    clean, evidence = quarantine_row(wrong)
+    assert 'publico' not in clean and 'pagantes' not in clean and 'PREMATCH_OTHER_FIXTURE' in evidence['critical']
+    clean, evidence = quarantine_row({'publico':32903,'pagantes':30347,'fonte':'https://independent.example/document'})
+    assert clean['publico']==32903 and clean['pagantes']==30347
     print("SELF-TEST OK: R10R16.1 factual integrity policy")
 
 
