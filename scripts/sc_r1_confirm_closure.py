@@ -30,9 +30,13 @@ def parse_standings(html):
         if not active:
             continue
         for i,cell in enumerate(row):
-            label=re.sub(r'^\s*\d{1,2}(?:\s*[|.:º]|\s+)+\s*', '', cell)
-            label=re.sub(r'^\s*[+-]\s*\d+\s*(?:[| ]+)?', '', label)
-            team=para_canonico(label.strip(' |'))
+            label=re.sub(r"^\s*\d{1,2}(?=\D|$)[ |.:º]*", "", cell)
+            label=re.sub(r"^\s*(?:[+-]\s*\d+|0)[ |]*", "", label).strip(" |")
+            # The crest alt and team anchor can repeat the club name.
+            normalized=normalizar_texto(label)
+            team=("São Paulo" if re.search(r"\bsao paulo\b",normalized) else
+                  "Atlético-MG" if re.search(r"\batletico[- ]mg\b",normalized) else
+                  para_canonico(label))
             if not team or len(row)<i+9:
                 continue
             values=row[i+1:i+9]
@@ -40,7 +44,7 @@ def parse_standings(html):
                 continue
             position=re.match(r"^\s*(\d{1,2})(?:\D|$)",row[0])
             if not position or int(position.group(1))!=len(rows)+1:
-                raise ValueError("CBF position missing or inconsistent")
+                raise ValueError(f"CBF position missing or inconsistent; expected {len(rows)+1}, row={row[:10]!r}")
             rows.append({"pos":int(position.group(1)),"time":team,**dict(zip(fields,map(int,values)))})
             break
         if len(rows)==20:

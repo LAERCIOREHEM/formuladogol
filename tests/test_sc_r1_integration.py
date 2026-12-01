@@ -37,7 +37,7 @@ original={p:(ROOT/p).read_bytes() for p in ("resultados.json","jogos.json","tabe
 def synthetic_cbf(table):
     fields=("pontos","jogos","vitorias","empates","derrotas","gp","gc","sg")
     header="<tr>"+ "".join("<th>"+x+"</th>" for x in ("Classificação","PTS Pontos","J Jogos","V Vitórias","E Empates","D Derrotas","GP Gols Prós","GC Gols Contras","SG Saldos de Gols","CA"))+"</tr>"
-    rows="".join("<tr><td>"+str(x["pos"])+" | "+x["time"]+"</td>"+"".join("<td>"+str(x[k])+"</td>" for k in fields)+"<td>0</td></tr>" for x in sc.standings_projection(table))
+    rows="".join("<tr><td>"+str(x["pos"])+" | 0 | "+x["time"]+" | "+x["time"]+"</td>"+"".join("<td>"+str(x[k])+"</td>" for k in fields)+"<td>0</td></tr>" for x in sc.standings_projection(table))
     return "<table>"+header+rows+"</table>"
 assert parse_standings(synthetic_cbf(table))==sc.standings_projection(table)
 initial=manifest(prob)
