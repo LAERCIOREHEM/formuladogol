@@ -2296,7 +2296,13 @@
     return `Calculadas em ${date} ${time} BRT${coverage}`;
   }
 
+  function frozenProbability() {
+    const m=state.seasonCore,p=state.probabilities;
+    return m?.forecast_state==="FROZEN"&&m.forecast_concluded===370&&m.forecast_remaining===10&&p?.hash_entrada===m.hash_entrada&&p?.calculado_em===m.calculado_em;
+  }
+
   function probabilitySportsState() {
+    if(frozenProbability())return "frozen";
     const projection = currentStandingsProjection();
     const live = projection.jogos.some((game) => String(game?.estado || "").toLowerCase() === "in");
     if (live) return "live";
@@ -2314,6 +2320,7 @@
 
   function probabilitySyncNotice() {
     const status = probabilitySportsState();
+    if(status==="frozen")return '<div class="probability-sync-notice" role="status"><div><strong>PREVISÃO FINAL PRESERVADA</strong><p>Percentuais da R37; resultados e classificação são atualizados separadamente, sem novo cálculo do AF.</p></div></div>';
     if (status === "live") {
       return `<div class="probability-sync-notice is-live" role="status">
         <span class="probability-sync-dot" aria-hidden="true"></span>
@@ -2706,6 +2713,7 @@
     const metric=(label,value,detail="")=>({label,value:value===null||value===undefined?"—":integer(value),detail});
     if(tab==="probabilidades"){
       const p=state.probabilities||{},a=state.probabilitiesAudit||{},sport=probabilitySportsState();
+      if(frozenProbability())return {...base,expected:370,processed:370,updatedAt:p.calculado_em,timeLabel:"Previsão final preservada",live:false,pending:false,certified:a.status==="ok"&&a.hash_entrada===p.hash_entrada&&p.simulacao?.quantidade===2000000,metrics:[metric("Simulações",2000000,"AF-Previsão")],note:"Base probabilística encerrada na R37; resultados independentes."};
       return {...base,updatedAt:p.calculado_em,processed:n(p.base_corrente?.partidas_concluidas),timeLabel:"Último cálculo",
         certified:current&&p.status==="ok"&&a.status==="ok"&&/^[a-f0-9]{64}$/.test(p.hash_entrada||"")&&p.hash_entrada===a.hash_entrada&&a.integridade?.partidas_2026_concluidas===ref.expected&&p.simulacao?.quantidade===2000000&&pulse.after(p.calculado_em,state.results?.atualizado_em)&&sport==="synced",
         pending:pendingFinals>0||sport==="pending",
@@ -2824,6 +2832,7 @@
       const manifest=window.FDGDataManifest;
       const urgent=liveWindowActive()||probabilitySportsState()==='pending';
       const [revision,afMeta]=await Promise.all([manifest?manifest.refresh(true):null,window.FDGCoreSnapshot?.current({urgent})]);
+      if(afMeta)state.seasonCore=afMeta;
       const [statusPartidas,auditoriaProbabilidades,auditoriaContinental]=await Promise.all([
         fetchJson(FILES.updateStatus,null),
         fetchJson(FILES.probabilitiesAudit,null),
@@ -2970,6 +2979,7 @@
     if(openProbabilityMethod)state.tab="probabilidades"; else if(abrirMetodologia)state.tab="desempenho"; else if(["artilheiros","jogos","assistencias","gols-clube","campeonato","probabilidades","desempenho"].includes(hashTab))state.tab=hashTab;
 
     await carregarDadosEssenciais();
+    if(window.FDGCoreSnapshot)state.seasonCore=await window.FDGCoreSnapshot.current();
     await ensureTabData(state.tab);
     activateTab(state.tab,false);
     renderCurrentTab();

@@ -10,9 +10,9 @@
   "packages": [
     {
       "id": "SC-R1",
-      "state": "OFFLINE_CORE_PASSED_INTEGRATION_PENDING",
+      "state": "INTEGRATION_OFFLINE_PASSED_ARMING_CANDIDATE_GATES_PENDING",
       "priority": "P0",
-      "next": "Complete integration and production gates; DO NOT MERGE incomplete candidate; freeze not active",
+      "next": "Inspect final HEAD checks incl SL02 readiness and CBF parser; correct failures; conditional merge, deploy, and production arming certification; actual closure after all FINAL.",
       "pr": 104
     },
     {
@@ -60,9 +60,23 @@
       "dados-br/probabilidades-por-pontuacao.json": "e7def0bea68cd5fdc5f4866a5866ee93b025ad023083809ab1a3e29c05bf1b93"
     },
     "main_observed": "ec301507d2579ec32dc38a81bf27b6cc1bf8ff01",
-    "main_deploy": 46728281161
+    "main_deploy": 46728281161,
+    "integration_commit": "0040a8607c1ede18f2ab26ddb8ca003d2f5d083e",
+    "integration_ci": 46731803798,
+    "integration_job": 142944895738,
+    "arming_candidate": "8e6349e3a170f3715e47101f8bdd9c740f48e3dc",
+    "arming_candidate_offline_ci": 46733070449,
+    "official_test_candidate": "08d62272db9f18f1c10427414658409b34fd813e",
+    "synthetic_finals": [
+      371,
+      379,
+      380
+    ],
+    "pregame_capture_offline": 10,
+    "sl02_readiness": 46733086920,
+    "production_armed": false
   },
-  "next_button": "Continuar implementação SC-R1",
+  "next_button": "Concluir gates e certificar SC-R1",
   "operational_changes": false,
   "scheduled": false,
   "authorization": {
