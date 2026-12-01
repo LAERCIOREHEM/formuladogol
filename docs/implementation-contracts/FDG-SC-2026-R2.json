@@ -2,7 +2,7 @@
   "schema": 1,
   "program": "FDG-SC-2026-R1",
   "package": "SC-R2",
-  "state": "CANDIDATE_STAGE_E",
+  "state": "MERGED_NOT_ARMED",
   "as_of": "2026-12-01T17:42:00-03:00",
   "base": "30a9c38883cc875d0e917aa4320fa639851b42ac",
   "branch": "fdg2027/sc-2026-r2",
@@ -56,9 +56,13 @@
     "stage_d_e2e": 46745294770,
     "stage_d_e2e_result": "SUCCESS",
     "synthetic_cohort": 198,
-    "push_ci": "pending"
+    "push_ci": 46748351801,
+    "merge_commit": "6e4d473f0fd1bd389359577ebb42c0613db1d285",
+    "premerge_gates": "17/17 success",
+    "pages_failed": 46758634822,
+    "worker_deploy": 46758634594
   },
-  "next": "Verify push gate, integrate and certify arming only after approved gates",
+  "next": "Certify CBF numeric fallback dedup recovery; verify production Pages/Worker before ARMED",
   "reconciled_main": "f07093c459cca29be1615f9f788bba68e6b2343e",
   "stage_a_head": "d4dadbc9dc3a2fac9bff0bb9241c5f9868520d5f"
 }

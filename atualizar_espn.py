@@ -898,10 +898,17 @@ def aplicar_ajustes_calendario(eventos: list[dict[str, Any]]) -> None:
         oficial_final = str(ajuste.get("fonte_calendario") or "").startswith("CBF oficial — tabela detalhada")
         if oficial_final and mand and vis:
             iguais = [e for e in eventos if e.get("mandante_nome") == mand and e.get("visitante_nome") == vis]
-            reais = [e for e in iguais if not str(e.get("event_id") or "").startswith("cbf-2026-")]
-            if reais:
+            # Uma restauração CBF pode ter ID ESPN numérico já conhecido.
+            # Proveniência, e não apenas formato do ID, distingue o fallback.
+            def restaurado_cbf(e):
+                return (str(e.get("event_id") or "").startswith("cbf-2026-")
+                        or str(e.get("fonte_evento") or "").startswith("CBF oficial"))
+            reais = [e for e in iguais if not restaurado_cbf(e)]
+            if len(reais) == 1:
                 for antigo in iguais:
-                    if antigo not in reais:
+                    if (restaurado_cbf(antigo)
+                            and antigo.get("estado") == "pre"
+                            and antigo.get("concluido") is not True):
                         eventos.remove(antigo)
         alvo = next((
             e for e in eventos
