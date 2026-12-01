@@ -10,9 +10,9 @@
   "packages": [
     {
       "id": "SC-R1",
-      "state": "INTEGRATION_OFFLINE_PASSED_ARMING_CANDIDATE_GATES_PENDING",
+      "state": "CBF_PROBE_PASSED_VISUAL_FIX_PENDING",
       "priority": "P0",
-      "next": "Inspect final HEAD checks incl SL02 readiness and CBF parser; correct failures; conditional merge, deploy, and production arming certification; actual closure after all FINAL.",
+      "next": "Check final visual and E2 gates after timestamp attribute fix; conditional merge and deploy; certify arming",
       "pr": 104
     },
     {
@@ -80,7 +80,17 @@
     "official_fixture_fix_pending_retest": true,
     "official_fixture_passed_run": 46733830359,
     "official_fixture_passed_job": 142952160469,
-    "cbf_probe_status": "FAILED_LAYOUT_FIX_PENDING_RETEST"
+    "cbf_probe_status": "PASS",
+    "cbf_probe_run": 46734115038,
+    "cbf_probe_job": 142953178964,
+    "cbf_probe_clubs": 20,
+    "cbf_probe_matches": 37,
+    "verified_head": "bb3fddde1d420eacf1f15c9c44da0f836bea1743",
+    "sl02_failure_run": 46734128247,
+    "sl02_failure_job": 142953398787,
+    "sl02_failure_reason": "test_ux_r5.py:26 missing data-fdg-age on frozen label",
+    "sl02_fix": "timeAge retains frozen prefix and timestamp",
+    "e2_prior_run": 46734128099
   },
   "next_button": "Concluir gates e certificar SC-R1",
   "operational_changes": false,
