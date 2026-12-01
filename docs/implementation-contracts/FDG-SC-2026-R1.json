@@ -17,7 +17,9 @@
     },
     {
       "id": "SC-R2",
-      "state": "READY_FOR_AUTHORIZATION_PREPARATION"
+      "state": "CANDIDATE_STAGE_A",
+      "branch": "fdg2027/sc-2026-r2",
+      "next": "Verify actual preflight and CI; complete remaining stages, keep draft until gates pass."
     },
     {
       "id": "SC-R3",
@@ -127,7 +129,7 @@
     "additional_deploy_pending": 46739134156,
     "live_provider_degraded": true
   },
-  "next_button": "Autorizar SC-R2 preparação e auditoria científica",
+  "next_button": "Continuar SC-R2 — gates offline e demais etapas",
   "operational_changes": true,
   "scheduled": true,
   "authorization": {
