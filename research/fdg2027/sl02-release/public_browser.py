@@ -115,7 +115,9 @@ def preflight(root=None):
         local=lambda path:json.loads((root/path).read_text(encoding="utf-8"))
         lp=local("dados-br/probabilidades-brasileirao.json")
         base=lp["base_corrente"]
-        lf={"concluidos":base["partidas_concluidas"],"restantes":base["partidas_restantes"],"calculado_em":lp["calculado_em"]}
+        lf=local("dados-br/af-core-manifest.json")
+        if lf.get("forecast_state")!="FROZEN":
+            lf={"concluidos":base["partidas_concluidas"],"restantes":base["partidas_restantes"],"calculado_em":lp["calculado_em"]}
         audit=local("dados-br/auditoria-probabilidades.json")
         assert lp["hash_entrada"]==audit["hash_entrada"]
         assert lp["simulacao"]["quantidade"]==2000000 and len(lp["clubes"])==20

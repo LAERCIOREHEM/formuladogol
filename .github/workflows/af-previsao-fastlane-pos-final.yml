@@ -150,6 +150,7 @@ jobs:
           import json, os
           from pathlib import Path
           from scripts.gerar_probabilidades_brasileirao import current_publication_freshness
+          from scripts.af_season_freeze import frozen as season_frozen
           r=json.loads(Path('resultados.json').read_text(encoding='utf-8'))
           after=int(r.get('total_resultados') or len(r.get('resultados') or []))
           before=int(os.environ.get('BEFORE_RESULTS') or 0)
@@ -159,7 +160,8 @@ jobs:
           # Mesmo que outro writer tenha publicado os resultados antes de
           # atualizar o AF, a próxima execução deve recuperá-lo.
           freshness=current_publication_freshness()
-          required=after > before or freshness.get('atualizado') is not True
+          frozen=season_frozen()
+          required=not frozen and (after > before or freshness.get('atualizado') is not True)
           print(f"af_requested={'true' if required else 'false'}")
           print(f"af_stale={'true' if freshness.get('atualizado') is not True else 'false'}")
           from scripts.publicar_af_core_r36 import manifest
@@ -168,7 +170,8 @@ jobs:
               bundle_ready=m.exists() and json.loads(m.read_text())==manifest(json.loads(Path('dados-br/probabilidades-brasileirao.json').read_text())) and Path('dados-br/af-core-snapshot.json').exists()
           except (KeyError,ValueError,OSError):
               bundle_ready=False
-          print(f"publication_requested={'true' if required or not bundle_ready else 'false'}")
+          print(f"publication_requested={'true' if required or (frozen and after>before) or (not frozen and not bundle_ready) else 'false'}")
+          print(f"frozen={'true' if frozen else 'false'}")
           PY
 
       - name: Confirmar e recuperar sincronização ESPN para o AF
@@ -183,7 +186,7 @@ jobs:
           python scripts/af_fastlane_sync_gate.py --max-retries 0 --wait-seconds 0
 
       - name: Registrar pendência transitória e enfileirar recuperação completa
-        if: steps.delta.outputs.af_requested == 'true' && steps.af_ready.outputs.deferred == 'true'
+        if: steps.delta.outputs.publication_requested == 'true' && steps.af_ready.outputs.deferred == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -204,7 +207,7 @@ jobs:
           python scripts/reconciliar_af_continental.py --max-attempts 1
 
       - name: Certificar prova estrutural publicada
-        if: steps.delta.outputs.publication_requested == 'true' && steps.af_ready.outputs.ready == 'true'
+        if: steps.delta.outputs.publication_requested == 'true' && steps.af_ready.outputs.ready == 'true' && steps.delta.outputs.frozen != 'true'
         run: |
           python - <<'PY'
           import json
@@ -219,6 +222,10 @@ jobs:
           assert replay==p['clubes'], 'certificação estrutural ausente do AF publicado'
           print('PASS R37: Sul-Americana 0% matemático:', names)
           PY
+
+      - name: SC-R1 — reconciliar calendário factual antes do guard
+        if: steps.delta.outputs.publication_requested == 'true' && steps.af_ready.outputs.ready == 'true' && steps.delta.outputs.frozen == 'true'
+        run: python scripts/gerar_auditoria_calendario.py
 
       - name: Sporting Snapshot Integrity Guard
         if: steps.delta.outputs.publication_requested == 'true' && steps.af_ready.outputs.ready == 'true'
@@ -248,7 +255,7 @@ jobs:
           done
 
       - name: Atualizar estado CORE / ENRICHMENT
-        if: steps.delta.outputs.af_requested == 'true' && steps.af_ready.outputs.ready == 'true'
+        if: steps.delta.outputs.publication_requested == 'true' && steps.af_ready.outputs.ready == 'true'
         run: python scripts/gerar_estado_confiabilidade.py --profile fastlane
 
       - name: Gerar snapshot público atômico R36-R4
@@ -284,6 +291,7 @@ jobs:
             dados-br/estado-confiabilidade.json
             dados-br/af-core-manifest.json
             dados-br/af-core-snapshot.json
+            dados-br/season-closure-2026.json
           )
           EXISTING=()
           for f in "${FILES[@]}"; do [[ -e "$f" ]] && EXISTING+=("$f"); done
@@ -323,6 +331,7 @@ jobs:
             dados-br/estado-confiabilidade.json
             dados-br/af-core-manifest.json
             dados-br/af-core-snapshot.json
+            dados-br/season-closure-2026.json
           )
           EXISTING=()
           for f in "${FILES[@]}"; do [[ -e "$f" ]] && EXISTING+=("$f"); done
@@ -351,6 +360,10 @@ jobs:
               cp -a "$TMP_DIR/$f" "$f"
             done
 
+            if [[ -f dados-br/af-season-freeze-2026.json ]]; then
+              python scripts/af_season_freeze.py --verify-only
+              python scripts/gerar_auditoria_calendario.py
+            fi
             # Revalida o AF contra copas/configuração atuais depois do fetch/reset.
             # Um resultado continental publicado durante a simulação não pode
             # ser substituído por um bundle calculado com entradas antigas.

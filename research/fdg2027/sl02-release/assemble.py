@@ -29,6 +29,9 @@ def copy_dir(out,rel):
     if any(x.is_symlink() for x in src.rglob("*")):raise RuntimeError("Symlink in public directory")
     shutil.copytree(src,out/rel,dirs_exist_ok=True)
 def manifest(out):
+    if (REPO/'dados-br/af-season-freeze-2026.json').exists():
+        run('publicar_af_core_r36.py','--site-manifest',out)
+        return json.loads((out/'dados-br/af-core-manifest.json').read_text())
     p=json.loads((out/"dados-br/probabilidades-brasileirao.json").read_text())
     b=p["base_corrente"];r=json.loads((out/"resultados.json").read_text())["resultados"];t=json.loads((out/"tabela.json").read_text())["tabela"];j=json.loads((out/"dados-br/probabilidades-jogos.json").read_text())["jogos"]
     assert p["status"]=="ok" and p["simulacao"]["quantidade"]==2000000 and len(p["clubes"])==20

@@ -78,8 +78,14 @@ jobs:
           assert all(x["estado"]=="post" and isinstance(x["placar_mandante"],int) and
                      isinstance(x["placar_visitante"],int) for x in results)
           assert a["status"]=="ok"
-          assert a["base_corrente"]["partidas_concluidas"]==len(results)
-          assert a["base_corrente"]["partidas_restantes"]==len(pending)
+          if Path('dados-br/af-season-freeze-2026.json').exists():
+              from scripts.af_season_freeze import inspect
+              assert inspect()['concluded']==len(results)
+              assert a['base_corrente']['partidas_concluidas']==370
+              assert a['base_corrente']['partidas_restantes']==10
+          else:
+              assert a["base_corrente"]["partidas_concluidas"]==len(results)
+              assert a["base_corrente"]["partidas_restantes"]==len(pending)
           assert a["base_corrente"]["partidas_totais"]==380
           assert sum(int(x["jogos"]) for x in t["tabela"])==2*len(results)
           assert st["total_resultados_lidos"]==st["total_eventos_processados"]==len(results)
