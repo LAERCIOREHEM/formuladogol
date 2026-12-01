@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "program": "FDG-SC-2026-R1",
+  "package": "SC-R3",
+  "state": "CANDIDATE",
+  "base": "b4af0591f4dec06f9c001041ef7610bfa322f88c",
+  "branch": "fdg2027/sc-2026-r3",
+  "steps": [
+    9,
+    10
+  ],
+  "constraints": {
+    "new_2026_probabilities": false,
+    "paid_calls": false,
+    "activate_2027": false,
+    "promote_af2": false,
+    "merge_unrelated_prs": false,
+    "publication_before_official_closure": false
+  },
+  "routes": {
+    "index": "/acervo/2026/serie-a/",
+    "manifest": "/acervo/2026/serie-a/manifest.json",
+    "museum": "/museu.html",
+    "revision": "/acervo/2026/serie-a/revisoes/<sha256>/"
+  },
+  "gates": {
+    "official": "380 FINAL plus committed CBF exact standings proof",
+    "historical": "Git proof history and content hashes, previous versions retained",
+    "scientific": "SC-R2 manifest exact factual revision and file hashes",
+    "rights": "derived facts only; private data excluded",
+    "ui": "responsive archive/browser and real public bytes",
+    "pmdg": "canonical docs"
+  },
+  "evidence": {
+    "sc_r2_live": 46763211389,
+    "sc_r2_browser": 143056241875
+  },
+  "next": "Certify candidate gates; merge only SC-R3; automatic Pages and LIVE byte proof; no final publication before official closure"
+}

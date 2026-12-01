@@ -1,0 +1,41 @@
+name: SC-R3 — Historical archive and museum certification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/sc_r3_archive.py'
+      - 'tests/sc_r3_archive.py'
+      - 'tests/sc_r3_browser.py'
+      - '.github/workflows/sc-r3-archive-ci.yml'
+      - '.github/workflows/deploy.yml'
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt playwright==1.52.0
+      - name: Isolated real closure and immutable revision recovery
+        run: python tests/sc_r3_archive.py --output "$RUNNER_TEMP/sc-r3-fixtures"
+      - run: python -m playwright install --with-deps chromium
+      - name: Responsive archive browser
+        run: python tests/sc_r3_browser.py --fixtures "$RUNNER_TEMP/sc-r3-fixtures" --output "$RUNNER_TEMP/sc-r3-browser"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sc-r3-browser
+          path: ${{ runner.temp }}/sc-r3-browser
+          if-no-files-found: warn
+          retention-days: 14
+      - run: |
+          python scripts/af_season_freeze.py --verify-only
+          git diff --exit-code
+          python docs/tools/validate_pmdg.py
