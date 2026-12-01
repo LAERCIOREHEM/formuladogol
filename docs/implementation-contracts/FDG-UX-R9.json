@@ -1,0 +1,24 @@
+{
+  "id": "FDG-UX-R9",
+  "base": "b9acf7d109f3ec17ca79fe57592e70ddb9584011",
+  "scope": [
+    "r9TeamNeeds",
+    "r9Thresholds",
+    "static legacy parity inventory",
+    "same public and candidate browser assertions"
+  ],
+  "source": "dados-br/probabilidades-por-pontuacao.json",
+  "rules": [
+    "same AF1.3 hash as prob and audit",
+    "official consolidated standings only",
+    "11 levels and structural-vs-statistical distinction",
+    "no 2027 activation or paid queries"
+  ],
+  "gates": [
+    "deterministic",
+    "local shared browser",
+    "integrated SL02",
+    "authorized merge/release",
+    "public browser"
+  ]
+}

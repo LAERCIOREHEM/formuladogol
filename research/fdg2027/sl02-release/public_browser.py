@@ -221,6 +221,66 @@ async def assert_r8_public_score(page,out,width):
     await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
     return {"clubs":3,"metrics":18}
 
+async def assert_r9_thresholds(page, source, out, width):
+    goals=("titulo","libertadores","sul_americana_ou_melhor","permanencia")
+    h=await page.evaluate("""async()=>{const r=await fetch('/dados-br/probabilidades-por-pontuacao.json',{cache:'no-cache'});if(!r.ok)throw Error('patamares '+r.status);return r.json()}""")
+    assert h["hash_entrada"]==source["hash_entrada"] and h["simulacoes"]==2000000
+    panel=page.locator("#r9-thresholds[data-r9-status=ok]")
+    await panel.wait_for()
+    assert await panel.locator("tr[data-r9-level]").count()==11
+    assert await panel.locator("details").evaluate("(e)=>!e.open")
+    await panel.locator("summary").click()
+    assert await panel.locator("details").evaluate("(e)=>e.open")
+    for row in h["niveis"]:
+        selector=panel.locator(f'tr[data-r9-level="{row["probabilidade_pct"]:g}"]')
+        for key in goals:
+            expected="" if row[key] is None else str(row[key])
+            assert await selector.locator(f'[data-r9-target="{key}"]').get_attribute("data-points")==expected
+    assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    await page.screenshot(path=str(out/f"r9-{width}-patamares.png"))
+    await panel.locator("summary").click()
+    return h
+
+async def assert_r9_team_needs(page,source,h,out,width):
+    panel=page.locator("#r9-team-needs[data-r9-status=ok]")
+    await panel.wait_for()
+    goals=(("titulo","campeao",False),("libertadores","libertadores",False),("sul_americana_ou_melhor","sem_competicao_continental",True),("permanencia","rebaixamento",True))
+    assert await panel.locator("select[data-change=r9Club] option").count()==20
+    assert await panel.locator("select[data-change=r9Level] option").count()==11
+    # Exercise title winner, relegated club and an open contest (not hardcoded scores).
+    clubs=source["clubes"]
+    chosen=[clubs[0],next(c for c in clubs if c["probabilidades_detalhes"]["rebaixamento"]["certeza_estrutural"]),next(c for c in clubs if not c["probabilidades_detalhes"]["rebaixamento"]["certeza_estrutural"] and not c["probabilidades_detalhes"]["rebaixamento"]["impossivel_estruturalmente"])]
+    for c,level in zip(chosen,(90,50,99.9)):
+        await panel.locator("select[data-change=r9Club]").select_option(c["clube"])
+        await panel.locator("[data-r9-club]").wait_for()
+        await panel.locator("select[data-change=r9Level]").select_option(str(level))
+        await panel.locator("[data-r9-club]").wait_for()
+        info=panel.locator("[data-r9-club]")
+        assert await info.get_attribute("data-r9-club")==c["clube"]
+        points=c["pontos_atuais"]; remaining=38-c["jogos_atuais"]
+        assert int(await info.get_attribute("data-r9-current"))==points
+        assert int(await info.get_attribute("data-r9-remaining"))==remaining
+        row=next(x for x in h["niveis"] if x["probabilidade_pct"]==level)
+        for key,detail,invert in goals:
+            card=panel.locator(f'[data-r9-goal="{key}"]')
+            proof=c["probabilidades_detalhes"][detail]
+            certain=proof["certeza_estrutural"]; impossible=proof["impossivel_estruturalmente"]
+            expected_proof="certain" if (impossible if invert else certain) else "impossible" if (certain if invert else impossible) else "open"
+            assert await card.get_attribute("data-proof")==expected_proof
+            chance=100-proof["percentual_estimado"] if invert else proof["percentual_estimado"]
+            assert abs(float(await card.get_attribute("data-chance"))-chance)<1e-8
+            target=row[key]
+            assert await card.locator("[data-r9-points]").get_attribute("data-r9-points")==("" if target is None else str(target))
+            if target is not None:
+                gap=max(0,target-points)
+                possible=any(3*w+e>=gap for w in range(remaining+1) for e in range(remaining-w+1))
+                expected_status="reached" if gap==0 else "reachable" if possible else "unreachable"
+                assert int(await card.get_attribute("data-gap"))==gap
+                assert await card.get_attribute("data-gap-status")==expected_status
+    assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    await page.screenshot(path=str(out/f"r9-{width}-objetivos.png"))
+    return {"levels":11,"threshold_cells":44,"clubs_tested":3,"goals_tested":12}
+
 async def browser(out):
     from playwright.async_api import async_playwright
     from qa import MEASURE,live_layout,display_probability,player_totals,player_key,match_header,normalize_space,desktop_probability_density,single_masthead,footer_journey
@@ -300,12 +360,14 @@ async def browser(out):
             await page.evaluate("scrollTo(0,0)")
             await page.screenshot(path=str(out/f"producao-{width}-probabilidades-claro.png"))
             await page.get_by_role("button",name="Alternar tema").click()
+            r9_thresholds=await assert_r9_thresholds(page,source,out,width)
             await page.get_by_role("tab",name="Classificação",exact=True).click()
             await page.wait_for_url("**/*#stats/table")
             await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
             assert await page.locator("tbody tr[data-club]").count()==20
             assert await page.locator(".hf-standings thead th").count()==10
             await page.screenshot(path=str(out/f"producao-{width}-classificacao.png"))
+            r9_objectives=await assert_r9_team_needs(page,source,r9_thresholds,out,width)
             r8_preview=await assert_r8_public_preview(page,source,out,width)
             r8_score=await assert_r8_public_score(page,out,width)
             await page.get_by_role("tab",name="Simulador",exact=True).click()
@@ -411,7 +473,7 @@ async def browser(out):
             live=await live_layout(page,width)
             await page.screenshot(path=str(out/f"producao-{width}-ao-vivo.png"))
             assert not errors,errors
-            evidence.append({"viewport":width,"mobile_emulation":mobile,"url":page.url,"menu":m,"classificacao_clubes":20,"live_layout":live,"footer_masthead":footer,"default_view":default,"density":density,"af_values_verified":140,"r8_preview":r8_preview,"r8_score":r8_score,"season":source["temporada"],"model":source["versao_modelo"],"finals":source["base_corrente"]["partidas_concluidas"],"errors":errors})
+            evidence.append({"viewport":width,"mobile_emulation":mobile,"url":page.url,"menu":m,"classificacao_clubes":20,"live_layout":live,"footer_masthead":footer,"default_view":default,"density":density,"af_values_verified":140,"r8_preview":r8_preview,"r8_score":r8_score,"r9_objectives":r9_objectives,"season":source["temporada"],"model":source["versao_modelo"],"finals":source["base_corrente"]["partidas_concluidas"],"errors":errors})
             await ctx.close()
         await b.close()
     (out/"public-browser.json").write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
