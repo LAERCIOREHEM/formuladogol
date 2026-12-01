@@ -458,7 +458,7 @@ async def run_browser(site,out,origin):
                         await page.get_by_role("button",name=key,exact=True).click()
                         await page.locator("#fdg-main[aria-busy=false]").wait_for()
                         if await page.locator("tbody tr[data-club]").count()!=20:fail.append("recorte:"+key)
-                    await page.get_by_role("button",name="Série B · 2027").click()
+                    await page.get_by_role("link",name="2027 · Clubes confirmados",exact=True).click()
                     await page.locator("#fdg-main[aria-busy=false]").wait_for()
                     assert await page.get_by_role("tab").count()==1
                 if route=="stats/prob" and w==390 and theme=="dark" and not native:
@@ -676,7 +676,7 @@ async def run_browser(site,out,origin):
     report={"measurements":rows,"captures":len(list(out.glob("*.png"))),"browser_cases":len(rows),"failures":fail,"app_errors":app_errors,"native_errors": [x for x in errors if x["native"]],"native_document_overflow":[{"route":x["route"],"width":x["width"],"overflow":x["scroll"]-x["client"]} for x in rows if x["native"] and x["scroll"]>x["client"]+1],"native_zoom":zoom,"pwa_local":pwa,"blocked_external_hosts":sorted(blocked),"local_request_counts":local_requests,"external_requests_delivered":0}
     return report
 def main():
-    base,site,backup,out=map(Path,sys.argv[1:]);out.mkdir(parents=True)
+    base,site,backup,out=map(Path,sys.argv[1:]);out.mkdir(parents=True,exist_ok=True)
     static=verify_static(base,site,backup)
     server=ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,directory=str(site)))
     threading.Thread(target=server.serve_forever,daemon=True).start()

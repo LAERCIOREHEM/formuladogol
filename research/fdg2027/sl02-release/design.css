@@ -331,3 +331,44 @@
 #fdg-main .r8-member small{color:var(--muted);font-size:.74rem;text-align:right}
 #fdg-main .r8-pending{border-style:dashed}
 @media(max-width:650px){#fdg-main .r8-selectors{grid-template-columns:minmax(0,1fr)}#fdg-main .r8-compare-grid{grid-template-columns:minmax(0,1fr)}#fdg-main .r8-members{grid-template-columns:minmax(0,1fr)}}
+
+/* UX-R9 objective intelligence — scoped only, no edits to existing scroll/layout. */
+#fdg-main .r9-objectives{display:grid;gap:10px;margin-top:12px;min-width:0}
+#fdg-main .r9-objectives h2{margin:0;font-size:1.1rem}
+#fdg-main .r9-objectives p{margin:0}
+#fdg-main .r9-objectives .section-head a{font-size:.78rem}
+#fdg-main .r9-table-scroll{overflow-x:auto;max-width:100%;border:1px solid var(--border);border-radius:10px}
+#fdg-main .r9-table{width:100%;min-width:490px;border-collapse:collapse;font-size:.86rem;text-align:center}
+#fdg-main .r9-table th,#fdg-main .r9-table td{padding:9px 6px;border-bottom:1px solid var(--border)}
+#fdg-main .r9-table thead th{background:var(--raised);font-weight:750}
+#fdg-main .r9-table tbody th{color:var(--accent)}
+#fdg-main .r9-table td strong{font-size:1.1em}
+#fdg-main .r9-table small{font-size:.68em;color:var(--muted)}
+#fdg-main .r9-more summary{font-size:.85rem;font-weight:750;color:var(--accent);cursor:pointer}
+#fdg-main .r9-more summary small{color:var(--muted);font-weight:400}
+#fdg-main .r9-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#fdg-main .r9-controls .field,#fdg-main .r9-controls select{min-width:0;width:100%;margin:0}
+#fdg-main .r9-team-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.84rem}
+#fdg-main .r9-team-info .team{font-weight:750}
+#fdg-main .r9-goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#fdg-main .r9-goal{display:grid;align-content:start;gap:5px;padding:10px;border:1px solid var(--border);border-radius:10px;min-width:0;font-size:.82rem;overflow-wrap:anywhere}
+#fdg-main .r9-goal-head{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#fdg-main .r9-chance{font-weight:850;color:var(--accent);white-space:nowrap}
+#fdg-main .r9-proof{font-weight:700}
+#fdg-main .r9-goal[data-proof=certain] .r9-proof{color:var(--accent)}
+#fdg-main .r9-goal[data-proof=impossible] .r9-proof{color:var(--danger)}
+#fdg-main .r9-goal-target strong{font-size:1.55rem}
+#fdg-main .r9-goal-target span{color:var(--muted)}
+@media(max-width:900px){#fdg-main .r9-goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){#fdg-main .r9-controls,#fdg-main .r9-goals{grid-template-columns:minmax(0,1fr)}}
+
+/* Universal club identity in preliminary 2027 rosters only. */
+#fdg-main .r8-member .crest{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center}
+#fdg-main .r8-member .crest img[data-r9-crest]{width:29px;height:29px;object-fit:contain;max-width:100%;max-height:100%}
+
+/* R9 narrow viewport: prevent intrinsic table width from sizing the grid. */
+#fdg-main .r9-objectives{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;overflow-wrap:anywhere}
+#fdg-main .r9-objectives>*{min-width:0;max-width:100%}
+#fdg-main .r9-more{min-width:0;max-width:100%;width:100%}
+#fdg-main .r9-table-scroll{display:block;width:100%;min-width:0;max-width:100%;overflow-x:auto}
+#fdg-main .r8-member .crest img[data-r9-crest]{inset:50% auto auto 50%;transform:translate(-50%,-50%)}

@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   readiness:
-    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index' || github.head_ref == 'fdg2027/ux-r5-navigation' || github.head_ref == 'fdg2027/afp-r4-final' || github.head_ref == 'fdg2027/afp-r5-unified' || github.head_ref == 'fdg2027/ux-r6-premium-experience' || github.head_ref == 'fdg2027/ux-r6-live-density-repair' || github.head_ref == 'fdg2027/ux-r7-transmissoes' || github.head_ref == 'fdg2027/ux-r7-r1-broadcast-identity' || github.head_ref == 'fdg2027/live-r2-restoration' || github.head_ref == 'fdg2027/ux-r8-composition')
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index' || github.head_ref == 'fdg2027/ux-r5-navigation' || github.head_ref == 'fdg2027/afp-r4-final' || github.head_ref == 'fdg2027/afp-r5-unified' || github.head_ref == 'fdg2027/ux-r6-premium-experience' || github.head_ref == 'fdg2027/ux-r6-live-density-repair' || github.head_ref == 'fdg2027/ux-r7-transmissoes' || github.head_ref == 'fdg2027/ux-r7-r1-broadcast-identity' || github.head_ref == 'fdg2027/live-r2-restoration' || github.head_ref == 'fdg2027/ux-r8-composition' || github.head_ref == 'fdg2027/ux-r9-objective-intelligence')
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     steps:
@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: UX-R8 pure snapshot and syntax regression
-        if: github.head_ref == 'fdg2027/ux-r8-composition'
+        if: github.head_ref == 'fdg2027/ux-r8-composition' || github.head_ref == 'fdg2027/ux-r9-objective-intelligence'
         run: |
           node --check research/fdg2027/sl02-release/app.js
           node --check research/fdg2027/sl02-release/shell.js
@@ -72,8 +72,13 @@ jobs:
           python research/fdg2027/sl02-release/sula_smoke.py --self-test
           python tests/test_sula_final_2026.py
       - name: UX-R8 focused browser and composition regression
-        if: github.head_ref == 'fdg2027/ux-r8-composition'
+        if: github.head_ref == 'fdg2027/ux-r8-composition' || github.head_ref == 'fdg2027/ux-r9-objective-intelligence'
         run: python research/fdg2027/sl02-release/test_ux_r8.py "$RUNNER_TEMP/sl02-candidate"
+      - name: UX-R9 deterministic and shared browser contract
+        if: github.head_ref == 'fdg2027/ux-r9-objective-intelligence'
+        run: |
+          node research/fdg2027/sl02-release/test_ux_r9.mjs
+          python research/fdg2027/sl02-release/test_ux_r9.py "$RUNNER_TEMP/sl02-candidate" "$RUNNER_TEMP/sl02-browser/r9"
       - name: Offline original domain contract regression suite
         run: |
           set -euo pipefail
