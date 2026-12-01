@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from af_season_freeze import frozen as season_frozen, verify as verify_season_freeze
 
 ROOT=Path(__file__).resolve().parents[1]
 ODDS=ROOT/"dados-br/probabilidades-brasileirao.json"
@@ -100,6 +101,10 @@ def main():
         tampered["jogos"]=tampered["jogos"][:-1]
         _,state=certify(load("dados-br/probabilidades-brasileirao.json"),table,tampered)
         assert state=="incomplete_38_round_schedule",state
+    if args.apply and season_frozen():
+        verify_season_freeze()
+        print("SC-R1: archived title probability bytes preserved")
+        return
     if args.apply and before!=json.dumps(updated,ensure_ascii=False,sort_keys=True):
         tmp=ODDS.with_suffix(".tmp")
         tmp.write_text(json.dumps(updated,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 SCRIPTS = ROOT / "scripts"
+from scripts.af_season_freeze import frozen as season_frozen, verify as verify_season_freeze, prohibit_generation
 
 from scripts.af_previsao_continental import (  # noqa: E402
     ContinentalDataNotReady,
@@ -95,6 +96,7 @@ def published_continental_hash() -> str:
 
 
 def run_generator(simulations: int | None) -> None:
+    prohibit_generation()
     # A validade da coleta foi provada imediatamente antes pelo hash da auditoria
     # e pelo preflight estrutural. A trava temporal do gerador é redundante aqui
     # e foi a fonte de preservações silenciosas do AF antigo em execuções longas.
@@ -137,6 +139,11 @@ def main() -> int:
     parser.add_argument("--max-attempts", type=int, default=2)
     args = parser.parse_args()
 
+    if season_frozen():
+        verify_season_freeze()
+        write_outputs({"af_updated":"false","af_pending":"false","af_consistent":"false","af_reason":"season_2026_frozen"})
+        print("SC-R1: continental-triggered Brazilian forecast generation disabled")
+        return 0
     _, current_hash = validate_continental_transaction()
     before = published_continental_hash()
     freshness_before = current_publication_freshness()

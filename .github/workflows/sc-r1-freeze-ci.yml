@@ -1,0 +1,42 @@
+name: SC-R1 — Freeze candidate offline gates
+on:
+  push:
+    branches: ['fdg2027/sc-2026-r1']
+    paths:
+      - 'scripts/af_season_freeze.py'
+      - 'scripts/gerar_probabilidades_brasileirao.py'
+      - 'scripts/gerar_probabilidades_jogos.py'
+      - 'scripts/reconciliar_af_continental.py'
+      - 'scripts/reconciliar_titulo_matematico.py'
+      - 'scripts/gerar_marcos_af_previsao.py'
+      - 'dados-br/af-season-freeze-2026.json'
+      - 'tests/test_sc_r1_freeze.py'
+      - '.github/workflows/sc-r1-freeze-ci.yml'
+  pull_request:
+    paths:
+      - 'scripts/af_season_freeze.py'
+      - 'dados-br/af-season-freeze-2026.json'
+      - '.github/workflows/sc-r1-freeze-ci.yml'
+      - 'tests/test_sc_r1_freeze.py'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Syntax and offline integrity
+        run: |
+          python -m py_compile scripts/af_season_freeze.py scripts/gerar_probabilidades_brasileirao.py scripts/gerar_probabilidades_jogos.py scripts/reconciliar_af_continental.py scripts/reconciliar_titulo_matematico.py scripts/gerar_marcos_af_previsao.py
+          python -m unittest discover -s tests -p test_sc_r1_freeze.py -v
+          python scripts/af_season_freeze.py | tee sc-r1-evidence.json
+          python docs/tools/validate_pmdg.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sc-r1-freeze-evidence
+          path: sc-r1-evidence.json
+          retention-days: 30
