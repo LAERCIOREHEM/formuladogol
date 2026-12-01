@@ -1,5 +1,5 @@
-# SESSION_HANDOFF — 30/11/2026
-**Base verificada:** main `321b4f1fae2e6a971cf2085069b729c93494a9d8`. **Última publicação Pages registrada:** [46546811794](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46546811794) job Pages SUCCESS, SHA 321b4f1; navegador público original FAILURE, certificado no smoke 46548065096 SUCCESS;  Worker [46426172164](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426172164) SUCCESS no merge #96. Última intervenção de dados: Hunter R37, [consolidação 46426474719](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426474719) SUCCESS, 370 finais / 369 público+renda, zero divergências. Certificação operacional completa não concedida: Hunter/Health smokes falharam.
+# SESSION_HANDOFF — 01/12/2026
+**Base verificada:** main `1a3f35059af699eb32bea637512eb2f6a0dc05f2`. **Última publicação Pages:** [46560818410](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46560818410) SUCCESS, ainda sem R9. Worker 46426172164: último registro histórico; Hunter/Health não certificados nesta intervenção.
 
 ## Branches e PRs
 - main: fonte operacional; reconsultar antes de editar.
@@ -39,3 +39,7 @@ Mesmo escopo/branch da [PR #102](https://github.com/LAERCIOREHEM/formuladogol/pu
 
 ### Correção de homologação R9/R1
 CI 46553723219 do head 318c77f falhou em duas causas verificadas: overflow da matriz de patamares em 320 px e FileExistsError em qa.py após a criação da pasta de evidências R9. Corrigidos dimensionamento intrínseco do grid/scroll local, mkdir idempotente e rollback de diretórios vazios pertencentes ao ledger. Acrescentado gate XML e decodificação dos 40 escudos locais (sem consultas externas), preservadas todas as assertivas de navegador. CI do head anterior não certifica o R1. Conferir nova execução e publicar somente após autorização. 
+
+
+## R9 + R9-R1 — recuperação da publicação (01/12/2026, 07h20 BRT)
+Proprietário solicitou corrigir ausência em produção, autorizando integração e publicação da [PR #102](https://github.com/LAERCIOREHEM/formuladogol/pull/102). Head anterior 3b57f40: [CI integrada 46556957629](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46556957629) e [PMDG 46556957505](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46556957505) SUCCESS, mas PR aberta e mergeable=false. Main avançou para 1a3f35059af699eb32bea637512eb2f6a0dc05f2 por atualização automática de cinco JSONs de público/renda sem sobreposição ao diff R9; [deploy 46560818410](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46560818410) SUCCESS, ainda sem R9. Reconciliação por merge commit com os dois pais e blobs da main preservados byte a byte; sem force push. Revalidar CI do novo head antes de integrar; certificar publicação no domínio, 2026 vigente e preview 2027, 40 SVGs, objetivos e patamares. #101 permanece separada (evento 401841336 ainda em quarentena na main consultada); #95 e #98 independentes. Nenhuma consulta paga iniciada nesta intervenção.

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "_comentario": "Estado por campo da camada IA de público/renda. Não há esgotamento definitivo: lacunas permanecem em backoff até serem resolvidas documentalmente.",
-  "gerado_em": "2026-11-30T09:18:11-03:00",
+  "gerado_em": "2026-11-30T23:24:19-03:00",
   "jogos": {
     "401841336": {
       "schema_version": 2,
@@ -10,20 +10,27 @@
       "campos": {
         "renda": {
           "status": "pending",
-          "tentativas": 4,
-          "ultima_tentativa": "2026-11-30T09:18:11-03:00",
-          "proxima_tentativa": "2026-11-30T12:18:11-03:00",
-          "backoff_minutos": 180
+          "tentativas": 5,
+          "ultima_tentativa": "2026-11-30T23:24:19-03:00",
+          "proxima_tentativa": "2026-12-01T05:24:19-03:00",
+          "backoff_minutos": 360
+        },
+        "publico": {
+          "status": "pending",
+          "tentativas": 1,
+          "ultima_tentativa": "2026-11-30T23:24:19-03:00",
+          "proxima_tentativa": "2026-12-01T05:24:19-03:00",
+          "backoff_minutos": 360
         }
       },
       "esgotado": false,
-      "proxima_tentativa": "2026-11-30T12:18:11-03:00"
+      "proxima_tentativa": "2026-12-01T05:24:19-03:00"
     }
   },
   "esgotados": [],
   "ultima_execucao": {
     "pendentes_avaliados": 1,
-    "aceitos": 1,
+    "aceitos": 0,
     "rejeitados": 0,
     "nao_encontrados": 0,
     "erro": "",

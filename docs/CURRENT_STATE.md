@@ -1,9 +1,9 @@
-# Estado verificado — 30/11/2026 (BRT)
-Base main verificada 30/11/2026, 21h44 BRT: [321b4f1](https://github.com/LAERCIOREHEM/formuladogol/commit/321b4f1fae2e6a971cf2085069b729c93494a9d8); snapshot esportivo anterior permanece referenciado por seu próprio SHA. Revalidar antes de atuar.
+# Estado verificado — 01/12/2026 (BRT)
+Base main verificada 01/12/2026, 07h20 BRT: [1a3f350](https://github.com/LAERCIOREHEM/formuladogol/commit/1a3f35059af699eb32bea637512eb2f6a0dc05f2); revalidar antes de atuar.
 
 | Componente | Evidência / situação |
 |---|---|
-| Pages | [46546811794](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46546811794) job Pages SUCCESS no SHA 321b4f1; job navegador público original FAILURE, corrigido #100 e certificado no smoke 46548065096 SUCCESS |
+| Pages | [46560818410](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46560818410) SUCCESS no SHA 1a3f350; R9 ainda não publicada |
 | Worker Push | [46426172164](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426172164) SUCCESS no merge da PR96; log Hunter posterior reporta policy 18 |
 | UI SL02 | [release-mode](../research/fdg2027/sl02-release/release-mode.json): sl02, season 2026 |
 | AF-Previsão | 1.3 vigente segundo [E12](../research/fdg2027/e12/README.md); 2.0 shadow, NO-GO |
@@ -42,3 +42,7 @@ Mesmo escopo/branch da [PR #102](https://github.com/LAERCIOREHEM/formuladogol/pu
 
 ### Correção de homologação R9/R1
 CI 46553723219 do head 318c77f falhou em duas causas verificadas: overflow da matriz de patamares em 320 px e FileExistsError em qa.py após a criação da pasta de evidências R9. Corrigidos dimensionamento intrínseco do grid/scroll local, mkdir idempotente e rollback de diretórios vazios pertencentes ao ledger. Acrescentado gate XML e decodificação dos 40 escudos locais (sem consultas externas), preservadas todas as assertivas de navegador. CI do head anterior não certifica o R1. Conferir nova execução e publicar somente após autorização. 
+
+
+## R9 + R9-R1 — recuperação da publicação (01/12/2026, 07h20 BRT)
+Proprietário solicitou corrigir ausência em produção, autorizando integração e publicação da [PR #102](https://github.com/LAERCIOREHEM/formuladogol/pull/102). Head anterior 3b57f40: [CI integrada 46556957629](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46556957629) e [PMDG 46556957505](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46556957505) SUCCESS, mas PR aberta e mergeable=false. Main avançou para 1a3f35059af699eb32bea637512eb2f6a0dc05f2 por atualização automática de cinco JSONs de público/renda sem sobreposição ao diff R9; [deploy 46560818410](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46560818410) SUCCESS, ainda sem R9. Reconciliação por merge commit com os dois pais e blobs da main preservados byte a byte; sem force push. Revalidar CI do novo head antes de integrar; certificar publicação no domínio, 2026 vigente e preview 2027, 40 SVGs, objetivos e patamares. #101 permanece separada (evento 401841336 ainda em quarentena na main consultada); #95 e #98 independentes. Nenhuma consulta paga iniciada nesta intervenção.
