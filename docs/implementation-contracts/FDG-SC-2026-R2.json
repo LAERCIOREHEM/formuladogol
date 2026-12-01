@@ -2,16 +2,16 @@
   "schema": 1,
   "program": "FDG-SC-2026-R1",
   "package": "SC-R2",
-  "state": "MERGED_NOT_ARMED",
-  "as_of": "2026-12-01T17:42:00-03:00",
+  "state": "ARMED",
+  "as_of": "2026-12-01T19:46:30-03:00",
   "base": "30a9c38883cc875d0e917aa4320fa639851b42ac",
   "branch": "fdg2027/sc-2026-r2",
   "scope": {
-    "statistics": "candidate",
-    "scientific": "candidate",
-    "rankings": "candidate_partial_R5",
-    "editorials": "candidate_preview",
-    "panel": "candidate_preview"
+    "statistics": "armed",
+    "scientific": "armed",
+    "rankings": "armed_partial_R5",
+    "editorials": "armed_waiting_final_cbf",
+    "panel": "armed_waiting_final_cbf"
   },
   "constraints": {
     "new_2026_probabilities": false,
@@ -27,20 +27,20 @@
     "ranking": "certified or explicitly partial",
     "editorial": "balanced facts, stable URLs, idempotency",
     "ui": "20 viewport/theme combinations and browser production",
-    "push": "EXPLICIT_OPT_IN_ISOLATED_D1_CANDIDATE"
+    "push": "EXPLICIT_OPT_IN_ISOLATED_D1_LIVE_VERIFIED"
   },
   "evidence": {
     "base_e3_results": 364,
     "base_e3_proven": 182,
     "prior_ci_reference_proven": 188,
-    "tests": "pending",
+    "tests": "success",
     "deploy_46739134156": "success",
     "updater_46739077506": "success",
     "stage_a_ci": 46741345945,
     "stage_a_pmdg": 46741345631,
     "e3_results": 370,
     "e3_proven": 188,
-    "stage_b_ci": "pending",
+    "stage_b_ci": "success",
     "stage_b_scientific_ci": 46742634558,
     "stage_b_pmdg_ci": 46742634518,
     "stage_b_dossier_failed": 46742635265,
@@ -66,10 +66,32 @@
     "hf1_pages_failed": 46760607699,
     "hf1_pages_failure": "R7 hardcoded provisional CBF IDs incompatible with real ESPN numeric IDs",
     "worker_result": "success",
-    "live_proof": 46761081311,
-    "live_proof_state": "pending"
+    "live_proof": 46763211389,
+    "live_proof_state": "success",
+    "hf2_merge": "a41c9e72813d605673001886d124cc7b2630d1cf",
+    "hf2_ci": 46761535651,
+    "hf2_science": 46761535417,
+    "hf2_pmdg": 46761535608,
+    "pages_deploy": 46762388881,
+    "pages_job": 143054087063,
+    "pages_result": "success",
+    "live_proof_job": 143056939241,
+    "repo_pins": 8,
+    "public_pins": 6,
+    "final_routes_absent": 7,
+    "worker_editorial": {
+      "ok": true,
+      "version": 1,
+      "window": "closed",
+      "articles": 0,
+      "optIns": 0,
+      "deliveries": []
+    },
+    "browser_auxiliary_job": 143056241875,
+    "browser_auxiliary_state": "in_progress",
+    "updater_46760607617": "success_frozen_no_material_publication"
   },
-  "next": "Certify R7 alias recovery, authorize integration and actual Pages/Worker proof before ARMED",
+  "next": "SC-R3 only after separate authorization; SC-R2 actual final publication remains gated by 380 FINAL + official CBF",
   "reconciled_main": "f07093c459cca29be1615f9f788bba68e6b2343e",
   "stage_a_head": "d4dadbc9dc3a2fac9bff0bb9241c5f9868520d5f"
 }
