@@ -1,9 +1,9 @@
 # Estado verificado — 30/11/2026 (BRT)
-Base main verificada 30/11/2026 BRT: [17b7c40f0e33](https://github.com/LAERCIOREHEM/formuladogol/commit/17b7c40f0e332c746d51ac4f2d67bc1ae5d9035e); snapshot esportivo anterior permanece referenciado por seu próprio SHA. Revalidar antes de atuar.
+Base main verificada 30/11/2026, 21h44 BRT: [321b4f1](https://github.com/LAERCIOREHEM/formuladogol/commit/321b4f1fae2e6a971cf2085069b729c93494a9d8); snapshot esportivo anterior permanece referenciado por seu próprio SHA. Revalidar antes de atuar.
 
 | Componente | Evidência / situação |
 |---|---|
-| Pages | [46426612749](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426612749) SUCCESS no SHA 69a4750bc100 (10h15 BRT); não implica todos os smokes verdes |
+| Pages | [46546811794](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46546811794) job Pages SUCCESS no SHA 321b4f1; job navegador público FAILURE por rótulo antigo de 2027; certificação integral pendente |
 | Worker Push | [46426172164](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426172164) SUCCESS no merge da PR96; log Hunter posterior reporta policy 18 |
 | UI SL02 | [release-mode](../research/fdg2027/sl02-release/release-mode.json): sl02, season 2026 |
 | AF-Previsão | 1.3 vigente segundo [E12](../research/fdg2027/e12/README.md); 2.0 shadow, NO-GO |
@@ -26,3 +26,7 @@ Branch `fdg2027/ux-r8-composition`, [PR #99](https://github.com/LAERCIOREHEM/for
 
 ## UX-R8 — correção da homologação integrada (30/11/2026, BRT)
 [CI 46543071613](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46543071613) FAILURE: teste de regressão Data Pulse D exige E3 para todos os resultados finais; E3 versionado cobre 364, resultados 370. O passo de regeneração documental E1/E3/E4 só executava em LIVE-R2. Teste específico UX-R8 (8 combinações de navegador), montagem, integração visual e rollback passaram. Correção na [PR #99](https://github.com/LAERCIOREHEM/formuladogol/pull/99): regeneração offline pelos scripts já usados em produção antes da montagem de **todo candidato habilitado** no workflow SL02, com self-tests E3/E4 e validações E3/E4/Data Pulse. Sem relaxar assertivas, fabricar provas pré-jogo, alterar modelo, dados versionados ou deploy.yml. Próxima ação: confirmar CI do novo head, inclusive restante da regressão antes interrompida; registrar evidência na PR. Sem merge/deploy/API paga nesta intervenção; #95/#98 preservadas.
+
+
+## UX-R8-HF1 — certificação pública (30/11/2026, 21h44 BRT)
+PR #99 MERGED em 321b4f1; [CI SL02 46544934868](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46544934868) e PMDG 46544934869 SUCCESS, 370 finais auditados, 188 previsões comprovadas; [deploy 46546811794](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46546811794) job Pages SUCCESS, navegador público FAILURE na linha 186: assertiva histórica "2027 · Em breve", substituída intencionalmente por link "2027 · Clubes confirmados". Hotfix em `hotfix/ux-r8-public-smoke`, [PR da branch](https://github.com/LAERCIOREHEM/formuladogol/pulls?q=is%3Apr+head%3Ahotfix%2Fux-r8-public-smoke), atualiza contrato compartilhado de link no teste local e público, acrescenta verificação funcional das duas composições e retorno 2026, comparação AF-Score (3 clubes, 18 notas e histórico), preservando todos os testes anteriores e guards. Reutiliza workflow SL02 com job restrito de leitura do domínio já publicado, sem repetir deploy, sem alterar frontend/dados/algoritmos, sem API paga. Próxima ação: CI documental e smoke público da PR; integração apenas autorizada. #98 em conflito documental, #95 independente e pausa API-Football mantida. Não considerar certificação pública concluída antes de evidência.

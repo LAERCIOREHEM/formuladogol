@@ -5,6 +5,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from playwright.async_api import async_playwright
 from abrir_previa import Handler
+from public_browser import assert_r8_season_link
 
 async def run(site):
     rank=json.loads((site/"dados-br/ranking-desempenho.json").read_text())["ranking"]
@@ -33,6 +34,7 @@ async def run(site):
                     await page.goto(origin+"/estatisticas.html#stats/performance")
                     await page.get_by_role("button",name="Comparar clubes",exact=True).click(timeout=30000)
                     await page.locator(".r8-compare-card").first.wait_for()
+                    await assert_r8_season_link(page)
                     assert await page.locator(".r8-compare-card").count()==2
                     await page.locator("select[data-change=r8Compare3]").select_option(rank[2]["time"])
                     await page.locator(".r8-compare-card").nth(2).wait_for()

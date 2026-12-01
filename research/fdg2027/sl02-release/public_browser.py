@@ -151,6 +151,76 @@ def selftest():
         except AssertionError:pass
         else:raise AssertionError("Invalid FINAL reconciliation accepted")
     print("SL02 schedule guard fixture PASS")
+async def assert_r8_season_link(page):
+    assert await page.get_by_text("2026 · Vigente",exact=True).count()==1
+    link=page.get_by_role("link",name="2027 · Clubes confirmados",exact=True)
+    assert await link.count()==1
+    assert await link.get_attribute("href")=="/estatisticas.html#stats/table/2027-b"
+    assert await link.is_visible()
+    return link
+
+async def assert_r8_public_preview(page, source, out, width):
+    # Independent expectations from the published 2026 structural proof.
+    safe={c["clube"] for c in source["clubes"] if c["probabilidades_detalhes"]["rebaixamento"]["impossivel_estruturalmente"] is True}
+    down={c["clube"] for c in source["clubes"] if c["probabilidades_detalhes"]["rebaixamento"]["certeza_estrutural"] is True}
+    assert len(safe)<=16 and len(down)<=4 and not safe&down
+    stay_b={"Atlético-GO","Athletic","Botafogo-SP","Ceará","CRB","Criciúma","Cuiabá","Goiás","Náutico","Operário-PR","São Bernardo","Sport"}
+    from_c={"Ferroviária","Inter de Limeira","Maringá","Santa Cruz"}
+    from_b={"Novorizontino","Juventude","Fortaleza","Vila Nova"}
+    await (await assert_r8_season_link(page)).click()
+    await page.wait_for_url("**/*#stats/table/2027-b")
+    for div,expected in (("B",stay_b|from_c|down),("A",from_b|safe)):
+        if div=="A":
+            await page.get_by_role("button",name="Série A · 2027",exact=True).click()
+            await page.wait_for_url("**/*#stats/table/2027-a")
+        panel=page.locator(f"[data-r8-division={div}]")
+        await panel.wait_for(timeout=30000)
+        assert await panel.locator("[data-r8-member]").count()==len(expected)
+        actual=set(await panel.locator("[data-r8-member]").evaluate_all("es=>es.map(e=>e.dataset.r8Member)"))
+        assert actual==expected,(div,sorted(actual^expected))
+        assert await panel.locator(".r8-pending").count()==20-len(expected)
+        assert await panel.locator("progress").get_attribute("value")==str(len(expected))
+        assert await page.get_by_role("tab").count()==1
+        assert await page.locator(".hf-standings").count()==0
+        assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        await page.screenshot(path=str(out/f"producao-{width}-serie-{div.lower()}-2027.png"))
+    await page.get_by_role("button",name="Série A · 2026",exact=True).click()
+    await page.wait_for_url("**/*#stats/table")
+    await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
+    assert await page.locator("tbody tr[data-club]").count()==20
+    assert await page.get_by_role("tab").count()==6
+    return {"serie_a":len(from_b|safe),"serie_b":len(stay_b|from_c|down)}
+
+async def assert_r8_public_score(page,out,width):
+    await page.get_by_role("tab",name="Desempenho",exact=True).click()
+    await page.get_by_role("button",name="Comparar clubes",exact=True).click(timeout=30000)
+    await page.locator(".r8-compare-card").nth(1).wait_for()
+    rank=await page.evaluate("""async()=>{const r=await fetch('/dados-br/ranking-desempenho.json',{cache:'no-cache'});if(!r.ok)throw Error('AF-Score public');return (await r.json()).ranking}""")
+    assert len(rank)==20
+    by={r["time"]:r for r in rank}
+    first_two=set(await page.locator(".r8-compare-card").evaluate_all("es=>es.map(e=>e.dataset.r8Club)"))
+    assert len(first_two)==2
+    third=next(c["time"] for c in rank if c["time"] not in first_two)
+    await page.locator("select[data-change=r8Compare3]").select_option(third)
+    await page.locator(".r8-compare-card").nth(2).wait_for()
+    cards=await page.locator(".r8-compare-card").all()
+    assert len(cards)==3
+    for card in cards:
+        name=await card.get_attribute("data-r8-club")
+        metrics=await card.locator("[data-r8-metric]").all()
+        assert len(metrics)==6
+        for metric in metrics:
+            key=await metric.get_attribute("data-r8-metric")
+            assert float(await metric.locator("[data-rating]").get_attribute("data-rating"))==by[name][key]
+    assert await page.locator(".r8-history svg polyline").count()==3
+    assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    await page.screenshot(path=str(out/f"producao-{width}-af-score-comparacao.png"))
+    await page.get_by_role("button",name="Fechar comparação").click()
+    await page.get_by_role("button",name="Comparar clubes",exact=True).wait_for()
+    await page.get_by_role("tab",name="Classificação",exact=True).click()
+    await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
+    return {"clubs":3,"metrics":18}
+
 async def browser(out):
     from playwright.async_api import async_playwright
     from qa import MEASURE,live_layout,display_probability,player_totals,player_key,match_header,normalize_space,desktop_probability_density,single_masthead,footer_journey
@@ -182,8 +252,7 @@ async def browser(out):
             assert m["active"]==1 and m["visibleMenus"]==1
             assert [x["text"] for x in m["labels"]]==LABELS and [x["icon"] for x in m["labels"]]==ICONS
             assert all(x["inside"] and x["above"] for x in m["labels"])
-            assert await page.get_by_text("2026 · Vigente",exact=True).count()==1
-            assert await page.get_by_text("2027 · Em breve",exact=True).count()==1
+            await assert_r8_season_link(page)
             # R1: confirm the actual public revision, responsive default and original AF values.
             assert await page.locator('script[src*="/sl02/app.js?v=sl02-live-r2"]').count()==1
             assert await page.locator("#sl02-pulse-details").count()==1
@@ -237,6 +306,8 @@ async def browser(out):
             assert await page.locator("tbody tr[data-club]").count()==20
             assert await page.locator(".hf-standings thead th").count()==10
             await page.screenshot(path=str(out/f"producao-{width}-classificacao.png"))
+            r8_preview=await assert_r8_public_preview(page,source,out,width)
+            r8_score=await assert_r8_public_score(page,out,width)
             await page.get_by_role("tab",name="Simulador",exact=True).click()
             await page.locator(".r5-simulator").wait_for()
             assert await page.locator(".hf-standings tbody tr").count()==20
@@ -340,7 +411,7 @@ async def browser(out):
             live=await live_layout(page,width)
             await page.screenshot(path=str(out/f"producao-{width}-ao-vivo.png"))
             assert not errors,errors
-            evidence.append({"viewport":width,"mobile_emulation":mobile,"url":page.url,"menu":m,"classificacao_clubes":20,"live_layout":live,"footer_masthead":footer,"default_view":default,"density":density,"af_values_verified":140,"season":source["temporada"],"model":source["versao_modelo"],"finals":source["base_corrente"]["partidas_concluidas"],"errors":errors})
+            evidence.append({"viewport":width,"mobile_emulation":mobile,"url":page.url,"menu":m,"classificacao_clubes":20,"live_layout":live,"footer_masthead":footer,"default_view":default,"density":density,"af_values_verified":140,"r8_preview":r8_preview,"r8_score":r8_score,"season":source["temporada"],"model":source["versao_modelo"],"finals":source["base_corrente"]["partidas_concluidas"],"errors":errors})
             await ctx.close()
         await b.close()
     (out/"public-browser.json").write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
