@@ -175,3 +175,8 @@ body[data-fdg-live-hf2] main .fdg-live-alert-action{margin-bottom:4px!important}
 body[data-fdg-live-hf2] .live-main-card .live-card-inner{padding-top:5px}
 body[data-fdg-live-hf2] .live-main-card .live-prob-kicker{margin-bottom:4px}
 body[data-fdg-live-hf2] .live-main-card .live-prob-badge{margin-bottom:4px}
+
+/* UX-R9-R1: selection is a view state, not a season activation. */
+.fdg-release-shell .season-inactive{background:var(--fdg-surface);color:var(--fdg-text,var(--fdg-navtext));}
+.fdg-release-shell .season-line a{text-decoration:none}
+.fdg-release-shell .season-line a:focus-visible{outline:2px solid var(--fdg-warn);outline-offset:2px}

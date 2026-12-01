@@ -41,7 +41,7 @@ async def run(site,out):
                     await page.get_by_role("button",name="Últimos 5",exact=True).click()
                     await page.locator("#r9-team-needs[data-r9-status=ok]").wait_for()
                     assert int(await page.locator("[data-r9-current]").get_attribute("data-r9-current"))==next(c["pontos_atuais"] for c in p["clubes"] if c["clube"]==club)
-                    await page.get_by_role("button",name="Série B · 2027",exact=True).click()
+                    await page.get_by_role("link",name="2027 · Clubes confirmados",exact=True).click()
                     await page.locator("[data-r8-division=B]").wait_for()
                     assert not await page.locator("#r9-team-needs,#r9-thresholds").count()
                     assert not errors,errors

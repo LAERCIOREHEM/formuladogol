@@ -157,7 +157,27 @@ async def assert_r8_season_link(page):
     assert await link.count()==1
     assert await link.get_attribute("href")=="/estatisticas.html#stats/table/2027-b"
     assert await link.is_visible()
+    await assert_r9_season_state(page,'2026')
     return link
+
+async def assert_r9_season_state(page,year):
+    selected=page.locator(".season-line [aria-current=true]")
+    assert await selected.count()==1
+    assert await selected.get_attribute("data-season")==year
+    assert await selected.evaluate("e=>e.classList.contains('season-active')")
+    assert await page.locator(".season-line .season-active").count()==1
+    assert await page.locator(".r1-division button").count()==(2 if year=="2027" else 1)
+
+async def assert_r9_crests(page,panel):
+    await assert_r9_season_state(page,'2027')
+    await page.wait_for_function("""()=>{const rows=[...document.querySelectorAll('.r8-member[data-r8-member]')];return rows.length>0&&rows.every(row=>{const i=row.querySelector('img[data-r9-crest]');return i&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0})}""",timeout=30000)
+    rows=await panel.locator("[data-r8-member]").evaluate_all("""es=>es.map(e=>({name:e.dataset.r8Member,src:e.querySelector('img[data-r9-crest]').getAttribute('src')}))""")
+    ids=await page.evaluate("""async()=>{const r=await fetch('/sl02/club-identity.json');if(!r.ok)throw Error('identity');return (await r.json()).clubes}""")
+    assert len(ids)==40 and len({c["id"] for c in ids})==40
+    by={c["nome"]:c["escudo"] for c in ids}
+    assert all(row["src"]==by[row["name"]] and row["src"].startswith("/sl02/crests/") for row in rows)
+    assert len({row["src"] for row in rows})==len(rows)
+    assert await panel.locator(".r8-pending img").count()==0
 
 async def assert_r8_public_preview(page, source, out, width):
     # Independent expectations from the published 2026 structural proof.
@@ -182,13 +202,15 @@ async def assert_r8_public_preview(page, source, out, width):
         assert await panel.locator("progress").get_attribute("value")==str(len(expected))
         assert await page.get_by_role("tab").count()==1
         assert await page.locator(".hf-standings").count()==0
+        await assert_r9_crests(page,panel)
         assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         await page.screenshot(path=str(out/f"producao-{width}-serie-{div.lower()}-2027.png"))
-    await page.get_by_role("button",name="Série A · 2026",exact=True).click()
+    await page.get_by_role("link",name="2026 · Vigente",exact=True).click()
     await page.wait_for_url("**/*#stats/table")
     await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
     assert await page.locator("tbody tr[data-club]").count()==20
     assert await page.get_by_role("tab").count()==6
+    await assert_r9_season_state(page,"2026")
     return {"serie_a":len(from_b|safe),"serie_b":len(stay_b|from_c|down)}
 
 async def assert_r8_public_score(page,out,width):
