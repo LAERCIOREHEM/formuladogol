@@ -11,3 +11,5 @@
 | K08 | P2 | Histórico integral de conversas e todos os 96 diffs não recuperados; referências documentais são índice, não certificação de todas as versões |
 
 Encerrar somente com evidência de correção, CI e runtime quando aplicável. Não confundir ausência de fonte com erro de cálculo.
+
+- K-R8: comparativo AF-Score omitido na interface SL02 apesar de existir no legado. Correção preparada na [branch/PR R8](https://github.com/LAERCIOREHEM/formuladogol/pulls?q=is%3Apr+head%3Afdg2027%2Fux-r8-composition); pendente homologação e publicação. Prévia A/B não equivale a composição homologada pela CBF.

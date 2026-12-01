@@ -16,3 +16,6 @@ Até 01/12 00h BRT: sem API-Football, inclusive status. Não resetar cotas. R6 a
 
 ## Testes e referências
 [CURRENT_STATE](CURRENT_STATE.md) contém evidências detalhadas e [TESTING](TESTING.md) gates. PMDG: [CI 46439652255](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46439652255) SUCCESS no head anterior; revalidar CI do head final na PR #97. [README](README.md) para navegar. Revalidar todos os dados datados. 
+
+## Checkpoint UX-R8 — 30/11/2026 21h04 BRT
+Base main `17b7c40f0e332c746d51ac4f2d67bc1ae5d9035e`; branch `fdg2027/ux-r8-composition`, [PR da branch](https://github.com/LAERCIOREHEM/formuladogol/pulls?q=is%3Apr+head%3Afdg2027%2Fux-r8-composition), estado implementado em branch, CI/release a verificar. Comparador legado omitido de SL02; restaurado 2–3 clubes/seis dimensões/histórico. Prévia B 18/20, A 16/20, sem classificação artificial ou ativação 2027. Próximo: conferir CI, conflitos, GO de publicação e smoke no domínio; preservar AFP-R6 #95 e pausa até 01/12 BRT. PMDG-V1.1 #98 ainda aberta, autorização de merge separada. [Contrato](implementation-contracts/FDG-UX-R8.json).

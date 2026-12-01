@@ -458,7 +458,7 @@ async def run_browser(site,out,origin):
                         await page.get_by_role("button",name=key,exact=True).click()
                         await page.locator("#fdg-main[aria-busy=false]").wait_for()
                         if await page.locator("tbody tr[data-club]").count()!=20:fail.append("recorte:"+key)
-                    await page.get_by_role("button",name="Série B · Em breve").click()
+                    await page.get_by_role("button",name="Série B · 2027").click()
                     await page.locator("#fdg-main[aria-busy=false]").wait_for()
                     assert await page.get_by_role("tab").count()==1
                 if route=="stats/prob" and w==390 and theme=="dark" and not native:

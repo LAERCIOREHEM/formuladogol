@@ -6,3 +6,5 @@
 
 ## 2027 — planejamento histórico (não autorização)
 E01 fundação, E02 descoberta/recuperação, E03 dataset canônico, E04 player, E05 lineup, E06 contexto, E07 AF2 shadow, E08 backtesting, E09 dinâmico shadow, E10 UX multi-season, E11 custos, E12 certificação. Ver [E01](../research/fdg2027/e01/README.md), [E03](../research/fdg2027/e03/README.md), [E07](../research/fdg2027/e07/README.md), [E08](../research/fdg2027/e08/README.md), [E12](../research/fdg2027/e12/README.md). E08 gate falhou; AF2 não promovido, AF-Lineup off, RAPM opcional. Preservar arquivo criptografado autorizado antes da expiração de artifacts. Fechamento oficial Séries A/B 2026, arquivo, testes prospectivos, direitos, rollback e GO específico antes de ativar 2027. Série B 2027 inicialmente tabela (preferência histórica, não implementação). Sem E13 presumida.
+
+- UX-R8: [branch/PR](https://github.com/LAERCIOREHEM/formuladogol/pulls?q=is%3Apr+head%3Afdg2027%2Fux-r8-composition) — recuperar comparativo e prévia documental A/B 2027, sem ativar 2027. Homologação e GO de publicação separados; preservar E12 NO-GO.
