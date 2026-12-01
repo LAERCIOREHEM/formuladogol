@@ -126,16 +126,36 @@ assert fixture["fonte_calendario"].startswith("CBF oficial — tabela detalhada"
 round38 = next(x for x in fixes if x["rodada"] == 38)
 old = next(x for x in events if x["mandante_nome"] == round38["mandante"]
            and x["visitante_nome"] == round38["visitante"])
-real = copy.deepcopy(old)
-real["event_id"] = "401842999"  # ID ESPN de teste, não usado na publicação
-real["data_iso"] = "2026-12-06T17:00"
-events.append(real)
-aplicar_apenas_rodadas_finais(events)
-matched = [x for x in events if x["mandante_nome"] == round38["mandante"]
-           and x["visitante_nome"] == round38["visitante"]]
-assert len(matched) == 1 and matched[0]["event_id"] == "401842999"
-assert matched[0]["data_iso"] == round38["data_iso"]
-assert len(events) == 20
+assert str(old.get("fonte_evento", "")).startswith("CBF oficial")
+for restored_id in (round38["event_id"], "401841341"):
+    # Exercitar tanto o ID provisório antigo quanto o ID numérico conhecido.
+    scenario = copy.deepcopy(events)
+    restored = next(x for x in scenario if x["mandante_nome"] == round38["mandante"]
+                    and x["visitante_nome"] == round38["visitante"])
+    restored["event_id"] = restored_id
+    real = copy.deepcopy(restored)
+    real["event_id"] = "401842999"  # ID ESPN de teste, não usado na publicação
+    real["fonte_evento"] = "ESPN"  # evento de feed genuíno, não uma restauração
+    real["data_iso"] = "2026-12-06T17:00"
+    scenario.append(real)
+    aplicar_apenas_rodadas_finais(scenario)
+    matched = [x for x in scenario if x["mandante_nome"] == round38["mandante"]
+               and x["visitante_nome"] == round38["visitante"]]
+    assert len(matched) == 1 and matched[0]["event_id"] == "401842999", (restored_id, matched)
+    assert matched[0]["data_iso"] == round38["data_iso"]
+    assert len(scenario) == 20
+    aplicar_apenas_rodadas_finais(scenario)
+    assert len(scenario) == 20
+# A restauração já FINAL não pode ser removida em favor de um PRE.
+scenario = copy.deepcopy(events)
+closed = next(x for x in scenario if x["mandante_nome"] == round38["mandante"]
+              and x["visitante_nome"] == round38["visitante"])
+closed.update(estado="post", concluido=True, placar_mandante=2, placar_visitante=1)
+incoming = copy.deepcopy(closed)
+incoming.update(event_id="401842999", fonte_evento="ESPN", estado="pre", concluido=False)
+scenario.append(incoming)
+aplicar_apenas_rodadas_finais(scenario)
+assert closed in scenario and closed["estado"] == "post" and closed["placar_mandante"] == 2
 
 # Placar FINAL nunca é reaberto pela correção de kickoff.
 fixture["concluido"], fixture["estado"] = True, "post"
