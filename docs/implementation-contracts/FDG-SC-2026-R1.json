@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "program": "FDG-SC-2026-R1",
+  "version": "1.0",
+  "approved_scope": "five executions",
+  "as_of": "2026-12-01",
+  "base": "6d560d21a7d7bbb7c37210b72c3e76303bb7494e",
+  "branch": "fdg2027/sc-2026-r1",
+  "phase": "PLANNED",
+  "packages": [
+    {
+      "id": "SC-R1",
+      "state": "AWAITING_BUTTON_AUTHORIZATION",
+      "priority": "P0",
+      "next": "freeze and arm before R38 kickoff; certify closure after 380 FINAL"
+    },
+    {
+      "id": "SC-R2",
+      "state": "PLANNED"
+    },
+    {
+      "id": "SC-R3",
+      "state": "PLANNED"
+    },
+    {
+      "id": "SC-R4",
+      "state": "PLANNED"
+    },
+    {
+      "id": "SC-R5",
+      "state": "PLANNED"
+    }
+  ],
+  "constraints": {
+    "new_2026_probabilities": false,
+    "activate_2027": false,
+    "promote_af2": false,
+    "paid_calls_without_authorization": false,
+    "merge_unrelated_prs": false
+  },
+  "evidence": {
+    "r38_pr": 103,
+    "deploy": 46693065869,
+    "public_browser_job": 142808567560
+  },
+  "next_button": "Autorizar e executar SC-R1",
+  "operational_changes": false,
+  "scheduled": false
+}
