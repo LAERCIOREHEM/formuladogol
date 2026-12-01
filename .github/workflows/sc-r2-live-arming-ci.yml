@@ -1,0 +1,22 @@
+name: SC-R2 — Read-only production arming proof
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/sc_r2_live_arming.py'
+      - '.github/workflows/sc-r2-live-arming-ci.yml'
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm public Worker, consent UI, immutable pins and no premature closure
+        run: python tests/sc_r2_live_arming.py
