@@ -10,9 +10,9 @@
   "packages": [
     {
       "id": "SC-R1",
-      "state": "CBF_PROBE_PASSED_VISUAL_FIX_PENDING",
+      "state": "MERGED_ARMED_MAIN_FASTLANE_REGRESSION_PENDING_PUBLIC_CERTIFICATION",
       "priority": "P0",
-      "next": "Check final visual and E2 gates after timestamp attribute fix; conditional merge and deploy; certify arming",
+      "next": "Validate isolated fastlane test fix, merge SC-R1 corrective PR if authorized, check deploy and public browser, factual operation",
       "pr": 104
     },
     {
@@ -90,11 +90,28 @@
     "sl02_failure_job": 142953398787,
     "sl02_failure_reason": "test_ux_r5.py:26 missing data-fdg-age on frozen label",
     "sl02_fix": "timeAge retains frozen prefix and timestamp",
-    "e2_prior_run": 46734128099
+    "e2_prior_run": 46734128099,
+    "merge_commit": "464afe16ec9bc53c1a725671172cfddc724d4d6d",
+    "arming_run": 46739061702,
+    "arming_job": 142970845451,
+    "arming_commit": "9e991395164d0b22366e48e71f25ae9b1d317790",
+    "pregame_capture_main": 10,
+    "main_manifest": "FROZEN",
+    "closure_state": "WAITING_FINAL",
+    "main_armed": true,
+    "sl02_pass": 46736332249,
+    "e2_pass": 46736332479,
+    "e3_reused": 46734128271,
+    "fastlane_postmerge_failure": 46739061913,
+    "fastlane_failure_job": 142970848729,
+    "deploy_pending": [
+      46739061493,
+      46739134156
+    ]
   },
   "next_button": "Concluir gates e certificar SC-R1",
-  "operational_changes": false,
-  "scheduled": false,
+  "operational_changes": true,
+  "scheduled": true,
   "authorization": {
     "scope": "SC-R1 only",
     "merge_deploy": "conditional on gates",
