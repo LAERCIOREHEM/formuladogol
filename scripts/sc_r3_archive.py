@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from af_season_freeze import ROOT, MARKER, OFFICIAL_PROOF, CBF_URL, inspect, factual_state, factual_revision, standings_projection, key, read
+from sc_closure_shell import attach
 SITE="https://formuladogol.com.br"
 ROUTE="acervo/2026/serie-a"
 NS="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -112,7 +113,7 @@ def r2_links(site,current,forecast_revision=None):
 CSS="""*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182b40;font:16px/1.55 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:24px 16px}header{border-bottom:3px solid #15776d;padding-bottom:16px}h1{font-size:clamp(26px,5vw,42px);line-height:1.15}h2{font-size:23px;margin-top:28px}a{color:#12655e;overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:16px}section,.scroll{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin:12px 0}.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px;border-bottom:1px solid #cbd5e1;white-space:nowrap}.notice{border-left:4px solid #b47b00;padding:12px}code{overflow-wrap:anywhere}ul{padding-left:20px} @media(prefers-color-scheme:dark){body{background:#101b2a;color:#e6eff8}section,.scroll{background:#17283b;border-color:#3a4a5b}a{color:#7ce1cf}td,th{border-color:#3a4a5b}}"""
 def page(title,body,route,historical_page=False):
     robots='<meta name="robots" content="noindex,follow">' if historical_page else ""
-    return ('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    return attach('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>'+esc(title)+' | Fórmula do Gol</title><meta name="description" content="Acervo documental da Série A 2026, fatos e previsões preservadas.">'
             '<link rel="canonical" href="'+SITE+"/"+esc(route)+'">'+robots+'<style>'+CSS+'</style></head><body><main><header>'
             '<strong>FÓRMULA DO GOL · ACERVO</strong><h1>'+esc(title)+'</h1><nav><a href="/museu.html">Museu</a><a href="/'+ROUTE+'/">Acervo 2026</a><a href="/estatisticas.html">Estatísticas</a><a href="/acuracia.html">Acurácia</a></nav></header>'+body+

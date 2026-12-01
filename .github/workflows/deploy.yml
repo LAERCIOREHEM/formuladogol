@@ -1899,6 +1899,7 @@ jobs:
           python scripts/sc_r3_archive.py stage --site-root _site
           python scripts/sc_r3_archive.py verify --site-root _site
           python scripts/gerar_fdg_data_manifest.py --site-root _site --check
+          python research/fdg2027/sl02-release/release.py verify --site-root _site
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4

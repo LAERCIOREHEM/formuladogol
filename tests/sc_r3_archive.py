@@ -77,6 +77,21 @@ def run(root,site):
     full=r2.stage(rebuilt,root);assert full["status"]["scientific"]=="CERTIFIED_COHORT"
     certified=a.stage(rebuilt,root);assert certified["sc_r2"]["state"]=="CERTIFIED_COHORT"
     assert len(certified["sc_r2"]["files"])==6 and len(certified["versions"])==2
+    # Exercise the unmodified production global-header gate on every generated closure page.
+    import shutil
+    from overlay import verify_global_headers
+    header_site=site.parent/"header-proof";header_site.mkdir()
+    for rel in [a.ROUTE+"/index.html",*[x for x in certified["revision_files"] if x.endswith(".html")],*[x for x in certified["sc_r2"]["files"] if x.endswith(".html")]]:
+        target=header_site/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(rebuilt/rel,target)
+    assert verify_global_headers(header_site)["pages"]==7
+    print("SC-R3/SC-R2 shared masthead contract PASS (7 generated HTML pages)")
+    # Real shell runtime for browser fixtures, with local original assets.
+    for target_site in (preview,rebuilt):
+        (target_site/"sl02").mkdir(exist_ok=True)
+        for asset in ("shell.js","shell.css"):
+            shutil.copyfile(root/"research/fdg2027/sl02-release"/asset,target_site/"sl02"/asset)
+        (target_site/"img").mkdir(exist_ok=True)
+        shutil.copyfile(root/"img/header-formula-do-gol-v2.png",target_site/"img/header-formula-do-gol-v2.png")
     assert (rebuilt/a.ROUTE/"revisoes"/rev/"fatos.json").read_bytes()==original
     # Stage and read-only public checker exercise exact archive, pins and core response using local bytes.
     for rel in a.PUBLIC_FORECAST:
