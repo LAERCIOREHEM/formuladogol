@@ -798,7 +798,9 @@ jobs:
           python scripts/gerar_paginas_clubes.py --site-root _site --check
 
       - name: R36-R4 — gerar manifesto local do pacote público
-        run: python scripts/publicar_af_core_r36.py --site-manifest _site
+        run: |
+          python scripts/publicar_af_core_r36.py --site-manifest _site
+          if [[ -f dados-br/af-season-freeze-2026.json ]]; then python scripts/af_season_freeze.py --verify-only; fi
 
       - name: R36-R1 — certificar final continental, probabilidades e 20 páginas
         shell: bash
@@ -1997,8 +1999,12 @@ jobs:
                   n=len(results.get('resultados',[]))
                   assert results.get('total_resultados')==n, 'cobertura de resultados inconsistentes'
                   base_af=af.get('base_corrente') or {}
-                  assert af.get('status')=='ok' and base_af.get('partidas_concluidas')==n, 'AF não recalculado na produção'
-                  assert base_af.get('partidas_totais')==380 and base_af.get('partidas_restantes')==len(upcoming.get('jogos',[])), 'AF/agenda divergentes'
+                  core=json.loads(get('/dados-br/af-core-manifest.json'))
+                  assert core['concluidos']==n and core['restantes']==len(upcoming.get('jogos',[])), 'Manifesto factual divergente'
+                  assert af.get('status')=='ok' and base_af.get('partidas_concluidas')==core.get('forecast_concluded',n), 'Base AF divergente'
+                  assert base_af.get('partidas_totais')==380 and base_af.get('partidas_restantes')==core.get('forecast_remaining',len(upcoming.get('jogos',[]))), 'AF/agenda divergentes'
+                  if core.get('forecast_state')=='FROZEN':
+                      assert core['forecast_concluded']==370 and core['forecast_remaining']==10 and n>=370
                   assert sum(int(x.get('jogos') or 0) for x in table.get('tabela',[]))==2*n, 'classificação atrasada'
                   print('PRODUÇÃO CERTIFICADA: CBF 21h30, '+('FINAL' if finals else 'PRE')+
                         ', '+str(n)+' resultados consolidados, AF e tabela coerentes')

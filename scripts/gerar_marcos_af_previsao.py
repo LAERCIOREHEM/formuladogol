@@ -15,6 +15,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
+from af_season_freeze import frozen as season_frozen, verify as verify_season_freeze
 
 ROOT = Path(__file__).resolve().parents[1]
 HISTORY_PATH = ROOT / "dados-br" / "historico-probabilidades.json"
@@ -447,6 +448,10 @@ def main() -> int:
         document = load_json(OUTPUT_PATH, {}) or {}
         validate_document(document, history)
         print(f"Marcos AF-Previsão válidos: {len(document.get('marcos') or [])}")
+        return 0
+    if season_frozen():
+        verify_season_freeze()
+        print("SC-R1: immutable forecast milestones preserved")
         return 0
     existing = load_json(OUTPUT_PATH, None)
     document, warnings = build_document(existing)

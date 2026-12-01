@@ -52,6 +52,8 @@ SCRIPTS_DIR = ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+from af_season_freeze import frozen as season_frozen, verify as verify_season_freeze, prohibit_generation
+
 from af_previsao_backtest import (  # noqa: E402
     MapConfig,
     Match,
@@ -2258,6 +2260,9 @@ def reconcile_history_with_published_output(
 
 def synchronize_history_publication_metadata() -> dict[str, Any]:
     """Sincroniza e grava apenas os metadados da publicação corrente."""
+    if season_frozen():
+        verify_season_freeze()
+        return load_json(HISTORY_PATH)
     published_output = load_json(OUTPUT_PATH)
     published_audit = load_json(AUDIT_PATH)
     history = load_json(HISTORY_PATH)
@@ -2522,6 +2527,16 @@ def current_publication_freshness() -> dict[str, Any]:
             raise CurrentDataNotSynchronized(
                 "resultados e calendário atuais não totalizam 380 partidas"
             )
+        if season_frozen():
+            frozen_meta = verify_season_freeze()
+            published = load_json(OUTPUT_PATH)
+            return {
+                "atualizado": False, "congelado": True, "estado_pronto": True,
+                "hash_esperado": published["hash_entrada"], "hash_publicado": published["hash_entrada"],
+                "partidas_concluidas_atuais": len(current), "partidas_concluidas_publicadas": 370,
+                "partidas_restantes_atuais": len(fixtures), "partidas_restantes_publicadas": 10,
+                "forecast_revision": frozen_meta["revision"], "motivos": ["season_2026_frozen"],
+            }
         snapshots = load_continental_snapshots()
         brasileirao_hash = build_model_state_hash(
             config, audit_models, state, current, fixtures
@@ -2609,6 +2624,7 @@ def validate_probabilities(teams: Sequence[dict[str, Any]]) -> None:
 
 
 def generate(simulations: int | None = None, seed_override: int | None = None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    prohibit_generation()
     config = load_json(CONFIG_PATH)
     audit_models = load_json(AUDIT_MODELS_PATH)
     table = load_json(TABLE_PATH)
@@ -3396,6 +3412,11 @@ def main() -> int:
     args = parser.parse_args()
     if args.self_test:
         self_test()
+        return 0
+    if season_frozen():
+        verify_season_freeze()
+        write_github_outputs({"af_updated":"false","af_pending":"false","af_reason":"season_2026_frozen"})
+        print("SC-R1: forecast frozen; no generation or history mutation")
         return 0
     if args.sincronizar_historico_publicado:
         synchronize_history_publication_metadata()

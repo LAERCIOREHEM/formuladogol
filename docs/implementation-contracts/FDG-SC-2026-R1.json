@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "program": "FDG-SC-2026-R1",
+  "version": "1.0",
+  "approved_scope": "five executions",
+  "as_of": "2026-12-01",
+  "base": "6d560d21a7d7bbb7c37210b72c3e76303bb7494e",
+  "branch": "fdg2027/sc-2026-r1",
+  "phase": "IMPLEMENTING",
+  "packages": [
+    {
+      "id": "SC-R1",
+      "state": "CBF_PROBE_PASSED_VISUAL_FIX_PENDING",
+      "priority": "P0",
+      "next": "Check final visual and E2 gates after timestamp attribute fix; conditional merge and deploy; certify arming",
+      "pr": 104
+    },
+    {
+      "id": "SC-R2",
+      "state": "PLANNED"
+    },
+    {
+      "id": "SC-R3",
+      "state": "PLANNED"
+    },
+    {
+      "id": "SC-R4",
+      "state": "PLANNED"
+    },
+    {
+      "id": "SC-R5",
+      "state": "PLANNED"
+    }
+  ],
+  "constraints": {
+    "new_2026_probabilities": false,
+    "activate_2027": false,
+    "promote_af2": false,
+    "paid_calls_without_authorization": false,
+    "merge_unrelated_prs": false
+  },
+  "evidence": {
+    "r38_pr": 103,
+    "deploy": 46693065869,
+    "public_browser_job": 142808567560,
+    "candidate_commit": "80b870b105680721f44bdb7b29522dd48b19505d",
+    "offline_ci": 46728690190,
+    "offline_job": 142933720844,
+    "continental_ci": 46728689985,
+    "offline_tests_passed": 4,
+    "pmdg_pass": true,
+    "verified_sha256": {
+      "dados-br/auditoria-probabilidades-jogos.json": "fe2d98473204d6f3af5a15eb11986d405cbeebf4c8c1d16c0f0397cab8435e88",
+      "dados-br/auditoria-probabilidades.json": "5e2e1848f85362eff28e80bf584fd051b24d9043920efa8e7e997ec45017a76e",
+      "dados-br/historico-probabilidades.json": "3fa5ed9bc39bca98d6bae83b92ae02518bbacba550a07176427203c2e2c1614f",
+      "dados-br/marcos-af-previsao.json": "0cbafcb60802a1dd5102ac65704c918a4906b3a715f4ec3d0960be427fd76e31",
+      "dados-br/probabilidades-bolao.json": "e1b42458d354fc89b7aef951372b57d99b7db4350f7c61d32400edf4e450d656",
+      "dados-br/probabilidades-brasileirao.json": "29f177acabcc7c1f08add35e1e1a35b6c87e04ea3047da962c1596c4481995bd",
+      "dados-br/probabilidades-jogos.json": "3499d370b195733da5e962a3788c5f1f3bd08445a2e2bca2539c99e6bfdea35c",
+      "dados-br/probabilidades-por-pontuacao.json": "e7def0bea68cd5fdc5f4866a5866ee93b025ad023083809ab1a3e29c05bf1b93"
+    },
+    "main_observed": "ec301507d2579ec32dc38a81bf27b6cc1bf8ff01",
+    "main_deploy": 46728281161,
+    "integration_commit": "0040a8607c1ede18f2ab26ddb8ca003d2f5d083e",
+    "integration_ci": 46731803798,
+    "integration_job": 142944895738,
+    "arming_candidate": "8e6349e3a170f3715e47101f8bdd9c740f48e3dc",
+    "arming_candidate_offline_ci": 46733070449,
+    "official_test_candidate": "08d62272db9f18f1c10427414658409b34fd813e",
+    "synthetic_finals": [
+      371,
+      379,
+      380
+    ],
+    "pregame_capture_offline": 10,
+    "sl02_readiness": 46733086920,
+    "production_armed": false,
+    "official_fixture_failed_run": 46733525998,
+    "official_fixture_failed_job": 142951075143,
+    "official_fixture_fix_pending_retest": true,
+    "official_fixture_passed_run": 46733830359,
+    "official_fixture_passed_job": 142952160469,
+    "cbf_probe_status": "PASS",
+    "cbf_probe_run": 46734115038,
+    "cbf_probe_job": 142953178964,
+    "cbf_probe_clubs": 20,
+    "cbf_probe_matches": 37,
+    "verified_head": "bb3fddde1d420eacf1f15c9c44da0f836bea1743",
+    "sl02_failure_run": 46734128247,
+    "sl02_failure_job": 142953398787,
+    "sl02_failure_reason": "test_ux_r5.py:26 missing data-fdg-age on frozen label",
+    "sl02_fix": "timeAge retains frozen prefix and timestamp",
+    "e2_prior_run": 46734128099
+  },
+  "next_button": "Concluir gates e certificar SC-R1",
+  "operational_changes": false,
+  "scheduled": false,
+  "authorization": {
+    "scope": "SC-R1 only",
+    "merge_deploy": "conditional on gates",
+    "authorized_at": "2026-12-01T16:34:19-03:00"
+  }
+}

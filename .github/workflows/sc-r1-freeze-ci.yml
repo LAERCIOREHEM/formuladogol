@@ -1,0 +1,70 @@
+name: SC-R1 — Freeze candidate offline gates
+on:
+  push:
+    branches: ['fdg2027/sc-2026-r1']
+    paths:
+      - 'scripts/af_season_freeze.py'
+      - 'scripts/gerar_probabilidades_brasileirao.py'
+      - 'scripts/gerar_probabilidades_jogos.py'
+      - 'scripts/reconciliar_af_continental.py'
+      - 'scripts/reconciliar_titulo_matematico.py'
+      - 'scripts/gerar_marcos_af_previsao.py'
+      - 'dados-br/af-season-freeze-2026.json'
+      - 'tests/test_sc_r1_freeze.py'
+      - 'scripts/sc_r1_confirm_closure.py'
+      - '.github/workflows/sc-r1-closure.yml'
+      - 'tests/test_sc_r1_integration.py'
+      - '.github/workflows/sc-r1-freeze-ci.yml'
+  pull_request:
+    paths:
+      - 'scripts/af_season_freeze.py'
+      - 'dados-br/af-season-freeze-2026.json'
+      - '.github/workflows/sc-r1-freeze-ci.yml'
+      - 'tests/test_sc_r1_freeze.py'
+      - 'scripts/sc_r1_confirm_closure.py'
+      - '.github/workflows/sc-r1-closure.yml'
+      - 'tests/test_sc_r1_integration.py'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt
+      - name: Syntax and offline integrity
+        run: |
+          python -m py_compile scripts/af_season_freeze.py scripts/gerar_probabilidades_brasileirao.py scripts/gerar_probabilidades_jogos.py scripts/reconciliar_af_continental.py scripts/reconciliar_titulo_matematico.py scripts/gerar_marcos_af_previsao.py
+          python -m unittest discover -s tests -p test_sc_r1_freeze.py -v
+          python scripts/af_season_freeze.py | tee sc-r1-evidence.json
+          python -m py_compile scripts/publicar_af_core_r36.py scripts/validar_snapshot_esportivo.py scripts/validar_publicacao_brasileirao.py scripts/af_e2_sync_top3.py scripts/aplicar_hotfix_r35_r1.py
+          python scripts/validar_snapshot_esportivo.py --profile fastlane
+          python scripts/validar_publicacao_brasileirao.py
+          python scripts/publicar_af_core_r36.py
+          python scripts/gerar_acuracia_af_previsao.py --capturar-pre-jogo --atualizar
+          python scripts/af_season_freeze.py --verify-only
+          python scripts/validar_python_embutido_workflow.py .github/workflows/atualizar-brasileirao.yml
+          node --check research/fdg2027/sl02-release/app.js
+          node --check js/br-af-core-snapshot.js
+          node tests/test-postfinal-bridge.mjs
+          python -m py_compile scripts/sc_r1_confirm_closure.py
+          python tests/test_sc_r1_integration.py
+          python scripts/sc_r1_confirm_closure.py
+          python scripts/af_season_freeze.py --verify-only
+          python docs/tools/validate_pmdg.py
+      - name: Public CBF parser probe (read-only)
+        continue-on-error: true
+        run: python scripts/sc_r1_confirm_closure.py --probe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sc-r1-freeze-evidence
+          path: sc-r1-evidence.json
+          retention-days: 30

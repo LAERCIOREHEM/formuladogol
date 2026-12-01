@@ -34,6 +34,8 @@ from scripts.gerar_probabilidades_brasileirao import (  # noqa: E402
     sporting_fixture_key,
 )
 
+from scripts.af_season_freeze import frozen as season_frozen, inspect as inspect_season
+
 TOTAL_PARTIDAS = 380
 SIMULACOES_CANONICAS = 2_000_000
 
@@ -109,6 +111,37 @@ def validate_snapshot(*, profile: str = "full", event_id: str = "", trace_id: st
         game_map[key] = row
     if len(prob_ids) != len(set(prob_ids)):
         raise AssertionError("EVENT_ID_DUPLICATE: event_id duplicado nas probabilidades por jogo")
+
+    if season_frozen():
+        frozen_state = inspect_season()
+        concluded_count, remaining_count = len(concluded), len(remaining)
+        if (concluded_count, remaining_count) != (frozen_state["concluded"], frozen_state["remaining"]):
+            raise AssertionError("SC-R1 canonical factual partition mismatch")
+        r38 = {sporting_fixture_key(int(row["rodada"]), _team(row["mandante"]), _team(row["visitante"]))
+               for row in (resultados.get("resultados") or []) if int(row["rodada"]) == 38}
+        if set(game_map) != set(remaining_map) | r38 or set(remaining_map) & r38:
+            raise AssertionError("SC-R1 frozen forecasts must cover exactly R38")
+        if previsao.get("status") != "ok" or aud_af.get("status") != "ok" or aud_jogos.get("status") != "ok":
+            raise AssertionError("SC-R1 invalid archived AF")
+        if aud_af.get("hash_entrada") != previsao.get("hash_entrada") or aud_jogos.get("hash_entrada") != probs_jogos.get("hash_entrada"):
+            raise AssertionError("SC-R1 archived audit mismatch")
+        expected_games_hash = hashlib.sha256(json.dumps(probs_jogos, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+        if aud_jogos.get("hash_saida") != expected_games_hash:
+            raise AssertionError("SC-R1 archived game hash mismatch")
+        if int((aud_af.get("simulacao") or {}).get("quantidade") or 0) != SIMULACOES_CANONICAS:
+            raise AssertionError("SC-R1 archived simulation count mismatch")
+        return {
+            "schema_version": 1, "status": "ok", "profile": profile, "trace_id": trace_id, "event_id": event_id,
+            "invariants": {"final_monotonic": True, "calendar_partition_380": True, "event_ids_unique": True,
+                           "forecast_frozen": True, "forecast_bytes_verified": True, "factual_table_reconciled": True,
+                           "audit_hashes_match": True, "simulations_2m": True},
+            "metrics": {"concluded": concluded_count, "remaining": remaining_count, "total": TOTAL_PARTIDAS,
+                        "simulations": SIMULACOES_CANONICAS, "af_reference": previsao.get("referencia_esportiva_em"),
+                        "latest_final": max((str(x.get("finalizado_em") or "") for x in final_by_id.values()), default=""),
+                        "forecast_concluded": 370, "forecast_remaining": 10, "forecast_state": "FROZEN",
+                        "closure_state": frozen_state["state"],
+                        "sporting_state_hash": stable_hash({"concluded": sorted(concluded_keys), "remaining": sorted(remaining_map)})},
+        }
 
     overlap = sorted(set(prob_ids) & set(concluded_ids))
     if overlap:

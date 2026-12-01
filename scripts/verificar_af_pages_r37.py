@@ -20,6 +20,6 @@ for path in paths:
     else:raise RuntimeError(f"AF Pages {path}: {last}")
 prob=json.loads((root/paths[-1]).read_bytes())
 assert prob["hash_entrada"]==manifest["hash_entrada"] and prob["calculado_em"]==manifest["calculado_em"]
-assert prob["base_corrente"]["partidas_concluidas"]==n and prob["simulacao"]["quantidade"]==2000000
+assert prob["base_corrente"]["partidas_concluidas"]==manifest.get("forecast_concluded",n) and prob["simulacao"]["quantidade"]==2000000
 assert len(json.loads((root/"resultados.json").read_bytes())["resultados"])==n
 print(f"PASS R37-R1 PAGES: {n}/{n} FINALs; 2,000,000 simulations; exact revision {manifest['revision']}")

@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from af_season_freeze import frozen as season_frozen, verify as verify_season_freeze
 from af_matematica_libertadores import (
     upper_rank_bound, apply_g6_continental_certainty, cup_g6_guaranteed,
     self_test as mathematical_self_test,
@@ -39,6 +40,9 @@ def certify(detail, certain, reason):
     })
 
 def apply(*, save=False):
+    if save and season_frozen():
+        verify_season_freeze()
+        return []
     table,calendar,results,odds,cup = map(load,(TABLE,CALENDAR,RESULTS,ODDS,CUP))
     rows=table.get("tabela",[])
     clubs=odds.get("clubes",[])
