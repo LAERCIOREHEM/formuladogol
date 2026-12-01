@@ -1,0 +1,22 @@
+name: SC-R2-HF2 — R38 broadcast identity regression
+on:
+  pull_request:
+    paths:
+      - 'research/fdg2027/sl02-release/app.js'
+      - 'tests/test_ux_r7_transmissoes.mjs'
+      - '.github/workflows/sc-r2-r7-identity-ci.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check research/fdg2027/sl02-release/app.js
+      - run: node tests/test_ux_r7_transmissoes.mjs
+      - run: python scripts/af_season_freeze.py --verify-only
+      - run: python docs/tools/validate_pmdg.py

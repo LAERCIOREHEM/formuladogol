@@ -338,14 +338,27 @@ const r7Channels=new Set(['Globo','SporTV','Premiere','GE TV','CazéTV','Prime V
 function r7OfficialLink(url,channel){try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||u.port)return '';const host=u.hostname.toLowerCase();if(['GE TV','CazéTV','SBT'].includes(channel)&&['www.youtube.com','youtube.com'].includes(host)&&u.pathname==='/watch'&&/^[A-Za-z0-9_-]{11}$/.test(u.searchParams.get('v')||''))return u.href;return ''}catch{return ''}}
 // R38: exact reviewed editorial/official evidence per fixture; no arbitrary domain expansion.
 const r38EditorialSources={"cbf-2026-371":"https://www.estadiodomaracana.com.br/flamengo-e-chapecoense-se-enfrentam-na-38a-rodada-do-brasileirao/","cbf-2026-372":"https://www.primevideo.com/-/pt/detail/0ML6TW8BHXTXKOKL8Q2FT75LHS","cbf-2026-373":"https://www.fogaonet.com/noticias-do-botafogo/globo-escolhe-santos-botafogo-ultima-rodada-brasileirao/","cbf-2026-374":"https://palmeiras.com.br/jogo/?idjogo=4700","cbf-2026-375":"https://www.lance.com.br/futebol-nacional/qual-sera-o-jogo-da-globo-veja-onde-assistir-a-ultima-rodada-do-brasileirao.html","cbf-2026-376":"https://www.lance.com.br/futebol-nacional/qual-sera-o-jogo-da-globo-veja-onde-assistir-a-ultima-rodada-do-brasileirao.html","cbf-2026-377":"https://www.cnnbrasil.com.br/esportes/brasileirao/gremio-x-mirassol-horario-e-onde-assistir-a-ultima-rodada-do-brasileiro/","cbf-2026-378":"https://www.gazetaesportiva.com/campeonatos/brasileiro-serie-a/athletico-pr-sao-paulo-onde-assistir-brasileirao/","cbf-2026-379":"https://maquinadoesporte.com.br/onde-assistir/bahia-x-atletico-mg-onde-assistir-ao-jogo-da-38a-rodada-do-brasileirao/","cbf-2026-380":"https://maquinadoesporte.com.br/onde-assistir/remo-x-corinthians-onde-assistir-ao-jogo-da-38a-rodada-do-brasileirao/"};
-function r7FixedEvidence(x){return /^https:\/\/(?:ge\.globo\.com|www\.cbf\.com\.br)\//.test(x.fonte_url||'')||(Number(x.rodada)===38&&Object.hasOwn(r38EditorialSources,String(x.event_id))&&r38EditorialSources[String(x.event_id)]===x.fonte_url);}
+// CBF references and ESPN IDs reconciled against the ten official R38 fixtures.
+const r38Aliases={"cbf-2026-371":"401841341","cbf-2026-372":"401841342","cbf-2026-373":"401841346","cbf-2026-374":"401841343","cbf-2026-375":"401841344","cbf-2026-376":"401841340","cbf-2026-377":"401841347","cbf-2026-378":"401841338","cbf-2026-379":"401841339","cbf-2026-380":"401841345"};
+function r38Ref(id){id=String(id);return Object.hasOwn(r38Aliases,id)?id:(Object.keys(r38Aliases).find(k=>r38Aliases[k]===id)||'');}
+function r7FixedEvidence(x){return /^https:\/\/(?:ge\.globo\.com|www\.cbf\.com\.br)\//.test(x.fonte_url||'')||(Number(x.rodada)===38&&Object.hasOwn(r38EditorialSources,r38Ref(x.event_id))&&r38EditorialSources[r38Ref(x.event_id)]===x.fonte_url);}
+
 function r7Broadcast(g,tv,manual){
  const id=String(g.event_id),a=g.mandante?.nome,b=g.visitante?.nome,day=String(g.data_iso||'').slice(0,16);
- const matches=x=>x&&String(x.event_id)===id&&slug(x.mandante)===slug(a)&&slug(x.visitante)===slug(b)&&Number(x.rodada)===Number(g.rodada)&&String(x.data_iso||'').slice(0,16)===day;
- const row=tv?.jogos?.[id],fixed=(manual?.transmissoes||[]).find(x=>matches(x)&&x.modo==='fixo'&&r7FixedEvidence(x));
+ const ref=Number(g.rodada)===38?r38Ref(id):'';
+ const sameId=x=>String(x.event_id)===id||(ref&&r38Ref(x.event_id)===ref);
+ const matches=x=>x&&sameId(x)&&slug(x.mandante)===slug(a)&&slug(x.visitante)===slug(b)&&Number(x.rodada)===Number(g.rodada)&&String(x.data_iso||'').slice(0,16)===day;
+ const row=[tv?.jogos?.[id],ref&&tv?.jogos?.[ref],ref&&tv?.jogos?.[r38Aliases[ref]]].find(matches),fixed=(manual?.transmissoes||[]).find(x=>matches(x)&&x.modo==='fixo'&&r7FixedEvidence(x));
  const channels=new Map();
  const put=(c,source,link='')=>{if(r7Channels.has(c))channels.set(c,{channel:c,source,link})};
- if(fixed)String(fixed.transmissao||'').split(' / ').forEach(c=>put(c,fixed.fonte_url,c==='Prime Video'&&fixed.event_id==='cbf-2026-372'&&fixed.fonte_url===r38EditorialSources['cbf-2026-372']?fixed.fonte_url:''));
+ if(fixed)String(fixed.transmissao||'').split(' / ').forEach(c=>{
+   let link='';
+   if(c==='Prime Video'&&ref==='cbf-2026-372'&&fixed.fonte_url===r38EditorialSources[ref])link=fixed.fonte_url;
+   // Preserve the original official channelId-validated evidence through the ID migration.
+   // Git 6d560d21: captured 2026-11-30 02:11 BRT; exact fixture only; no fresh availability claim.
+   if(c==='CazéTV'&&ref==='cbf-2026-378'&&day==='2026-12-02T21:30'&&slug(a)==='athletico-pr'&&slug(b)==='sao-paulo'&&fixed.fonte_url===r38EditorialSources[ref])link=r7OfficialLink('https://www.youtube.com/watch?v=djYK6lMheNs',c);
+   put(c,fixed.fonte_url,link);
+ });
  if(matches(row)&&Array.isArray(row.canais)){
    for(const c of row.canais){
      const verified=(row.fontes||[]).find(f=>f.fonte==='YouTube oficial validado'&&(f.canais||[]).includes(c)&&r7OfficialLink(f.referencia,c));
