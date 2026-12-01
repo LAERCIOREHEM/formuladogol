@@ -92,12 +92,12 @@ def scorer(root,rows):
                 "leaders":[{k:x.get(k) for k in ("nome","time","gols","jogos")} for x in rs if x["gols"]==max(y["gols"] for y in rs)] if good else [],
                 "note":"Estatística derivada de eventos validados, não título individual homologado pela CBF."}
     except (OSError,ValueError,KeyError,TypeError):return {"state":"PENDING","coverage":None,"expected":380,"leaders":[]}
-def r2_links(site,current):
+def r2_links(site,current,forecast_revision=None):
     if not current:return {"state":"WAITING_FINAL","files":{}}
     path=site/(R2+"manifest.json")
     if not path.is_file():raise ValueError("SC-R3 requires staged SC-R2 official manifest")
     d=json.loads(path.read_bytes())
-    if (d.get("season")!=2026 or d.get("state")!="OFFICIALLY_RECONCILED" or d.get("factual_revision")!=current["factual_revision"]
+    if (d.get("season")!=2026 or d.get("state")!="OFFICIALLY_RECONCILED" or d.get("factual_revision")!=current["factual_revision"] or d.get("forecast_revision")!=forecast_revision
         or not {"sc-r2-2026-r38.html","sc-r2-2026-retrospectiva.html"}<=set(d["files"])):raise ValueError("SC-R3 SC-R2 revision mismatch")
     files={}
     for n,h in d["files"].items():
@@ -197,7 +197,7 @@ def stage(site,root=ROOT):
          "current_revision":current["revision"] if current else None,"forecast":forecast,"source_commit":head,
          "versions":[{"revision":v["revision"],"factual_revision":v["factual_revision"],"verified_at":v["official"]["verified_at"],"source_commit":v["source_commit"],"url":"/"+ROUTE+"/revisoes/"+v["revision"]+"/"} for v in versions.values()],
          "revision_files":archive,"source_references":{p:git_ref(root,head,p) for p in SOURCES},
-         "sc_r2":r2_links(site,current),"artilharia":scorer(root,current["results_and_calendar"]) if current else {"state":"WAITING_FINAL","leaders":[]},
+         "sc_r2":r2_links(site,current,state["forecast_revision"]),"artilharia":scorer(root,current["results_and_calendar"]) if current else {"state":"WAITING_FINAL","leaders":[]},
          "rights":"Derived factual projections only. Raw protected forecasts and third-party detail datasets remain in the authorized Git repository; no private export. SC-R2 linked artifacts keep their own coverage and provenance."}
     (folder/"manifest.json").write_bytes(encoded(doc));(folder/"index.html").write_bytes(index_page(doc,versions));museum(site,doc,current);sitemap(site)
     verify_local(site,root)
@@ -215,19 +215,37 @@ def verify_local(site,root=ROOT):
         if len(raw)!=v["bytes"] or sha(raw)!=v["sha256"]:raise ValueError("SC-R3 archive bytes mismatch "+rel)
         rev=rel.split("/")[-2]
         if raw!=(encoded(versions[rev]) if rel.endswith("fatos.json") else version_page(versions[rev])):raise ValueError("SC-R3 immutable version mismatch")
-    if d["current_revision"] and d["current_revision"] not in versions:raise ValueError("SC-R3 current revision missing")
+    if d["current_revision"]:
+        v=versions.get(d["current_revision"])
+        if v is None or v["factual_revision"]!=factual_revision(read(root,"resultados.json"),read(root,"tabela.json")) or v["official"]["proof_sha256"]!=sha((root/OFFICIAL_PROOF).read_bytes()):raise ValueError("SC-R3 current revision mismatch")
     if (site/ROUTE/"index.html").read_bytes()!=index_page(d,versions):raise ValueError("SC-R3 index mismatch")
-    if d["sc_r2"]!=r2_links(site,versions.get(d["current_revision"])):raise ValueError("SC-R3 SC-R2 reference mismatch")
+    if d["sc_r2"]!=r2_links(site,versions.get(d["current_revision"]),f["forecast_revision"]):raise ValueError("SC-R3 SC-R2 reference mismatch")
     m=(site/"museu.html").read_text(encoding="utf-8")
     if m.count('id="sc-r3-2026"')!=1 or 'data-sc-r3-state="'+d["state"]+'"' not in m or 'href="/'+ROUTE+'/"' not in m:raise ValueError("SC-R3 museum link missing")
     return d
-def public_bytes(rel):
-    url=SITE+"/"+rel
+def public_url(rel):
+    return SITE+"/"+(rel.removesuffix("index.html") if rel.startswith(ROUTE+"/") and rel.endswith("/index.html") else rel)
+def public_stream(rel):
+    url=public_url(rel)
     req=Request(url,headers={"Cache-Control":"no-cache","User-Agent":"FDG-SC-R3/1","Accept-Encoding":"identity"})
-    with urlopen(req,timeout=25) as r:
-        if r.status!=200 or r.geturl()!=url:raise ValueError("SC-R3 public identity mismatch "+rel)
-        return r.read(8_000_000)
-def certify_public(site,root=ROOT,fetch=public_bytes):
+    response=urlopen(req,timeout=40)
+    if response.status!=200 or response.geturl()!=url:
+        response.close();raise ValueError("SC-R3 public identity mismatch "+rel)
+    return response
+def public_bytes(rel):
+    with public_stream(rel) as r:
+        raw=r.read(8_000_001)
+        if len(raw)>8_000_000:raise ValueError("SC-R3 public archive exceeds size cap")
+        return raw
+def public_hash(rel):
+    h=hashlib.sha256();size=0
+    with public_stream(rel) as r:
+        while block:=r.read(1024*1024):
+            size+=len(block)
+            if size>64*1024*1024:raise ValueError("SC-R3 forecast size cap")
+            h.update(block)
+    return h.hexdigest()
+def certify_public(site,root=ROOT,fetch=public_bytes,fetch_hash=public_hash):
     d=verify_local(site,root)
     paths=[ROUTE+"/index.html",ROUTE+"/manifest.json","museu.html",*d["revision_files"]]
     for rel in paths:
@@ -241,9 +259,15 @@ def certify_public(site,root=ROOT,fetch=public_bytes):
             time.sleep(3)
         print("SC-R3 LIVE",rel,sha(raw))
     for rel in sorted(PUBLIC_FORECAST):
-        raw=(site/rel).read_bytes()
-        if sha(raw)!=d["forecast"]["files"][rel]["sha256"]:raise ValueError("SC-R3 public forecast artifact changed "+rel)
-    print("SC-R3 LIVE PASS:",d["state"],"current",d["current_revision"],"eight repository pins; six public artifact pins; archive and museum exact bytes")
+        expected=d["forecast"]["files"][rel]["sha256"]
+        if sha((site/rel).read_bytes())!=expected or fetch_hash(rel)!=expected:raise ValueError("SC-R3 public forecast changed "+rel)
+        print("SC-R3 LIVE PIN",rel,expected)
+    core=json.loads(fetch("dados-br/af-core-manifest.json"))
+    if (core.get("forecast_state")!="FROZEN" or core.get("forecast_revision")!=d["forecast"]["revision"]
+        or core.get("forecast_concluded")!=370 or core.get("forecast_remaining")!=10
+        or core.get("closure_state")!=d["state"] or core.get("concluidos")!=d["concluded"] or core.get("restantes")!=d["remaining"]):
+        raise ValueError("SC-R3 public core state mismatch")
+    print("SC-R3 LIVE PASS:",d["state"],"current",d["current_revision"],"eight repository pins; six LIVE public pins; archive and museum exact bytes")
     return d
 def main():
     p=argparse.ArgumentParser();p.add_argument("action",choices=("stage","verify","public"));p.add_argument("--site-root",type=Path,required=True);a=p.parse_args()

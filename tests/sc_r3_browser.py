@@ -24,6 +24,13 @@ try:
                     assert page.locator("a[href='manifest.json']").count()==1
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                     page.screenshot(path=str(args.output/f"{mode}-{width}-{theme}.png"),full_page=True);count+=1
+                for mode in ("preview","final"):
+                    page.goto(base+"/"+mode+"/museu.html",wait_until="domcontentloaded")
+                    section=page.locator("#sc-r3-2026");assert section.count()==1
+                    assert section.get_attribute("data-sc-r3-state")==("WAITING_FINAL" if mode=="preview" else "OFFICIALLY_RECONCILED")
+                    assert section.locator("a[href='/acervo/2026/serie-a/']").count()==1
+                    assert section.is_visible()
+                    page.screenshot(path=str(args.output/f"museum-{mode}-{width}-{theme}.png"),full_page=False);count+=1
                 manifest=json.loads((args.fixtures/"final/acervo/2026/serie-a/manifest.json").read_bytes())
                 page.goto(base+"/final"+route+"revisoes/"+manifest["current_revision"]+"/",wait_until="domcontentloaded")
                 assert page.locator("table").count()>=4 and page.locator("table").last.locator("tbody tr").count()==380
@@ -31,5 +38,5 @@ try:
                 page.screenshot(path=str(args.output/f"revision-{width}-{theme}.png"),full_page=False);count+=1
                 page.close()
         browser.close()
-    print("SC-R3 BROWSER PASS:",count,"screenshots, 10 viewport/theme combinations, preview/final/revision, 380 results, no horizontal body overflow")
+    print("SC-R3 BROWSER PASS:",count,"screenshots, 10 viewport/theme combinations, preview/final/revision and museum sections, 380 results, no horizontal body overflow")
 finally:server.shutdown()

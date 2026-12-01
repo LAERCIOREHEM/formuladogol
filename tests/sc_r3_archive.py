@@ -67,7 +67,24 @@ def run(root,site):
     # Fresh build recovers both versions from Git, not previous Pages artifact.
     rebuilt=site.parent/"rebuilt";setup(root,rebuilt);r2.stage(rebuilt,root);assert a.stage(rebuilt,root)==second
     for rel,meta in second["revision_files"].items():assert (rebuilt/rel).read_bytes()==(site/rel).read_bytes()
+    # Real scientific certificate: recover historical predictions from Git (no forecasting).
+    from auditar_historico_placares_af import audit,OUTPUT
+    from gerar_resultados_af_e3 import project,DESTINATION
+    from gerar_acuracia_placares_e4 import build as e4_build
+    e1=audit(root);write(root,OUTPUT,e1)
+    raw=(root/OUTPUT).read_bytes();write(root,DESTINATION,project(json.loads(raw),raw))
+    write(root,r2.E4,e4_build(root))
+    full=r2.stage(rebuilt,root);assert full["status"]["scientific"]=="CERTIFIED_COHORT"
+    certified=a.stage(rebuilt,root);assert certified["sc_r2"]["state"]=="CERTIFIED_COHORT"
+    assert len(certified["sc_r2"]["files"])==6 and len(certified["versions"])==2
+    assert (rebuilt/a.ROUTE/"revisoes"/rev/"fatos.json").read_bytes()==original
+    # Stage and read-only public checker exercise exact archive, pins and core response using local bytes.
+    for rel in a.PUBLIC_FORECAST:
+        target=rebuilt/rel;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((root/rel).read_bytes())
+    write(rebuilt,"dados-br/af-core-manifest.json",{"forecast_state":"FROZEN","forecast_revision":certified["forecast"]["revision"],"forecast_concluded":370,"forecast_remaining":10,"closure_state":"OFFICIALLY_RECONCILED","concluidos":380,"restantes":0})
+    assert a.certify_public(rebuilt,root,fetch=lambda rel:(rebuilt/rel).read_bytes(),fetch_hash=lambda rel:a.sha((rebuilt/rel).read_bytes()))==certified
     assert sc.verify(root)["sha256"]==before
+    print("SC-R3 FULL SCIENCE PASS: real E1/E3/E4, SC-R2 six certified artifacts linked; archive/public checker exact bytes.")
     print("SC-R3 PASS: real freeze, pre-final/380-without-CBF/invalid/uncommitted proof, 380+CBF synthetic, two immutable versions, correction pending, clean rebuild, all 8 pins, incomplete extras labeled.")
     return preview,rebuilt
 if __name__=="__main__":
@@ -82,5 +99,5 @@ if __name__=="__main__":
                 import shutil
                 args.output.mkdir(parents=True,exist_ok=True)
                 for n,src in (("preview",preview),("final",final)):
-                    shutil.copytree(src,args.output/n,dirs_exist_ok=True)
+                    shutil.copytree(src,args.output/n,dirs_exist_ok=True,ignore=shutil.ignore_patterns("dados-br"))
         finally:subprocess.run(["git","worktree","remove","--force",str(root)],cwd=ROOT,check=True)
