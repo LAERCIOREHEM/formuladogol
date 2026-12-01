@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from scripts import af_season_freeze as sc
 from scripts.publicar_af_core_r36 import manifest
+from scripts.sc_r1_confirm_closure import parse_standings
 from scripts.gerar_probabilidades_brasileirao import current_publication_freshness
 from scripts.validar_snapshot_esportivo import validate_snapshot
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -33,6 +34,12 @@ table=sc.read(ROOT,"tabela.json")
 calendar=sc.read(ROOT,"dados-br/calendario-completo.json")
 events=sc.read(ROOT,"espn_eventos.json")
 original={p:(ROOT/p).read_bytes() for p in ("resultados.json","jogos.json","tabela.json","dados-br/calendario-completo.json","espn_eventos.json")}
+def synthetic_cbf(table):
+    fields=("pontos","jogos","vitorias","empates","derrotas","gp","gc","sg")
+    header="<tr>"+ "".join("<th>"+x+"</th>" for x in ("Classificação","PTS Pontos","J Jogos","V Vitórias","E Empates","D Derrotas","GP Gols Prós","GC Gols Contras","SG Saldos de Gols","CA"))+"</tr>"
+    rows="".join("<tr><td>"+str(x["pos"])+" | "+x["time"]+"</td>"+"".join("<td>"+str(x[k])+"</td>" for k in fields)+"<td>0</td></tr>" for x in sc.standings_projection(table))
+    return "<table>"+header+rows+"</table>"
+assert parse_standings(synthetic_cbf(table))==sc.standings_projection(table)
 initial=manifest(prob)
 revisions={initial["revision"]}
 try:
@@ -68,6 +75,19 @@ try:
         assert len(selected_pregame_records(history))==count
         assert facts["state"]==("FACTS_RECONCILED_PENDING_CBF" if count==10 else "WAITING_FINAL")
         assert facts["official_closure_certified"] is False
+        if count==10:
+            official=parse_standings(synthetic_cbf(t))
+            assert official==sc.standings_projection(t)
+            assert all(x["jogos"]==38 for x in official)
+            proof={"schema":1,"season":2026,"source":sc.CBF_URL,"verified_at":"2026-12-03T03:00:00+00:00","factual_revision":sc.factual_revision(r,t),"standings":official}
+            with tempfile.TemporaryDirectory() as directory:
+                proof_root=Path(directory)
+                write(proof_root,sc.OFFICIAL_PROOF,proof)
+                assert sc.closure_state(ROOT,proof_root)["official_closure_certified"] is True
+                proof["factual_revision"]="tampered"
+                write(proof_root,sc.OFFICIAL_PROOF,proof)
+                assert sc.closure_state(ROOT,proof_root)["official_closure_certified"] is False
+            print("SC-R1 official proof synthetic gate PASS, changed digest rejected")
         print("SC-R1 synthetic lifecycle PASS",370+count,"FINAL, frozen 370/10, accuracy",count)
 finally:
     for path,raw in original.items():(ROOT/path).write_bytes(raw)

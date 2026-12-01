@@ -11,6 +11,8 @@ on:
       - 'scripts/gerar_marcos_af_previsao.py'
       - 'dados-br/af-season-freeze-2026.json'
       - 'tests/test_sc_r1_freeze.py'
+      - 'scripts/sc_r1_confirm_closure.py'
+      - '.github/workflows/sc-r1-closure.yml'
       - 'tests/test_sc_r1_integration.py'
       - '.github/workflows/sc-r1-freeze-ci.yml'
   pull_request:
@@ -19,6 +21,8 @@ on:
       - 'dados-br/af-season-freeze-2026.json'
       - '.github/workflows/sc-r1-freeze-ci.yml'
       - 'tests/test_sc_r1_freeze.py'
+      - 'scripts/sc_r1_confirm_closure.py'
+      - '.github/workflows/sc-r1-closure.yml'
       - 'tests/test_sc_r1_integration.py'
 permissions:
   contents: read
@@ -51,9 +55,14 @@ jobs:
           node --check research/fdg2027/sl02-release/app.js
           node --check js/br-af-core-snapshot.js
           node tests/test-postfinal-bridge.mjs
+          python -m py_compile scripts/sc_r1_confirm_closure.py
           python tests/test_sc_r1_integration.py
+          python scripts/sc_r1_confirm_closure.py
           python scripts/af_season_freeze.py --verify-only
           python docs/tools/validate_pmdg.py
+      - name: Public CBF parser probe (read-only)
+        continue-on-error: true
+        run: python scripts/sc_r1_confirm_closure.py --probe
       - uses: actions/upload-artifact@v4
         with:
           name: sc-r1-freeze-evidence

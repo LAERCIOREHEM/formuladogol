@@ -384,14 +384,24 @@ async def browser(out):
             await page.evaluate("scrollTo(0,0)")
             await page.screenshot(path=str(out/f"producao-{width}-probabilidades-claro.png"))
             await page.get_by_role("button",name="Alternar tema").click()
-            r9_thresholds=await assert_r9_thresholds(page,source,out,width)
+            core=await page.evaluate("async()=>await (await fetch('/dados-br/af-core-manifest.json',{cache:'no-store'})).json()")
+            frozen_advanced=core.get("forecast_state")=="FROZEN" and core["concluidos"]>core["forecast_concluded"]
+            if frozen_advanced:
+                assert await page.locator("#r9-thresholds[data-r9-status=unavailable]").count()==1
+                r9_thresholds=None
+            else:
+                r9_thresholds=await assert_r9_thresholds(page,source,out,width)
             await page.get_by_role("tab",name="Classificação",exact=True).click()
             await page.wait_for_url("**/*#stats/table")
             await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
             assert await page.locator("tbody tr[data-club]").count()==20
             assert await page.locator(".hf-standings thead th").count()==10
             await page.screenshot(path=str(out/f"producao-{width}-classificacao.png"))
-            r9_objectives=await assert_r9_team_needs(page,source,r9_thresholds,out,width)
+            if frozen_advanced:
+                assert await page.locator("#r9-team-needs[data-r9-status=unavailable]").count()==1
+                r9_objectives={"status":"frozen_archive"}
+            else:
+                r9_objectives=await assert_r9_team_needs(page,source,r9_thresholds,out,width)
             r8_preview=await assert_r8_public_preview(page,source,out,width)
             r8_score=await assert_r8_public_score(page,out,width)
             await page.get_by_role("tab",name="Simulador",exact=True).click()
