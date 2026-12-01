@@ -676,7 +676,7 @@ async def run_browser(site,out,origin):
     report={"measurements":rows,"captures":len(list(out.glob("*.png"))),"browser_cases":len(rows),"failures":fail,"app_errors":app_errors,"native_errors": [x for x in errors if x["native"]],"native_document_overflow":[{"route":x["route"],"width":x["width"],"overflow":x["scroll"]-x["client"]} for x in rows if x["native"] and x["scroll"]>x["client"]+1],"native_zoom":zoom,"pwa_local":pwa,"blocked_external_hosts":sorted(blocked),"local_request_counts":local_requests,"external_requests_delivered":0}
     return report
 def main():
-    base,site,backup,out=map(Path,sys.argv[1:]);out.mkdir(parents=True)
+    base,site,backup,out=map(Path,sys.argv[1:]);out.mkdir(parents=True,exist_ok=True)
     static=verify_static(base,site,backup)
     server=ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,directory=str(site)))
     threading.Thread(target=server.serve_forever,daemon=True).start()

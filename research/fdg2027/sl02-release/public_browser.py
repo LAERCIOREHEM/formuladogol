@@ -258,7 +258,7 @@ async def assert_r9_thresholds(page, source, out, width):
         for key in goals:
             expected="" if row[key] is None else str(row[key])
             assert await selector.locator(f'[data-r9-target="{key}"]').get_attribute("data-points")==expected
-    assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),await page.evaluate("""()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll("#r9-thresholds,#r9-thresholds *")].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest(".r9-table-scroll")).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])})""")
     await page.screenshot(path=str(out/f"r9-{width}-patamares.png"))
     await panel.locator("summary").click()
     return h

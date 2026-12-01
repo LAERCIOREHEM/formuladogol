@@ -279,7 +279,10 @@ def rollback(site,backup):
     for rel,digest in ledger["added"].items():assert sha(site/rel)==digest
     for rel in ledger["modified"]:shutil.copy2(backup/"original"/rel,site/rel)
     for rel in ledger["added"]:(site/rel).unlink()
-    if (site/"sl02").is_dir(): (site/"sl02").rmdir()
+    # Remove only empty directories introduced by the verified frontend ledger.
+    dirs={parent for rel in ledger["added"] if rel.startswith("sl02/") for parent in (site/rel).parents if parent==site/"sl02" or site/"sl02" in parent.parents}
+    for directory in sorted(dirs,key=lambda x:len(x.parts),reverse=True):
+        if directory.is_dir():directory.rmdir()
     print("Frontend-only rollback completed; no sports data restored.",flush=True)
 def main():
     mode,site,backup=sys.argv[1:];site=Path(site).resolve();backup=Path(backup).resolve()
