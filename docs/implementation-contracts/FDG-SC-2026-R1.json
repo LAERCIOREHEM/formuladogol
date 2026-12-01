@@ -10,14 +10,14 @@
   "packages": [
     {
       "id": "SC-R1",
-      "state": "MERGED_ARMED_MAIN_FASTLANE_REGRESSION_PENDING_PUBLIC_CERTIFICATION",
+      "state": "ARMED_PRODUCTION_CERTIFIED_PRE_R38",
       "priority": "P0",
-      "next": "Validate isolated fastlane test fix, merge SC-R1 corrective PR if authorized, check deploy and public browser, factual operation",
+      "next": "Monitor real R38 FINAL, full updater and CBF closure; official close not yet reached",
       "pr": 104
     },
     {
       "id": "SC-R2",
-      "state": "PLANNED"
+      "state": "READY_FOR_AUTHORIZATION_PREPARATION"
     },
     {
       "id": "SC-R3",
@@ -42,7 +42,7 @@
   "evidence": {
     "r38_pr": 103,
     "deploy": 46693065869,
-    "public_browser_job": 142808567560,
+    "public_browser_job": 142972969232,
     "candidate_commit": "80b870b105680721f44bdb7b29522dd48b19505d",
     "offline_ci": 46728690190,
     "offline_job": 142933720844,
@@ -74,7 +74,7 @@
     ],
     "pregame_capture_offline": 10,
     "sl02_readiness": 46733086920,
-    "production_armed": false,
+    "production_armed": true,
     "official_fixture_failed_run": 46733525998,
     "official_fixture_failed_job": 142951075143,
     "official_fixture_fix_pending_retest": true,
@@ -107,9 +107,27 @@
     "deploy_pending": [
       46739061493,
       46739134156
-    ]
+    ],
+    "fastlane_corrective_pr": 105,
+    "fastlane_corrective_merge": "7c4592869a43a60cee94f27a6f8304bea2652b73",
+    "fastlane_corrective_ci": 46739520393,
+    "fastlane_real_run": 46739705109,
+    "fastlane_real_job": 142973155714,
+    "production_deploy": 46739061493,
+    "production_deploy_job": 142970846138,
+    "official_closed": false,
+    "public_manifest_revision": "b257ad6656be84b112a502cbfb4a561d7649d3ceb6c6d9295d07385aae3e4e18",
+    "public_browser_viewports": [
+      1440,
+      390,
+      320
+    ],
+    "public_browser_errors": 0,
+    "full_updater_pending": 46739077506,
+    "additional_deploy_pending": 46739134156,
+    "live_provider_degraded": true
   },
-  "next_button": "Concluir gates e certificar SC-R1",
+  "next_button": "Autorizar SC-R2 preparação e auditoria científica",
   "operational_changes": true,
   "scheduled": true,
   "authorization": {
