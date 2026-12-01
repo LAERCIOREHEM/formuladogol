@@ -11,7 +11,7 @@ sys.path.insert(0,str(ROOT))
 from scripts.gerar_status_vagas_libertadores import build as build_vagas
 from scripts.gerar_probabilidades_brasileirao import current_publication_freshness
 
-from scripts.af_season_freeze import frozen as season_frozen, verify as verify_season_freeze, inspect as inspect_season, factual_state
+from scripts.af_season_freeze import frozen as season_frozen, verify as verify_season_freeze, inspect as inspect_season, closure_state
 
 MANIFEST="dados-br/af-core-manifest.json"
 CLOSURE="dados-br/season-closure-2026.json"
@@ -47,11 +47,11 @@ def manifest(prob, root=ROOT):
         freeze=verify_season_freeze()
         if revision!=freeze["revision"]:
             raise ValueError("SC-R1 forecast revision changed")
-        facts=factual_state(read(root,"resultados.json"),read(root,"jogos.json"),read(root,"tabela.json"),read(root,"dados-br/calendario-completo.json"))
+        facts=closure_state(root,ROOT)
         factual_payload=[read(root,p) for p in ("resultados.json","jogos.json","tabela.json")]
         fact_rev=hashlib.sha256(json.dumps(factual_payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
         meta.update(forecast_state="FROZEN",forecast_revision=revision,forecast_concluded=370,forecast_remaining=10,
-                    revision=hashlib.sha256((revision+"|"+fact_rev).encode()).hexdigest(),
+                    revision=hashlib.sha256((revision+"|"+fact_rev+"|"+facts["state"]).encode()).hexdigest(),
                     factual_revision=fact_rev,concluidos=facts["concluded"],restantes=facts["remaining"],closure_state=facts["state"])
     return meta
 

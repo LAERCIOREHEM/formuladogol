@@ -396,7 +396,11 @@ jobs:
         if: steps.publish.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --ref main
+        run: |
+          gh workflow run deploy.yml --ref main
+          if test -f dados-br/af-season-freeze-2026.json && python -c 'import json; assert len(json.load(open("resultados.json"))["resultados"]) == 380'; then
+            gh workflow run sc-r1-closure.yml --ref main
+          fi
 
       - name: Certificar leitura pública do snapshot rápido e medir latência
         if: steps.publish.outputs.published == 'true'

@@ -1,0 +1,58 @@
+name: SC-R1 — Arm immutable closure and reconcile CBF
+on:
+  push:
+    branches: [main]
+    paths: ['dados-br/af-season-freeze-2026.json']
+  workflow_dispatch:
+  schedule:
+    - cron: '15 3,4,5,6,12,18 3,4 12 *'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: sc-r1-closure-2026
+  cancel-in-progress: false
+jobs:
+  closure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reconcile immutable snapshot on latest main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f dados-br/af-season-freeze-2026.json || exit 0
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%Y)" != 2026 ]; then exit 0; fi
+          python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/af_season_freeze.py --verify-only
+            python scripts/validar_snapshot_esportivo.py --profile fastlane
+            python scripts/gerar_acuracia_af_previsao.py --capturar-pre-jogo
+            if ! python scripts/sc_r1_confirm_closure.py; then
+              echo "::warning::Official CBF confirmation pending; factual results remain valid."
+            fi
+            python scripts/publicar_af_core_r36.py
+            python scripts/af_season_freeze.py --verify-only
+            git add dados-br/af-core-manifest.json dados-br/af-core-snapshot.json dados-br/season-closure-2026.json
+            if test -f dados-br/historico-probabilidades-jogos.json; then git add dados-br/historico-probabilidades-jogos.json; fi
+            if test -f dados-br/season-closure-cbf-2026.json; then git add dados-br/season-closure-cbf-2026.json; fi
+            if git diff --cached --quiet; then echo "SC-R1 already current"; exit 0; fi
+            git commit -m "SC-R1: preserve pregame history and reconcile factual closure"
+            if git push origin HEAD:main; then
+              gh workflow run deploy.yml --ref main
+              exit 0
+            fi
+          done
+          exit 1

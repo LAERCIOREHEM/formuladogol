@@ -241,6 +241,9 @@ def build_metadata(editorial: Mapping[str, Any], published: str, modified: str, 
 
 
 def generate(dry_run: bool = False) -> int:
+    if Path("dados-br/af-season-freeze-2026.json").is_file():
+        print("SC-R1: balanço final será publicado pelo SC-R2 factual auditado.")
+        return 0
     data = load_json(ACCURACY_PATH)
     if not eligible(data):
         print("Balanço de acurácia ainda não elegível: temporada 2026 sem todos os desfechos necessários.")

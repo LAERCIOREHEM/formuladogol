@@ -25,6 +25,7 @@
     if(a.concluidos!==b.concluidos)return a.concluidos>b.concluidos;
     if(a.forecast_state==="FROZEN"&&b.forecast_state!=="FROZEN")return true;
     if(b.forecast_state==="FROZEN"&&a.forecast_state!=="FROZEN")return false;
+    if(a.forecast_state==="FROZEN"&&b.forecast_state==="FROZEN"&&a.factual_revision===b.factual_revision&&a.closure_state!==b.closure_state)return a.closure_state==="OFFICIALLY_RECONCILED";
     return Date.parse(a.calculado_em)>Date.parse(b.calculado_em);
   }
   function validBundle(b,m){

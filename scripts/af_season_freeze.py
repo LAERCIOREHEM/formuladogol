@@ -13,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "dados-br/af-season-freeze-2026.json"
+OFFICIAL_PROOF = "dados-br/season-closure-cbf-2026.json"
+CBF_URL = "https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2026"
 
 def read(root, path):
     return json.loads((root / path).read_bytes())
@@ -109,9 +111,33 @@ def factual_state(results, pending, table, calendar):
         "reason":"Independent CBF confirmation and administrative/tiebreak reconciliation required" if done else "Await all 380 FINAL",
     }
 
+def standings_projection(table):
+    keys=("pos","time","pontos","jogos","vitorias","empates","derrotas","gp","gc","sg")
+    return [{k:x[k] for k in keys} for x in sorted(table["tabela"],key=lambda x:x["pos"])]
+
+def factual_revision(results,table):
+    scores=sorted((key(x),x["placar_mandante"],x["placar_visitante"]) for x in results["resultados"])
+    return hashlib.sha256(json.dumps([scores,standings_projection(table)],ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+
+def closure_state(root=ROOT, proof_root=ROOT):
+    results,pending,table,calendar=[read(root,p) for p in ("resultados.json","jogos.json","tabela.json","dados-br/calendario-completo.json")]
+    state=factual_state(results,pending,table,calendar)
+    if state["concluded"]==380 and (proof_root/OFFICIAL_PROOF).is_file():
+        try:
+            proof=read(proof_root,OFFICIAL_PROOF)
+            if (proof.get("schema")==1 and proof.get("season")==2026 and proof.get("source")==CBF_URL
+                and proof.get("factual_revision")==factual_revision(results,table)
+                and proof.get("standings")==standings_projection(table) and proof.get("verified_at")):
+                state.update(state="OFFICIALLY_RECONCILED",official_closure_certified=True,
+                             reason="380 FINAL and official CBF standings reconciled at verification",
+                             official_source=CBF_URL,official_verified_at=proof["verified_at"])
+        except (ValueError,KeyError,TypeError):
+            pass
+    return state
+
 def inspect(root=ROOT):
     f=verify(root)
-    state=factual_state(read(root,"resultados.json"),read(root,"jogos.json"),read(root,"tabela.json"),read(root,"dados-br/calendario-completo.json"))
+    state=closure_state(root,root)
     return {**state,"forecast_revision":f["revision"],"sha256":f["sha256"]}
 
 def main():
