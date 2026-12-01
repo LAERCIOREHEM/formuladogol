@@ -103,4 +103,4 @@ Gerado do inventário GitHub em 30/11/2026. Datas UTC do merge; títulos são me
 
 Histórico anterior às PRs: [baseline](CONTEXTO.md), [incidentes](operations/incidents/FDG-INC-INDEX.md), [documentação](DOCUMENTACAO.md) e arquivos LEIA-ME legados da raiz. Não recuperados todos os diffs/conversas; consulte git log por arquivo.
 
-- 30/11/2026 — FDG-UX-R8: recuperação comparativo AF-Score e prévia A/B 2027; [branch/PR](https://github.com/LAERCIOREHEM/formuladogol/pulls?q=is%3Apr+head%3Afdg2027%2Fux-r8-composition); não publicada.
+- 30/11/2026 — FDG-UX-R8: recuperação comparativo AF-Score e prévia A/B 2027; [branch/PR](https://github.com/LAERCIOREHEM/formuladogol/pull/99); não publicada.
