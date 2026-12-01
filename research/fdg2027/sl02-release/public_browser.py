@@ -436,6 +436,29 @@ async def browser(out):
             assert len(player_rows)==len(player_totals(leaders))
             assert {player_key(p["name"],p["club"]):tuple(p["values"]) for p in player_rows}==player_totals(leaders)
             await page.screenshot(path=str(out/f"producao-{width}-participacoes.png"))
+            # Verify actual upcoming R38 channels and decoded logos on the public domain.
+            agenda=await page.evaluate("""async()=>{const r=await fetch('/jogos.json',{cache:'no-cache'});if(!r.ok)throw Error('agenda');return (await r.json()).jogos}""")
+            r38_expected={f"cbf-2026-{n}":channels for n,channels in [
+                (371,["Premiere"]),(372,["Prime Video"]),(373,["GE TV","Globo","Premiere"]),
+                (374,["Premiere"]),(375,["Premiere"]),(376,["Premiere","SporTV"]),
+                (377,["Premiere"]),(378,["CazéTV","Premiere","Record"]),(379,["Premiere"]),(380,["Premiere"])]}
+            r38_ids=[str(g["event_id"]) for g in agenda if str(g["event_id"]) in r38_expected and g.get("estado")!="post" and str(g.get("data_iso",""))[:16]=="2026-12-02T21:30"]
+            if r38_ids:
+                await page.goto(HOST+"/estatisticas.html#games/next",wait_until="domcontentloaded",timeout=35000)
+                await page.locator("#fdg-main[aria-busy=false]").wait_for(timeout=30000)
+                for mid in r38_ids:
+                    card=page.locator(f'.ux-match[data-match-id="{mid}"]')
+                    await card.wait_for()
+                    actual=await card.locator(".r7-watch [data-channel]").evaluate_all("es=>es.map(e=>e.dataset.channel)")
+                    assert sorted(actual)==sorted(r38_expected[mid]),(mid,actual)
+                    assert await card.locator(".r7-watch-pending").count()==0
+                    await card.locator(".r7-watch").scroll_into_view_if_needed()
+                    await page.wait_for_function("""mid=>{const c=document.querySelector('.ux-match[data-match-id="'+mid+'"]');return [...c.querySelectorAll('.r7-watch [data-channel]')].every(e=>{const i=e.querySelector('img');return i&&i.complete&&i.naturalWidth>0&&i.getAttribute('src').startsWith('/img/broadcasters/')})}""",arg=mid,timeout=15000)
+                for mid,channel,link in [("cbf-2026-372","Prime Video","https://www.primevideo.com/-/pt/detail/0ML6TW8BHXTXKOKL8Q2FT75LHS"),("cbf-2026-378","CazéTV","https://www.youtube.com/watch?v=djYK6lMheNs")]:
+                    if mid in r38_ids:
+                        assert await page.locator(f'.ux-match[data-match-id="{mid}"] [data-channel="{channel}"]').get_attribute("href")==link
+                await page.screenshot(path=str(out/f"producao-{width}-r38-transmissoes.png"))
+                print("R38 PUBLIC BROADCAST PASS",width,len(r38_ids),flush=True)
             # Public game-center certification, using the current published data.
             await page.goto(HOST+"/estatisticas.html#games/results",wait_until="domcontentloaded",timeout=35000)
             await page.locator("#fdg-main[aria-busy=false]").wait_for(timeout=30000)
