@@ -11,3 +11,9 @@
 | K08 | P2 | Histórico integral de conversas e todos os 96 diffs não recuperados; referências documentais são índice, não certificação de todas as versões |
 
 Encerrar somente com evidência de correção, CI e runtime quando aplicável. Não confundir ausência de fonte com erro de cálculo.
+
+- K-R8: comparativo AF-Score omitido na interface SL02 apesar de existir no legado. Correção preparada na [branch/PR R8](https://github.com/LAERCIOREHEM/formuladogol/pull/99); pendente homologação e publicação. Prévia A/B não equivale a composição homologada pela CBF.
+
+
+## UX-R8 — correção da homologação integrada (30/11/2026, BRT)
+[CI 46543071613](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46543071613) FAILURE: teste de regressão Data Pulse D exige E3 para todos os resultados finais; E3 versionado cobre 364, resultados 370. O passo de regeneração documental E1/E3/E4 só executava em LIVE-R2. Teste específico UX-R8 (8 combinações de navegador), montagem, integração visual e rollback passaram. Correção na [PR #99](https://github.com/LAERCIOREHEM/formuladogol/pull/99): regeneração offline pelos scripts já usados em produção antes da montagem de **todo candidato habilitado** no workflow SL02, com self-tests E3/E4 e validações E3/E4/Data Pulse. Sem relaxar assertivas, fabricar provas pré-jogo, alterar modelo, dados versionados ou deploy.yml. Próxima ação: confirmar CI do novo head, inclusive restante da regressão antes interrompida; registrar evidência na PR. Sem merge/deploy/API paga nesta intervenção; #95/#98 preservadas.

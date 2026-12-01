@@ -303,3 +303,31 @@
 #fdg-main .hf-table-scroll .hf-matrix tbody tr[data-prob-club]:has(.fdg-live-r2-badge) .hf-club-button{height:auto!important;min-height:36px!important;max-height:none!important}
 #fdg-main .hf-table-scroll .hf-matrix tbody tr[data-prob-club]:has(.fdg-live-r2-badge) .hf-club-button .team{max-height:none}
 @media(max-width:600px){#fdg-main .hf-table-scroll .hf-standings .hf-club-col{width:158px}#fdg-main .hf-table-scroll .hf-club-button{gap:4px}}
+
+/* UX-R8: no global layout overrides; comparison and preliminary roster only. */
+#fdg-main .r8-compare{display:grid;gap:10px}
+#fdg-main .r8-selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#fdg-main .r8-selectors .field{min-width:0;margin:0}
+#fdg-main .r8-selectors select{width:100%;max-width:100%;min-width:0}
+#fdg-main .r8-compare-grid{display:grid;grid-template-columns:repeat(var(--r8-count),minmax(0,1fr));gap:8px}
+#fdg-main .r8-compare-card{display:grid;gap:7px;min-width:0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+#fdg-main .r8-compare-card>.team{font-weight:750;white-space:normal}
+#fdg-main .r8-compare-card small{color:var(--muted)}
+#fdg-main .r8-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 5px;font-size:.84rem}
+#fdg-main .r8-track{grid-column:1/-1;height:6px;background:var(--border);border-radius:9px;overflow:hidden}
+#fdg-main .r8-track i{display:block;height:100%;background:#397ae8;border-radius:9px}
+#fdg-main .r8-best strong{color:var(--accent);font-weight:850}
+#fdg-main .r8-best .r8-track i{background:var(--accent)}
+#fdg-main .r8-history{border:1px solid var(--border);border-radius:10px;padding:10px;min-width:0}
+#fdg-main .r8-history svg{width:100%;max-height:300px;display:block}
+#fdg-main .r8-legend,#fdg-main .r8-source{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.82rem}
+#fdg-main .r8-legend i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%}
+#fdg-main .r8-composition{display:grid;gap:10px}
+#fdg-main .r8-count{font-size:1.12rem;color:var(--accent)}
+#fdg-main .r8-composition progress{width:100%;height:8px;accent-color:var(--accent)}
+#fdg-main .r8-members{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
+#fdg-main .r8-member{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border);border-radius:8px;padding:7px;min-width:0}
+#fdg-main .r8-member>.team{min-width:0;white-space:normal}
+#fdg-main .r8-member small{color:var(--muted);font-size:.74rem;text-align:right}
+#fdg-main .r8-pending{border-style:dashed}
+@media(max-width:650px){#fdg-main .r8-selectors{grid-template-columns:minmax(0,1fr)}#fdg-main .r8-compare-grid{grid-template-columns:minmax(0,1fr)}#fdg-main .r8-members{grid-template-columns:minmax(0,1fr)}}

@@ -1,9 +1,9 @@
 # Estado verificado — 30/11/2026 (BRT)
-Base main: [69a4750bc100](https://github.com/LAERCIOREHEM/formuladogol/commit/69a4750bc1000b9b31df56fa2454919b962b7fef). Snapshot, revalidar antes de atuar.
+Base main verificada 30/11/2026 BRT: [17b7c40f0e33](https://github.com/LAERCIOREHEM/formuladogol/commit/17b7c40f0e332c746d51ac4f2d67bc1ae5d9035e); snapshot esportivo anterior permanece referenciado por seu próprio SHA. Revalidar antes de atuar.
 
 | Componente | Evidência / situação |
 |---|---|
-| Pages | [46426612749](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426612749) SUCCESS neste SHA (10h15 BRT); não implica todos os smokes verdes |
+| Pages | [46426612749](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426612749) SUCCESS no SHA 69a4750bc100 (10h15 BRT); não implica todos os smokes verdes |
 | Worker Push | [46426172164](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46426172164) SUCCESS no merge da PR96; log Hunter posterior reporta policy 18 |
 | UI SL02 | [release-mode](../research/fdg2027/sl02-release/release-mode.json): sl02, season 2026 |
 | AF-Previsão | 1.3 vigente segundo [E12](../research/fdg2027/e12/README.md); 2.0 shadow, NO-GO |
@@ -19,3 +19,10 @@ Não foi consultado runtime diretamente nesta auditoria; resultados são metadad
 
 ## PMDG-V1 — governança documental
 [#97](https://github.com/LAERCIOREHEM/formuladogol/pull/97): CI inicial [46439652255](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46439652255) SUCCESS; merge exclusivamente documental autorizado em 30/11 às 11h55 BRT. Estado final verificável pela PR e pela presença dos arquivos na main. Não confundir SHA documental com SHA publicado; nenhum deploy solicitado.
+
+## FDG-UX-R8 — checkpoint 30/11/2026 21h04 BRT
+Branch `fdg2027/ux-r8-composition`, [PR #99](https://github.com/LAERCIOREHEM/formuladogol/pull/99), não integrada. Recuperação do comparativo original 2–3 clubes na interface SL02 e prévia 2027 isolada. CBF B/C verificada; AF R37: 12 permanências e 2 quedas certificadas, A 16/20, B 18/20. Não confundir zero simulado com impossibilidade estrutural. Sem alteração de motores/temporada, sem API-Football. CI e publicação pendentes; consultar PR. PMDG-V1 #97 integrada (d90647d); V1.1 #98 permanece separada, não mesclar implicitamente. Última atualização automática de elencos [46491331281](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46491331281) SUCCESS. [Contrato R8](implementation-contracts/FDG-UX-R8.json).
+
+
+## UX-R8 — correção da homologação integrada (30/11/2026, BRT)
+[CI 46543071613](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46543071613) FAILURE: teste de regressão Data Pulse D exige E3 para todos os resultados finais; E3 versionado cobre 364, resultados 370. O passo de regeneração documental E1/E3/E4 só executava em LIVE-R2. Teste específico UX-R8 (8 combinações de navegador), montagem, integração visual e rollback passaram. Correção na [PR #99](https://github.com/LAERCIOREHEM/formuladogol/pull/99): regeneração offline pelos scripts já usados em produção antes da montagem de **todo candidato habilitado** no workflow SL02, com self-tests E3/E4 e validações E3/E4/Data Pulse. Sem relaxar assertivas, fabricar provas pré-jogo, alterar modelo, dados versionados ou deploy.yml. Próxima ação: confirmar CI do novo head, inclusive restante da regressão antes interrompida; registrar evidência na PR. Sem merge/deploy/API paga nesta intervenção; #95/#98 preservadas.

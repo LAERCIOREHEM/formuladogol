@@ -12,3 +12,5 @@ Cada nova entrada: ID/data, contexto, decisão, alternativas, justificativa, con
 | ADR-007 | Quarentena de fonte pré-jogo de outro confronto; espaçamento pago | retries repetitivos e números de outra partida | [#96](https://github.com/LAERCIOREHEM/formuladogol/pull/96), merge; smokes pendentes |
 | ADR-008 | Atualização AFP pós-FINAL, ledger 80/24h, pausa 30/11 | reset artificial ou bypass | [#95](https://github.com/LAERCIOREHEM/formuladogol/pull/95), em desenvolvimento |
 | ADR-009 | PMDG: índice canônico, documentação datada, CI offline de PR | substituir acervo/RAG ou agendar scraping | [#97](https://github.com/LAERCIOREHEM/formuladogol/pull/97), merge documental autorizado 30/11/2026; verificar integração efetiva |
+
+| ADR-R8 | Recuperar o comparativo original 2–3 clubes e exibir composição preliminar por provas estruturais, sem ativar temporada | Recalcular AF ou utilizar 0/100 arredondado; atribuir posições fictícias | [Contrato R8](implementation-contracts/FDG-UX-R8.json), branch isolada; verificar CI/merge |
