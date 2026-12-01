@@ -44,10 +44,26 @@ class TestUltraFastlane(unittest.TestCase):
         p={"status":"ok","hash_entrada":"a"*64,"calculado_em":"2026-11-23T22:20:03-03:00",
            "clubes":[{}]*20,"simulacao":{"quantidade":2000000},
            "base_corrente":{"partidas_concluidas":358,"partidas_restantes":22}}
+        # Explicitly isolate the pre-freeze legacy contract. The production
+        # manifest must still reject a fictitious revision when frozen.
+        with patch("scripts.publicar_af_core_r36.season_frozen",return_value=False):
+            m=manifest(p)
+            self.assertEqual(m["concluidos"],358)
+            self.assertEqual(len(m["revision"]),64)
+            p["simulacao"]["quantidade"]=1000
+            with self.assertRaises(ValueError):manifest(p)
+
+    def test_frozen_manifest_contract(self):
+        from scripts.af_season_freeze import frozen, read, ROOT, verify
+        if not frozen():
+            self.skipTest("pre-freeze checkout")
+        p=read(ROOT,"dados-br/probabilidades-brasileirao.json")
         m=manifest(p)
-        self.assertEqual(m["concluidos"],358)
-        self.assertEqual(len(m["revision"]),64)
-        p["simulacao"]["quantidade"]=1000
-        with self.assertRaises(ValueError):manifest(p)
+        self.assertEqual(m["forecast_state"],"FROZEN")
+        self.assertEqual(m["forecast_revision"],verify()["revision"])
+        self.assertEqual((m["forecast_concluded"],m["forecast_remaining"]),(370,10))
+        self.assertEqual(m["concluidos"]+m["restantes"],380)
+        p["hash_entrada"]="a"*64
+        with self.assertRaisesRegex(ValueError,"forecast revision changed"):manifest(p)
 
 if __name__=="__main__":unittest.main()
