@@ -9,7 +9,7 @@
     "jogos_criticos_sem_transmissao_72h": 0,
     "registros_preservados": 0,
     "jogos_guardiao_ia": 0,
-    "jogos_estaveis_sem_reconsulta_editorial": 6,
+    "jogos_estaveis_sem_reconsulta_editorial": 10,
     "fontes_com_falha": 2
   },
   "fontes": {
@@ -26,26 +26,26 @@
         "Copa do Brasil: https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: nenhuma tabela detalhada oficial da CBF pôde ser lida :: https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: falha ao buscar página oficial: https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada :: curl_cffi=SSLError: Failed to perform, curl: (35) TLS connect error: error:00000000:invalid library (0):OPENSSL_internal:invalid library (0). See https://curl.se/libcurl/c/libcurl-errors.html first for more details. | urllib=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)> | urllib-cbf-fallback=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
         "Copa do Brasil: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: nenhuma tabela detalhada oficial da CBF pôde ser lida :: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: falha ao buscar página oficial: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada :: curl_cffi=SSLError: Failed to perform, curl: (35) TLS connect error: error:00000000:invalid library (0):OPENSSL_internal:invalid library (0). See https://curl.se/libcurl/c/libcurl-errors.html first for more details. | urllib=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)> | urllib-cbf-fallback=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
       ],
-      "duracao_ms": 21488
+      "duracao_ms": 19446
     },
     "ge_agenda": {
       "ok": true,
-      "jogos_com_canal": 5,
-      "duracao_ms": 3988
+      "jogos_com_canal": 0,
+      "duracao_ms": 1371
     },
     "ge_artigos": {
       "ok": true,
-      "artigos_consultados": 7,
+      "artigos_consultados": 3,
       "jogos_com_canal": 0,
-      "duracao_ms": 21031
+      "duracao_ms": 7068
     },
     "espn": {
       "ok": false,
-      "erro": "RuntimeError: falha ao buscar https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard?dates=20261128-20270131&limit=300: tentativa 1: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request | tentativa 2: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request | tentativa 3: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request"
+      "erro": "RuntimeError: falha ao buscar https://site.api.espn.com/apis/site/v2/sports/soccer/bra.copa_do_brazil/scoreboard?dates=20261129-20270201&limit=300: tentativa 1: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request | tentativa 2: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request | tentativa 3: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request"
     },
     "youtube_oficial": {
       "ok": true,
-      "jogos_com_canal": 2
+      "jogos_com_canal": 1
     }
   },
   "sem_transmissao": [],
@@ -55,71 +55,12 @@
     "CBF: Brasileirão: RuntimeError: nenhuma tabela detalhada oficial da CBF pôde ser lida :: https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2026?documento=Tabela+Detalhada: página carregada sem partidas reconhecíveis | https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2026?documento=Tabela+Detalhada: RuntimeError: falha ao buscar página oficial: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2026?documento=Tabela+Detalhada :: curl_cffi=HTTPError: HTTP Error 500: Internal Server Error | urllib=HTTPError: HTTP Error 500: Internal Server Error | urllib-cbf-fallback=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
     "CBF: Copa do Brasil: https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: nenhuma tabela detalhada oficial da CBF pôde ser lida :: https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: falha ao buscar página oficial: https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada :: curl_cffi=SSLError: Failed to perform, curl: (35) TLS connect error: error:00000000:invalid library (0):OPENSSL_internal:invalid library (0). See https://curl.se/libcurl/c/libcurl-errors.html first for more details. | urllib=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)> | urllib-cbf-fallback=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
     "CBF: Copa do Brasil: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: nenhuma tabela detalhada oficial da CBF pôde ser lida :: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada: RuntimeError: falha ao buscar página oficial: https://cbf-hml.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/1999?documento=Tabela+Detalhada :: curl_cffi=SSLError: Failed to perform, curl: (35) TLS connect error: error:00000000:invalid library (0):OPENSSL_internal:invalid library (0). See https://curl.se/libcurl/c/libcurl-errors.html first for more details. | urllib=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)> | urllib-cbf-fallback=URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
-    "ESPN: RuntimeError: falha ao buscar https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard?dates=20261128-20270131&limit=300: tentativa 1: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request | tentativa 2: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request | tentativa 3: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request"
+    "ESPN: RuntimeError: falha ao buscar https://site.api.espn.com/apis/site/v2/sports/soccer/bra.copa_do_brazil/scoreboard?dates=20261129-20270201&limit=300: tentativa 1: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request | tentativa 2: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request | tentativa 3: curl_cffi=HTTPError: HTTP Error 400:  | urllib=HTTPError: HTTP Error 400: Bad Request"
   ],
   "artigos_ge_descobertos": [
-    "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml",
-    "https://ge.globo.com/gato-mestre/noticia/2026/11/29/chances-de-permanencia-no-brasileirao-veja-atualizacao-apos-a-37a-rodada.ghtml",
-    "https://ge.globo.com/sp/futebol/brasileirao-serie-a/noticia/2026/11/29/corinthians-x-gremio-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
-    "https://ge.globo.com/pr/futebol/brasileirao-serie-a/noticia/2026/11/29/coritiba-x-flamengo-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
-    "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/29/vitoria-x-santos-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
-    "https://ge.globo.com/mg/futebol/brasileirao-serie-a/noticia/2026/11/29/atletico-mg-x-vasco-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
-    "https://ge.globo.com/sp/tem-esporte/futebol/brasileirao-serie-a/noticia/2026/11/29/mirassol-x-athletico-pr-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml"
+    "https://ge.globo.com/cartola/dicas/noticia/2026/12/01/cartola-2026-veja-seis-dicas-pouco-visadas-para-a-defesa-na-rodada-38-do-brasileirao.ghtml",
+    "https://ge.globo.com/gato-mestre/dicas/noticia/2026/12/01/veja-a-expectativa-de-gols-xg-e-as-dicas-de-sg-para-a-rodada-38-do-cartola-2026.ghtml",
+    "https://ge.globo.com/gato-mestre/noticia/2026/11/30/gato-mestre-vence-a-37a-rodada-e-conquista-o-palpite-ge-2026-veja-acertos-e-erros.ghtml"
   ],
-  "atualizado_em": "2026-12-01T13:29:00-03:00",
-  "revisao_editorial_manual": {
-    "capturado_em": "2026-12-01T13:29:00-03:00",
-    "rodada": 38,
-    "jogos": 10,
-    "fonte": "pesquisa web e reconciliação manual, sem reexecutar fontes automáticas; os estados de fontes e contadores de consulta referem-se à última coleta automática de 30/11",
-    "fontes": [
-      "https://www.lance.com.br/futebol-nacional/qual-sera-o-jogo-da-globo-veja-onde-assistir-a-ultima-rodada-do-brasileirao.html",
-      "https://www.fogaonet.com/noticias-do-botafogo/globo-escolhe-santos-botafogo-ultima-rodada-brasileirao/",
-      "https://www.gazetaesportiva.com/campeonatos/brasileiro-serie-a/athletico-pr-sao-paulo-onde-assistir-brasileirao/",
-      "https://www.primevideo.com/-/pt/detail/0ML6TW8BHXTXKOKL8Q2FT75LHS",
-      "https://www.cnnbrasil.com.br/esportes/brasileirao/gremio-x-mirassol-horario-e-onde-assistir-a-ultima-rodada-do-brasileiro/",
-      "https://maquinadoesporte.com.br/onde-assistir/bahia-x-atletico-mg-onde-assistir-ao-jogo-da-38a-rodada-do-brasileirao/",
-      "https://maquinadoesporte.com.br/onde-assistir/remo-x-corinthians-onde-assistir-ao-jogo-da-38a-rodada-do-brasileirao/",
-      "https://palmeiras.com.br/jogo/?idjogo=4700",
-      "https://www.estadiodomaracana.com.br/flamengo-e-chapecoense-se-enfrentam-na-38a-rodada-do-brasileirao/"
-    ],
-    "divergencias": "Globo adicional em Grêmio, Bahia e Remo não corroborada pelas fontes específicas; omitida até confirmação",
-    "canais_por_evento": {
-      "cbf-2026-371": [
-        "Premiere"
-      ],
-      "cbf-2026-372": [
-        "Prime Video"
-      ],
-      "cbf-2026-373": [
-        "GE TV",
-        "Premiere",
-        "Globo"
-      ],
-      "cbf-2026-374": [
-        "Premiere"
-      ],
-      "cbf-2026-375": [
-        "Premiere"
-      ],
-      "cbf-2026-376": [
-        "Premiere",
-        "SporTV"
-      ],
-      "cbf-2026-377": [
-        "Premiere"
-      ],
-      "cbf-2026-378": [
-        "CazéTV",
-        "Premiere",
-        "Record"
-      ],
-      "cbf-2026-379": [
-        "Premiere"
-      ],
-      "cbf-2026-380": [
-        "Premiere"
-      ]
-    }
-  }
+  "atualizado_em": "2026-12-01T17:51:51-03:00"
 }
