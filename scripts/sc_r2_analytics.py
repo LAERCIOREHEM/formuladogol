@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
+from functools import lru_cache
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -94,7 +96,27 @@ def summarize(rows):
     return out
 
 
-def audit(e3, finals):
+@lru_cache(maxsize=128)
+def historical_results(root, cutoff):
+    """Only a Git-persisted result snapshot available strictly before model time."""
+    args = ["git", "-C", str(root)]
+    try:
+        commit = subprocess.check_output(args + ["log", "-1", "--format=%H", "--before="+cutoff.isoformat(), "--", "resultados.json"], stderr=subprocess.DEVNULL).decode().strip()
+        if not commit:
+            return []
+        stamp = subprocess.check_output(args + ["show", "-s", "--format=%cI", commit]).decode().strip()
+        if parse_time(stamp) >= cutoff:
+            return []
+        snapshot = json.loads(subprocess.check_output(args + ["show", commit+":resultados.json"]))
+        rows = snapshot["resultados"]
+        if len({key(x) for x in rows}) != len(rows):
+            return []
+        return [x for x in rows if x.get("estado") == "post" and type(x.get("placar_mandante")) is int and type(x.get("placar_visitante")) is int]
+    except (subprocess.CalledProcessError, ValueError, KeyError, OSError, TypeError):
+        return []
+
+
+def audit(e3, finals, root=None):
     factual = {key(f): f for f in finals}
     if len(factual) != len(finals):
         raise ValueError("Duplicate factual match")
@@ -127,7 +149,8 @@ def audit(e3, finals):
         if cutoff >= parse_time(game["inicio_factual"]):
             raise ValueError("Post-kickoff evidence")
         # The target fixture is excluded even if its source has an erroneous early FINAL timestamp.
-        ref, training_n = prior_reference([x for x in finals if key(x) != fixture], cutoff)
+        prior = historical_results(root, cutoff) if root is not None else []
+        ref, training_n = prior_reference([x for x in prior if key(x) != fixture], cutoff)
         rb, rl = losses(ref, observed) if ref is not None else (None, None)
         rows.append({**r, "versao_modelo": game["prova"].get("versao_modelo") or "nao_documentada",
                      "p_ved": p, "brier": brier, "log_loss": logloss,
@@ -176,7 +199,7 @@ def build(root=ROOT):
     e3 = read(root, E3)
     if project(json.loads(raw), raw) != e3:
         raise ValueError("E3 not an exact projection of E1")
-    rows, exclusions = audit(e3, finals)
+    rows, exclusions = audit(e3, finals, root)
     by_round = defaultdict(list)
     by_club = defaultdict(list)
     by_version = defaultdict(list)
@@ -199,7 +222,7 @@ def build(root=ROOT):
                 "documented_predictions":len(rows), "exclusions":exclusions},
             "methodology":{"brier":"sum((p-y)^2)/3; 0 best", "log_loss":"natural logarithm; floor 1e-15",
                 "normalization":"rounding only; sum deviation <= 0.05 percentage points",
-                "benchmark":"uniform and Laplace-smoothed frequencies from explicit FINAL timestamps strictly before model generation; minimum 20",
+                "benchmark":"uniform and Laplace-smoothed frequencies from a Git-persisted prior snapshot and explicit FINAL timestamps strictly before model generation; minimum 20",
                 "limitations":"Not a random sample; no inference of missing forecasts, no causal or superiority claim; no exact-score log loss without full distribution",
                 "ties":"aggregated V/E/D ties excluded from Top-1 by E4; modal outcome separate; statistical cuts do not replace official tiebreaks"},
             "classification":standings_projection(table), "statistical_cuts":cuts(finals,clubs),

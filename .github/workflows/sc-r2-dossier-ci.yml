@@ -1,0 +1,44 @@
+name: SC-R2 — Dossier and responsive candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/sc_r2_dossier.py'
+      - 'scripts/sc_r2_analytics.py'
+      - 'tests/test_sc_r2_dossier.py'
+      - 'tests/sc_r2_browser.py'
+      - '.github/workflows/sc-r2-dossier-ci.yml'
+permissions:
+  contents: read
+jobs:
+  dossier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline gates and real data
+        run: |
+          python -m unittest discover -s tests -p 'test_sc_r2_*.py' -v
+          python scripts/sc_r2_dossier.py --preview --output /tmp/sc-r2-dossier
+          if python scripts/sc_r2_dossier.py --output /tmp/sc-r2-forbidden; then echo 'Unexpected final candidate before CBF'; exit 1; fi
+          python scripts/af_season_freeze.py --verify-only
+          python docs/tools/validate_pmdg.py
+      - name: Browser dependencies
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Responsive visual gates
+        run: python tests/sc_r2_browser.py /tmp/sc-r2-dossier /tmp/sc-r2-screens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sc-r2-dossier-preview
+          path: |
+            /tmp/sc-r2-dossier
+            /tmp/sc-r2-screens
+          retention-days: 7

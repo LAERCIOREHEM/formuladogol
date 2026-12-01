@@ -17,9 +17,10 @@
     },
     {
       "id": "SC-R2",
-      "state": "CANDIDATE_STAGE_A",
+      "state": "CANDIDATE_STAGE_B",
       "branch": "fdg2027/sc-2026-r2",
-      "next": "Verify actual preflight and CI; complete remaining stages, keep draft until gates pass."
+      "next": "Certify candidate and finish gated production integration",
+      "pr": 106
     },
     {
       "id": "SC-R3",
@@ -129,7 +130,7 @@
     "additional_deploy_pending": 46739134156,
     "live_provider_degraded": true
   },
-  "next_button": "Continuar SC-R2 — gates offline e demais etapas",
+  "next_button": "Continuar SC-R2 — certificação e integração condicionada",
   "operational_changes": true,
   "scheduled": true,
   "authorization": {

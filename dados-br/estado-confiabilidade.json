@@ -1,19 +1,21 @@
 {
   "schema_version": 1,
-  "atualizado_em": "2026-11-29T21:32:35-03:00",
-  "state": "ENRICHMENT_PENDING",
+  "atualizado_em": "2026-12-01T17:44:41-03:00",
+  "state": "CORE_GREEN",
   "core": {
     "status": "ok",
     "sporting_integrity": "ok",
     "concluded": 370,
     "remaining": 10,
     "simulations": 2000000,
-    "af_reference": "2026-11-29T21:25:00-03:00"
+    "af_reference": "2026-11-29T21:25:00-03:00",
+    "forecast_state": "FROZEN",
+    "forecast_concluded": 370
   },
   "enrichment": {
-    "pending_public": 3,
+    "pending_public": 0,
     "pending_highlights": 0,
-    "pending_total": 3,
+    "pending_total": 0,
     "does_not_block_core": true
   },
   "source": {
