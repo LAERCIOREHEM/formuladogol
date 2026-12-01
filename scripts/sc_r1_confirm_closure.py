@@ -30,7 +30,9 @@ def parse_standings(html):
         if not active:
             continue
         for i,cell in enumerate(row):
-            team=para_canonico(cell)
+            label=re.sub(r'^\s*\d{1,2}(?:\s*[|.:º]|\s+)+\s*', '', cell)
+            label=re.sub(r'^\s*[+-]\s*\d+\s*(?:[| ]+)?', '', label)
+            team=para_canonico(label.strip(' |'))
             if not team or len(row)<i+9:
                 continue
             values=row[i+1:i+9]
