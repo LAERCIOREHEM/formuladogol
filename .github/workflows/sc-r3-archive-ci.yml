@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/sc_r3_archive.py'
+      - 'scripts/sc_closure_shell.py'
+      - 'scripts/sc_r2_publish.py'
       - 'tests/sc_r3_archive.py'
       - 'tests/sc_r3_browser.py'
       - '.github/workflows/sc-r3-archive-ci.yml'
@@ -22,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt playwright==1.52.0
+      - run: python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt playwright==1.52.0 beautifulsoup4==4.13.4
       - name: Isolated real closure and immutable revision recovery
         run: python tests/sc_r3_archive.py --output "$RUNNER_TEMP/sc-r3-fixtures"
       - run: python -m playwright install --with-deps chromium

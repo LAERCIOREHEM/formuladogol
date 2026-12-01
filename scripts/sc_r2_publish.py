@@ -17,6 +17,7 @@ from sc_r2_analytics import build as audit_build, cuts
 from sc_r2_dossier import page, table, esc, scientific, retrospective, supplements, rankings, position_audit, e4_build, E4
 from editorial_delivery import Remote, deliver, check_article, REQUIRED
 
+from sc_closure_shell import attach
 SITE="https://formuladogol.com.br"
 PREFIX="sc-r2-2026-"
 R38=PREFIX+"r38.html"
@@ -101,7 +102,7 @@ def final_pages(d,root):
         text=page(NAMES[name],body,False,"analises/"+name)
         text=re.sub(r"<nav>.*?</nav>","<nav>"+links+' · <a href="/analises/">Análises</a> · <a href="/acuracia.html">Acurácia</a></nav>',text,count=1)
         text=text.replace("<main>","<main data-fdg-editorial-id=\""+name[:-5]+"\" data-sc-r2-factual-revision=\""+d["factual_revision"]+"\">",1)
-        files[name]=text.encode()
+        files[name]=attach(text).encode()
     files.update(exports)
     return files,status
 

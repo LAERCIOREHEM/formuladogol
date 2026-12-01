@@ -2,7 +2,7 @@
   "schema": 1,
   "program": "FDG-SC-2026-R1",
   "package": "SC-R3",
-  "state": "CANDIDATE",
+  "state": "MERGED_NOT_ARMED",
   "base": "b4af0591f4dec06f9c001041ef7610bfa322f88c",
   "branch": "fdg2027/sc-2026-r3",
   "steps": [
@@ -36,7 +36,13 @@
     "sc_r2_browser": 143056241875,
     "initial_archive_ci": 46766402040,
     "initial_functional": "PASS",
-    "initial_browser": "FAIL runner Ubuntu 26.04 unsupported by Playwright 1.52"
+    "initial_browser": "FAIL runner Ubuntu 26.04 unsupported by Playwright 1.52",
+    "merge": "226146554e812a3fdc2d4d1d53cb0957c939a3aa",
+    "archive_ci": 46766761926,
+    "archive_job": 143069421242,
+    "premerge_gates": "10/10",
+    "pages_failed": 46767241043,
+    "pages_failure": "global shell count: generated archive after overlay"
   },
-  "next": "Confirm pinned ubuntu-24.04 and full science/browser/HTTP verification gates"
+  "next": "Certify shell recovery and real production bytes"
 }
