@@ -2,6 +2,7 @@
 """Read-only SC-R2 pre-final production proof; no secrets, mutations or paid providers."""
 import hashlib,json,re,time,sys
 from pathlib import Path
+from html.parser import HTMLParser
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 ROOT=Path(__file__).resolve().parents[1]
@@ -32,9 +33,26 @@ def check():
         if status==200 and 'id="fdg-editorial-consent"' in html and "br-push.js?v=20261201-sc-r2-editorial" in html:break
         if n==15:raise AssertionError("Alertas deployment not visible")
         time.sleep(15)
-    segment=html.split('id="fdg-editorial-consent"',1)[1].split("</section>",1)[0]
-    assert re.search(r'<input\s+type="checkbox"\s+disabled\s*>',segment) and "Salvar preferência" in segment
-    assert "Desativado" in segment or "desativado" in segment
+    class ConsentParser(HTMLParser):
+        def __init__(self):
+            super().__init__();self.inside=False;self.found=0;self.inputs=[];self.buttons=[];self.text=[]
+        def handle_starttag(self,tag,attrs):
+            attrs=dict(attrs)
+            if tag=="section" and attrs.get("id")=="fdg-editorial-consent":
+                self.inside=True;self.found+=1
+            elif self.inside and tag=="input":self.inputs.append(attrs)
+            elif self.inside and tag=="button":self.buttons.append(attrs)
+        def handle_endtag(self,tag):
+            if self.inside and tag=="section":self.inside=False
+        def handle_data(self,data):
+            if self.inside:self.text.append(data)
+    parsed=ConsentParser();parsed.feed(html)
+    assert parsed.found==1 and len(parsed.inputs)==1 and len(parsed.buttons)==1, "consent structure"
+    control=parsed.inputs[0];button=parsed.buttons[0];content=" ".join(parsed.text)
+    assert control.get("type")=="checkbox" and "disabled" in control and "checked" not in control, ("unsafe initial consent",control)
+    assert button.get("type")=="button" and "disabled" in button and "Salvar preferência" in content, ("explicit save missing",button)
+    assert "desativado por padrão" in content.lower(), "default-off notice missing"
+    print("LIVE consent DOM:",json.dumps({"input":control,"button":button},ensure_ascii=False),flush=True)
     js=good(SITE+"/js/br-push.js?v=20261201-sc-r2-editorial")
     assert hashlib.sha256(js).digest()==hashlib.sha256((ROOT/"js/br-push.js").read_bytes()).digest()
     print("LIVE Alertas: consent section default off, explicit save, published JS exact SHA256",flush=True)
