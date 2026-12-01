@@ -1,6 +1,6 @@
 {
   "_comentario": "Complemento documental de público presente, pagantes e renda. Correções verificadas por event_id são mescladas por campo antes da coleta; a busca automática prioriza ge/Gato Mestre. Público pagante nunca substitui público presente e fontes avulsas podem cobrir jogos remarcados.",
-  "atualizado_em": "2026-11-30T23:24:19.016777-03:00",
+  "atualizado_em": "2026-12-01T10:31:34.244294Z",
   "jogos": {
     "401840808": {
       "tipo": "presente",
@@ -4736,15 +4736,15 @@
     },
     "401841336": {
       "tipo": "presente",
-      "publico_status": "nao_divulgado",
-      "fonte": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026",
-      "pagantes_status": "em_verificacao",
-      "origem": "openai:web_search",
-      "verificado_em": "2026-11-29T09:57:17.659664-03:00",
+      "publico_status": "divulgado",
+      "fonte": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-campeonato-brasileiro-2026",
+      "pagantes_status": "divulgado",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-01T10:31:34.244294Z",
       "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
       "confianca": 0.95,
       "fonte_preferida": false,
-      "renda_status": "nao_divulgado",
+      "renda_status": "divulgado",
       "integridade_factual": {
         "policy_version": 2,
         "estado": "quarentena",
@@ -4756,7 +4756,13 @@
           "pagantes"
         ],
         "detectado_em": "2026-11-30T10:15:35.181929-03:00"
-      }
+      },
+      "publico": 32171,
+      "fonte_publico": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-campeonato-brasileiro-2026",
+      "pagantes": 24110,
+      "fonte_pagantes": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-campeonato-brasileiro-2026",
+      "renda": 589620,
+      "fonte_renda": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-campeonato-brasileiro-2026"
     },
     "401841333": {
       "tipo": "presente",

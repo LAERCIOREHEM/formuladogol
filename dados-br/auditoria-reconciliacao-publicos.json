@@ -2,18 +2,11 @@
   "schema_version": 1,
   "contrato": "publico_presente_ou_total",
   "jogos_finalizados": 370,
-  "jogos_com_publico": 369,
-  "jogos_sem_publico": 1,
-  "publico_total": 9229545,
-  "jogos_com_renda": 369,
-  "aguardando_fonte": [
-    {
-      "event_id": "401841336",
-      "mandante": "Botafogo",
-      "visitante": "Bahia",
-      "estado": "AGUARDANDO_FONTE"
-    }
-  ],
+  "jogos_com_publico": 370,
+  "jogos_sem_publico": 0,
+  "publico_total": 9261716,
+  "jogos_com_renda": 370,
+  "aguardando_fonte": [],
   "divergencias": [],
   "total_divergencias": 0,
   "por_partida": [
@@ -80,12 +73,12 @@
     {
       "event_id": "401841336",
       "tipo_publico": "presente",
-      "publico_presente": null,
-      "publico_pagante": null,
-      "renda": null,
-      "fonte_publico": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026",
-      "origem": "openai:web_search",
-      "estado": "AGUARDANDO_FONTE"
+      "publico_presente": 32171,
+      "publico_pagante": 24110,
+      "renda": 589620.0,
+      "fonte_publico": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-campeonato-brasileiro-2026",
+      "origem": "cloudflare-postgame-fastlane",
+      "estado": "CONFIRMADO"
     },
     {
       "event_id": "401841337",
@@ -3718,5 +3711,5 @@
       "estado": "CONFIRMADO"
     }
   ],
-  "gerado_em": "2026-11-30T10:15:36.762522-03:00"
+  "gerado_em": "2026-12-01T07:31:35.088537-03:00"
 }
