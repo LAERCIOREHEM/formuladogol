@@ -104,3 +104,7 @@ Gerado do inventário GitHub em 30/11/2026. Datas UTC do merge; títulos são me
 Histórico anterior às PRs: [baseline](CONTEXTO.md), [incidentes](operations/incidents/FDG-INC-INDEX.md), [documentação](DOCUMENTACAO.md) e arquivos LEIA-ME legados da raiz. Não recuperados todos os diffs/conversas; consulte git log por arquivo.
 
 - 30/11/2026 — FDG-UX-R8: recuperação comparativo AF-Score e prévia A/B 2027; [branch/PR](https://github.com/LAERCIOREHEM/formuladogol/pull/99); não publicada.
+
+
+## UX-R8 — correção da homologação integrada (30/11/2026, BRT)
+[CI 46543071613](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/46543071613) FAILURE: teste de regressão Data Pulse D exige E3 para todos os resultados finais; E3 versionado cobre 364, resultados 370. O passo de regeneração documental E1/E3/E4 só executava em LIVE-R2. Teste específico UX-R8 (8 combinações de navegador), montagem, integração visual e rollback passaram. Correção na [PR #99](https://github.com/LAERCIOREHEM/formuladogol/pull/99): regeneração offline pelos scripts já usados em produção antes da montagem de **todo candidato habilitado** no workflow SL02, com self-tests E3/E4 e validações E3/E4/Data Pulse. Sem relaxar assertivas, fabricar provas pré-jogo, alterar modelo, dados versionados ou deploy.yml. Próxima ação: confirmar CI do novo head, inclusive restante da regressão antes interrompida; registrar evidência na PR. Sem merge/deploy/API paga nesta intervenção; #95/#98 preservadas.

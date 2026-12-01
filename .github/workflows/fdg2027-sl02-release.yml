@@ -37,15 +37,18 @@ jobs:
           python research/fdg2027/sl02-release/test_afp_public.py
           python -m playwright install --with-deps chromium
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.52.0
-      - name: LIVE-R2 regenerate documentary accuracy before candidate assembly
-        if: github.head_ref == 'fdg2027/live-r2-restoration'
+      - name: Regenerate documentary accuracy before every candidate assembly (offline)
         run: |
           set -euo pipefail
           # Same source-based derivations as production deploy; never forge E1.
           python scripts/auditar_historico_placares_af.py --self-test
           python scripts/auditar_historico_placares_af.py
+          python scripts/gerar_resultados_af_e3.py --self-test
           python scripts/gerar_resultados_af_e3.py
+          python scripts/gerar_acuracia_placares_e4.py --self-test
           python scripts/gerar_acuracia_placares_e4.py
+          node tests/test-af-e3-resultados.mjs
+          node tests/test-af-e4-acuracia.mjs
           node tests/test-br-data-pulse-certification.mjs
       - name: Assemble from current checkout, no temporary artifact
         id: assembly
