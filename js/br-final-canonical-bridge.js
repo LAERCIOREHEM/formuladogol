@@ -47,12 +47,12 @@
     }
     return missing;
   }
-  function reconcile({ results, probabilities, table, waiting, currentCount }) {
+  function reconcile({ results, probabilities, table, waiting, currentCount, manifest }) {
     const rows = confirmedRows(results);
     if (!rows || !waiting.length || rows.size < currentCount ||
         !probabilities || probabilities.status !== 'ok' ||
         !Array.isArray(probabilities.clubes) || probabilities.clubes.length !== 20 ||
-        Number(probabilities.base_corrente?.partidas_concluidas) !== rows.size ||
+        (Number(probabilities.base_corrente?.partidas_concluidas) !== rows.size && !(manifest?.forecast_state==='FROZEN'&&manifest.forecast_concluded===370&&manifest.concluidos===rows.size&&manifest.hash_entrada===probabilities.hash_entrada&&manifest.calculado_em===probabilities.calculado_em&&probabilities.base_corrente?.partidas_concluidas===370)) ||
         Number(probabilities.base_corrente?.partidas_totais) !== 380 ||
         !table || table.fonte !== 'ESPN' || !Array.isArray(table.tabela) ||
         table.tabela.length !== 20) return null;
@@ -87,7 +87,9 @@
           fetchRaw('dados-br/probabilidades-brasileirao.json', fetcher, stamp),
           fetchRaw('tabela.json', fetcher, stamp),
         ]);
-        return reconcile({ results, probabilities, table, waiting, currentCount });
+        let manifest=null;
+        if(probabilities.base_corrente?.partidas_concluidas!==results.resultados?.length){manifest=await fetchRaw('dados-br/af-core-manifest.json',fetcher,stamp);}
+        return reconcile({ results, probabilities, table, waiting, currentCount, manifest });
       } catch (_) {
         return null; // CDN/GitHub unavailable: never damage published stable state.
       } finally {

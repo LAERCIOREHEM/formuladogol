@@ -23,6 +23,8 @@
     if(!validMeta(b))return true;
     // Never regress FINAL coverage, even with a later wall-clock timestamp.
     if(a.concluidos!==b.concluidos)return a.concluidos>b.concluidos;
+    if(a.forecast_state==="FROZEN"&&b.forecast_state!=="FROZEN")return true;
+    if(b.forecast_state==="FROZEN"&&a.forecast_state!=="FROZEN")return false;
     return Date.parse(a.calculado_em)>Date.parse(b.calculado_em);
   }
   function validBundle(b,m){
@@ -32,10 +34,10 @@
     return [...allowed].every(k=>f[k]&&typeof f[k]==='object')&&p?.status==='ok'&&
       p.hash_entrada===m.hash_entrada&&p.calculado_em===m.calculado_em&&
       p.simulacao?.quantidade===2000000&&p.clubes?.length===20&&
-      p.base_corrente?.partidas_concluidas===m.concluidos&&p.base_corrente?.partidas_restantes===m.restantes&&
+      p.base_corrente?.partidas_concluidas===(m.forecast_concluded??m.concluidos)&&p.base_corrente?.partidas_restantes===(m.forecast_remaining??m.restantes)&&
       Array.isArray(r)&&r.length===m.concluidos&&Array.isArray(t)&&t.length===20&&
-      Array.isArray(j)&&j.length===m.restantes&&new Set(r.map(x=>String(x.event_id))).size===r.length&&
-      !j.some(x=>r.some(y=>String(x.event_id)===String(y.event_id)));
+      Array.isArray(j)&&j.length===(m.forecast_remaining??m.restantes)&&new Set(r.map(x=>String(x.event_id))).size===r.length&&
+      (m.forecast_state==='FROZEN'?m.forecast_concluded===370&&m.forecast_remaining===10&&m.concluidos>=370&&t.reduce((sum,row)=>sum+Number(row.jogos),0)===2*r.length&&Array.isArray(f['jogos.json']?.jogos)&&f['jogos.json'].jogos.length===m.restantes:!j.some(x=>r.some(y=>String(x.event_id)===String(y.event_id))));
   }
   async function get(url,timeout=3500){
     const c=new AbortController(),timer=setTimeout(()=>c.abort(),timeout);
@@ -79,6 +81,7 @@
   }
   async function fetchCore(url,options){
     const key=keyOf(url);
+    if(key===manifestPath){const b=await snapshot();if(b)return new Response(JSON.stringify(b.manifest),{status:200,headers:{'Content-Type':'application/json'}});return nativeFetch(url,options);}
     if(!allowed.has(key))return nativeFetch(url,options);
     const b=await snapshot();
     if(b&&b.files[key])return new Response(JSON.stringify(b.files[key]),{
