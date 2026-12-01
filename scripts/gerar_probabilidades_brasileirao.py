@@ -2527,6 +2527,16 @@ def current_publication_freshness() -> dict[str, Any]:
             raise CurrentDataNotSynchronized(
                 "resultados e calendário atuais não totalizam 380 partidas"
             )
+        if season_frozen():
+            frozen_meta = verify_season_freeze()
+            published = load_json(OUTPUT_PATH)
+            return {
+                "atualizado": False, "congelado": True, "estado_pronto": True,
+                "hash_esperado": published["hash_entrada"], "hash_publicado": published["hash_entrada"],
+                "partidas_concluidas_atuais": len(current), "partidas_concluidas_publicadas": 370,
+                "partidas_restantes_atuais": len(fixtures), "partidas_restantes_publicadas": 10,
+                "forecast_revision": frozen_meta["revision"], "motivos": ["season_2026_frozen"],
+            }
         snapshots = load_continental_snapshots()
         brasileirao_hash = build_model_state_hash(
             config, audit_models, state, current, fixtures

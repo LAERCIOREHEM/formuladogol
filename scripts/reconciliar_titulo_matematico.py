@@ -88,6 +88,11 @@ def main():
     parser.add_argument("--apply",action="store_true")
     parser.add_argument("--self-test",action="store_true")
     args=parser.parse_args()
+    if season_frozen():
+        verify_season_freeze()
+        if args.apply or args.self_test:
+            print("SC-R1: archived title proof preserved and verified by hash")
+            return
     odds=load("dados-br/probabilidades-brasileirao.json")
     table=load("tabela.json")
     games=load("jogos.json")
