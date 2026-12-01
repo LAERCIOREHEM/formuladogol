@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""SC-R2: gated Pages staging, independent factual/scientific components and durable editorial delivery."""
+from __future__ import annotations
+import argparse
+import csv
+import hashlib
+import io
+import json
+import os
+import re
+import tempfile
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from af_season_freeze import ROOT, inspect, read, key, factual_revision
+from sc_r2_analytics import build as audit_build, cuts
+from sc_r2_dossier import page, table, esc, scientific, retrospective, supplements, rankings, position_audit, e4_build, E4
+from editorial_delivery import Remote, deliver, check_article, REQUIRED
+
+SITE="https://formuladogol.com.br"
+PREFIX="sc-r2-2026-"
+R38=PREFIX+"r38.html"
+RETRO=PREFIX+"retrospectiva.html"
+AUDIT=PREFIX+"auditoria.html"
+PANEL=PREFIX+"painel.html"
+CSV=PREFIX+"metricas.csv"
+JSON=PREFIX+"metricas.json"
+MANIFEST=PREFIX+"manifest.json"
+NAMES={R38:"Rodada 38 — os fatos decisivos",RETRO:"Retrospectiva do Brasileirão 2026",
+       AUDIT:"AF-Previsão 2026 — acertos, erros e aprendizados",PANEL:"Painel científico 2026"}
+OWNED=set(NAMES)|{CSV,JSON,MANIFEST}
+NS="http://www.sitemaps.org/schemas/sitemap/0.9"
+LINK_ID="sc-r2-2026-links"
+
+def digest(raw):return hashlib.sha256(raw).hexdigest()
+def encoded(x):return (json.dumps(x,ensure_ascii=False,sort_keys=True,allow_nan=False)+"\n").encode()
+def factual(root):
+    state=inspect(root)
+    if not state["official_closure_certified"] or state["concluded"]!=380 or state["state"]!="OFFICIALLY_RECONCILED":
+        return None
+    results=read(root,"resultados.json");table_data=read(root,"tabela.json")
+    table_rows=sorted(table_data["tabela"],key=lambda x:x["pos"])
+    finals=results["resultados"]
+    r38=[x for x in finals if x["rodada"]==38]
+    if len(r38)!=10:raise ValueError("R38 cardinality")
+    return {"official_closure":True,"forecast_revision":state["forecast_revision"],
+            "factual_revision":factual_revision(results,table_data),"classification":table_rows,
+            "finals":finals,"r38":r38,"verified_at":state["official_verified_at"]}
+
+def factual_body(d):
+    t=d["classification"]
+    body='<p>Campeão confirmado: '+esc(t[0]["time"])+'. Rebaixados: '+esc(", ".join(x["time"] for x in t[-4:]))+'.</p>'
+    body+=table(["Posição","Clube","P","J","V","E","D","GP","GC","SG"],[(x["pos"],x["time"],x["pontos"],x["jogos"],x["vitorias"],x["empates"],x["derrotas"],x["gp"],x["gc"],x["sg"]) for x in t])
+    body+='<p>Gols registrados: '+str(sum(x["placar_mandante"]+x["placar_visitante"] for x in d["finals"]))+'. Vagas continentais dependentes de outras competições não são antecipadas.</p>'
+    for label,rows in cuts(d["finals"],[x["time"] for x in t]).items():
+        if label=="geral":continue
+        body+='<h2>'+esc(label.capitalize())+'</h2>'+table(["Clube","P","J","GP","GC","SG","Aproveitamento %"],[(x["time"],x["pontos"],x["jogos"],x["gp"],x["gc"],x["sg"],x["aproveitamento_pct"]) for x in rows])
+    return body
+
+def final_pages(d,root):
+    bodies={R38:'<p>Os dez resultados finais da rodada foram reconciliados com a classificação da CBF.</p>'+table(["Mandante","Placar","Visitante"],[(key(x)[1],str(x["placar_mandante"])+" × "+str(x["placar_visitante"]),key(x)[2]) for x in d["r38"]])+factual_body(d),
+            RETRO:factual_body(d)}
+    # Ranking and complementary data may not veto reconciled facts.
+    status={}
+    extras={}
+    for name,fn in (("supplements",lambda:supplements(root,d["finals"])),("rankings",lambda:rankings(root,d["classification"],380))):
+        try:extras[name]=fn();status[name]="AVAILABLE_WITH_DECLARED_COVERAGE"
+        except (ValueError,KeyError,TypeError,AssertionError,OSError) as exc:
+            status[name]="PENDING";print("::warning::SC-R2 "+name+" pending: "+type(exc).__name__)
+    if len(extras)==2:
+        bodies[RETRO]+=retrospective({**d,**extras})
+    else:
+        bodies[RETRO]+="<h2>Dados complementares</h2><p>Consolidação complementar pendente; fatos oficiais preservados.</p>"
+        if "supplements" in extras:
+            s=extras["supplements"]
+            bodies[RETRO]+=table(["Indicador","Cobertura","Soma"],[(k,str(v["n"])+"/"+str(v["total"]),v["soma"]) for k,v in s["coverage"].items()])
+        if "rankings" in extras:
+            r=extras["rankings"]
+            bodies[RETRO]+=table(["Clube","Tabela","AF-Score posição","AF-Squad posição"],[(x["time"],x["pos_tabela"],x["rank_score"],x["rank_squad"]) for x in r["compare"]])+"<p>AF-Player e AF-Squad: R5 experimental parcial, não integral.</p>"
+    exports={}
+    try:
+        a=audit_build(root)
+        if (not a["official_closure"] or not a["documentary_coverage_ready"] or a["coverage"]["factual_finals"]!=380
+            or a["factual_revision"]!=d["factual_revision"] or e4_build(root)!=read(root,E4)):
+            raise ValueError("Scientific gate pending")
+        payload={**d,"metrics":a["metrics"],"coverage":a["coverage"],"by_round":a["by_round"],
+                 "by_club":a["by_club"],"by_model":a["by_model_version"],"methodology":a["methodology"],
+                 "position_audit":position_audit(root,d["classification"],True)}
+        bodies[AUDIT]=scientific(payload)
+        bodies[PANEL]=bodies[AUDIT]+'<h2>Exportação agregada</h2><a href="'+CSV+'">CSV</a> · <a href="'+JSON+'">JSON</a>'
+        exports[JSON]=encoded({k:payload[k] for k in ("metrics","coverage","by_round","methodology")})
+        buf=io.StringIO();w=csv.writer(buf);w.writerow(["rodada","n","brier_div3","log_loss"])
+        for rnd,x in sorted(a["by_round"].items(),key=lambda x:int(x[0])):w.writerow([rnd,x["jogos"],x["brier_multiclasse_div3"],x["log_loss"]])
+        exports[CSV]=buf.getvalue().encode()
+        status["scientific"]="CERTIFIED_COHORT"
+    except (ValueError,KeyError,TypeError,AssertionError,OSError) as exc:
+        status["scientific"]="PENDING";print("::warning::SC-R2 science pending: "+type(exc).__name__)
+    links=" · ".join('<a href="/analises/'+name+'">'+esc(NAMES[name])+'</a>' for name in NAMES if name in bodies)
+    files={}
+    for name,body in bodies.items():
+        text=page(NAMES[name],body,False,"analises/"+name)
+        text=re.sub(r"<nav>.*?</nav>","<nav>"+links+' · <a href="/analises/">Análises</a> · <a href="/acuracia.html">Acurácia</a></nav>',text,count=1)
+        text=text.replace("<main>","<main data-fdg-editorial-id=\""+name[:-5]+"\" data-sc-r2-factual-revision=\""+d["factual_revision"]+"\">",1)
+        files[name]=text.encode()
+    files.update(exports)
+    return files,status
+
+def update_links(site,names):
+    links="".join('<li><a href="/analises/'+n+'">'+esc(NAMES[n])+'</a></li>' for n in names)
+    section='<section id="'+LINK_ID+'"><h2>Encerramento oficial 2026</h2><ul>'+links+'</ul></section>' if names else ""
+    for name in ("analises/index.html","acuracia.html"):
+        path=site/name
+        raw=path.read_text(encoding="utf-8")
+        raw=re.sub(r'<section id="'+LINK_ID+r'">.*?</section>',"",raw,flags=re.S)
+        if section:
+            match=re.search(r"</main>",raw,re.I)
+            if not match:match=re.search(r"</body>",raw,re.I)
+            if not match:raise ValueError("No insertion point: "+name)
+            raw=raw[:match.start()]+section+raw[match.start():]
+        path.write_text(raw,encoding="utf-8")
+    path=site/"sitemap.xml";tree=ET.parse(path);root=tree.getroot()
+    for elem in list(root):
+        loc=elem.find("{"+NS+"}loc")
+        if loc is not None and (loc.text or "").startswith(SITE+"/analises/"+PREFIX):root.remove(elem)
+    for n in names:
+        item=ET.SubElement(root,"{"+NS+"}url");ET.SubElement(item,"{"+NS+"}loc").text=SITE+"/analises/"+n
+    ET.register_namespace("",NS);tree.write(path,encoding="utf-8",xml_declaration=True)
+
+def stage(site,root=ROOT):
+    site=site.resolve();folder=site/"analises"
+    if not folder.is_dir():raise ValueError("Site analyses missing")
+    state=factual(root)
+    if state is None:
+        # Never ship a candidate or leave stale definitive files in a rebuilt artifact.
+        for n in OWNED:
+            if (folder/n).exists():raise ValueError("Premature SC-R2 file: "+n)
+        print("SC-R2 WAITING_FINAL: no public output")
+        return None
+    files,status=final_pages(state,root)
+    articles=[{"id_editorial":n[:-5],"slug":n,"url":SITE+"/analises/"+n,"tipo":"sc-r2","titulo":NAMES[n],
+               "email_assunto":"Fórmula do Gol — "+NAMES[n],"email_chamada":"Encerramento oficial do Brasileirão 2026.",
+               "sha256":digest(files[n])} for n in (R38,RETRO,AUDIT) if n in files]
+    for a in articles:check_article(a)
+    manifest={"schema":1,"state":"OFFICIALLY_RECONCILED","season":2026,"factual_revision":state["factual_revision"],
+              "forecast_revision":state["forecast_revision"],"verified_at":state["verified_at"],"status":status,
+              "files":{n:digest(raw) for n,raw in files.items()},"artigos":articles}
+    for n in OWNED:
+        if n not in files and n!=MANIFEST:(folder/n).unlink(missing_ok=True)
+    for n,raw in files.items():
+        p=folder/n;p.write_bytes(raw)
+    update_links(site,[n for n in NAMES if n in files])
+    (folder/MANIFEST).write_bytes(encoded(manifest))
+    verify_local(site)
+    print("SC-R2 staged:",status,"files",len(files))
+    return manifest
+
+def verify_local(site):
+    folder=site/"analises";p=folder/MANIFEST
+    if not p.exists():return None
+    doc=json.loads(p.read_bytes())
+    if doc["state"]!="OFFICIALLY_RECONCILED" or doc["season"]!=2026 or not {R38,RETRO}<=set(doc["files"]) or not set(doc["files"])<=OWNED-{MANIFEST}:
+        raise ValueError("Invalid SC-R2 manifest")
+    for n,h in doc["files"].items():
+        if digest((folder/n).read_bytes())!=h:raise ValueError("SC-R2 hash mismatch: "+n)
+        if n in NAMES:
+            text=(folder/n).read_text(encoding="utf-8")
+            if 'rel="canonical" href="'+SITE+"/analises/"+n+'"' not in text or "noindex,nofollow" in text:raise ValueError("SC-R2 SEO mismatch")
+    if (doc["status"]["scientific"]=="CERTIFIED_COHORT") != ({AUDIT,PANEL,CSV,JSON}<=set(doc["files"])):raise ValueError("Partial scientific bundle")
+    if {a["slug"] for a in doc["artigos"]}!=({R38,RETRO,AUDIT}&set(doc["files"])):raise ValueError("SC-R2 outbox mismatch")
+    for a in doc["artigos"]:
+        check_article(a)
+        if a["sha256"]!=doc["files"][a["slug"]]:raise ValueError("SC-R2 editorial hash mismatch")
+    return doc
+
+def public_bytes(name):
+    url=SITE+"/analises/"+name
+    req=urllib.request.Request(url,headers={"Cache-Control":"no-cache","User-Agent":"FDG-SC-R2/1"})
+    with urllib.request.urlopen(req,timeout=20) as res:
+        if res.status!=200 or res.geturl().split("?")[0]!=url:raise ValueError("SC-R2 public identity mismatch")
+        return res.read(4_000_000)
+
+def certify_public(site,fetch=public_bytes):
+    doc=verify_local(site)
+    if doc is None:return None
+    if fetch(MANIFEST)!=(site/"analises"/MANIFEST).read_bytes():raise ValueError("SC-R2 public revision mismatch")
+    for n,h in doc["files"].items():
+        if digest(fetch(n))!=h:raise ValueError("SC-R2 public bytes mismatch: "+n)
+    print("SC-R2 public bytes certified:",len(doc["files"]))
+    return doc
+
+def notify(site):
+    doc=certify_public(site)
+    if doc is None:return
+    env=dict(os.environ)
+    if any(not env.get(k,"").strip() for k in REQUIRED):
+        print("::warning::SC-R2 SMTP configuration unavailable; no delivery initiated")
+        return
+    store=Remote(env)
+    for article in doc["artigos"]:
+        # Existing CAS ledger, exact public bytes prior to reservation, no ambiguous retry.
+        deliver(article,store,env,confirm=lambda a,run:digest(public_bytes(a["slug"]))==a["sha256"])
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument("action",choices=("stage","verify","public","notify"));p.add_argument("--site-root",type=Path,required=True);a=p.parse_args()
+    if a.action=="stage":stage(a.site_root)
+    elif a.action=="verify":verify_local(a.site_root)
+    elif a.action=="public":certify_public(a.site_root)
+    else:notify(a.site_root)
+if __name__=="__main__":main()
