@@ -1,0 +1,28 @@
+name: SC-R2 — Editorial push consent and idempotency
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cloudflare/push-worker/**'
+      - 'alertas.html'
+      - 'js/br-push.js'
+      - '.github/workflows/sc-r2-editorial-push-ci.yml'
+permissions:
+  contents: read
+jobs:
+  editorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: cloudflare/push-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - run: npm run test:push
+      - run: node --check ../../js/br-push.js
+      - run: python ../../docs/tools/validate_pmdg.py

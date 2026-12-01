@@ -1,4 +1,5 @@
 import { buildPushPayload } from '@block65/webcrypto-web-push';
+import { getConsent, changeConsent, runEditorial, editorialStatus } from './editorial-2026.js';
 import { PushState } from './push-state.js';
 import { CostShieldState, pollCostShield, readCostShield, getShieldStub, COST_SHIELD_VERSION } from './cost-shield.js';
 import { SportsMonitor } from './sports-monitor.js';
@@ -576,6 +577,7 @@ export default {
         try { const r=await monitor.fetch('https://internal/status'); if(r.ok) status=await r.json(); } catch(_) {}
         return runHealthMonitor(env,status);
       })().catch((error)=>{ console.error(`health monitor failed: ${String(error?.message||error).slice(0,500)}`); }));
+      ctx.waitUntil(runEditorial(env).catch(()=>console.error('SC-R2 editorial cycle failed')));
       return;
     }
 
@@ -923,6 +925,20 @@ export default {
           }
         }
         return json(request, result.body, result.status, { 'Cache-Control': 'no-store', 'X-FDG-Live-Gateway': LIVE_API_CONSTANTS.LIVE_GATEWAY_VERSION });
+      }
+      if (url.pathname === '/v1/editorial-2026/status' && request.method === 'GET') {
+        if (!(await allowStatusRead(request,env,'editorial-status'))) return json(request,{ok:false,error:'rate_limited'},429);
+        return json(request,await editorialStatus(env),200,{'Cache-Control':'no-store'});
+      }
+      if (url.pathname === '/v1/editorial-2026/preference' && request.method === 'POST') {
+        if (!ALLOWED_ORIGINS.has(request.headers.get('Origin')||'')) return json(request,{ok:false,error:'forbidden'},403);
+        const body=await readBody(request),id=cleanId(body.installationId),endpoint=String(body.endpoint||''),auth=String(body.auth||'');
+        if (!id||!endpointIsValid(endpoint)||!auth||auth.length>128||endpoint.length>4096) return json(request,{ok:false,error:'invalid_request'},400);
+        if (!(await rateLimit(request,env,id,'editorial-preference')))return json(request,{ok:false,error:'rate_limited'},429);
+        const write=Object.prototype.hasOwnProperty.call(body,'enabled');
+        if(write&&typeof body.enabled!=='boolean')return json(request,{ok:false,error:'explicit_boolean_required'},400);
+        const result=write?await changeConsent(env.DB,id,endpoint,auth,body.enabled):await getConsent(env.DB,id,endpoint,auth);
+        return result?json(request,{ok:true,enabled:result.enabled},200,{'Cache-Control':'no-store'}):json(request,{ok:false,error:'subscription_not_verified'},403);
       }
       if (url.pathname === '/v1/config' && request.method === 'GET') return handleConfig(request, env);
       if (url.pathname === '/v1/subscribe' && request.method === 'POST') return handleSubscribe(request, env);

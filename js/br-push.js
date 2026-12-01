@@ -462,6 +462,30 @@
     };
   }
 
+
+  // Separate editorial permission: never opt in from cached sports preferences.
+  async function editorialPreference(enabled) {
+    await loadRemoteConfig(false);
+    const sub=await getSubscription();
+    if(!sub)throw new Error('Ative primeiro as notificações neste aparelho.');
+    const body={installationId:installationId(),endpoint:sub.endpoint,auth:sub.toJSON().keys?.auth||''};
+    if(typeof enabled==='boolean')body.enabled=enabled;
+    return api('/v1/editorial-2026/preference',{method:'POST',body:JSON.stringify(body)});
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    const box=document.getElementById('fdg-editorial-consent');
+    if(!box)return;
+    const input=box.querySelector('input'),button=box.querySelector('button'),status=box.querySelector('[role=status]');
+    input.checked=false;input.disabled=true;button.disabled=true;
+    editorialPreference().then(r=>{input.checked=r.enabled===true;input.disabled=false;button.disabled=false;status.textContent='Preferência atual carregada.';}).catch(()=>{status.textContent='Ative os alertas neste aparelho e recarregue esta página.';});
+    button.addEventListener('click',async()=>{
+      button.disabled=true;input.disabled=true;
+      try{const r=await editorialPreference(input.checked);input.checked=r.enabled===true;status.textContent='Preferência editorial salva.';}
+      catch(_){status.textContent='Não foi possível salvar. Recarregue e tente novamente.';}
+      finally{button.disabled=false;input.disabled=false;}
+    });
+  });
+
   window.FormulaDoGolPush = Object.freeze({
     supported, configure, loadRemoteConfig, getRegistration, requestPermission, getSubscription,
     subscribe, unsubscribe, reconcile, sendRemoteTest, sendQueueTest, scheduleChapecoenseTest,
