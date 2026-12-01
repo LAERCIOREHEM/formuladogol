@@ -19,3 +19,6 @@ console.log('R7 verified source, exact fixture matching, link allowlist and unkn
 const r38Expected={"cbf-2026-371":["Premiere"],"cbf-2026-372":["Prime Video"],"cbf-2026-373":["GE TV","Premiere","Globo"],"cbf-2026-374":["Premiere"],"cbf-2026-375":["Premiere"],"cbf-2026-376":["Premiere","SporTV"],"cbf-2026-377":["Premiere"],"cbf-2026-378":["CazéTV","Premiere","Record"],"cbf-2026-379":["Premiere"],"cbf-2026-380":["Premiere"]};
 for(const g of games.filter(x=>x.rodada===38)){const expected=r38Expected[g.event_id];assert(expected);assert.deepEqual(Array.from(ctx.broadcast(g,tv,manual),x=>x.channel).sort(),expected.slice().sort());assert.equal(ctx.broadcast({...g,data_iso:'2026-12-03T21:30'},tv,manual).length,0);const tampered={transmissoes:manual.transmissoes.map(x=>x.event_id===g.event_id?{...x,fonte_url:'https://evil.example/grade'}:x)};assert.equal(ctx.broadcast(g,{jogos:{}},tampered).length,0);}
 console.log('R38 exact editorial grades PASS');
+
+const vas=games.find(g=>g.event_id==='cbf-2026-372');if(vas)assert.equal(ctx.broadcast(vas,tv,manual).find(x=>x.channel==='Prime Video').link,'https://www.primevideo.com/-/pt/detail/0ML6TW8BHXTXKOKL8Q2FT75LHS');
+const cap=games.find(g=>g.event_id==='cbf-2026-378');if(cap)assert.equal(ctx.broadcast(cap,tv,manual).find(x=>x.channel==='CazéTV').link,'https://www.youtube.com/watch?v=djYK6lMheNs');

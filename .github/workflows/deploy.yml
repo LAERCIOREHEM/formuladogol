@@ -438,6 +438,7 @@ jobs:
           print('AF E4: painel historicamente certificado e consistente com E3')
           PY
           node tests/test-br-data-pulse-certification.mjs
+          node tests/test_ux_r7_transmissoes.mjs
 
       - name: CBF R36-R38 + final Copa 2026 — auditoria documental integral
         shell: bash
