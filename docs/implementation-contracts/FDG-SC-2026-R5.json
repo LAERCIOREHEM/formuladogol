@@ -18,16 +18,19 @@
     "integrated deterministic lifecycle manifest",
     "cross-component factual/forecast/identity checks",
     "Pages preupload and public integrated gate",
-    "bounded existing closure backstop recovery on stale public revision"
+    "bounded existing closure backstop recovery on stale public revision",
+    "pre-FINAL backstop avoids historical Git and HTTP; official-only provenance fetch",
+    "transport failure separated from stale bytes",
+    "E01/E08/E11/E12 research NO_GO checks and evidence hashes",
+    "legacy R38 editorial ownership routed exclusively to SC-R2; bounded Worker observation"
   ],
   "pending": [
-    "worker and front consumption",
-    "post-FINAL cost controls",
-    "communication grouping and recovery",
-    "SEO PWA",
-    "E01-E12 readiness and NO-GO",
-    "selective rollback and production/browser certification",
-    "CI evidence"
+    "stage B CI and Worker regression gates",
+    "front consumption and SEO/PWA final integrated gates",
+    "post-FINAL cost controls, preserve other competitions",
+    "communication grouping and recovery/consent",
+    "full E01–E12 readiness audit without GO",
+    "selective rollback and production/browser certification"
   ],
   "constraints": {
     "new_2026_probabilities": false,
@@ -38,5 +41,29 @@
     "merge_unrelated_prs": false,
     "merge_before_full_gates": false
   },
-  "next": "Complete remaining components; verify CI before merge"
+  "next": "Verify current HEAD gates, complete remaining stage 16–22 acceptance, then conditional merge/deploy and production certification.",
+  "pr": 113,
+  "stage_a": {
+    "head": "f88a97bbb14a277aaa8c6b136c4cbf4b2d469e8f",
+    "success": [
+      46785350102,
+      46785349777,
+      46785349919,
+      46785350114,
+      46785349793,
+      46785349854,
+      46785349912,
+      46785349846,
+      46785349878,
+      46785350036,
+      46785349821,
+      46785349908,
+      46785350067
+    ],
+    "skipped": [
+      46785349947
+    ],
+    "lifecycle_job": 143133756182,
+    "scope": "isolated CI; not production"
+  }
 }

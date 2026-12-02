@@ -38,6 +38,13 @@ def run(root,base):
     pre,doc=assemble("pre")
     assert doc["factual_state"]=="WAITING_FINAL" and doc["finals"]==370 and doc["display_default"]==2026
     assert doc["analytics"]["delivery_gate"]=="BLOCKED"
+    assert doc["readiness_2027"]["decision"]=="NO_GO"
+    candidate=root/"research/fdg2027/e12/release-candidate.json"
+    original=candidate.read_bytes()
+    modified=json.loads(original);modified["activation_authorized"]=True
+    candidate.write_text(json.dumps(modified))
+    try:demand_failure(lambda:s.desired(root))
+    finally:candidate.write_bytes(original)
     assert not s.recovery_needed(root,lambda _: (_ for _ in ()).throw(AssertionError("pre-FINAL fetch")))
     r,t=close(root)
     _,pending=assemble("pending")
@@ -54,6 +61,8 @@ def run(root,base):
     assert s.recovery_needed(root,not_found)
     def unavailable(_):raise HTTPError("https://formuladogol.com.br/"+s.PATH,503,"Unavailable",None,None)
     demand_failure(lambda:s.recovery_needed(root,unavailable))
+    def identity_error(_):raise ValueError("unexpected redirect")
+    demand_failure(lambda:s.recovery_needed(root,identity_error))
     target=final/s.PATH;raw=target.read_bytes();target.write_bytes(raw+b" ")
     demand_failure(lambda:s.verify(final,root));target.write_bytes(raw)
     target=final/s.PRESEASON;raw=target.read_bytes();target.write_bytes(raw+b" ")

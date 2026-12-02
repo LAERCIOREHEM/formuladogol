@@ -8,6 +8,7 @@ on:
       - '.github/workflows/sc-r5-lifecycle-ci.yml'
       - '.github/workflows/sc-r1-closure.yml'
       - '.github/workflows/deploy.yml'
+      - 'cloudflare/orchestrator-worker/src/orchestrator-state.js'
 permissions:
   contents: read
 jobs:
@@ -24,5 +25,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt beautifulsoup4==4.13.4
       - run: python tests/sc_r5_lifecycle.py
+      - run: npm run validate
+        working-directory: cloudflare/orchestrator-worker
       - run: python docs/tools/validate_pmdg.py
       - run: git diff --exit-code

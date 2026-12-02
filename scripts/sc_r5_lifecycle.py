@@ -30,6 +30,37 @@ def digest(raw):
 def encoded(doc):
     return (json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
 
+def readiness(root):
+    # Research evidence is not an authorization to activate any engine.
+    refs = {
+        "registry": "research/fdg2027/e01/season-registry.json",
+        "protocol": "research/fdg2027/e08/protocol.json",
+        "cost": "research/fdg2027/e11/policy.json",
+        "candidate": "research/fdg2027/e12/release-candidate.json",
+    }
+    registry, protocol, cost, candidate = (read(root, refs[k]) for k in refs)
+    require(registry["production_write_enabled"] is False
+            and registry["public_switch_enabled"] is False
+            and registry["seasons"]["2027"]["status"] == "planned"
+            and registry["seasons"]["2027"]["public_read"] is False,
+            "research registry unexpectedly active")
+    require(protocol["production_ready"] is False and protocol["lineup"]["operational"] is False
+            and cost["production_ready"] is False and cost["striker"]["live_enabled"] is False,
+            "research protocol or paid live adapter unexpectedly enabled")
+    require(candidate["decision"] == "NO_GO"
+            and candidate["active_model"] == "AF-Previsão 1.3"
+            and candidate["candidate_mode"] == "shadow-only"
+            and candidate["activation_authorized"] is False
+            and candidate["promotion_authorized"] is False
+            and candidate["prospective"]["cohort_started"] is False
+            and all(candidate["flags"][key] is False for key in
+                    ("public_switch", "production_write", "lineup_enabled", "live_adapter_enabled", "report_delivery_enabled")),
+            "research candidate unexpectedly enabled")
+    return {"decision": "NO_GO", "scope": "research evidence only",
+            "prospective": "NOT_STARTED",
+            "live_rights_quota_rollback": "NOT_CERTIFIED_BY_THIS_CHECK",
+            "evidence_sha256": {rel: digest((root / rel).read_bytes()) for rel in refs.values()}}
+
 def desired(root=ROOT):
     facts = inspect(root)
     preseason = r4.build(root)
@@ -68,6 +99,7 @@ def desired(root=ROOT):
                           "manifest_sha256": digest(r4.output_files(preseason)[PRESEASON])},
             "activation": {"af2": "shadow", "af_lineup": "off", "sporting_2027": False,
                            "mathematics_2027": False},
+            "readiness_2027": readiness(root),
             "scope": "factual closure and presentation; no model activation"}
 
 def build(site, root=ROOT):
@@ -126,21 +158,24 @@ def public(site, root=ROOT, fetch=r3.public_bytes):
     return doc
 
 def recovery_needed(root=ROOT, fetch=r3.public_bytes):
-    doc = desired(root)
-    if not doc["official_reconciled"]:
+    if not inspect(root)["official_closure_certified"]:
         return False
+    doc = desired(root)
     try:
-        current = json.loads(fetch(PATH))
+        raw = fetch(PATH)
     except HTTPError as exc:
         if exc.code == 404:
             return True
         raise
+    # Transport/identity failures must not trigger a speculative redeploy.
+    try:
+        current = json.loads(raw)
     except (ValueError, TypeError):
         return True
     if not isinstance(current, dict):
         return True
     keys = ("schema", "factual_state", "factual_revision", "official_proof_sha256",
-            "display_default", "forecast", "preseason", "activation")
+            "display_default", "forecast", "preseason", "activation", "readiness_2027")
     return any(current.get(k) != doc[k] for k in keys)
 
 def main():

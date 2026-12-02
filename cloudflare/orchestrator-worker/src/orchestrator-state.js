@@ -454,6 +454,28 @@ export class OrchestratorState {
       reason:'waiting for officially certified 10/10 FINAL (or justified postponement)'
     }};
 
+    // SC-R2 owns the 2026 final-round editorial; legacy dispatch would race
+    // the official gate and could repeat paid work. This is not a sporting gate.
+    if(Number(preliminary.round)===38){
+      const key='sc-r5:lifecycle-observation';
+      let observed=(await this.state.storage.get(key))||{};
+      if(!observed.checkedAt||now.getTime()-Date.parse(observed.checkedAt)>=30*60_000){
+        const path='dados-br/season-lifecycle.json';
+        const snapshot=await fetchSiteBundle(this.env,[path]);
+        const manifest=data(snapshot,path,null);
+        const valid=bundleReady(snapshot,[path])&&manifest?.schema===1&&
+          manifest?.competition==='BRA-A'&&manifest?.factual_season===2026&&
+          manifest?.forecast?.state==='FROZEN'&&manifest?.activation?.sporting_2027===false&&
+          manifest?.activation?.mathematics_2027===false;
+        observed={checkedAt:now.toISOString(),manifestState:valid?String(manifest.factual_state):'UNAVAILABLE_OR_INVALID',
+          factualRevision:valid?manifest.factual_revision:null};
+        await this.state.storage.put(key,observed);
+      }
+      return {candidate:null,errors,hint:{...preliminary,state:'sc_r2_owned',priority:'final-driven',
+        reason:'R38 editorial exclusively owned by SC-R2 official gate',futureRounds:future,
+        lifecycleObservation:observed}};
+    }
+
     const cached=(await this.state.storage.get('editorial:closure:lastResolved'))||{};
     const recentlyVerified=Number(cached.version)===2&&cached.siteVerified===true&&
       Number(cached.round)===preliminary.round&&Number(cached.completed)>=preliminary.completed&&
@@ -1137,7 +1159,7 @@ export class OrchestratorState {
     const round = ready(
       'resultados.json', 'dados-br/calendario-completo.json', 'dados-br/config-analises.json', 'dados-br/analises.json',
     ) ? latestEligibleRound(calendar, results, analyses, now, analysisConfig) : null;
-    if (round) {
+    if (round && Number(round.round)!==38) {
       return {
         action: 'editorial_rodada', round: round.round,
         reason: `Rodada ${round.round} fechada editorialmente (${round.reason}); ${round.completed} jogo(s) concluído(s).`,

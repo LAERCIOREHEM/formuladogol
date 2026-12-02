@@ -98,7 +98,31 @@
       "id": "SC-R5",
       "state": "IMPLEMENTING_PARTIAL",
       "branch": "fdg2027/sc-2026-r5",
-      "next": "Complete stages 16–22; no merge before full acceptance and gates"
+      "next": "Verify current HEAD gates, complete remaining stage 16–22 acceptance, then conditional merge/deploy and production certification.",
+      "pr": 113,
+      "stage_a": {
+        "head": "f88a97bbb14a277aaa8c6b136c4cbf4b2d469e8f",
+        "success": [
+          46785350102,
+          46785349777,
+          46785349919,
+          46785350114,
+          46785349793,
+          46785349854,
+          46785349912,
+          46785349846,
+          46785349878,
+          46785350036,
+          46785349821,
+          46785349908,
+          46785350067
+        ],
+        "skipped": [
+          46785349947
+        ],
+        "lifecycle_job": 143133756182,
+        "scope": "isolated CI; not production"
+      }
     }
   ],
   "constraints": {

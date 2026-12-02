@@ -53,6 +53,12 @@ jobs:
               # SC-R5: bounded existing backstop may recover a lost Pages dispatch.
               # Do not dispatch for pre-FINAL, current public revision or network errors.
               if test -f scripts/sc_r5_lifecycle.py; then
+                # The documentary provenance requires a historical Git object.
+                # Fetch only that object, only after actual official reconciliation.
+                if python -c 'from scripts.af_season_freeze import inspect; raise SystemExit(0 if inspect()["official_closure_certified"] else 1)'; then
+                  source_commit=81c4097a59fb236670d137bd3fd40dfe11b18e59
+                  git cat-file -e "$source_commit^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$source_commit"
+                fi
                 needed="$(python scripts/sc_r5_lifecycle.py recovery-needed)"
                 if [ "$needed" = true ]; then
                   active="$(gh run list --workflow deploy.yml --branch main --limit 30 --json status --jq '[.[] | select(.status != "completed")] | length')"
