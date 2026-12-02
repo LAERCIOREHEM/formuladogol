@@ -2201,6 +2201,10 @@ jobs:
         if: success()
         run: python scripts/sc_r5_lifecycle.py public --site-root _site
 
+      - name: SC-HF2 — verify official discipline and frontend public bytes
+        if: success()
+        run: python scripts/sc_hf2_discipline.py --public-site _site
+
       - name: SC-R2 — deliver only public certified articles via existing ledger
         if: success()
         continue-on-error: true

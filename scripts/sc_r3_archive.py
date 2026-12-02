@@ -127,7 +127,9 @@ def version_page(v):
     c=v["champion"];t=v["classification"];rev=v["revision"];r=v["records"]
     body='<p class="notice">Revisão histórica oficialmente reconciliada em '+esc(v["official"]["verified_at"])+'. 380 FINAL · 20 clubes × 38 jogos. Pode ter sido sucedida por correção posterior; consulte o índice.</p>'
     body+='<section><h2>Campeão: '+esc(c["time"])+'</h2><p>'+str(c["pontos"])+' pontos · '+str(c["vitorias"])+' vitórias · '+str(c["empates"])+' empates · '+str(c["derrotas"])+' derrotas · '+str(c["gp"])+' gols pró · '+str(c["gc"])+' gols contra.</p><a href="fatos.json">Fatos e manifesto da revisão (JSON)</a></section>'
-    body+='<h2>Classificação oficial</h2>'+table(("Pos","Clube","P","J","V","E","D","GP","GC","SG"),[(x[k] for k in ("pos","time","pontos","jogos","vitorias","empates","derrotas","gp","gc","sg")) for x in t])
+    cards={x["time"]:x for x in v["official_discipline"]}
+    body+='<h2>Classificação oficial</h2>'+table(("Pos","Clube","P","J","V","E","D","GP","GC","SG","CA","CV"),[tuple(x[k] for k in ("pos","time","pontos","jogos","vitorias","empates","derrotas","gp","gc","sg"))+(cards[x["time"]]["ca"],cards[x["time"]]["cv"]) for x in t])
+    body+='<p>CA/CV: totais oficiais CBF da revisão.</p>'
     body+='<h2>Campanha do campeão · 38 partidas</h2>'+scores(v["campaign"])
     body+='<h2>Recordes desta edição</h2><p>'+str(r["gols"])+' gols · melhor ataque: '+esc(", ".join(r["melhor_ataque"]))+' · melhor defesa: '+esc(", ".join(r["melhor_defesa"]))+'</p><h3>Jogos com mais gols (empates preservados)</h3>'+scores(r["maior_placar_total"]["jogos"])+'<h3>Maiores margens de vitória</h3>'+scores(r["maior_margem"]["jogos"])
     body+='<h2>Resultados e agenda histórica · 380 partidas</h2>'+scores(v["results_and_calendar"])

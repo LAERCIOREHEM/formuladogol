@@ -2421,7 +2421,8 @@ def reconstruir_tabela_pelos_resultados(
         for l in linhas
     ]
     novo["origem_classificacao"] = "reconstruida_dos_resultados"
-    return novo
+    from scripts.sc_hf2_discipline import reconcile_factual
+    return reconcile_factual(novo,resultados_payload)
 
 
 def resumir_discrepancias(discrepancias: list[dict[str, Any]], limite: int = 8) -> str:
@@ -3030,6 +3031,8 @@ def main() -> None:
                 )
 
             if not discrepancias:
+                from scripts.sc_hf2_discipline import reconcile_factual
+                tabela = reconcile_factual(tabela,resultados)
                 fallbacks = listar_fallbacks_eventos(eventos_normalizados)
                 gravar_json_atomico("tabela.json", tabela)
                 gravar_json_atomico("jogos.json", jogos)

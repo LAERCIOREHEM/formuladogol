@@ -12,7 +12,7 @@ import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from af_season_freeze import ROOT, inspect, read, key, factual_revision
+from af_season_freeze import ROOT, inspect, read, key, factual_revision, OFFICIAL_PROOF
 from sc_r2_analytics import build as audit_build, cuts
 from sc_r2_dossier import page, table, esc, scientific, retrospective, supplements, rankings, position_audit, e4_build, E4
 from editorial_delivery import Remote, deliver_group, check_article, REQUIRED
@@ -45,13 +45,15 @@ def factual(root):
     r38=[x for x in finals if x["rodada"]==38]
     if len(r38)!=10:raise ValueError("R38 cardinality")
     return {"official_closure":True,"forecast_revision":state["forecast_revision"],
-            "factual_revision":factual_revision(results,table_data),"classification":table_rows,
+            "factual_revision":factual_revision(results,table_data),"classification":table_rows,"official_discipline":read(root,OFFICIAL_PROOF)["discipline"],
             "finals":finals,"r38":r38,"verified_at":state["official_verified_at"]}
 
 def factual_body(d):
     t=d["classification"]
     body='<p>Campeão confirmado: '+esc(t[0]["time"])+'. Rebaixados: '+esc(", ".join(x["time"] for x in t[-4:]))+'.</p>'
-    body+=table(["Posição","Clube","P","J","V","E","D","GP","GC","SG"],[(x["pos"],x["time"],x["pontos"],x["jogos"],x["vitorias"],x["empates"],x["derrotas"],x["gp"],x["gc"],x["sg"]) for x in t])
+    cards={x["time"]:x for x in d["official_discipline"]}
+    body+=table(["Posição","Clube","P","J","V","E","D","GP","GC","SG","CA","CV"],[(x["pos"],x["time"],x["pontos"],x["jogos"],x["vitorias"],x["empates"],x["derrotas"],x["gp"],x["gc"],x["sg"],cards[x["time"]]["ca"],cards[x["time"]]["cv"]) for x in t])
+    body+='<p>CA/CV: disciplina oficial CBF. Desempates conforme o artigo 15 do REC.</p>'
     body+='<p>Gols registrados: '+str(sum(x["placar_mandante"]+x["placar_visitante"] for x in d["finals"]))+'. Vagas continentais dependentes de outras competições não são antecipadas.</p>'
     for label,rows in cuts(d["finals"],[x["time"] for x in t]).items():
         if label=="geral":continue

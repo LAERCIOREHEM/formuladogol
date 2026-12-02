@@ -26,8 +26,10 @@ def parse_standings(html, include_discipline=False):
     for row in parser.rows:
         headers=[normalizar_texto(cell) for cell in row]
         if any("classificacao" in h for h in headers) and all(any(h==k or h.startswith(k+" ") for h in headers) for k in ("pts","j","v","e","d","gp","gc","sg")):
-            if include_discipline and not all(any(h==k or h.startswith(k+" ") for h in headers) for k in ("ca","cv")):
-                raise ValueError("CBF official CA/CV columns missing")
+            if include_discipline:
+                cols={k:[i for i,h in enumerate(headers) if h==k or h.startswith(k+" ")] for k in ("sg","ca","cv")}
+                if any(len(v)!=1 for v in cols.values()) or cols["ca"][0]!=cols["sg"][0]+1 or cols["cv"][0]!=cols["ca"][0]+1:
+                    raise ValueError("CBF official CA/CV columns missing or reordered")
             active=True
             rows=[]
             continue

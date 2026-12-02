@@ -55,7 +55,6 @@ def h2h(matches,a,b):
 def rank(rows,matches,doc=None,uncertain=()):
     """Return rows, explicit uncertainty ranges; no alphabetical sporting claim."""
     base=[dict(x) for x in rows]
-    reference={x["time"]:i for i,x in enumerate(base)}
     cards={x["time"]:x for x in doc["standings"]} if doc else {}
     uncertain=set(uncertain)
     out=[]
@@ -98,6 +97,18 @@ def apply_official(table,results,doc):
     changed=new!=rows
     if changed:table["tabela"]=new
     return changed
+def reconcile_factual(table,results,root=ROOT):
+    """No external request; preserve valid facts even while CBF confirmation is pending."""
+    doc=read_snapshot(root)
+    if doc and same_facts(table["tabela"],doc["standings"]):
+        try:
+            apply_official(table,results,doc)
+            return table
+        except ValueError as e:
+            print("::warning::"+str(e))
+    table["tabela"]=rank(sorted(table["tabela"],key=lambda x:x.get("pos",999)),results["resultados"],doc)
+    return table
+
 def discipline_rows(rows):
     return [{"time":x["time"],"jogos":x["jogos"],"ca":x["ca"],"cv":x["cv"]} for x in rows]
 def proof_valid(proof):
@@ -130,7 +141,29 @@ def guard_candidate(root,baseline):
             if apply_official(table,results,current):write_json(root/"tabela.json",table)
         except ValueError as e:
             print("::warning::"+str(e)+"; factual update remains independent of official tie adjudication")
+def certify_public(site):
+    from urllib.request import Request,urlopen
+    import hashlib,time
+    files=(PATH,"js/br-classificacao-live.js","sl02/app.js","sl02/design.css","js/br-data-manifest.js")
+    validate(json.loads((site/PATH).read_bytes()))
+    for rel in files:
+        expected=(site/rel).read_bytes();digest=hashlib.sha256(expected).hexdigest()
+        for attempt in range(4):
+            try:
+                req=Request("https://formuladogol.com.br/"+rel+"?hf2="+digest[:16],
+                            headers={"Cache-Control":"no-cache","Accept-Encoding":"identity","User-Agent":"FDG-SC-HF2/1"})
+                with urlopen(req,timeout=20) as response:
+                    actual=response.read(len(expected)+1)
+                if actual==expected:break
+            except OSError:pass
+            if attempt==3:raise ValueError("SC-HF2 public bytes mismatch "+rel)
+            time.sleep(3)
+        print("SC-HF2 LIVE SHA-256",rel,digest)
+    print("SC-HF2 public discipline and frontend PASS")
+
 if __name__=="__main__":
     import argparse
-    p=argparse.ArgumentParser();p.add_argument("--guard-baseline",type=Path,required=True);a=p.parse_args()
-    guard_candidate(ROOT,a.guard_baseline)
+    p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--guard-baseline",type=Path);g.add_argument("--public-site",type=Path);a=p.parse_args()
+    if a.guard_baseline:guard_candidate(ROOT,a.guard_baseline)
+    else:certify_public(a.public_site)
