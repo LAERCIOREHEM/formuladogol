@@ -201,7 +201,7 @@ def approved(original,site,afp_digest=None):
     for rel in ("/css/br-pwa.css","/css/br-data-pulse.css","/sl02/design.css","/sl02/shell.css"):
         head.append(BeautifulSoup('<link rel="stylesheet" href="'+rel+'?v='+('sl02-ux-r6-2-r9r1' if rel=='/sl02/shell.css' else 'sl02-sc-hf2-r1' if rel=='/sl02/design.css' else 'sl02-live-r2')+'">',"html.parser"))
     for rel in ("/js/br-config.js","/js/br-menu.js","/js/br-classificacao-live.js","/js/br-af-core-snapshot.js","/js/br-data-manifest.js","/js/br-data-refresh.js","/js/br-data-pulse.js","/sl02/shell.js","/sl02/app.js","/js/br-pwa.js","/js/br-push.js"):
-        head.append(BeautifulSoup('<script defer src="'+rel+'?v='+('sl02-live-r2-ux-r9-r1' if rel=='/sl02/shell.js' else 'sl02-sc-hf2-r1' if rel in ('/sl02/app.js','/js/br-classificacao-live.js','/js/br-data-manifest.js') else 'sl02-live-r2')+'"></script>',"html.parser"))
+        head.append(BeautifulSoup('<script defer src="'+rel+'?v='+('sl02-live-r2-ux-r9-r1' if rel=='/sl02/shell.js' else 'sl02-sc-hf3' if rel=='/sl02/app.js' else 'sl02-sc-hf2-r1' if rel in ('/js/br-classificacao-live.js','/js/br-data-manifest.js') else 'sl02-live-r2')+'"></script>',"html.parser"))
     # Keep PWA version contract and a truthful, indexable initial content
     # snapshot. JS replaces this fallback on successful hydration.
     for tag in head.select('script[src],link[href]'):
