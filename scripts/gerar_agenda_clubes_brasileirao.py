@@ -31,6 +31,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from atualizar_espn import para_canonico  # noqa: E402
+from scripts.sc_hf3_fixture_identity import reconcile_flags  # noqa: E402
 from fontes_brasileirao import CBFAgendaPartida, buscar_agenda_cbf  # noqa: E402
 
 TZ = ZoneInfo("America/Sao_Paulo")
@@ -616,7 +617,7 @@ def apply_official_cbf_overrides(
                 item["adiado"] = False
                 item["data_definir"] = False
         out.append(item)
-    return out
+    return reconcile_flags(out, load_json(root / "dados-br" / "probabilidades-jogos.json", {}))
 
 
 def build(

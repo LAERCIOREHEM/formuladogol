@@ -14,6 +14,11 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+try:
+    from .sc_hf3_fixture_identity import resolve_forecast
+except ImportError:
+    from sc_hf3_fixture_identity import resolve_forecast
 import xml.etree.ElementTree as ET
 
 SITE = "https://formuladogol.com.br"
@@ -196,7 +201,7 @@ def render_page(
     hist: list[dict[str, Any]],
     marcos: list[dict[str, Any]],
     agenda: list[dict[str, Any]],
-    game_probs: dict[str, dict[str, Any]],
+    game_probs: dict[str, Any],
     results: list[dict[str, Any]],
     leaders: dict[str, Any],
     estat: dict[str, Any],
@@ -293,7 +298,7 @@ def render_page(
     game_cards = []
     for game in upcoming:
         event_id = str(game.get("event_id") or "")
-        gp = game_probs.get(event_id) or {}
+        gp = resolve_forecast(game_probs, game)
         probline = ""
         if gp:
             ex = gp.get("exibicao") or {}
@@ -808,7 +813,7 @@ def render(site_dir: Path, repo_root: Path) -> None:
     marcos = load(data / "marcos-af-previsao.json", {}).get("marcos") or []
     agenda = load(data / "agenda-clubes-br.json", {}).get("jogos") or []
     game_probs_payload = load(data / "probabilidades-jogos.json", {})
-    game_probs = {str(x.get("event_id")): x for x in (game_probs_payload.get("jogos") or []) if x.get("event_id")}
+    game_probs = game_probs_payload
     results_path = site_dir / "resultados.json" if (site_dir / "resultados.json").is_file() else repo_root / "resultados.json"
     results = normalize_result_games(load(results_path, {}))
     leaders = load(data / "lideres-jogadores.json", {})

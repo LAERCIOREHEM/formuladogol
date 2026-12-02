@@ -83,7 +83,18 @@ def run(origin,out):
                     assert page.locator('input[data-sim='+json.dumps(fid)+'][data-side="0"]').input_value()=="7"
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,theme,"sim overflow")
                 assert not errors,(width,theme,errors)
-                page.screenshot(path=str(out/f"{width}-{theme}-sim.png"));page.close();count+=2
+                page.screenshot(path=str(out/f"{width}-{theme}-sim.png"))
+                if eligible:
+                    page.goto(origin+"/estatisticas.html#games/next",wait_until="domcontentloaded")
+                    page.locator(".ux-match").first.wait_for(timeout=45000)
+                    for g in eligible:
+                        eid=str(g["event_id"]);card=page.locator('[data-match-id='+json.dumps(eid)+']')
+                        assert card.locator("[data-match-prob]").count()==3,(width,theme,eid)
+                        row=expected[(g["rodada"],g["mandante"]["nome"],g["visitante"]["nome"])]
+                        for side in ("mandante","empate","visitante"):
+                            assert card.locator('[data-match-prob='+side+'] strong').inner_text()==row["exibicao"][side]
+                    assert not errors,(width,theme,errors)
+                page.close();count+=2
         browser.close()
     assert count==40
     print("SC-HF3 BROWSER PASS: 20 viewport/theme combinations; real AF fill, exact modals, manual guesses and reload persistence")

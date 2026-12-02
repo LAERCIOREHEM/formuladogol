@@ -57,6 +57,15 @@ def main():
     (out/"docs/operations/RAG-MANIFEST.json").replace(out/"dados-br/rag-manifest.json")
     shutil.rmtree(out/"docs")
     run("build_ops_rag_index.py","--output",out/"dados-br/ops-rag-index.json")
+    # Match the deploy workspace reconciliation of derived agenda flags.
+    sys.path.insert(0,str(REPO))
+    from scripts.sc_hf3_fixture_identity import reconcile_flags
+    agenda_path=out/"dados-br/agenda-clubes-br.json"
+    agenda=json.loads(agenda_path.read_text())
+    fixed=reconcile_flags(agenda["jogos"],json.loads((out/"dados-br/probabilidades-jogos.json").read_text()))
+    if fixed!=agenda["jogos"]:
+        agenda["jogos"]=fixed
+        agenda_path.write_text(json.dumps(agenda,ensure_ascii=False,indent=2)+"\n")
     meta=manifest(out)
     source_commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=REPO,text=True).strip()
     # This file describes only local staging, never claims an actual deployment.
