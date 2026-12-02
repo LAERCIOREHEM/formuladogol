@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""SC-R5: integrate real closure gates into one deterministic public contract.
+No sports API, simulation, notification or provider writes. Recovery only diagnoses
+the desired vs published revision; the existing main workflow owns dispatch.
+"""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+from urllib.error import HTTPError
+from af_season_freeze import ROOT, OFFICIAL_PROOF, inspect, read, factual_revision
+import sc_r2_publish as r2
+import sc_r3_archive as r3
+import sc_r4_preseason as r4
+
+PATH = "dados-br/season-lifecycle.json"
+ARCHIVE = r3.ROUTE + "/manifest.json"
+PRESEASON = r4.ROUTE + "/manifest.json"
+ANALYTICS = "analises/" + r2.MANIFEST
+
+def require(ok, message):
+    if not ok:
+        raise ValueError("SC-R5: " + message)
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+def encoded(doc):
+    return (json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
+
+def desired(root=ROOT):
+    facts = inspect(root)
+    preseason = r4.build(root)
+    official = facts["official_closure_certified"]
+    require(facts["concluded"] + facts["remaining"] == 380, "factual partition")
+    require(preseason["closure_2026"] == facts["state"], "preseason factual gate")
+    require(preseason["forecast_hashes"] == facts["sha256"], "preseason forecast pins")
+    require(preseason["af2"] == "shadow" and preseason["af_lineup"] == "off"
+            and preseason["sporting_activation"] is False
+            and preseason["forecast_activation"] is False, "unauthorized model activation")
+    if official:
+        raw = (root / OFFICIAL_PROOF).read_bytes()
+        require(raw == subprocess.check_output(["git", "show", "HEAD:" + OFFICIAL_PROOF], cwd=root),
+                "uncommitted official proof")
+        proof_hash = digest(raw)
+    else:
+        proof_hash = None
+    counts = {k: v["confirmados_esportivamente"] for k, v in preseason["divisions"].items()}
+    if preseason["display_default"] == 2027:
+        ids = [c["id"] for v in preseason["divisions"].values() for c in v["clubes"]]
+        require(official and counts == {"A": 20, "B": 20}
+                and len(ids) == len(set(ids)) == 40, "presentation without 40 distinct official sporting identities")
+    else:
+        require(preseason["display_default"] == 2026, "invalid display season")
+    return {"schema": 1, "competition": "BRA-A", "factual_season": 2026,
+            "factual_state": facts["state"], "finals": facts["concluded"],
+            "remaining": facts["remaining"], "official_reconciled": official,
+            "factual_revision": factual_revision(read(root, "resultados.json"), read(root, "tabela.json")),
+            "official_proof_sha256": proof_hash, "display_default": preseason["display_default"],
+            "forecast": {"state": "FROZEN", "model": "AF-Previsão 1.3",
+                         "concluded": 370, "remaining": 10, "simulations": 2000000,
+                         "revision": facts["forecast_revision"], "sha256": facts["sha256"]},
+            "preseason": {"state": preseason["state"], "confirmed": counts,
+                          "administrative_state": preseason["administrative_state"],
+                          "calendar_state": preseason["calendar_state"],
+                          "manifest_sha256": digest(r4.output_files(preseason)[PRESEASON])},
+            "activation": {"af2": "shadow", "af_lineup": "off", "sporting_2027": False,
+                           "mathematics_2027": False},
+            "scope": "factual closure and presentation; no model activation"}
+
+def build(site, root=ROOT):
+    doc = desired(root)
+    archive = read(site, ARCHIVE)
+    preseason = read(site, PRESEASON)
+    require(archive["state"] == doc["factual_state"] and archive["concluded"] == doc["finals"]
+            and archive["remaining"] == doc["remaining"], "archive factual mismatch")
+    require(archive["forecast"]["revision"] == doc["forecast"]["revision"] and
+            {k:v["sha256"] for k,v in archive["forecast"]["files"].items()} == doc["forecast"]["sha256"],
+            "archive forecast mismatch")
+    require(bool(archive["current_revision"]) == doc["official_reconciled"], "archive official gate")
+    require(digest((site / PRESEASON).read_bytes()) == doc["preseason"]["manifest_sha256"]
+            and preseason["display_default"] == doc["display_default"], "stale preseason")
+    analytics = r2.verify_local(site)
+    require((analytics is not None) == doc["official_reconciled"], "editorial official gate mismatch")
+    refs = [ARCHIVE, PRESEASON]
+    if analytics is not None:
+        require(analytics["factual_revision"] == doc["factual_revision"]
+                and analytics["forecast_revision"] == doc["forecast"]["revision"], "analytics revision mismatch")
+        versions = [v for v in archive["versions"] if v["revision"] == archive["current_revision"]]
+        require(len(versions) == 1 and versions[0]["factual_revision"] == doc["factual_revision"],
+                "current archive revision mismatch")
+        refs.append(ANALYTICS)
+    doc["archive"] = {"current_revision": archive["current_revision"],
+                      "historical_revisions": [v["revision"] for v in archive["versions"]]}
+    doc["analytics"] = {"state": analytics["state"] if analytics else "WAITING_FINAL",
+                        "coverage_status": analytics["status"] if analytics else None,
+                        "delivery_gate": "PUBLIC_CERTIFICATION_THEN_EXISTING_CAS_LEDGER" if analytics else "BLOCKED"}
+    doc["components"] = {rel: digest((site / rel).read_bytes()) for rel in refs}
+    doc["integrity"] = "COMPONENTS_STAGED_NOT_RUNTIME_CERTIFIED"
+    return doc
+
+def stage(site, root=ROOT):
+    doc = build(site, root)
+    path = site / PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(encoded(doc))
+    print("SC-R5 STAGE", doc["factual_state"], "display", doc["display_default"], digest(encoded(doc)))
+    return doc
+
+def verify(site, root=ROOT):
+    doc = build(site, root)
+    require((site / PATH).read_bytes() == encoded(doc), "integrated manifest byte mismatch")
+    return doc
+
+def public(site, root=ROOT, fetch=r3.public_bytes):
+    doc = verify(site, root)
+    # SC-R2, SC-R3 and SC-R4 real public checks precede this step in Pages.
+    # Repeat only the small central manifest and component manifests, not big forecasts.
+    require(fetch(PATH) == encoded(doc), "public lifecycle mismatch")
+    for rel, expected in doc["components"].items():
+        loader = fetch if rel != PRESEASON or fetch is not r3.public_bytes else r4.remote
+        require(digest(loader(rel)) == expected, "public component mismatch " + rel)
+    print("SC-R5 LIVE PASS", doc["factual_state"], "display", doc["display_default"], digest(encoded(doc)))
+    return doc
+
+def recovery_needed(root=ROOT, fetch=r3.public_bytes):
+    doc = desired(root)
+    if not doc["official_reconciled"]:
+        return False
+    try:
+        current = json.loads(fetch(PATH))
+    except HTTPError as exc:
+        if exc.code == 404:
+            return True
+        raise
+    except (ValueError, TypeError):
+        return True
+    if not isinstance(current, dict):
+        return True
+    keys = ("schema", "factual_state", "factual_revision", "official_proof_sha256",
+            "display_default", "forecast", "preseason", "activation")
+    return any(current.get(k) != doc[k] for k in keys)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=("stage", "verify", "public", "recovery-needed"))
+    parser.add_argument("--site-root", type=Path)
+    args = parser.parse_args()
+    if args.action == "recovery-needed":
+        print("true" if recovery_needed() else "false")
+    else:
+        if args.site_root is None:
+            parser.error("--site-root is required")
+        {"stage": stage, "verify": verify, "public": public}[args.action](args.site_root)
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "program": "FDG-SC-2026-R1",
+  "package": "SC-R5",
+  "state": "IMPLEMENTING_PARTIAL",
+  "base": "9ecab649aa94aef322e80897b2bfd158e77f13f3",
+  "branch": "fdg2027/sc-2026-r5",
+  "steps": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "implemented": [
+    "integrated deterministic lifecycle manifest",
+    "cross-component factual/forecast/identity checks",
+    "Pages preupload and public integrated gate",
+    "bounded existing closure backstop recovery on stale public revision"
+  ],
+  "pending": [
+    "worker and front consumption",
+    "post-FINAL cost controls",
+    "communication grouping and recovery",
+    "SEO PWA",
+    "E01-E12 readiness and NO-GO",
+    "selective rollback and production/browser certification",
+    "CI evidence"
+  ],
+  "constraints": {
+    "new_2026_probabilities": false,
+    "paid_calls": false,
+    "activate_2027": false,
+    "promote_af2": false,
+    "af_lineup": false,
+    "merge_unrelated_prs": false,
+    "merge_before_full_gates": false
+  },
+  "next": "Complete remaining components; verify CI before merge"
+}

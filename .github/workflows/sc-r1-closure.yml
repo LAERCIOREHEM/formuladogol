@@ -48,7 +48,24 @@ jobs:
             git add dados-br/af-core-manifest.json dados-br/af-core-snapshot.json dados-br/season-closure-2026.json
             if test -f dados-br/historico-probabilidades-jogos.json; then git add dados-br/historico-probabilidades-jogos.json; fi
             if test -f dados-br/season-closure-cbf-2026.json; then git add dados-br/season-closure-cbf-2026.json; fi
-            if git diff --cached --quiet; then echo "SC-R1 already current"; exit 0; fi
+            if git diff --cached --quiet; then
+              echo "SC-R1 already current"
+              # SC-R5: bounded existing backstop may recover a lost Pages dispatch.
+              # Do not dispatch for pre-FINAL, current public revision or network errors.
+              if test -f scripts/sc_r5_lifecycle.py; then
+                needed="$(python scripts/sc_r5_lifecycle.py recovery-needed)"
+                if [ "$needed" = true ]; then
+                  active="$(gh run list --workflow deploy.yml --branch main --limit 30 --json status --jq '[.[] | select(.status != "completed")] | length')"
+                  if [ "$active" = 0 ]; then
+                    gh workflow run deploy.yml --ref main
+                    echo "SC-R5: stale public lifecycle; one bounded recovery dispatch"
+                  else
+                    echo "SC-R5: existing Pages run active; defer"
+                  fi
+                fi
+              fi
+              exit 0
+            fi
             git commit -m "SC-R1: preserve pregame history and reconcile factual closure"
             if git push origin HEAD:main; then
               gh workflow run deploy.yml --ref main

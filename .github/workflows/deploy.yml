@@ -17,6 +17,7 @@ on:
       - 'research/fdg2027/sl02-release/shell.css'
       - 'scripts/editorial_delivery.py'
       - 'scripts/sc_r4_preseason.py'
+      - 'scripts/sc_r5_lifecycle.py'
       - 'index.html'
       - 'aovivo.html'
       - 'agenda.html'
@@ -1908,6 +1909,11 @@ jobs:
           python scripts/sc_r4_preseason.py verify --site-root _site
           python research/fdg2027/sl02-release/release.py verify --site-root _site
 
+      - name: SC-R5 — stage integrated lifecycle manifest
+        run: |
+          python scripts/sc_r5_lifecycle.py stage --site-root _site
+          python scripts/sc_r5_lifecycle.py verify --site-root _site
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -2181,6 +2187,10 @@ jobs:
       - name: SC-R4 — certify public preseason bytes
         if: success()
         run: python scripts/sc_r4_preseason.py public --site-root _site
+
+      - name: SC-R5 — certify integrated public lifecycle before notification
+        if: success()
+        run: python scripts/sc_r5_lifecycle.py public --site-root _site
 
       - name: SC-R2 — deliver only public certified articles via existing ledger
         if: success()
