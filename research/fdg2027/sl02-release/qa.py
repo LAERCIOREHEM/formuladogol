@@ -436,7 +436,7 @@ async def run_browser(site,out,origin):
                         original=await page.locator(".hf-matrix tbody tr[data-prob-club]").evaluate_all("(rows)=>Object.fromEntries(rows.map(r=>[r.dataset.probClub,Object.fromEntries([...r.querySelectorAll(\'.heat-cell\')].map(e=>[e.dataset.indicator,e.dataset.source]))]))")
                         if any(original.get(c["clube"],{}).get(k)!=c["probabilidades_detalhes"][k]["exibicao"] for c in expected for k in original.get(c["clube"],{})) or len(original)!=20:fail.append("original AF labels:"+label)
                     if route=="stats/table":
-                        if await page.locator(".hf-standings thead th").count()!=10:fail.append("full classification:"+label)
+                        if await page.locator(".hf-standings thead th").count()!=12:fail.append("full classification plus discipline:"+label)
                         if await page.locator(".hf-standings .wide-only").count():fail.append("hidden classification:"+label)
                         # Both ends of the internal scroll must remain usable; sticky identity stays visible.
                         sc=page.locator(".hf-table-scroll")

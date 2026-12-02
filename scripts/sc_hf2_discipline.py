@@ -114,8 +114,8 @@ def save_if_current(root,table,results,doc):
     if old and any(x["jogos"]<next(o["jogos"] for o in old["standings"] if o["time"]==x["time"]) for x in doc["standings"]):
         raise ValueError("SC-HF2 regressive CBF snapshot")
     if old and old["standings"]==doc["standings"]:doc=old
-    changed=apply_official(table,results,doc)
     if not old or old["standings"]!=doc["standings"]:write_json(root/PATH,doc)
+    changed=apply_official(table,results,doc)
     if changed:write_json(root/"tabela.json",table)
     return doc
 def guard_candidate(root,baseline):
@@ -126,7 +126,10 @@ def guard_candidate(root,baseline):
         write_json(root/PATH,old);current=old
     if current:
         table=json.loads((root/"tabela.json").read_bytes());results=json.loads((root/"resultados.json").read_bytes())
-        if apply_official(table,results,current):write_json(root/"tabela.json",table)
+        try:
+            if apply_official(table,results,current):write_json(root/"tabela.json",table)
+        except ValueError as e:
+            print("::warning::"+str(e)+"; factual update remains independent of official tie adjudication")
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser();p.add_argument("--guard-baseline",type=Path,required=True);a=p.parse_args()

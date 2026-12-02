@@ -20,6 +20,7 @@ on:
       - 'scripts/sc_r5_lifecycle.py'
       - 'dados-br/season-presentation-policy.json'
       - 'tests/sc_r5_public_browser.py'
+      - 'tests/sc_hf2_browser.py'
       - 'index.html'
       - 'aovivo.html'
       - 'agenda.html'
@@ -2394,6 +2395,7 @@ jobs:
           python -m pip install beautifulsoup4==4.13.4 playwright==1.52.0
           python -m playwright install --with-deps chromium
       - run: python tests/sc_r5_public_browser.py public --output "$RUNNER_TEMP/sc-r5-public"
+      - run: python tests/sc_hf2_browser.py --output "$RUNNER_TEMP/sc-r5-public/hf2"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

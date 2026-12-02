@@ -372,3 +372,12 @@
 #fdg-main .r9-more{min-width:0;max-width:100%;width:100%}
 #fdg-main .r9-table-scroll{display:block;width:100%;min-width:0;max-width:100%;overflow-x:auto}
 #fdg-main .r8-member .crest img[data-r9-crest]{inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+
+/* SC-HF2: optional mobile CA/CV, compact on wide displays. */
+.hf2-card-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0;color:var(--muted);font-size:.76rem}
+.hf2-card-toggle{display:none}.hf2-card-icon{display:inline-block;width:9px;height:12px;border:1px solid rgba(0,0,0,.25);border-radius:2px;margin-right:3px;vertical-align:-1px}.hf2-ca{background:#eab308}.hf2-cv{background:#dc2626}
+.hf2-card-table .hf-card-col,.hf2-card-table .hf2-card-col{width:45px}.hf2-card-table [data-field=ca],.hf2-card-table [data-field=cv]{font-variant-numeric:tabular-nums;text-align:center;padding-inline:3px}
+.hf2-tie-note{color:var(--muted);font-size:.82rem;margin:6px 0;padding:8px;border:1px solid var(--border);border-radius:7px}
+.hf-standings tr[data-hf2-tie] .hf-pos{flex-basis:36px;width:36px;font-size:.72rem}
+@media(min-width:900px){.hf2-card-table .hf-standings{min-width:840px}.hf2-card-table .hf2-card-col{width:46px}}
+@media(max-width:899px){.hf2-card-toggle{display:inline-flex}.hf2-card-table:not(.hf2-cards-open) .hf2-card-col,.hf2-card-table:not(.hf2-cards-open) [data-field=ca],.hf2-card-table:not(.hf2-cards-open) [data-field=cv]{display:none}.hf2-cards-open .hf-standings{min-width:640px}.hf2-cards-open .hf2-card-col{width:40px}}
