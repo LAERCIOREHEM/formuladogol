@@ -17,18 +17,23 @@
     },
     {
       "id": "SC-R2",
-      "state": "CANDIDATE_STAGE_C",
+      "state": "ARMED_PRODUCTION_CERTIFIED_PRE_R38",
       "branch": "fdg2027/sc-2026-r2",
       "next": "Validate guarded Pages integration and wait for official CBF before final certification",
       "pr": 106
     },
     {
       "id": "SC-R3",
-      "state": "PLANNED"
+      "state": "DEPLOY_SUCCESS_OWNER_EVIDENCE",
+      "pr": 111,
+      "merge": "81c4097a59fb236670d137bd3fd40dfe11b18e59",
+      "pages_run_number": 4377
     },
     {
       "id": "SC-R4",
-      "state": "PLANNED"
+      "state": "CANDIDATE_STAGE_A_B",
+      "branch": "fdg2027/sc-2026-r4",
+      "next": "CI then shared navigation, presentation and production integration"
     },
     {
       "id": "SC-R5",
@@ -130,7 +135,7 @@
     "additional_deploy_pending": 46739134156,
     "live_provider_degraded": true
   },
-  "next_button": "Continuar SC-R2 — certificação e integração condicionada",
+  "next_button": "Continue SC-R4 from candidate CI",
   "operational_changes": true,
   "scheduled": true,
   "authorization": {

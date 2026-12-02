@@ -1,0 +1,25 @@
+name: SC-R4 — Documentary composition and preseason candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/sc_r4_preseason.py'
+      - 'tests/sc_r4_preseason.py'
+      - '.github/workflows/sc-r4-preseason-ci.yml'
+permissions:
+  contents: read
+jobs:
+  composition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/sc_r4_preseason.py
+      - run: python docs/tools/validate_pmdg.py
+      - run: git diff --exit-code
