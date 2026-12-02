@@ -190,6 +190,72 @@ def deliver(article,store,env,confirm=public_confirm,connect=smtp_connect):
         try:srv.quit()
         except (OSError,smtplib.SMTPException):srv.close()
 
+def deliver_group(articles, store, env, confirm, connect=smtp_connect):
+    """One SMTP attempt for currently published, unsent articles.
+    Atomic CAS reserves/completes member IDs; ambiguous claims never replay.
+    """
+    keys = [check_article(a) for a in articles]
+    if len(keys) != len(set(keys)) or not keys:
+        raise LedgerError("invalid group")
+    doc,_ = store.read()
+    pending = [a for a in articles if find(doc, check_article(a))[0] == "new"]
+    if not pending:
+        if any(find(doc,k)[0]=="reserved" for k in keys):
+            print("::warning::SC-R5 outstanding ambiguous claims; manual reconciliation only")
+        return "nothing_pending"
+    if not all(confirm(a, env["GITHUB_RUN_ID"]) for a in pending):
+        return "not_public"
+    keys = sorted(check_article(a) for a in pending)
+    batch_id = hashlib.sha256("|".join(keys).encode()).hexdigest()
+    claim = env["GITHUB_RUN_ID"] + ":" + env.get("GITHUB_RUN_ATTEMPT","1") + ":" + batch_id
+    msg = message(pending[0],env)
+    msg.replace_header("Subject","Fórmula do Gol — encerramento do Brasileirão 2026")
+    msg.replace_header("Message-ID","<fdg-closure-"+batch_id+"@formuladogol.com.br>")
+    plain = "\n\n".join(str(a["titulo"])+"\n"+a["url"] for a in pending)
+    links = "".join('<li><a href="'+html.escape(a["url"],quote=True)+'">'+html.escape(str(a["titulo"]))+'</a></li>' for a in pending)
+    msg.clear_content()
+    msg.set_content(plain+"\n\nComposição documental 2027 (consulte o estado): https://formuladogol.com.br/temporadas/2027/")
+    msg.add_alternative("<ul>"+links+'</ul><p><a href="https://formuladogol.com.br/temporadas/2027/">Composição documental 2027</a> (consulte o estado)</p>',subtype="html")
+    def claim_all(current):
+        if any(find(current,k)[0]!="new" for k in keys):
+            return False
+        for article in pending:
+            k=check_article(article)
+            current.setdefault("reservas",[]).append({"id_editorial":k,"tipo":"sc-r2","slug":article["slug"],"url":article["url"],"claim_id":claim,"reservado_em":now()})
+        return True
+    def complete_all(current):
+        rows=[]
+        for k in keys:
+            state,row=find(current,k)
+            if state!="reserved" or row["claim_id"]!=claim:
+                raise LedgerError("group claim ownership mismatch")
+            rows.append(row)
+        for row in rows:
+            current["reservas"].remove(row)
+            row.update(status="smtp_accepted",notificado_em=now())
+            current["notificacoes"].append(row)
+        current["notificacoes"].sort(key=lambda x:x.get("notificado_em",""))
+        current["total_notificacoes"]=len(current["notificacoes"])
+        return True
+    srv=connect(env)
+    try:
+        if not transaction(store,claim_all):return "already_reserved"
+        try:
+            if srv.send_message(msg):raise LedgerError("SMTP recipient refusal")
+        except (OSError,smtplib.SMTPException,LedgerError,ValueError):
+            print("::warning::SC-R5 grouped SMTP uncertain; all claims retained")
+            return "uncertain"
+        try:
+            transaction(store,complete_all)
+        except (LedgerError,OSError,ValueError):
+            print("::warning::SC-R5 SMTP accepted, group completion uncertain; claims retained")
+            return "accepted_unconfirmed"
+        print("SC-R5 grouped SMTP accepted:",len(keys),"editorials")
+        return "sent"
+    finally:
+        try:srv.quit()
+        except (OSError,smtplib.SMTPException):srv.close()
+
 def main():
     env=dict(os.environ)
     if any(not env.get(k,"").strip() for k in REQUIRED):

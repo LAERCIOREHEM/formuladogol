@@ -80,6 +80,8 @@ export const ORCHESTRATOR_CONTRACT = Object.freeze({
     afPostFinalFullReconciliationQueued: true,
     editorialClosureGuarantee: true,
     editorialClosureGuaranteeVersion: 2,
+    scR5LifecycleProtocol: 1,
+    scR5SelectiveBroadcastRetirement: true,
     editorialClosureFinalDriven: true,
     editorialClosureRepositoryFinalSource: true,
     editorialClosurePublicSiteProof: true,

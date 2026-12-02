@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "program": "FDG-SC-2026-R1",
+  "package": "SC-R5",
+  "state": "IMPLEMENTED_CANDIDATE",
+  "base": "9ecab649aa94aef322e80897b2bfd158e77f13f3",
+  "branch": "fdg2027/sc-2026-r5",
+  "steps": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "implemented": [
+    "integrated deterministic lifecycle manifest",
+    "cross-component factual/forecast/identity checks",
+    "Pages preupload and public integrated gate",
+    "bounded existing closure backstop recovery on stale public revision",
+    "pre-FINAL backstop avoids historical Git and HTTP; official-only provenance fetch",
+    "transport failure separated from stale bytes",
+    "E01/E08/E11/E12 research NO_GO checks and evidence hashes",
+    "legacy R38 editorial ownership routed exclusively to SC-R2; bounded Worker observation",
+    "read-only lifecycle UI and canonical/noindex preseason; public browser gate",
+    "atomic grouped SMTP CAS and grouped push D1 claims with consent",
+    "push discovery gated by integrated public manifest",
+    "legacy R38 updater dispatch suppressed",
+    "selective post-FINAL broadcast suspension BRA-A only",
+    "E12 historical pin inventory (not artifact re-download)",
+    "versioned selective presentation hold and rollback test",
+    "documentary input hash-based recovery",
+    "preupload SEO/PWA contract and gated 60-screenshot public browser job",
+    "bounded SMTP recovery from exact official public hashes with no Pages rebuild or ambiguous replay",
+    "component-manifest recovery check, transient transport fail-closed",
+    "legacy event backstop suppression for frozen R38",
+    "explicit runtime protocol markers and read-only deployment gate for both Workers",
+    "stop public editorial polling when three articles and eligible installations drained"
+  ],
+  "pending": [
+    "latest HEAD applicable CI",
+    "merge and actual Pages + both Workers deployment",
+    "production browser, public bytes, live runtime/cost telemetry",
+    "post-R38 factual certification only when facts exist"
+  ],
+  "constraints": {
+    "new_2026_probabilities": false,
+    "paid_calls": false,
+    "activate_2027": false,
+    "promote_af2": false,
+    "af_lineup": false,
+    "merge_unrelated_prs": false,
+    "merge_before_full_gates": false
+  },
+  "next": "Verify latest HEAD gates; on success and acceptance mark ready and merge; certify Pages, browser, Workers, frozen hashes, and PMDG. Do not claim ARMED before production proof.",
+  "pr": 113,
+  "stage_a": {
+    "head": "f88a97bbb14a277aaa8c6b136c4cbf4b2d469e8f",
+    "success": [
+      46785350102,
+      46785349777,
+      46785349919,
+      46785350114,
+      46785349793,
+      46785349854,
+      46785349912,
+      46785349846,
+      46785349878,
+      46785350036,
+      46785349821,
+      46785349908,
+      46785350067
+    ],
+    "skipped": [
+      46785349947
+    ],
+    "lifecycle_job": 143133756182,
+    "scope": "isolated CI; not production"
+  },
+  "stage_b": {
+    "head": "c3f8b5f2c1fa83aab4acbd735da75f42dde5ada1",
+    "observed_success": [
+      46786463284,
+      46786462948,
+      46786462810,
+      46786463314,
+      46786463247,
+      46786462854,
+      46786462809,
+      46786462863,
+      46786462853,
+      46786463218,
+      46786462967,
+      46786462846,
+      46786462885
+    ],
+    "pending_at_last_observation": [
+      46786462961
+    ],
+    "lifecycle_job": 143137584227
+  },
+  "stage_c": {
+    "head": "c9ef85c5d536646cccec590d07b0791fc30e7eb5",
+    "lifecycle": {
+      "run": 46788522395,
+      "job": 143144651389,
+      "conclusion": "success",
+      "orchestrator_tests": 93,
+      "smtp_tests": 14,
+      "frontend": "actual staged browser prefinal and synthetic official; fail-closed transport"
+    },
+    "push": {
+      "run": 46788522393,
+      "job": 143144651460,
+      "conclusion": "success",
+      "grouped_articles": 3,
+      "grouped_sends": 1
+    },
+    "observed_success": [
+      46788522293,
+      46788522346,
+      46788522315,
+      46788522389,
+      46788522299,
+      46788522153,
+      46788522288,
+      46788522276,
+      46788522386,
+      46788522395,
+      46788522454,
+      46788522286,
+      46788522333,
+      46788522393,
+      46788522423
+    ],
+    "pending_at_observation": [
+      46788522143,
+      46788522422
+    ],
+    "skipped": [
+      46788522489
+    ]
+  }
+}

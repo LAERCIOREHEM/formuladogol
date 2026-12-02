@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { getConsent,changeConsent,validateManifest,payloadFor,deliverPending,discover,inWindow } from '../src/editorial-2026.js';
+import { getConsent,changeConsent,validateManifest,payloadFor,deliverPending,discover,inWindow,runEditorial,editorialStatus } from '../src/editorial-2026.js';
 const db=new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('../migrations/0001_init.sql',import.meta.url),'utf8'));
 const migration=readFileSync(new URL('../migrations/0016_sc_r2_editorial.sql',import.meta.url),'utf8');db.exec(migration);db.exec(migration);
@@ -18,6 +18,8 @@ const docs={};
 for(const a of articles){const raw='<main data-fdg-editorial-id="'+a.id_editorial+'" data-sc-r2-factual-revision="'+rev+'">test</main>';docs[a.slug]=raw;a.sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const manifest={schema:1,season:2026,state:'OFFICIALLY_RECONCILED',verified_at:'2026-12-03T03:00:00Z',factual_revision:rev,forecast_revision:rev,status:{scientific:'CERTIFIED_COHORT'},artigos:articles,files:Object.fromEntries(articles.map(a=>[a.slug,a.sha256]))};
 docs[prefix+'manifest.json']=JSON.stringify(manifest);
+const manifestHash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(docs[prefix+'manifest.json'])))].map(x=>x.toString(16).padStart(2,'0')).join('');
+docs['season-lifecycle.json']=JSON.stringify({schema:1,competition:'BRA-A',factual_state:'OFFICIALLY_RECONCILED',official_reconciled:true,finals:380,factual_revision:rev,forecast:{revision:rev},components:{['analises/'+prefix+'manifest.json']:manifestHash}});
 assert.equal(validateManifest(manifest).length,3);
 assert.throws(()=>validateManifest({...manifest,state:'WAITING_FINAL'}));assert.throws(()=>validateManifest({...manifest,artigos:[{...articles[0],url:'https://evil.invalid'},...articles.slice(1)]}));
 assert.throws(()=>payloadFor('goal'));assert.equal(payloadFor(prefix+'r38').data.url,'/analises/'+prefix+'r38.html');
@@ -25,8 +27,11 @@ assert.equal(inWindow(Date.parse('2026-12-02T23:00:00Z')),false);assert.equal(in
 const env={DB:D};const fetcher=async url=>new Response(docs[url.split('/').at(-1)]||'',{status:docs[url.split('/').at(-1)]?200:404});
 assert.equal(await discover(env,fetcher),3);assert.equal(await discover(env,fetcher),0);
 let sent=[];const sender=async(e,r,id)=>{sent.push([r.installation_id,id]);return {ok:true}};
-assert.equal(await deliverPending(env,sender),3);assert.equal(await deliverPending(env,sender),0);assert.equal(sent.length,3);assert(sent.every(x=>x[0]==='i1'));
+const calls=await Promise.all([deliverPending(env,sender),deliverPending(env,sender)]);
+assert.equal(calls.reduce((a,b)=>a+b,0),1);assert.equal(await deliverPending(env,sender),0);assert.equal(sent.length,1);assert.equal(sent[0][0],'i1');assert.deepEqual(sent[0][1],articles.map(a=>a.id_editorial).sort());
 await changeConsent(D,'i1','https://example.invalid/1','a1',false);
 assert.equal((await getConsent(D,'i1','https://example.invalid/1','a1')).enabled,false);
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sc_r2_editorial_deliveries').get().n,3);
-console.log('SC-R2 EDITORIAL PUSH PASS: default off, possession, explicit boolean, official manifest and hashes, 3/3 once, no non-opt-in delivery, revocation, bounded window');
+assert.deepEqual(await runEditorial(env,Date.parse('2026-12-03T03:00:00Z')),{state:'drained',accepted:0});
+assert.equal((await editorialStatus(env)).grouping,'atomic-by-installation');
+console.log('SC-R2 EDITORIAL PUSH PASS: default off, possession, explicit boolean, official manifest and hashes, 3 articles in 1 group, concurrent claims once, no non-opt-in delivery, revocation, bounded window');

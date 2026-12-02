@@ -50,6 +50,9 @@ jobs:
               except (ValueError,TypeError):return False
           closed=[]
           for round in (35,36,37,38):
+              if round==38 and Path("dados-br/af-season-freeze-2026.json").is_file():
+                  print("SC-R5: R38 belongs to the official SC-R2 gate, not legacy dispatch")
+                  continue
               physical={}
               for item in rows:
                   if int(item.get('rodada') or 0)!=round or not verified(item):continue

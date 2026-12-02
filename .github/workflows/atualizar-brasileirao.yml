@@ -1123,6 +1123,8 @@ jobs:
               ):
                   elegiveis.append(rodada)
           alvo = max(elegiveis, default=0)
+          if alvo == 38 and Path('dados-br/af-season-freeze-2026.json').is_file():
+              alvo = 0  # SC-R2 owns final editorial; do not launch legacy workflow.
           print(f'Editorial closure: pendentes={elegiveis}, escolhido={alvo}, cobertura_publicada={publicados.get(alvo, 0)}')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f'editorial_round={alvo}\n')
