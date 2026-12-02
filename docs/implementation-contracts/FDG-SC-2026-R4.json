@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "program": "FDG-SC-2026-R1",
+  "package": "SC-R4",
+  "state": "CANDIDATE_INTEGRATED_GATES",
+  "base": "81c4097a59fb236670d137bd3fd40dfe11b18e59",
+  "branch": "fdg2027/sc-2026-r4",
+  "steps": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "implemented": [
+    "offline documentary composition",
+    "isolated candidate A/B tables",
+    "preseason semantic labels",
+    "guarded Pages stage and public smoke",
+    "documentary home",
+    "division recortes and module links",
+    "semantic preseason Data Pulse",
+    "conditional default redirect"
+  ],
+  "pending": [
+    "CI and public proof",
+    "real 380 FINAL plus 40 sporting documentary identities",
+    "administrative evidence when available",
+    "official calendar when available"
+  ],
+  "sc_r3": {
+    "merge": "81c4097a59fb236670d137bd3fd40dfe11b18e59",
+    "pages_run_number": 4377,
+    "evidence": "owner screenshot SUCCESS; direct live logs not independently retrieved"
+  },
+  "constraints": {
+    "new_2026_probabilities": false,
+    "new_2027_probabilities": false,
+    "activate_2027": false,
+    "promote_af2": false,
+    "paid_calls": false,
+    "merge_unrelated_prs": false,
+    "sc_r5": false
+  },
+  "evidence": {
+    "stage_a": {
+      "head": "f026367a71cf617475bafe1bf675ed87f988fd92",
+      "composition_run": 46777078421,
+      "composition_job": 143105271217,
+      "pmdg_run": 46777078381,
+      "pmdg_job": 143105271440,
+      "status": "SUCCESS"
+    },
+    "proof_rejection_recovery": {
+      "head": "e8569dfebbe728054ba87e2cf2dbaa891e312d8d",
+      "run": 46779542759,
+      "job": 143113777377,
+      "unit": "SUCCESS 6 tests",
+      "masthead": "SUCCESS 5 pages",
+      "e2e": "FAIL git exit 128 instead of ValueError",
+      "browser": "NOT_RUN",
+      "fix": "normalize missing Git object exception; preserve fail closed"
+    },
+    "browser_recovery": {
+      "head": "0900cd49db75ad384a97465ffa50b87e46ba30c2",
+      "run": 46780581498,
+      "job": 143117398960,
+      "unit": "PASS",
+      "e2e": "PASS",
+      "masthead": "PASS 3 pages",
+      "browser": "FAIL selected season 2027 at home",
+      "fix": "quote numeric CSS attribute selectors; preserve assertion and fail on JS errors"
+    }
+  },
+  "gate": "official CBF 380 FINAL + exact documentary 40 sporting IDs; contradictory administrative evidence blocks; no 2027 engines"
+}
