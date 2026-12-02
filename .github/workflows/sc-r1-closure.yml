@@ -50,7 +50,7 @@ jobs:
             fi
             python scripts/publicar_af_core_r36.py
             python scripts/af_season_freeze.py --verify-only
-            git add dados-br/af-core-manifest.json dados-br/af-core-snapshot.json dados-br/season-closure-2026.json
+            git add tabela.json dados-br/disciplina-cbf-2026.json dados-br/af-core-manifest.json dados-br/af-core-snapshot.json dados-br/season-closure-2026.json
             if test -f dados-br/historico-probabilidades-jogos.json; then git add dados-br/historico-probabilidades-jogos.json; fi
             if test -f dados-br/season-closure-cbf-2026.json; then git add dados-br/season-closure-cbf-2026.json; fi
             if git diff --cached --quiet; then

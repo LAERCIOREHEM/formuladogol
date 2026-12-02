@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const source=readFileSync('js/br-data-manifest.js','utf8');
 const generator=readFileSync('scripts/gerar_fdg_data_manifest.py','utf8');
 const paths=[...generator.matchAll(/"([^"]+\.json)"/g)].map(x=>x[1]).filter(x=>!x.includes('fdg-data-pulse'));
-assert.equal(new Set(paths).size,25);
+assert.equal(new Set(paths).size,26);
 const a='dados-br/lideres-jogadores.json', b='dados-br/estatisticas-competicao.json';
 const bytes=x=>Buffer.from(JSON.stringify(x));
 const hash=x=>createHash('sha256').update(x).digest('hex');
@@ -34,4 +34,4 @@ const html=readFileSync('estatisticas.html','utf8'),stats=readFileSync('js/br-es
 assert.ok(html.includes('br-data-manifest.js?v=20261124-r36r5e'));
 assert.ok(html.indexOf('br-data-manifest.js?v=20261124-r36r5e')<html.indexOf('br-estatisticas.js?v=20261124-r36r6final'));
 assert.ok(stats.includes('manifest.refresh(true)'));assert.ok(stats.includes('manifest.changed(FILES[k])'));
-console.log('PASS Data Manifest E: 25 bases, single flight, hash, selective refresh, fallback, core and integration');
+console.log('PASS Data Manifest E: 26 bases, single flight, hash, selective refresh, fallback, core and integration');

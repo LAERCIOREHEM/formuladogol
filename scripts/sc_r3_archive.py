@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from af_season_freeze import ROOT, MARKER, OFFICIAL_PROOF, CBF_URL, inspect, factual_state, factual_revision, standings_projection, key, read
 from sc_closure_shell import attach
+from sc_hf2_discipline import proof_valid as discipline_proof_valid
 SITE="https://formuladogol.com.br"
 ROUTE="acervo/2026/serie-a"
 NS="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -54,7 +55,7 @@ def proof_valid(proof,r,g,t,c):
     f=factual_state(r,g,t,c)
     return (f["concluded"]==380 and f["remaining"]==0 and proof.get("schema")==1 and proof.get("season")==2026
             and proof.get("source")==CBF_URL and proof.get("standings")==standings_projection(t)
-            and proof.get("factual_revision")==factual_revision(r,t) and bool(proof.get("verified_at")))
+            and proof.get("factual_revision")==factual_revision(r,t) and bool(proof.get("verified_at")) and discipline_proof_valid(proof))
 def historical(root):
     """Rebuild previous certified factual versions from immutable Git objects, never current mutable files."""
     commits=git(root,"log","--first-parent","--reverse","--format=%H","HEAD","--",OFFICIAL_PROOF).decode().splitlines()
@@ -71,7 +72,7 @@ def historical(root):
         payload={"schema":1,"season":2026,"division":"BRA-A","state":"OFFICIALLY_RECONCILED",
                  "factual_revision":proof["factual_revision"],"official":{"source":CBF_URL,"verified_at":proof["verified_at"],"proof_sha256":sha(raw)},
                  "source_commit":commit,"sources":{p:{"sha256":sha(git_file(root,commit,p)),**git_ref(root,commit,p)} for p in (*FACTS,OFFICIAL_PROOF)},
-                 "classification":table,"results_and_calendar":rows,"champion":table[0],
+                 "classification":table,"official_discipline":proof["discipline"],"results_and_calendar":rows,"champion":table[0],
                  "campaign":[x for x in rows if table[0]["time"] in (x["mandante"],x["visitante"])],
                  "records":records(rows,table)}
         payload["revision"]=sha(encoded(payload))
@@ -126,7 +127,9 @@ def version_page(v):
     c=v["champion"];t=v["classification"];rev=v["revision"];r=v["records"]
     body='<p class="notice">Revisão histórica oficialmente reconciliada em '+esc(v["official"]["verified_at"])+'. 380 FINAL · 20 clubes × 38 jogos. Pode ter sido sucedida por correção posterior; consulte o índice.</p>'
     body+='<section><h2>Campeão: '+esc(c["time"])+'</h2><p>'+str(c["pontos"])+' pontos · '+str(c["vitorias"])+' vitórias · '+str(c["empates"])+' empates · '+str(c["derrotas"])+' derrotas · '+str(c["gp"])+' gols pró · '+str(c["gc"])+' gols contra.</p><a href="fatos.json">Fatos e manifesto da revisão (JSON)</a></section>'
-    body+='<h2>Classificação oficial</h2>'+table(("Pos","Clube","P","J","V","E","D","GP","GC","SG"),[(x[k] for k in ("pos","time","pontos","jogos","vitorias","empates","derrotas","gp","gc","sg")) for x in t])
+    cards={x["time"]:x for x in v["official_discipline"]}
+    body+='<h2>Classificação oficial</h2>'+table(("Pos","Clube","P","J","V","E","D","GP","GC","SG","CA","CV"),[tuple(x[k] for k in ("pos","time","pontos","jogos","vitorias","empates","derrotas","gp","gc","sg"))+(cards[x["time"]]["ca"],cards[x["time"]]["cv"]) for x in t])
+    body+='<p>CA/CV: totais oficiais CBF da revisão.</p>'
     body+='<h2>Campanha do campeão · 38 partidas</h2>'+scores(v["campaign"])
     body+='<h2>Recordes desta edição</h2><p>'+str(r["gols"])+' gols · melhor ataque: '+esc(", ".join(r["melhor_ataque"]))+' · melhor defesa: '+esc(", ".join(r["melhor_defesa"]))+'</p><h3>Jogos com mais gols (empates preservados)</h3>'+scores(r["maior_placar_total"]["jogos"])+'<h3>Maiores margens de vitória</h3>'+scores(r["maior_margem"]["jogos"])
     body+='<h2>Resultados e agenda histórica · 380 partidas</h2>'+scores(v["results_and_calendar"])

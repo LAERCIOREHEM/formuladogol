@@ -10,6 +10,10 @@ import hashlib
 import json
 from collections import Counter
 from pathlib import Path
+try:
+    from . import sc_hf2_discipline as hf2
+except ImportError:
+    import sc_hf2_discipline as hf2
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "dados-br/af-season-freeze-2026.json"
@@ -127,7 +131,10 @@ def closure_state(root=ROOT, proof_root=ROOT):
             proof=read(proof_root,OFFICIAL_PROOF)
             if (proof.get("schema")==1 and proof.get("season")==2026 and proof.get("source")==CBF_URL
                 and proof.get("factual_revision")==factual_revision(results,table)
-                and proof.get("standings")==standings_projection(table) and proof.get("verified_at")):
+                and proof.get("standings")==standings_projection(table) and proof.get("verified_at") and hf2.proof_valid(proof)):
+                current=hf2.read_snapshot(root)
+                if current and hf2.same_facts(table["tabela"],current["standings"]):
+                    require(proof["discipline"]==hf2.discipline_rows(current["standings"]),"official discipline proof superseded")
                 state.update(state="OFFICIALLY_RECONCILED",official_closure_certified=True,
                              reason="380 FINAL and official CBF standings reconciled at verification",
                              official_source=CBF_URL,official_verified_at=proof["verified_at"])

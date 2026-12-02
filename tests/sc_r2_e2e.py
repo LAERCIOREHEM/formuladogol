@@ -75,7 +75,7 @@ def run(root,site):
     official=parse_standings(synthetic_cbf(t))
     assert official==sc.standings_projection(t) and all(x["jogos"]==38 for x in official)
     proof={"schema":1,"season":2026,"source":sc.CBF_URL,"verified_at":"2026-12-03T03:00:00+00:00",
-           "factual_revision":sc.factual_revision(r,t),"standings":official}
+           "factual_revision":sc.factual_revision(r,t),"standings":official,"discipline_schema":1,"discipline":[{"time":x["time"],"jogos":38,"ca":0,"cv":0} for x in official]}
     write(root,sc.OFFICIAL_PROOF,{**proof,"factual_revision":"invalid"})
     assert p.stage(site,root) is None
     write(root,sc.OFFICIAL_PROOF,proof)

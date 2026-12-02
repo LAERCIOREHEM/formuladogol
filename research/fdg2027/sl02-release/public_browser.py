@@ -395,7 +395,7 @@ async def browser(out):
             await page.wait_for_url("**/*#stats/table")
             await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
             assert await page.locator("tbody tr[data-club]").count()==20
-            assert await page.locator(".hf-standings thead th").count()==10
+            assert await page.locator(".hf-standings thead th").count()==12
             await page.screenshot(path=str(out/f"producao-{width}-classificacao.png"))
             if frozen_advanced:
                 assert await page.locator("#r9-team-needs[data-r9-status=unavailable]").count()==1

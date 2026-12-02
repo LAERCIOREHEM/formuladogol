@@ -251,6 +251,13 @@ jobs:
         if: steps.espn.outputs.sincronizado == 'true'
         run: python scripts/gerar_auditoria_calendario.py
 
+      - name: SC-HF2 — atualizar disciplina oficial CBF sem bloquear fatos
+        if: steps.espn.outputs.sincronizado == 'true'
+        run: |
+          if ! python scripts/sc_r1_confirm_closure.py --refresh-discipline; then
+            echo "::warning::SC-HF2 CBF discipline pending; previous official snapshot preserved."
+          fi
+
       - name: Buscar incrementalmente estatísticas dos jogos finalizados
         if: steps.espn.outputs.sincronizado == 'true'
         run: python scripts/buscar_detalhes_jogos_brasileirao.py --refresh-hours 48
@@ -760,7 +767,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/detectar_mudanca_material.py --github-output "$GITHUB_OUTPUT" --paths \
-            tabela.json espn_eventos.json jogos.json resultados.json \
+            tabela.json espn_eventos.json jogos.json resultados.json dados-br/disciplina-cbf-2026.json \
             dados-br/transmissoes-tv.json dados-br/estatisticas.json \
             dados-br/ranking-desempenho.json dados-br/historico-ranking-desempenho.json \
             dados-br/jogadores.json dados-br/lideres-jogadores.json dados-br/jogos-detalhes.json \
@@ -904,6 +911,7 @@ jobs:
           # do AF que os incorporou; isso impede JSONs matematicamente contraditórios.
           FILES=(
             "tabela.json"
+            "dados-br/disciplina-cbf-2026.json"
             "espn_eventos.json"
             "jogos.json"
             "resultados.json"
@@ -1001,6 +1009,7 @@ jobs:
 
             # R36-R7: nunca regredir fichas ou público/renda já publicados por outro escritor.
             git show HEAD:dados-br/estatisticas-competicao.json > "$TMP_DIR/r36r7-baseline.json"
+            git show HEAD:dados-br/disciplina-cbf-2026.json > "$TMP_DIR/hf2-baseline.json"
             for f in "${FILES[@]}"; do
               if [[ -e "$TMP_DIR/$f" ]]; then
                 rm -rf "$f"
@@ -1009,6 +1018,7 @@ jobs:
               fi
             done
 
+            python scripts/sc_hf2_discipline.py --guard-baseline "$TMP_DIR/hf2-baseline.json"
             python scripts/validar_recuperacao_estatistica_r36r7.py --protect-only --baseline "$TMP_DIR/r36r7-baseline.json"
 
             # Impedir que snapshots AF antigos sobrescrevam um título já

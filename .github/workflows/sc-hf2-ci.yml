@@ -1,0 +1,77 @@
+name: SC-HF2 — Official disciplinary integrity
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/sc_hf2_discipline.py'
+      - 'scripts/sc_r1_confirm_closure.py'
+      - 'dados-br/disciplina-cbf-2026.json'
+      - 'tests/test_sc_hf2.py'
+      - 'tests/test-sc-hf2.mjs'
+      - 'tests/sc_hf2_browser.py'
+      - 'js/br-classificacao-live.js'
+      - 'research/fdg2027/sl02-release/**'
+      - '.github/workflows/sc-hf2-ci.yml'
+permissions:
+  contents: read
+jobs:
+  facts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt
+      - run: |
+          python -m py_compile scripts/sc_hf2_discipline.py scripts/sc_r1_confirm_closure.py atualizar_espn.py
+          python tests/test_sc_hf2.py
+          node --check research/fdg2027/sl02-release/app.js
+          node tests/test-sc-hf2.mjs
+          node tests/test-br-classificacao-live.mjs
+          node tests/test-br-data-manifest.mjs
+          python scripts/af_season_freeze.py --verify-only
+          python scripts/validar_python_embutido_workflow.py .github/workflows/atualizar-brasileirao.yml
+          python docs/tools/validate_pmdg.py
+      - name: Strict CBF official 20-club CA/CV read-only probe
+        run: python scripts/sc_r1_confirm_closure.py --probe
+      - run: git diff --exit-code
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install pillow==11.3.0 beautifulsoup4==4.13.4 playwright==1.52.0
+          python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt
+          python -m playwright install --with-deps chromium
+      - name: Offline documentary derivations and actual public assembly
+        run: |
+          python scripts/auditar_historico_placares_af.py
+          python scripts/gerar_resultados_af_e3.py
+          python scripts/gerar_acuracia_placares_e4.py
+          python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/hf2-site"
+          python research/fdg2027/sl02-release/release.py stage --site-root "$RUNNER_TEMP/hf2-site" --backup "$RUNNER_TEMP/hf2-backup" --mode sl02
+          python scripts/sc_r4_preseason.py stage --site-root "$RUNNER_TEMP/hf2-site"
+          python tests/sc_hf2_browser.py --site-root "$RUNNER_TEMP/hf2-site" --output "$RUNNER_TEMP/hf2-browser"
+          python scripts/af_season_freeze.py --verify-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sc-hf2-browser
+          path: ${{ runner.temp }}/hf2-browser/
+          if-no-files-found: warn
+          retention-days: 14

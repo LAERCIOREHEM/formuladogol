@@ -101,6 +101,16 @@
     return String(athlete.shortName || athlete.displayName || athlete.fullName || athlete.name || "").trim();
   }
 
+  // Only explicit boxscore values; absence does not mean zero.
+  function scoreboardCards(competitor){
+    const stats=competitor?.statistics;
+    if(!Array.isArray(stats))return null;
+    const val=k=>{const hit=stats.filter(x=>String(x.name||x.abbreviation||"").toLowerCase().replace(/[^a-z]/g,"")===k);
+      if(hit.length!==1)return null;const v=hit[0].value??hit[0].displayValue;
+      return /^\d+$/.test(String(v??""))?Number(v):null;};
+    const ca=val("yellowcards"),cv=val("redcards");
+    return Number.isSafeInteger(ca)&&Number.isSafeInteger(cv)?{ca,cv}:null;
+  }
   function normalizeScoreboard(payload, options) {
     const opts = options || {};
     const canonicalize = typeof opts.canonicalize === "function" ? opts.canonicalize : (value) => value;
@@ -175,6 +185,7 @@
             0
           ),
           gols: goals,
+          ...(scoreboardCards(home)&&scoreboardCards(away)?{disciplineProvisional:{home:scoreboardCards(home),away:scoreboardCards(away)}}:{}),
         };
       } catch (_) {
         // Evento isolado malformado não derruba o restante do placar.
@@ -746,6 +757,69 @@
     return output;
   }
 
+  // SC-HF2 — official REC Art.15, applied to groups rather than a non-transitive comparator.
+  const DISCIPLINE_SOURCE="https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2026";
+  const FACT_FIELDS=["pontos","jogos","vitorias","empates","derrotas","gp","gc","sg"];
+  const TIE_FIELDS=["pontos","vitorias","sg","gp"];
+  const validCard=n=>Number.isSafeInteger(n)&&n>=0;
+  function officialDiscipline(doc,rows){
+    if(!doc||doc.schema!==1||doc.season!==2026||doc.competition!=="BRA-A"||doc.source!==DISCIPLINE_SOURCE||
+       !Number.isFinite(Date.parse(doc.observed_at))||!Array.isArray(doc.standings)||doc.standings.length!==20||
+       new Set(doc.standings.map(x=>x.time)).size!==20||
+       !doc.standings.every((x,i)=>x.pos===i+1&&validCard(x.ca)&&validCard(x.cv)&&validCard(x.jogos)&&x.jogos<=38&&
+         FACT_FIELDS.every(k=>Number.isSafeInteger(x[k]))&&x.pontos===3*x.vitorias+x.empates&&
+         x.jogos===x.vitorias+x.empates+x.derrotas&&x.sg===x.gp-x.gc))return null;
+    if(rows.length===20&&!rows.every(x=>doc.standings.some(y=>y.time===x.time)))return null;
+    return new Map(doc.standings.map(x=>[x.time,x]));
+  }
+  function headToHead(matches,a,b){
+    const name=v=>v&&typeof v==="object"?v.nome:v;
+    const pair=matches.filter(m=>((name(m.mandante)===a&&name(m.visitante)===b)||(name(m.mandante)===b&&name(m.visitante)===a))&&
+      validCard(m.placar_mandante)&&validCard(m.placar_visitante));
+    if(pair.length!==2||new Set(pair.map(m=>name(m.mandante))).size!==2)return null;
+    let points=0,sg=0;
+    for(const m of pair){const diff=(m.placar_mandante-m.placar_visitante)*(name(m.mandante)===a?1:-1);points+=Math.sign(diff)*3;sg+=diff;}
+    return points||sg;
+  }
+  function rankStandings(rows,matches,doc,options={}){
+    const cards=officialDiscipline(doc,rows),pending=new Set(options.pendingTeams||[]);
+    const same=(row,o)=>!!o&&FACT_FIELDS.every(k=>row[k]===o[k]);
+    const base=rows.map((r,i)=>{
+      const o=cards?.get(r.time),confirmed=same(r,o)&&!pending.has(r.time);
+      const x={...r,_hf2Order:Number(r.pos||r._basePos||i+1),ca:o?.ca??null,cv:o?.cv??null,
+        _disciplineBaseGames:o?.jogos??null,_disciplineState:!o?"unavailable":confirmed?"official":"pending"};
+      delete x._tiePending;delete x.desempate_pendente;return x;
+    });
+    const exact=!!cards&&base.length===20&&base.every(x=>x._disciplineState==="official")&&!options.hypothetical;
+    if(exact&&(!base.every(x=>x.jogos===38)||options.officialFinal===true)){
+      return base.sort((a,b)=>cards.get(a.time).pos-cards.get(b.time).pos).map((r,i)=>({...r,pos:i+1}));
+    }
+    const cmp=(a,b)=>TIE_FIELDS.reduce((v,k)=>v||Number(b[k])-Number(a[k]),0);
+    base.sort((a,b)=>cmp(a,b)||a._hf2Order-b._hf2Order);
+    const out=[];
+    const add=(group,reason)=>{
+      const lo=out.length+1,hi=lo+group.length-1;
+      for(const r of group){r.pos=out.length+1;if(reason)r._tiePending={reason,lo,hi};out.push(r);}
+    };
+    for(let i=0;i<base.length;){
+      let end=i+1;while(end<base.length&&!cmp(base[i],base[end]))end++;
+      const g=base.slice(i,end);i=end;
+      if(g.length===1){add(g);continue;}
+      if(g.length===2){
+        const h=headToHead(matches||[],g[0].time,g[1].time);
+        if(h===null){add(g,"confronto_direto");continue;}
+        if(h!==0){add(h>0?g:g.reverse());continue;}
+      }
+      if(!g.every(x=>x._disciplineState==="official")){add(g,"disciplina");continue;}
+      g.sort((a,b)=>a.cv-b.cv||a.ca-b.ca||a._hf2Order-b._hf2Order);
+      for(let j=0;j<g.length;){
+        let k=j+1;while(k<g.length&&g[j].cv===g[k].cv&&g[j].ca===g[k].ca)k++;
+        add(g.slice(j,k),k-j>1?"sorteio":null);j=k;
+      }
+    }
+    return out;
+  }
+
   function projectStandings(options) {
     const opts = options || {};
     const table = opts.table || [];
@@ -813,16 +887,21 @@
         ? Math.round((Number(row.pontos || 0) / (Number(row.jogos) * 3)) * 100)
         : 0;
     }
-    base.sort((a, b) =>
-      Number(b.pontos) - Number(a.pontos) ||
-      Number(b.vitorias) - Number(a.vitorias) ||
-      Number(b.sg) - Number(a.sg) ||
-      Number(b.gp) - Number(a.gp) ||
-      Number(a._basePos || 999) - Number(b._basePos || 999) ||
-      String(a.time).localeCompare(String(b.time), "pt-BR")
-    );
-    base.forEach((row, index) => { row.pos = index + 1; });
-    return { tabela: base, jogos: games };
+    const matches=[...(opts.results||[]),...games.map(g=>({mandante:g.mandante,visitante:g.visitante,
+      placar_mandante:g.placarMandante,placar_visitante:g.placarVisitante}))];
+    const ranked=rankStandings(base,matches,opts.discipline,{pendingTeams:games.flatMap(g=>[g.mandante,g.visitante]),
+      officialFinal:opts.officialFinal});
+    // Provider counts are display-only: the official tie-break must wait for CBF.
+    // Anchor each delta to the exact pregame CBF facts and never double-count a stored FINAL.
+    const official=officialDiscipline(opts.discipline,table);
+    if(opts.liveStale!==true&&official)for(const r of ranked){
+      const o=official.get(r.time),before=table.find(x=>canonicalize(x.time||x.clube)===r.time);
+      const active=games.filter(g=>g.mandante===r.time||g.visitante===r.time);
+      if(!o||!before||active.length!==1||r.jogos!==o.jogos+1||!FACT_FIELDS.every(k=>before[k]===o[k]))continue;
+      const g=active[0],d=g.disciplineProvisional?.[g.mandante===r.time?"home":"away"];
+      if(d&&validCard(d.ca)&&validCard(d.cv)){r.ca=o.ca+d.ca;r.cv=o.cv+d.cv;r._disciplineState="provisional";}
+    }
+    return {tabela:ranked,jogos:games};
   }
 
   function scheduleDate(game) {
@@ -878,6 +957,9 @@
     liveResultAlreadyStored,
     applicableGames,
     projectStandings,
+    rankStandings,
+    headToHead,
+    officialDiscipline,
     isWindowActive,
   };
 });

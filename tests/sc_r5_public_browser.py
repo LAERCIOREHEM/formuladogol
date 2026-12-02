@@ -73,6 +73,9 @@ def preupload(site):
         if not required:
             old_stats=read_public("estatisticas.html").decode()
             required='<a id="sc-r4-documentary-link" href="/temporadas/2027/">Composição documental · 2027</a>' not in old_stats
+        if not required:
+            required=any(hashlib.sha256((site/rel).read_bytes()).digest()!=hashlib.sha256(read_public(rel)).digest()
+                         for rel in ("sl02/app.js","sl02/design.css","js/br-classificacao-live.js"))
     except (OSError,ValueError,TypeError,KeyError):
         required=True
     with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf8") as out:out.write("required="+str(required).lower()+"\n")
