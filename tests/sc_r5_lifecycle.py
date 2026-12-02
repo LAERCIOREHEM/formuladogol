@@ -10,7 +10,11 @@ import sc_r2_publish as r2
 import sc_r3_archive as r3
 import sc_r4_preseason as r4
 import sc_r5_lifecycle as s
-from sc_r3_archive import setup, close, proof, commit, write
+import importlib.util
+spec=importlib.util.spec_from_file_location("sc_r3_archive_test",ROOT/"tests/sc_r3_archive.py")
+fixture=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(fixture)
+setup,close,proof,commit,write=(fixture.setup,fixture.close,fixture.proof,fixture.commit,fixture.write)
 
 def demand_failure(fn):
     try:
