@@ -50,6 +50,11 @@ def surface(fetch, staged=False):
         require('content="noindex,follow"' in html and HOST+"/"+rel not in urls,"preseason noindex "+rel)
         require('href="/manifest.webmanifest"' in html and '/js/br-pwa.js?' in html,"PWA link "+rel)
         require("data-sc-r5-lifecycle" in html and 'href="/dados-br/season-lifecycle.json"' in html,"manifest UI "+rel)
+    stats=fetch("estatisticas.html").decode()
+    footer=stats.find('<footer class="wrap site-footer fdg-release-footer">')
+    link='<a id="sc-r4-documentary-link" href="/temporadas/2027/">Composição documental · 2027</a>'
+    require(footer>=0 and stats.count(link)==1 and footer<stats.find(link)<stats.find("</footer>",footer),"documentary link outside footer")
+    require('Prévia AF-R8 preservada como referência histórica; composição oficial independente neste novo módulo.' not in stats,"redundant top documentary notice")
     # Old URLs, feed and archive remain independently accessible.
     for rel in ("feed.xml","news-sitemap.xml","acervo/2026/serie-a/index.html" if staged else "acervo/2026/serie-a/","museu.html"):
         require(bool(fetch(rel)),"legacy surface "+rel)
@@ -65,6 +70,9 @@ def preupload(site):
         required=any(doc.get(k)!=old.get(k) for k in fields)
         if not required:
             required=hashlib.sha256((site/"temporadas/2027/navigation.js").read_bytes()).digest()!=hashlib.sha256(read_public("temporadas/2027/navigation.js")).digest()
+        if not required:
+            old_stats=read_public("estatisticas.html").decode()
+            required='<a id="sc-r4-documentary-link" href="/temporadas/2027/">Composição documental · 2027</a>' not in old_stats
     except (OSError,ValueError,TypeError,KeyError):
         required=True
     with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf8") as out:out.write("required="+str(required).lower()+"\n")
@@ -95,6 +103,15 @@ def browser(out):
                     page.screenshot(path=str(out/f"{rel.replace('/','-')}-{width}-{theme}.png"))
                     count+=1
                 page.close()
+        # Confirm the actual 2026 landing at both narrow and wide sizes.
+        for width in (390,1440):
+            page=browser.new_page(viewport={"width":width,"height":900},service_workers="block")
+            page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(HOST+"/") else r.abort())
+            page.goto(HOST+"/estatisticas.html",wait_until="domcontentloaded")
+            link=page.locator("footer #sc-r4-documentary-link")
+            require(link.count()==1 and link.get_attribute("href")=="/temporadas/2027/","footer documentary link")
+            require(page.locator("#fdg-main #sc-r4-documentary-link, header #sc-r4-documentary-link, aside#sc-r4-documentary-link").count()==0,"documentary notice in primary area")
+            page.close()
         # The installed PWA's unchanged start URL reaches the correct season.
         page=browser.new_page(viewport={"width":390,"height":844},service_workers="block")
         page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(HOST+"/") else r.abort())

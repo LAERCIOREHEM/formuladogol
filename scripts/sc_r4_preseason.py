@@ -173,6 +173,14 @@ SECTIONS={"tabela":"Tabela","estatisticas":"Estatísticas","jogos":"Jogos","ao-v
 CUTS={"geral":"Geral","turno":"Turno","returno":"Returno","mandante":"Mandante","visitante":"Visitante"}
 ROUTE_PATHS=[ROUTE+"/index.html",ROUTE+"/serie-a/index.html",ROUTE+"/serie-b/index.html",ROUTE+"/manifest.json",ROUTE+"/navigation.js"]
 LINK_ID="sc-r4-documentary-link"
+DOCUMENTARY_LINK='<a id="'+LINK_ID+'" href="/'+ROUTE+'/">Composição documental · 2027</a>'
+LEGACY_DOCUMENTARY_BLOCK='<aside class="wrap" id="'+LINK_ID+'"><a href="/'+ROUTE+'/">2027 · Composição documental e tabelas</a><p>Prévia AF-R8 preservada como referência histórica; composição oficial independente neste novo módulo.</p></aside>'
+FOOTER_MARKER='<footer class="wrap site-footer fdg-release-footer">'
+
+def verify_documentary_link(s):
+    demand(s.count(FOOTER_MARKER)==1,"SL02 footer not found")
+    demand(s.count('id="'+LINK_ID+'"')==1 and s.count(DOCUMENTARY_LINK)==1,"documentary navigation missing or duplicated")
+    demand(LEGACY_DOCUMENTARY_BLOCK not in s and FOOTER_MARKER+ '<div class="footer">'+DOCUMENTARY_LINK+' · ' in s,"documentary navigation outside footer")
 ROOT_REDIRECT="window.location.replace('/estatisticas.html' + (window.location.search || '') + (window.location.hash || ''));"
 GATED_REDIRECT="window.location.replace((window.location.hash ? '/estatisticas.html' : '/temporadas/2027/') + (window.location.search || '') + (window.location.hash || ''));"
 NAV_JS="""(()=>{'use strict';const filters=document.querySelectorAll('[data-cut]');const caption=document.querySelector('[data-cut-caption]');const labels={geral:'Geral',turno:'Turno',returno:'Returno',mandante:'Mandante',visitante:'Visitante'};const host=document.querySelector('[data-fdg-release-shell]');const path=location.pathname;const div=path.includes('/serie-b/')?'B':'A';const division='/temporadas/2027/serie-'+div.toLowerCase()+'/';const sections={stats:'estatisticas',games:'jogos',live:'ao-vivo',articles:'analises',clubs:'clubes',more:'mais'};function set(e,k,v){if(e&&e.getAttribute(k)!==v)e.setAttribute(k,v)}function sync(){const key=location.hash.slice(1);const current=Object.hasOwn(labels,key)?key:'geral';for(const a of filters){if(a.dataset.cut===current)set(a,'aria-current','true');else a.removeAttribute('aria-current')}if(caption)caption.textContent=labels[current]+' · Nenhuma partida disputada';if(!host)return;const season=host.querySelector('[data-season="2027"]'),old=host.querySelector('[data-season="2026"]');set(season,'href','/temporadas/2027/');set(season,'aria-current','true');if(season){season.classList.remove('season-next','season-inactive');season.classList.add('season-active');if(season.textContent!=='2027 · Pré-temporada')season.textContent='2027 · Pré-temporada'}if(old){old.removeAttribute('aria-current');old.classList.remove('season-active');old.classList.add('season-inactive');if(old.textContent!=='2026 · Histórico')old.textContent='2026 · Histórico'}set(host.querySelector('.brandline a'),'href','/temporadas/2027/');for(const a of host.querySelectorAll('.fdg-nav a')){const section=sections[a.dataset.section];if(section)set(a,'href',division+'#'+section);a.removeAttribute('aria-current');if(section===key)set(a,'aria-current','page')}const text=host.querySelector('.snapshot span:nth-child(2)');if(text&&text.textContent!=='2027 · Pré-temporada')text.textContent='2027 · Pré-temporada'}window.addEventListener('hashchange',sync);document.addEventListener('DOMContentLoaded',()=>{sync();if(host)new MutationObserver(sync).observe(host,{childList:true,subtree:true})},{once:true});sync();})();(()=>{'use strict';const el=document.querySelector('[data-sc-r5-lifecycle]');if(!el)return;const pulse=el.closest('[data-factual-state]');const fail=()=>{el.textContent='Manifesto integrado indisponível ou divergente; dados documentais preservados.';el.dataset.state='unverified'};fetch('/dados-br/season-lifecycle.json',{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error('HTTP');return r.json()}).then(m=>{if(m?.schema!==1||m.competition!=='BRA-A'||m.factual_season!==2026||m.factual_state!==pulse.dataset.factualState||m.forecast?.state!=='FROZEN'||m.activation?.sporting_2027!==false||m.activation?.mathematics_2027!==false||m.finals+m.remaining!==380)throw Error('manifest');el.dataset.state='verified';el.textContent='Ciclo 2026: '+m.finals+'/380 FINAL · apresentação padrão '+m.display_default+' · motores 2027 inativos.'}).catch(fail)})();"""
@@ -218,11 +226,15 @@ def attach_existing(site,doc):
     stats=site/"estatisticas.html"
     if stats.is_file():
         s=stats.read_text(encoding="utf8")
+        # The historic R8 selector remains unchanged. Put only a compact
+        # documentary link in the existing footer, not above the Data Pulse.
+        s=s.replace(LEGACY_DOCUMENTARY_BLOCK,"")
         if LINK_ID not in s:
-            marker='<main id="fdg-main" class="wrap"'
+            marker=FOOTER_MARKER+'<div class="footer">'
             demand(s.count(marker)==1,"SL02 footer not found")
-            s=s.replace(marker,'<aside class="wrap" id="'+LINK_ID+'"><a href="/'+ROUTE+'/">2027 · Composição documental e tabelas</a><p>Prévia AF-R8 preservada como referência histórica; composição oficial independente neste novo módulo.</p></aside>'+marker,1)
-            stats.write_text(s,encoding="utf8")
+            s=s.replace(marker,marker+DOCUMENTARY_LINK+' · ',1)
+        verify_documentary_link(s)
+        stats.write_text(s,encoding="utf8")
     root=site/"index.html"
     if root.is_file():
         s=root.read_text(encoding="utf8")
@@ -241,7 +253,7 @@ def verify(site,root=ROOT):
     doc=build(root)
     for rel,raw in output_files(doc).items():
         demand((site/rel).read_bytes()==raw,"staged bytes mismatch "+rel)
-    if (site/"estatisticas.html").is_file():demand((site/"estatisticas.html").read_text().count('id="'+LINK_ID+'"')==1,"documentary navigation missing")
+    if (site/"estatisticas.html").is_file():verify_documentary_link((site/"estatisticas.html").read_text(encoding="utf8"))
     if (site/"index.html").is_file():
         s=(site/"index.html").read_text()
         demand((GATED_REDIRECT in s)==(doc["display_default"]==2027),"default presentation gate mismatch")

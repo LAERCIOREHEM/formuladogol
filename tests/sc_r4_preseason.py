@@ -33,6 +33,24 @@ class Preseason(unittest.TestCase):
         with self.assertRaises(ValueError): self.compose(True,a=self.a[:-1]+[B_UP[0]])
     def test_reject_missing_crest(self):
         with self.assertRaises(ValueError): self.compose(False,crest=lambda _:False)
+    def test_documentary_link_footer_and_idempotency(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site=Path(tmp)
+            stats=site/"estatisticas.html"
+            main='<main id="fdg-main" class="wrap"><p>Data Pulse</p></main>'
+            footer=FOOTER_MARKER+'<div class="footer">Sobre · Alertas</div></footer>'
+            original='<header>Menu</header>'+main+footer
+            for source in (original, original.replace(main,LEGACY_DOCUMENTARY_BLOCK+main)):
+                stats.write_text(source,encoding="utf8")
+                attach_existing(site,{"display_default":2026})
+                rendered=stats.read_text(encoding="utf8")
+                self.assertIn('<header>Menu</header>'+main,rendered)
+                self.assertEqual(rendered,original.replace(footer,footer.replace('<div class="footer">','<div class="footer">'+DOCUMENTARY_LINK+' · ')))
+                verify_documentary_link(rendered)
+                attach_existing(site,{"display_default":2027})
+                self.assertEqual(stats.read_text(encoding="utf8"),rendered)
+            with self.assertRaises(ValueError):
+                verify_documentary_link(original.replace(main,DOCUMENTARY_LINK+main))
     def test_actual_repository(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=stage(Path(tmp))
