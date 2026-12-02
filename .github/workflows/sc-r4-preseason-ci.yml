@@ -6,6 +6,7 @@ on:
       - 'scripts/sc_r4_preseason.py'
       - 'tests/sc_r4_preseason.py'
       - 'tests/sc_r4_browser.py'
+      - 'tests/sc_r4_e2e.py'
       - '.github/workflows/deploy.yml'
       - 'dados-br/composicao-oficial-2027.json'
       - 'dados-br/calendario-oficial-pretemporada-2027.json'
@@ -26,6 +27,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install beautifulsoup4==4.13.4 playwright==1.52.0
       - run: python tests/sc_r4_preseason.py
+      - run: python tests/sc_r4_e2e.py
       - run: python -m playwright install --with-deps chromium
       - run: python tests/sc_r4_browser.py --output "$RUNNER_TEMP/sc-r4-browser"
       - uses: actions/upload-artifact@v4

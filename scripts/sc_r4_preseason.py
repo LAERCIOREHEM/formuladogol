@@ -141,23 +141,31 @@ def build(root=ROOT):
         for division in divisions.values():
             for club in division["clubes"]:club["confirmacao_administrativa"]="DOCUMENTADA"
     calendar=calendar_proof(root,divisions,admin)
-    return {"schema":1,"season":2027,"state":"PRESEASON_READY" if admin else "COMPOSITION_SPORTING_COMPLETE" if closed else state["state"],
-            "display_default":2027 if admin else 2026,"sporting_activation":False,"forecast_activation":False,"af2":"shadow","af_lineup":"off",
-            "calendar_state":"OFFICIAL_DOCUMENTED" if calendar else "AWAITING_OFFICIAL_CALENDAR","calendar":calendar,"administrative_state":"DOCUMENTED" if admin else "AWAITING_OFFICIAL_2027_HOMOLOGATION","administrative_proof":admin,
+    # The presentation GO is scoped to official sporting closure and 40/40.
+    # Explicit contradictory/pending administrative evidence blocks the switch.
+    administrative_block=closed and (root/ADMIN).exists() and admin is None
+    ready=closed and not administrative_block
+    health={"competition_2027":"EXPECTED_PRESEASON_IDLE","forecast_2026":"EXPECTED_FROZEN",
+            "facts_2026":state["state"],"composition":"BLOCKED_ADMINISTRATIVE_DOCUMENT" if administrative_block else "SPORTING_COMPLETE" if closed else "WAITING_FINAL",
+            "calendar":"DOCUMENTED" if calendar else "AWAITING_OFFICIAL",
+            "integrity":"EIGHT_PINS_VERIFIED","runtime_health":"NOT_ASSERTED_BY_STATIC_BUILD"}
+    return {"schema":1,"season":2027,"state":"PRESEASON_READY" if ready else "BLOCKED_ADMINISTRATIVE_DOCUMENT" if administrative_block else state["state"],
+            "display_default":2027 if ready else 2026,"health":health,"sporting_activation":False,"forecast_activation":False,"af2":"shadow","af_lineup":"off",
+            "calendar_state":"OFFICIAL_DOCUMENTED" if calendar else "AWAITING_OFFICIAL_CALENDAR","calendar":calendar,"administrative_state":"DOCUMENTED" if admin else "BLOCKED_DOCUMENT_CONFLICT" if administrative_block else "AWAITING_OFFICIAL_2027_HOMOLOGATION","administrative_proof":admin,
             "closure_2026":state["state"],"factual_completed":state["concluded"],"forecast_state":"FROZEN",
             "forecast_revision":state["forecast_revision"],"forecast_concluded":370,"forecast_remaining":10,
             "forecast_hashes":state["sha256"],"official_a":official,
             "bc_provenance":{"source_commit":SOURCE_COMMIT,"source_path":R8,"verification_reference":"2026-11-30","sources":SOURCES},
             "divisions":divisions}
 
-CSS="""*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182b40;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:16px}h1{font-size:clamp(25px,5vw,38px);line-height:1.15}a{color:#12655e;overflow-wrap:anywhere}nav,.filters{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.filters a,.season-nav a{padding:6px 10px;border:1px solid #8495a6;border-radius:7px}.filters a[aria-current=true],.season-nav a[aria-current=page]{font-weight:bold;border-width:2px}.scroll{max-width:100%;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:8px;border-bottom:1px solid #cbd5e1;white-space:nowrap}th:first-child{text-align:left;position:sticky;left:0;background:#fff}tbody th img{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:8px}small{display:block;color:inherit}.pulse,.panel{padding:14px;border:1px solid #94a3b8;border-radius:10px;margin:16px 0}.pulse{border-left:4px solid #158075}.pulse p{margin:4px 0}.division-grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:1000px){.division-grid{grid-template-columns:1fr 1fr}}@media(prefers-color-scheme:dark){body{background:#101b2a;color:#e6eff8}.scroll,th:first-child{background:#17283b}a{color:#7ce1cf}td,th{border-color:#3a4a5b}}html[data-fdg-release-theme=dark] body{background:#101b2a;color:#e6eff8}html[data-fdg-release-theme=dark] .scroll,html[data-fdg-release-theme=dark] th:first-child{background:#17283b}html[data-fdg-release-theme=dark] a{color:#7ce1cf}html[data-fdg-release-theme=light] body{background:#f3f6fa;color:#182b40}html[data-fdg-release-theme=light] .scroll,html[data-fdg-release-theme=light] th:first-child{background:#fff}html[data-fdg-release-theme=light] a{color:#12655e}"""
+CSS="""*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182b40;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:16px}h1{font-size:clamp(25px,5vw,38px);line-height:1.15}a{color:#12655e;overflow-wrap:anywhere}nav,.filters{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.filters a,.season-nav a{padding:6px 10px;border:1px solid #8495a6;border-radius:7px}.filters a[aria-current=true],.season-nav a[aria-current=page]{font-weight:bold;border-width:2px}.scroll{max-width:100%;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:8px;border-bottom:1px solid #cbd5e1;white-space:nowrap}th:first-child{text-align:left;position:sticky;left:0;background:#fff}tbody th img{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:8px}small{display:block;color:inherit}.pulse,.panel{padding:14px;border:1px solid #94a3b8;border-radius:10px;margin:16px 0}.pulse{border-left:4px solid #158075}.pulse p{margin:4px 0}.division-grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:1000px){.division-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(prefers-color-scheme:dark){body{background:#101b2a;color:#e6eff8}.scroll,th:first-child{background:#17283b}a{color:#7ce1cf}td,th{border-color:#3a4a5b}}html[data-fdg-release-theme=dark] body{background:#101b2a;color:#e6eff8}html[data-fdg-release-theme=dark] .scroll,html[data-fdg-release-theme=dark] th:first-child{background:#17283b}html[data-fdg-release-theme=dark] a{color:#7ce1cf}html[data-fdg-release-theme=light] body{background:#f3f6fa;color:#182b40}html[data-fdg-release-theme=light] .scroll,html[data-fdg-release-theme=light] th:first-child{background:#fff}html[data-fdg-release-theme=light] a{color:#12655e}"""
 SECTIONS={"tabela":"Tabela","estatisticas":"Estatísticas","jogos":"Jogos","ao-vivo":"Ao vivo","analises":"Análises","clubes":"Clubes","mais":"Mais"}
 CUTS={"geral":"Geral","turno":"Turno","returno":"Returno","mandante":"Mandante","visitante":"Visitante"}
 ROUTE_PATHS=[ROUTE+"/index.html",ROUTE+"/serie-a/index.html",ROUTE+"/serie-b/index.html",ROUTE+"/manifest.json",ROUTE+"/navigation.js"]
 LINK_ID="sc-r4-documentary-link"
 ROOT_REDIRECT="window.location.replace('/estatisticas.html' + (window.location.search || '') + (window.location.hash || ''));"
 GATED_REDIRECT="window.location.replace((window.location.hash ? '/estatisticas.html' : '/temporadas/2027/') + (window.location.search || '') + (window.location.hash || ''));"
-NAV_JS="""(()=>{'use strict';const filters=document.querySelectorAll('[data-cut]');const caption=document.querySelector('[data-cut-caption]');const labels={geral:'Geral',turno:'Turno',returno:'Returno',mandante:'Mandante',visitante:'Visitante'};function sync(){const key=location.hash.slice(1);const current=Object.hasOwn(labels,key)?key:'geral';for(const a of filters){if(a.dataset.cut===current)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}if(caption)caption.textContent=labels[current]+' · Nenhuma partida disputada';}window.addEventListener('hashchange',sync);sync();})();"""
+NAV_JS="""(()=>{'use strict';const filters=document.querySelectorAll('[data-cut]');const caption=document.querySelector('[data-cut-caption]');const labels={geral:'Geral',turno:'Turno',returno:'Returno',mandante:'Mandante',visitante:'Visitante'};const host=document.querySelector('[data-fdg-release-shell]');const path=location.pathname;const div=path.includes('/serie-b/')?'B':'A';const division='/temporadas/2027/serie-'+div.toLowerCase()+'/';const sections={stats:'estatisticas',games:'jogos',live:'ao-vivo',articles:'analises',clubs:'clubes',more:'mais'};function set(e,k,v){if(e&&e.getAttribute(k)!==v)e.setAttribute(k,v)}function sync(){const key=location.hash.slice(1);const current=Object.hasOwn(labels,key)?key:'geral';for(const a of filters){if(a.dataset.cut===current)set(a,'aria-current','true');else a.removeAttribute('aria-current')}if(caption)caption.textContent=labels[current]+' · Nenhuma partida disputada';if(!host)return;const season=host.querySelector('[data-season=2027]'),old=host.querySelector('[data-season=2026]');set(season,'href','/temporadas/2027/');set(season,'aria-current','true');if(season){season.classList.remove('season-next','season-inactive');season.classList.add('season-active');if(season.textContent!=='2027 · Pré-temporada')season.textContent='2027 · Pré-temporada'}if(old){old.removeAttribute('aria-current');old.classList.remove('season-active');old.classList.add('season-inactive');if(old.textContent!=='2026 · Histórico')old.textContent='2026 · Histórico'}set(host.querySelector('.brandline a'),'href','/temporadas/2027/');for(const a of host.querySelectorAll('.fdg-nav a')){const section=sections[a.dataset.section];if(section)set(a,'href',division+'#'+section);a.removeAttribute('aria-current');if(section===key)set(a,'aria-current','page')}const text=host.querySelector('.snapshot span:nth-child(2)');if(text&&text.textContent!=='2027 · Pré-temporada')text.textContent='2027 · Pré-temporada'}window.addEventListener('hashchange',sync);document.addEventListener('DOMContentLoaded',()=>{sync();if(host)new MutationObserver(sync).observe(host,{childList:true,subtree:true})},{once:true});sync();})();"""
 
 def division_url(k):return "/"+ROUTE+"/serie-"+k.lower()+"/"
 def links(division):
@@ -174,7 +182,7 @@ def table_markup(doc,division,compact=False):
     return '<div class="scroll" tabindex="0" role="region" aria-label="Tabela rolável Série '+division+'"><table aria-label="Pré-temporada Série '+division+'"><thead><tr><th scope="col">Clube</th>'+''.join('<th scope="col">'+k+'</th>' for k in cols)+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
 def status(doc,division):
     d=doc["divisions"][division]
-    admin="Homologação administrativa documentada." if doc["administrative_proof"] else "Homologação administrativa 2027 aguardada."
+    admin="Homologação administrativa documentada." if doc["administrative_proof"] else "Divergência administrativa em análise; transição bloqueada." if doc["administrative_state"]=="BLOCKED_DOCUMENT_CONFLICT" else "Homologação administrativa 2027 aguardada."
     return str(d["confirmados_esportivamente"])+'/20 clubes documentados esportivamente · '+str(d["pendentes"])+' vagas pendentes. '+admin
 def document(doc,title,body):
     return attach('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>'+esc(title)+' | Fórmula do GOL</title><link rel="manifest" href="/manifest.webmanifest"><script defer src="/'+ROUTE+'/navigation.js"></script><style>'+CSS+'</style></head><body><main><h1>'+esc(title)+'</h1>'+body+'</main></body></html>').encode()
@@ -200,7 +208,7 @@ def attach_existing(site,doc):
     if stats.is_file():
         s=stats.read_text(encoding="utf8")
         if LINK_ID not in s:
-            marker='<footer class="wrap site-footer fdg-release-footer">'
+            marker='<main id="fdg-main" class="wrap"'
             demand(s.count(marker)==1,"SL02 footer not found")
             s=s.replace(marker,'<aside class="wrap" id="'+LINK_ID+'"><a href="/'+ROUTE+'/">2027 · Composição documental e tabelas</a><p>Prévia AF-R8 preservada como referência histórica; composição oficial independente neste novo módulo.</p></aside>'+marker,1)
             stats.write_text(s,encoding="utf8")
@@ -236,7 +244,7 @@ def remote(rel):
         return raw
 def certify_public(site,root=ROOT,fetch=remote):
     doc=verify(site,root)
-    for rel in ROUTE_PATHS:
+    for rel in (*ROUTE_PATHS,*(p for p in ("index.html","estatisticas.html") if (site/p).is_file())):
         raw=(site/rel).read_bytes()
         for attempt in range(4):
             try:

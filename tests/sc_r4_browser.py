@@ -15,7 +15,9 @@ def run(out):
         site=Path(tmp)
         d=p.stage(site)
         # Use production shell and crest assets, plus original brand artwork.
-        shutil.copytree(ROOT/"research/fdg2027/sl02-release",site/"sl02",ignore=shutil.ignore_patterns("*.py","*.mjs","*.md"))
+        (site/"sl02").mkdir()
+        for asset in ("shell.js","shell.css"):shutil.copyfile(ROOT/"research/fdg2027/sl02-release"/asset,site/"sl02"/asset)
+        shutil.copytree(ROOT/"research/fdg2027/sl02-release/crests",site/"sl02/crests")
         (site/"img").mkdir()
         shutil.copyfile(ROOT/"img/header-formula-do-gol-v2.png",site/"img/header-formula-do-gol-v2.png")
         assert verify_global_headers(site)["pages"]==3
@@ -37,6 +39,8 @@ def run(out):
                             page.goto(origin+"/"+p.ROUTE+"/"+mode,wait_until="domcontentloaded")
                             assert page.locator("[data-fdg-release-shell] .fdg-nav a").count()==6
                             assert page.locator("img[src*='header-formula-do-gol-v2.png']").count()==1
+                            assert page.locator(".season-line [aria-current=true]").get_attribute("data-season")=="2027"
+                            assert page.locator(".fdg-nav a[data-section=games]").get_attribute("href").startswith("/temporadas/2027/")
                             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                             expected=sum(v["confirmados_esportivamente"] for v in d["divisions"].values()) if not mode else d["divisions"][mode[6].upper()]["confirmados_esportivamente"]
                             assert page.locator("tr[data-club-id]").count()==expected
