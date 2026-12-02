@@ -24,6 +24,11 @@ class FixtureIdentity(unittest.TestCase):
             if g.get("competicao_chave")=="brasileirao" and g.get("estado")=="pre" and g.get("rodada")==38:
                 self.assertTrue(g["probabilidades_disponiveis"])
         self.assertEqual([{k:v for k,v in g.items() if k!="probabilidades_disponiveis"} for g in flags],[{k:v for k,v in g.items() if k!="probabilidades_disponiveis"} for g in self.agenda])
+    def test_reconciliation_scope(self):
+        g=next(x for x in self.agenda if x.get("competicao_chave")=="brasileirao" and x.get("rodada")==38)
+        outside=[dict(g,rodada=35),dict(g,estado="in"),dict(g,estado="post",concluido=True),dict(g,competicao_chave="copa-do-brasil"),{k:v for k,v in g.items() if k!="probabilidades_disponiveis"}]
+        self.assertEqual(reconcile_flags(outside,self.doc),outside)
+        self.assertTrue(reconcile_flags([dict(g,probabilidades_disponiveis=False)],self.doc)[0]["probabilidades_disponiveis"])
     def test_fail_closed(self):
         g=next(x for x in self.calendar if x.get("rodada")==38)
         g={**g,"estado":"pre","concluido":False}

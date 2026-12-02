@@ -38,4 +38,12 @@ def resolve_forecast(doc,g):
 
 def reconcile_flags(rows,doc):
     if not valid_document(doc):return rows
-    return [{**g,"probabilidades_disponiveis":bool(resolve_forecast(doc,g))} if g.get("competicao_chave")=="brasileirao" else g for g in rows]
+    # Only reconcile the existing derived flag for scheduled R38 cards.
+    # Documentary overrides must not add fields to unrelated/LIVE/FINAL records.
+    return [
+        {**g,"probabilidades_disponiveis":bool(resolve_forecast(doc,g))}
+        if g.get("competicao_chave")=="brasileirao" and g.get("rodada")==38
+        and g.get("estado")=="pre" and g.get("concluido") is not True
+        and "probabilidades_disponiveis" in g else g
+        for g in rows
+    ]
