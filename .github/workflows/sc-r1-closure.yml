@@ -27,6 +27,11 @@ jobs:
       - name: Reconcile immutable snapshot on latest main
         env:
           GH_TOKEN: ${{ github.token }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_DESTINO: ${{ secrets.EMAIL_DESTINO_SUGESTOES }}
         run: |
           set -euo pipefail
           test -f dados-br/af-season-freeze-2026.json || exit 0
@@ -68,6 +73,10 @@ jobs:
                   else
                     echo "SC-R5: existing Pages run active; defer"
                   fi
+                else
+                  # Existing bounded schedule: recover known-new editorial outbox
+                  # entries without an expensive Pages rebuild. CAS is shared.
+                  python scripts/sc_r5_lifecycle.py notify-recovery
                 fi
               fi
               exit 0

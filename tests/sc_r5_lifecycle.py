@@ -83,6 +83,7 @@ def run(root,base,with_browser=False):
     try:demand_failure(lambda:s.desired(root))
     finally:candidate.write_bytes(original)
     assert not s.recovery_needed(root,lambda _: (_ for _ in ()).throw(AssertionError("pre-FINAL fetch")))
+    assert s.notify_recovery(root,lambda _: (_ for _ in ()).throw(AssertionError("pre-FINAL fetch")))=="waiting_final"
     r,t=close(root)
     _,pending=assemble("pending")
     assert pending["factual_state"]=="FACTS_RECONCILED_PENDING_CBF" and pending["display_default"]==2026
@@ -93,8 +94,20 @@ def run(root,base,with_browser=False):
     assert doc["official_reconciled"] and doc["finals"]==380 and doc["display_default"]==2027
     if with_browser:check_frontend(final,root,doc)
     assert doc["preseason"]["confirmed"]=={"A":20,"B":20} and doc["archive"]["current_revision"]
-    assert not s.recovery_needed(root,lambda _:(final/s.PATH).read_bytes())
+    assert not s.recovery_needed(root,lambda rel:(final/rel).read_bytes())
+    assert s.recovery_needed(root,lambda rel:b"stale component" if rel==s.ARCHIVE else (final/rel).read_bytes())
     assert s.recovery_needed(root,lambda _:(pre/s.PATH).read_bytes())
+    from sc_r2_e2e import MemoryLedger, SMTPFake
+    ledger=MemoryLedger();receipts=[]
+    env={"SMTP_USER":"synthetic@example.invalid","EMAIL_DESTINO":"synthetic@example.invalid","GITHUB_RUN_ID":"synthetic"}
+    def fetch(rel):return (final/rel).read_bytes()
+    def connect(_):return SMTPFake(receipts)
+    assert s.notify_recovery(root,fetch,env,ledger,connect)=="sent"
+    assert s.notify_recovery(root,fetch,env,ledger,connect)=="nothing_pending"
+    assert len(receipts)==1 and ledger.doc["total_notificacoes"]==2
+    assert s.notify_recovery(root,lambda rel:(pre/rel).read_bytes(),env,ledger,connect)=="publication_pending"
+    assert len(receipts)==1
+    print("SC-R5 outbox recovery PASS: real staged hashes, grouped SMTP simulation, no replay or stale send")
     def not_found(_):raise HTTPError("https://formuladogol.com.br/"+s.PATH,404,"Not found",None,None)
     assert s.recovery_needed(root,not_found)
     def unavailable(_):raise HTTPError("https://formuladogol.com.br/"+s.PATH,503,"Unavailable",None,None)

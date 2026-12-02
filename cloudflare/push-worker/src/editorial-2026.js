@@ -122,6 +122,14 @@ export async function deliverPending(env,sender=send,revision=null,allowed=Objec
 }
 export async function runEditorial(env,now=Date.now()) {
   if(!inWindow(now))return {state:'outside_window'};
+  // Once all three articles are discovered and every eligible installation
+  // has a terminal claim, no more public polling is useful in this window.
+  const counts=await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM sc_r2_editorial_articles) AS known,
+    EXISTS(SELECT 1 FROM sc_r2_editorial_articles a JOIN sc_r2_editorial_preferences p ON p.enabled=1 AND p.updated_at<=a.discovered_at
+    JOIN push_subscriptions s ON s.subscription_id=p.subscription_id AND s.active=1
+    WHERE NOT EXISTS (SELECT 1 FROM sc_r2_editorial_deliveries d WHERE d.article_id=a.id AND d.installation_id=s.installation_id)
+    AND NOT EXISTS (SELECT 1 FROM push_subscriptions newer WHERE newer.installation_id=s.installation_id AND newer.active=1 AND (newer.updated_at>s.updated_at OR (newer.updated_at=s.updated_at AND newer.subscription_id>s.subscription_id)))) AS pending`).first();
+  if(Number(counts?.known)===3&&Number(counts?.pending)===0)return {state:'drained',accepted:0};
   const observed={};const discovered=await discover(env,fetch,observed);
   if(discovered===null)return {state:'awaiting_integrated_publication',accepted:0};
   return {state:'checked',accepted:await deliverPending(env,send,observed.revision,observed.ids)};
@@ -130,5 +138,5 @@ export async function editorialStatus(env) {
   const a=await env.DB.prepare('SELECT COUNT(*) AS n FROM sc_r2_editorial_articles').first();
   const p=await env.DB.prepare('SELECT COUNT(*) AS n FROM sc_r2_editorial_preferences WHERE enabled=1').first();
   const d=await env.DB.prepare('SELECT status,COUNT(*) AS n FROM sc_r2_editorial_deliveries GROUP BY status').all();
-  return {ok:true,version:EDITORIAL_VERSION,window:inWindow(Date.now())?'open':'closed',articles:Number(a?.n||0),optIns:Number(p?.n||0),deliveries:d.results||[]};
+  return {ok:true,version:EDITORIAL_VERSION,lifecycleProtocol:1,grouping:"atomic-by-installation",integratedPublicGate:true,window:inWindow(Date.now())?'open':'closed',articles:Number(a?.n||0),optIns:Number(p?.n||0),deliveries:d.results||[]};
 }

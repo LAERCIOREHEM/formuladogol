@@ -2,7 +2,7 @@
   "schema": 1,
   "program": "FDG-SC-2026-R1",
   "package": "SC-R5",
-  "state": "IMPLEMENTING_PARTIAL",
+  "state": "IMPLEMENTED_CANDIDATE",
   "base": "9ecab649aa94aef322e80897b2bfd158e77f13f3",
   "branch": "fdg2027/sc-2026-r5",
   "steps": [
@@ -31,13 +31,18 @@
     "E12 historical pin inventory (not artifact re-download)",
     "versioned selective presentation hold and rollback test",
     "documentary input hash-based recovery",
-    "preupload SEO/PWA contract and gated 60-screenshot public browser job"
+    "preupload SEO/PWA contract and gated 60-screenshot public browser job",
+    "bounded SMTP recovery from exact official public hashes with no Pages rebuild or ambiguous replay",
+    "component-manifest recovery check, transient transport fail-closed",
+    "legacy event backstop suppression for frozen R38",
+    "explicit runtime protocol markers and read-only deployment gate for both Workers",
+    "stop public editorial polling when three articles and eligible installations drained"
   ],
   "pending": [
-    "stage C CI and actual Worker regression gates",
-    "complete isolated frontend validation and verify production browser after merge",
-    "production runtime and financial telemetry",
-    "review residual recovery and deployment risk"
+    "latest HEAD applicable CI",
+    "merge and actual Pages + both Workers deployment",
+    "production browser, public bytes, live runtime/cost telemetry",
+    "post-R38 factual certification only when facts exist"
   ],
   "constraints": {
     "new_2026_probabilities": false,
@@ -48,7 +53,7 @@
     "merge_unrelated_prs": false,
     "merge_before_full_gates": false
   },
-  "next": "Inspect current candidate gates and logs; fix only demonstrated defects; merge/deploy after all applicable premerge gates and full acceptance; certify real Pages and both Workers.",
+  "next": "Verify latest HEAD gates; on success and acceptance mark ready and merge; certify Pages, browser, Workers, frozen hashes, and PMDG. Do not claim ARMED before production proof.",
   "pr": 113,
   "stage_a": {
     "head": "f88a97bbb14a277aaa8c6b136c4cbf4b2d469e8f",
@@ -94,5 +99,47 @@
       46786462961
     ],
     "lifecycle_job": 143137584227
+  },
+  "stage_c": {
+    "head": "c9ef85c5d536646cccec590d07b0791fc30e7eb5",
+    "lifecycle": {
+      "run": 46788522395,
+      "job": 143144651389,
+      "conclusion": "success",
+      "orchestrator_tests": 93,
+      "smtp_tests": 14,
+      "frontend": "actual staged browser prefinal and synthetic official; fail-closed transport"
+    },
+    "push": {
+      "run": 46788522393,
+      "job": 143144651460,
+      "conclusion": "success",
+      "grouped_articles": 3,
+      "grouped_sends": 1
+    },
+    "observed_success": [
+      46788522293,
+      46788522346,
+      46788522315,
+      46788522389,
+      46788522299,
+      46788522153,
+      46788522288,
+      46788522276,
+      46788522386,
+      46788522395,
+      46788522454,
+      46788522286,
+      46788522333,
+      46788522393,
+      46788522423
+    ],
+    "pending_at_observation": [
+      46788522143,
+      46788522422
+    ],
+    "skipped": [
+      46788522489
+    ]
   }
 }

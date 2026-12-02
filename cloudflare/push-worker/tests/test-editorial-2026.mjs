@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { getConsent,changeConsent,validateManifest,payloadFor,deliverPending,discover,inWindow } from '../src/editorial-2026.js';
+import { getConsent,changeConsent,validateManifest,payloadFor,deliverPending,discover,inWindow,runEditorial,editorialStatus } from '../src/editorial-2026.js';
 const db=new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('../migrations/0001_init.sql',import.meta.url),'utf8'));
 const migration=readFileSync(new URL('../migrations/0016_sc_r2_editorial.sql',import.meta.url),'utf8');db.exec(migration);db.exec(migration);
@@ -32,4 +32,6 @@ assert.equal(calls.reduce((a,b)=>a+b,0),1);assert.equal(await deliverPending(env
 await changeConsent(D,'i1','https://example.invalid/1','a1',false);
 assert.equal((await getConsent(D,'i1','https://example.invalid/1','a1')).enabled,false);
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sc_r2_editorial_deliveries').get().n,3);
+assert.deepEqual(await runEditorial(env,Date.parse('2026-12-03T03:00:00Z')),{state:'drained',accepted:0});
+assert.equal((await editorialStatus(env)).grouping,'atomic-by-installation');
 console.log('SC-R2 EDITORIAL PUSH PASS: default off, possession, explicit boolean, official manifest and hashes, 3 articles in 1 group, concurrent claims once, no non-opt-in delivery, revocation, bounded window');

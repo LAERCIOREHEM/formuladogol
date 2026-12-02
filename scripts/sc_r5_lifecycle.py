@@ -9,6 +9,8 @@ import hashlib
 import json
 import subprocess
 import re
+import os
+import tempfile
 from pathlib import Path
 from urllib.error import HTTPError
 from af_season_freeze import ROOT, OFFICIAL_PROOF, inspect, read, factual_revision
@@ -17,6 +19,7 @@ import sc_r3_archive as r3
 import sc_r4_preseason as r4
 from sc_r2_dossier import SOURCES as DOSSIER_SOURCES
 from sc_r2_analytics import E1, E3
+from editorial_delivery import Remote, REQUIRED, find, check_article, deliver_group, smtp_connect
 
 PATH = "dados-br/season-lifecycle.json"
 ARCHIVE = r3.ROUTE + "/manifest.json"
@@ -171,34 +174,93 @@ def public(site, root=ROOT, fetch=r3.public_bytes):
     print("SC-R5 LIVE PASS", doc["factual_state"], "display", doc["display_default"], digest(encoded(doc)))
     return doc
 
+REVISION_KEYS = ("schema", "factual_state", "factual_revision", "official_proof_sha256",
+                 "display_default", "forecast", "preseason", "activation", "readiness_2027", "documentary_inputs")
+
+def same_revision(current, expected):
+    return isinstance(current, dict) and all(current.get(k)==expected[k] for k in REVISION_KEYS)
+
+def public_components(doc, fetch):
+    components=doc.get("components")
+    require(isinstance(components,dict) and set(components)=={ARCHIVE,PRESEASON,ANALYTICS},
+            "incomplete official public component set")
+    for rel,expected in components.items():
+        require(isinstance(expected,str) and re.fullmatch(r"[0-9a-f]{64}",expected),"invalid public component digest")
+        require(digest(fetch(rel))==expected,"public component bytes mismatch "+rel)
+
 def recovery_needed(root=ROOT, fetch=r3.public_bytes):
     if not inspect(root)["official_closure_certified"]:
         return False
-    doc = desired(root)
+    expected=desired(root)
     try:
-        raw = fetch(PATH)
+        raw=fetch(PATH)
     except HTTPError as exc:
-        if exc.code == 404:
-            return True
+        if exc.code==404:return True
         raise
-    # Transport/identity failures must not trigger a speculative redeploy.
     try:
-        current = json.loads(raw)
-    except (ValueError, TypeError):
+        current=json.loads(raw)
+    except (ValueError,TypeError):
         return True
-    if not isinstance(current, dict):
-        return True
-    keys = ("schema", "factual_state", "factual_revision", "official_proof_sha256",
-            "display_default", "forecast", "preseason", "activation", "readiness_2027", "documentary_inputs")
-    return any(current.get(k) != doc[k] for k in keys)
+    if not same_revision(current,expected):return True
+    # A transport or redirect failure is not evidence for a redeploy.
+    components=current.get("components")
+    if not isinstance(components,dict) or set(components)!={ARCHIVE,PRESEASON,ANALYTICS}:return True
+    for rel,expected_hash in components.items():
+        try:raw=fetch(rel)
+        except HTTPError as exc:
+            if exc.code==404:return True
+            raise
+        if digest(raw)!=expected_hash:return True
+    return False
+
+def notify_recovery(root=ROOT, fetch=r3.public_bytes, env=None, store=None, connect=smtp_connect):
+    """Bounded backstop: recover only new SMTP items from real certified bytes.
+    No Pages rebuild, paid sports calls, synthetic sends, or automatic replay
+    of an ambiguous delivery. The production workflow owns credentials.
+    """
+    if not inspect(root)["official_closure_certified"]:return "waiting_final"
+    env=dict(os.environ) if env is None else env
+    if store is None and any(not env.get(k,"").strip() for k in REQUIRED):return "configuration_unavailable"
+    expected=desired(root);current_raw=fetch(PATH);current=json.loads(current_raw)
+    if not same_revision(current,expected):return "publication_pending"
+    public_components(current,fetch)
+    raw=fetch(ANALYTICS);manifest=json.loads(raw)
+    require(digest(raw)==current["components"][ANALYTICS]
+            and manifest.get("factual_revision")==expected["factual_revision"]
+            and manifest.get("forecast_revision")==expected["forecast"]["revision"],
+            "outbox public revision mismatch")
+    articles=manifest.get("artigos",[])
+    require(isinstance(articles,list) and 2<=len(articles)<=3
+            and {a["slug"] for a in articles}<={r2.R38,r2.RETRO,r2.AUDIT},"invalid public outbox")
+    for a in articles:check_article(a)
+    store=Remote(env) if store is None else store
+    ledger,_=store.read()
+    if not any(find(ledger,check_article(a))[0]=="new" for a in articles):
+        if any(find(ledger,check_article(a))[0]=="reserved" for a in articles):
+            print("::warning::SC-R5 ambiguous outbox reservations retained; no replay")
+        return "nothing_pending"
+    files=manifest.get("files",{})
+    require(isinstance(files,dict) and {r2.R38,r2.RETRO}<=set(files)<=r2.OWNED-{r2.MANIFEST},
+            "invalid outbox file set")
+    with tempfile.TemporaryDirectory(prefix="sc-r5-outbox-") as tmp:
+        site=Path(tmp);folder=site/"analises";folder.mkdir()
+        (folder/r2.MANIFEST).write_bytes(raw)
+        for name in files:
+            (folder/name).write_bytes(fetch("analises/"+name))
+        verified=r2.verify_local(site)
+        require(verified==manifest and fetch(PATH)==current_raw,"outbox superseded")
+        return deliver_group(articles,store,env,
+            confirm=lambda a,run:digest(fetch("analises/"+a["slug"]))==a["sha256"],connect=connect)
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("stage", "verify", "public", "recovery-needed"))
+    parser.add_argument("action", choices=("stage", "verify", "public", "recovery-needed", "notify-recovery"))
     parser.add_argument("--site-root", type=Path)
     args = parser.parse_args()
     if args.action == "recovery-needed":
         print("true" if recovery_needed() else "false")
+    elif args.action == "notify-recovery":
+        print("SC-R5 outbox recovery:",notify_recovery())
     else:
         if args.site_root is None:
             parser.error("--site-root is required")
