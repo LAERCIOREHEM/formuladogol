@@ -98,7 +98,7 @@
       "id": "SC-R5",
       "state": "IMPLEMENTING_PARTIAL",
       "branch": "fdg2027/sc-2026-r5",
-      "next": "Verify current HEAD gates, complete remaining stage 16–22 acceptance, then conditional merge/deploy and production certification.",
+      "next": "Inspect current candidate gates and logs; fix only demonstrated defects; merge/deploy after all applicable premerge gates and full acceptance; certify real Pages and both Workers.",
       "pr": 113,
       "stage_a": {
         "head": "f88a97bbb14a277aaa8c6b136c4cbf4b2d469e8f",
@@ -122,6 +122,28 @@
         ],
         "lifecycle_job": 143133756182,
         "scope": "isolated CI; not production"
+      },
+      "stage_b": {
+        "head": "c3f8b5f2c1fa83aab4acbd735da75f42dde5ada1",
+        "observed_success": [
+          46786463284,
+          46786462948,
+          46786462810,
+          46786463314,
+          46786463247,
+          46786462854,
+          46786462809,
+          46786462863,
+          46786462853,
+          46786463218,
+          46786462967,
+          46786462846,
+          46786462885
+        ],
+        "pending_at_last_observation": [
+          46786462961
+        ],
+        "lifecycle_job": 143137584227
       }
     }
   ],

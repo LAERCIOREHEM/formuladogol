@@ -15,7 +15,7 @@ from pathlib import Path
 from af_season_freeze import ROOT, inspect, read, key, factual_revision
 from sc_r2_analytics import build as audit_build, cuts
 from sc_r2_dossier import page, table, esc, scientific, retrospective, supplements, rankings, position_audit, e4_build, E4
-from editorial_delivery import Remote, deliver, check_article, REQUIRED
+from editorial_delivery import Remote, deliver_group, check_article, REQUIRED
 
 from sc_closure_shell import attach
 SITE="https://formuladogol.com.br"
@@ -197,9 +197,7 @@ def notify(site):
         print("::warning::SC-R2 SMTP configuration unavailable; no delivery initiated")
         return
     store=Remote(env)
-    for article in doc["artigos"]:
-        # Existing CAS ledger, exact public bytes prior to reservation, no ambiguous retry.
-        deliver(article,store,env,confirm=lambda a,run:digest(public_bytes(a["slug"]))==a["sha256"])
+    deliver_group(doc["artigos"],store,env,confirm=lambda a,run:digest(public_bytes(a["slug"]))==a["sha256"])
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("action",choices=("stage","verify","public","notify"));p.add_argument("--site-root",type=Path,required=True);a=p.parse_args()

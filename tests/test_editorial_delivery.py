@@ -72,6 +72,26 @@ class TestEditorial(unittest.TestCase):
         self.connect.side_effect=OSError("login")
         with self.assertRaises(OSError):self.deliver()
         self.assertEqual(self.store.rev,0)
+    def test_group_atomic_and_repeat(self):
+        a=dict(A,id_editorial="sc-r2-2026-r38",slug="sc-r2-2026-r38.html",url=d.SITE+"sc-r2-2026-r38.html")
+        b=dict(A,id_editorial="sc-r2-2026-retrospectiva",slug="sc-r2-2026-retrospectiva.html",url=d.SITE+"sc-r2-2026-retrospectiva.html")
+        def send(msg):
+            self.assertTrue(all(d.find(self.store.doc,x["id_editorial"])[0]=="reserved" for x in (a,b)))
+            self.assertIn(a["url"],msg.get_body(preferencelist=("plain",)).get_content())
+            self.assertIn(b["url"],msg.get_body(preferencelist=("plain",)).get_content())
+            return {}
+        self.smtp.send_message.side_effect=send
+        self.assertEqual(d.deliver_group([a,b],self.store,ENV,self.confirm,self.connect),"sent")
+        self.assertEqual(d.deliver_group([a,b],self.store,ENV,self.confirm,self.connect),"nothing_pending")
+        self.smtp.send_message.assert_called_once()
+        self.assertEqual(self.store.doc["total_notificacoes"],2)
+    def test_group_uncertain_is_terminal(self):
+        b=dict(A,id_editorial="sc-r2-2026-retrospectiva",slug="sc-r2-2026-retrospectiva.html",url=d.SITE+"sc-r2-2026-retrospectiva.html")
+        self.smtp.send_message.side_effect=OSError("ambiguous")
+        self.assertEqual(d.deliver_group([A,b],self.store,ENV,self.confirm,self.connect),"uncertain")
+        self.assertEqual(d.deliver_group([A,b],self.store,ENV,self.confirm,self.connect),"nothing_pending")
+        self.smtp.send_message.assert_called_once()
+        self.assertEqual(len(self.store.doc["reservas"]),2)
     def test_stable_message_id(self):
         self.assertEqual(d.message(A,ENV)["Message-ID"],d.message(dict(A,titulo="Revisão"),ENV)["Message-ID"])
     def test_corrupt_ledger_and_url(self):

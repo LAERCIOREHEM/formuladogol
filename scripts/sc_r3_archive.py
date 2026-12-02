@@ -134,7 +134,7 @@ def version_page(v):
     return page("Brasileirão 2026 — revisão histórica",body,ROUTE+"/revisoes/"+rev+"/",True)
 def index_page(doc,versions):
     body='<p class="notice" data-sc-r3-state="'+doc["state"]+'">'+("Encerramento oficial reconciliado." if doc["current_revision"] else "Acervo em preparação — campanha final aguarda os 380 resultados FINAL e a confirmação da CBF.")+'</p>'
-    body+='<section><h2>Integridade da temporada</h2><p>'+str(doc["concluded"])+'/380 resultados FINAL. Previsão AF-Previsão 1.3 preservada na base 370/10; nenhum recálculo.</p><p><a href="manifest.json">Manifesto verificável SHA-256</a></p></section>'
+    body+='<section><h2>Integridade da temporada</h2><p>'+str(doc["concluded"])+'/380 resultados FINAL. Previsão AF-Previsão 1.3 preservada na base 370/10; nenhum recálculo.</p><p><a href="manifest.json">Manifesto verificável SHA-256</a> · <a href="/dados-br/season-lifecycle.json">Ciclo da temporada</a> · <a href="/temporadas/2027/">Composição documental 2027</a></p></section>'
     if doc["current_revision"]:
         v=versions[doc["current_revision"]];c=v["champion"]
         body+='<section><h2>Campeão: '+esc(c["time"])+'</h2><p>'+str(c["pontos"])+' pontos · 38 jogos. <a href="revisoes/'+v["revision"]+'/">Classificação, campanha, recordes e todos os resultados</a>.</p>'

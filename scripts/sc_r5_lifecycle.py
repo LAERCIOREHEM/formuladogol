@@ -8,12 +8,15 @@ import argparse
 import hashlib
 import json
 import subprocess
+import re
 from pathlib import Path
 from urllib.error import HTTPError
 from af_season_freeze import ROOT, OFFICIAL_PROOF, inspect, read, factual_revision
 import sc_r2_publish as r2
 import sc_r3_archive as r3
 import sc_r4_preseason as r4
+from sc_r2_dossier import SOURCES as DOSSIER_SOURCES
+from sc_r2_analytics import E1, E3
 
 PATH = "dados-br/season-lifecycle.json"
 ARCHIVE = r3.ROUTE + "/manifest.json"
@@ -37,8 +40,16 @@ def readiness(root):
         "protocol": "research/fdg2027/e08/protocol.json",
         "cost": "research/fdg2027/e11/policy.json",
         "candidate": "research/fdg2027/e12/release-candidate.json",
+        "chain": "research/fdg2027/e12/source-lock.json",
     }
-    registry, protocol, cost, candidate = (read(root, refs[k]) for k in refs)
+    registry, protocol, cost, candidate, chain = (read(root, refs[k]) for k in refs)
+    expected = {"E01", "E02-R3", "E02-R4", *("E%02d" % n for n in range(3, 12))}
+    require({x["stage"] for x in chain["runs"]} == expected and len(chain["runs"]) == 12,
+            "incomplete research source lock")
+    require(len(chain["artifacts"]) == 24 and len({x["id"] for x in chain["artifacts"]}) == 24
+            and all(re.fullmatch(r"[0-9a-f]{64}", x["sha256"]) for x in chain["artifacts"]),
+            "research artifact pin set invalid")
+    require(all((root / x["path"]).is_file() for x in chain["runs"]), "research workflow missing")
     require(registry["production_write_enabled"] is False
             and registry["public_switch_enabled"] is False
             and registry["seasons"]["2027"]["status"] == "planned"
@@ -58,6 +69,7 @@ def readiness(root):
             "research candidate unexpectedly enabled")
     return {"decision": "NO_GO", "scope": "research evidence only",
             "prospective": "NOT_STARTED",
+            "historical_chain": {"runs_pinned": 12, "artifacts_pinned": 24, "scope": "E12 recorded evidence; archive retention not rechecked"},
             "live_rights_quota_rollback": "NOT_CERTIFIED_BY_THIS_CHECK",
             "evidence_sha256": {rel: digest((root / rel).read_bytes()) for rel in refs.values()}}
 
@@ -100,6 +112,8 @@ def desired(root=ROOT):
             "activation": {"af2": "shadow", "af_lineup": "off", "sporting_2027": False,
                            "mathematics_2027": False},
             "readiness_2027": readiness(root),
+            "documentary_inputs": {rel: digest((root / rel).read_bytes()) if (root / rel).is_file() else None
+                                    for rel in sorted(set(DOSSIER_SOURCES) | {E1,E3})},
             "scope": "factual closure and presentation; no model activation"}
 
 def build(site, root=ROOT):
@@ -175,7 +189,7 @@ def recovery_needed(root=ROOT, fetch=r3.public_bytes):
     if not isinstance(current, dict):
         return True
     keys = ("schema", "factual_state", "factual_revision", "official_proof_sha256",
-            "display_default", "forecast", "preseason", "activation", "readiness_2027")
+            "display_default", "forecast", "preseason", "activation", "readiness_2027", "documentary_inputs")
     return any(current.get(k) != doc[k] for k in keys)
 
 def main():

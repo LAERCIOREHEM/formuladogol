@@ -22,15 +22,22 @@
     "pre-FINAL backstop avoids historical Git and HTTP; official-only provenance fetch",
     "transport failure separated from stale bytes",
     "E01/E08/E11/E12 research NO_GO checks and evidence hashes",
-    "legacy R38 editorial ownership routed exclusively to SC-R2; bounded Worker observation"
+    "legacy R38 editorial ownership routed exclusively to SC-R2; bounded Worker observation",
+    "read-only lifecycle UI and canonical/noindex preseason; public browser gate",
+    "atomic grouped SMTP CAS and grouped push D1 claims with consent",
+    "push discovery gated by integrated public manifest",
+    "legacy R38 updater dispatch suppressed",
+    "selective post-FINAL broadcast suspension BRA-A only",
+    "E12 historical pin inventory (not artifact re-download)",
+    "versioned selective presentation hold and rollback test",
+    "documentary input hash-based recovery",
+    "preupload SEO/PWA contract and gated 60-screenshot public browser job"
   ],
   "pending": [
-    "stage B CI and Worker regression gates",
-    "front consumption and SEO/PWA final integrated gates",
-    "post-FINAL cost controls, preserve other competitions",
-    "communication grouping and recovery/consent",
-    "full E01–E12 readiness audit without GO",
-    "selective rollback and production/browser certification"
+    "stage C CI and actual Worker regression gates",
+    "complete isolated frontend validation and verify production browser after merge",
+    "production runtime and financial telemetry",
+    "review residual recovery and deployment risk"
   ],
   "constraints": {
     "new_2026_probabilities": false,
@@ -41,7 +48,7 @@
     "merge_unrelated_prs": false,
     "merge_before_full_gates": false
   },
-  "next": "Verify current HEAD gates, complete remaining stage 16–22 acceptance, then conditional merge/deploy and production certification.",
+  "next": "Inspect current candidate gates and logs; fix only demonstrated defects; merge/deploy after all applicable premerge gates and full acceptance; certify real Pages and both Workers.",
   "pr": 113,
   "stage_a": {
     "head": "f88a97bbb14a277aaa8c6b136c4cbf4b2d469e8f",
@@ -65,5 +72,27 @@
     ],
     "lifecycle_job": 143133756182,
     "scope": "isolated CI; not production"
+  },
+  "stage_b": {
+    "head": "c3f8b5f2c1fa83aab4acbd735da75f42dde5ada1",
+    "observed_success": [
+      46786463284,
+      46786462948,
+      46786462810,
+      46786463314,
+      46786463247,
+      46786462854,
+      46786462809,
+      46786462863,
+      46786462853,
+      46786463218,
+      46786462967,
+      46786462846,
+      46786462885
+    ],
+    "pending_at_last_observation": [
+      46786462961
+    ],
+    "lifecycle_job": 143137584227
   }
 }

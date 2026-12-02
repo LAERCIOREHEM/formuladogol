@@ -468,7 +468,7 @@ export class OrchestratorState {
           manifest?.forecast?.state==='FROZEN'&&manifest?.activation?.sporting_2027===false&&
           manifest?.activation?.mathematics_2027===false;
         observed={checkedAt:now.toISOString(),manifestState:valid?String(manifest.factual_state):'UNAVAILABLE_OR_INVALID',
-          factualRevision:valid?manifest.factual_revision:null};
+          factualRevision:valid?manifest.factual_revision:null,official:valid&&manifest.official_reconciled===true&&manifest.finals===380&&manifest.remaining===0};
         await this.state.storage.put(key,observed);
       }
       return {candidate:null,errors,hint:{...preliminary,state:'sc_r2_owned',priority:'final-driven',
@@ -901,13 +901,19 @@ export class OrchestratorState {
     // 1) Sem manutenção diária cega. O pipeline pesado só nasce de mudança
     // esportiva observável ou de uma tarefa concreta abaixo.
 
+    const closureObservation=(await this.state.storage.get('sc-r5:lifecycle-observation'))||{};
+    const brRows=results?.resultados||[];
+    const closed2026=ready('resultados.json')&&closureObservation.official===true&&closureObservation.manifestState==='OFFICIALLY_RECONCILED'&&brRows.length===380&&new Set(brRows.map(r=>String(r.event_id||''))).size===380&&brRows.every(r=>r.estado==='post'&&r.event_id&&!r.adiado);
+    const broadcastGames=closed2026?games.filter(g=>g.league!=='bra.1'):games;
+    hints.seasonCost={state:closed2026?'DOCUMENTARY_ONLY_BRA_A_2026':'NORMAL',sportsCorePreserved:true,otherCompetitionsPreserved:true};
+
     // 2) Player oficial: NEED-DRIVEN. O relógio só define quando tentar;
     // a elegibilidade factual vem da grade TV. Premiere/SporTV/Globo/Record/
     // Prime/Paramount/Disney não abrem busca de YouTube. Player já resolvido
     // encerra definitivamente os checkpoints posteriores para aquele snapshot.
     const liveSourcesReady = ready('dados-br/transmissoes-aovivo.json', 'dados-br/transmissoes-aovivo-manual.json', 'dados-br/transmissoes-tv.json');
     const liveCandidates = [];
-    for (const game of liveSourcesReady ? games : []) {
+    for (const game of liveSourcesReady ? broadcastGames : []) {
       if (finalIds.has(game.eventId)) continue;
       const delta = (now.getTime() - game.kickoff.getTime()) / 60000;
       const cps = POLICY.transmissoes.liveCheckpointsMinutes;
@@ -942,7 +948,7 @@ export class OrchestratorState {
       'dados-br/transmissoes-aovivo-manual.json', 'dados-br/transmissoes-guardiao.json',
     );
     const guardianCandidates = [];
-    for (const game of guardianSourcesReady ? games : []) {
+    for (const game of guardianSourcesReady ? broadcastGames : []) {
       if (finalIds.has(game.eventId)) continue;
       const delta = (now.getTime() - game.kickoff.getTime()) / 60000;
       const cps = POLICY.transmissoes.guardianCheckpointsMinutes;
@@ -1171,7 +1177,7 @@ export class OrchestratorState {
     // 6) Grade futura: somente uma lacuna REAL dentro de 72h é operacional.
     // Jogos mais distantes ficam simplesmente "a confirmar" e NÃO abrem Action.
     // Para cada event_id há no máximo tentativas determinísticas em T-72h, T-24h e T-6h.
-    const coverage = tvCoverage(games, tv, now);
+    const coverage = tvCoverage(broadcastGames, tv, now);
     const tvCandidates = [];
     for (const row of coverage.missing) {
       const game = row.game;
