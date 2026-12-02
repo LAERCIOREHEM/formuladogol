@@ -32,6 +32,12 @@ const liveMap={'Grêmio|Mirassol':{eventId:'401841347',estado:'in',mandante:'Gr�
 const projected=live.projectStandings({table,results,liveMap,discipline:doc,referenceDate:new Date('2026-12-03T01:00:00Z')});
 assert.equal(projected.tabela.find(x=>x.time==='Grêmio').ca,98);
 assert.equal(projected.tabela.find(x=>x.time==='Mirassol').cv,11);
-assert.equal(projected.tabela.find(x=>x.time==='Grêmio')._tiePending.reason,'disciplina');
+assert.equal(projected.tabela.find(x=>x.time==='Grêmio')._tieProvisional,true);
+assert.ok(projected.tabela.find(x=>x.time==='Grêmio').pos<projected.tabela.find(x=>x.time==='Mirassol').pos);
+const final={...games.at(-1),rodada:38,event_id:'401841347',estado:'post',disciplina_espn:{source:'ESPN',home:{ca:2,cv:0},away:{ca:3,cv:1}}};
+const post=live.rankStandings(r,[...results,final],doc);
+assert.equal(post.find(x=>x.time==='Grêmio').ca,98);
+assert.equal(post.find(x=>x.time==='Grêmio')._tieProvisional,true);
+assert.equal(live.rankStandings(r,[...results,final,final],doc).find(x=>x.time==='Grêmio')._disciplineState,'pending');
 assert.equal(live.projectStandings({table,results,liveMap,discipline:doc,liveStale:true,referenceDate:new Date('2026-12-03T01:00:00Z')}).tabela.find(x=>x.time==='Grêmio').ca,96);
-console.log('SC-HF2 JS PASS: official 20/20, actual R38 conditional, direct points/goal difference, multi, lottery, provisional display only');
+console.log('SC-HF2 JS PASS: official 20/20, actual R38 conditional, direct points/goal difference, multi, lottery, provisional live and persisted ranking');

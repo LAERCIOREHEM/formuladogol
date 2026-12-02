@@ -355,12 +355,14 @@ jobs:
               exit 0
             fi
 
+            git show HEAD:resultados.json > "$TMP_DIR/hf2-r1-prior-results.json"
             for f in "${EXISTING[@]}"; do
               rm -rf "$f"
               mkdir -p "$(dirname "$f")"
               cp -a "$TMP_DIR/$f" "$f"
             done
 
+            python scripts/sc_hf2_discipline.py --guard-provider "$TMP_DIR/hf2-r1-prior-results.json"
             if [[ -f dados-br/af-season-freeze-2026.json ]]; then
               python scripts/af_season_freeze.py --verify-only
               python scripts/gerar_auditoria_calendario.py

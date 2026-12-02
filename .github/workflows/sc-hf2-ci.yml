@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'scripts/sc_hf2_discipline.py'
+      - 'scripts/af_ultra_fastlane_r36.py'
+      - 'atualizar_espn.py'
+      - '.github/workflows/af-previsao-fastlane-pos-final.yml'
       - 'scripts/sc_r1_confirm_closure.py'
       - 'dados-br/disciplina-cbf-2026.json'
       - 'tests/test_sc_hf2.py'
@@ -33,6 +36,8 @@ jobs:
       - run: |
           python -m py_compile scripts/sc_hf2_discipline.py scripts/sc_r1_confirm_closure.py atualizar_espn.py
           python tests/test_sc_hf2.py
+          python -m unittest discover -s tests -p 'test_r36_r4_ultra_fastlane.py'
+          python scripts/validar_python_embutido_workflow.py .github/workflows/af-previsao-fastlane-pos-final.yml
           node --check research/fdg2027/sl02-release/app.js
           node tests/test-sc-hf2.mjs
           node tests/test-br-classificacao-live.mjs

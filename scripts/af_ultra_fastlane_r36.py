@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import atualizar_espn as espn
+from scripts.sc_hf2_discipline import provider_cards,valid_provider
 from scripts.guard_stale_full_snapshot import verified_finals, validate_not_stale
 from scripts.gerar_probabilidades_brasileirao import current_publication_freshness
 
@@ -49,6 +50,9 @@ def final_candidate(raw, known, now):
     result=copy.deepcopy(previous)
     result.update(estado="post",concluido=True,adiado=False,placar_mandante=h,placar_visitante=a,
                   status=status,fonte_resultado="ESPN",origem_resultado="ESPN scoreboard/summary")
+    if result.get("rodada")==38:
+        cards=provider_cards(home,away,raw.get("_hf2_boxscore"))
+        if cards:result["disciplina_espn"]=cards
     return result
 
 def query_window(now):
@@ -98,6 +102,7 @@ def collect(event_id):
     if len(known)!=len(previous): raise RuntimeError("event_id duplicado")
     calendar=espn.carregar_calendario_canonico_por_mando()
     new={}
+    card_conflicts=set()
     raw_events=query_window(now)
     if not raw_events and not event_id:
         raise RuntimeError("janela ESPN vazia; recuperação externa necessária")
@@ -110,6 +115,11 @@ def collect(event_id):
             raise RuntimeError("FINAL não corresponde à matriz CBF")
         if eid in new and any(new[eid][k]!=candidate[k] for k in ("placar_mandante","placar_visitante")):
             raise RuntimeError("fontes ESPN discordam sobre o FINAL "+eid)
+        prior=new.get(eid,{}).get("disciplina_espn")
+        current=candidate.get("disciplina_espn")
+        if prior and current and prior!=current:card_conflicts.add(eid)
+        if prior and not current:candidate["disciplina_espn"]=prior
+        if eid in card_conflicts:candidate.pop("disciplina_espn",None)
         new[eid]=candidate
     if event_id and event_id not in new:
         # One bounded individual request, never a second complete season crawl.
@@ -126,6 +136,29 @@ def collect(event_id):
         print("R36-R4: janela sem FINAL novo; mantendo base local")
         return []
     DETECTED_AT=espn.iso_agora_brt()
+    # One free ESPN summary per new R38 FINAL missing explicit counts, in
+    # parallel with a hard deadline. Missing/conflicting cards never defer FINAL.
+    missing=[eid for eid,m in new.items() if m.get("rodada")==38 and not valid_provider(m.get("disciplina_espn"))]
+    def summary(eid):
+        try:
+            payload=espn.fetch_json(f"{espn.URL_RESUMO_EVENTO}?event={eid}",timeout=3,tentativas=1)
+            raw=espn._evento_bruto_do_summary(payload,eid)
+            m=final_candidate(raw or {},known,now)
+            if m and str(m["event_id"])==eid and all(m[k]==new[eid][k] for k in ("placar_mandante","placar_visitante","mandante_nome","visitante_nome")):
+                return eid,m.get("disciplina_espn")
+        except Exception:
+            pass
+        return eid,None
+    if missing:
+        pool=ThreadPoolExecutor(max_workers=min(10,len(missing)))
+        tasks=[pool.submit(summary,eid) for eid in missing]
+        done,pending=wait(tasks,timeout=4)
+        for task in pending:task.cancel()
+        pool.shutdown(wait=False,cancel_futures=True)
+        for task in done:
+            eid,cards=task.result()
+            if valid_provider(cards):new[eid]["disciplina_espn"]=cards
+    print("SC-HF2-R1 FINAL cards:",sum(valid_provider(m.get("disciplina_espn")) for m in new.values()),"/",len(new),flush=True)
     merged=[new.get(x["event_id"],x) for x in previous]
     # Never let elapsed time alone promote an old IN to FINAL in this path.
     for item in merged:
