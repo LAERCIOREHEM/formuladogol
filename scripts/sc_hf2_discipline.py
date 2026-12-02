@@ -133,7 +133,7 @@ def guard_candidate(root,baseline):
     """Do not overwrite a newer committed official observation on full-updater CAS."""
     current=read_snapshot(root)
     old=validate(json.loads(baseline.read_bytes())) if baseline.is_file() else None
-    if old and (not current or datetime.fromisoformat(old["observed_at"].replace("Z","+00:00"))>datetime.fromisoformat(current["observed_at"].replace("Z","+00:00"))):
+    if old and (not current or any(x["jogos"] < {o["time"]:o["jogos"] for o in old["standings"]}.get(x["time"],39) for x in current["standings"]) or datetime.fromisoformat(old["observed_at"].replace("Z","+00:00"))>datetime.fromisoformat(current["observed_at"].replace("Z","+00:00"))):
         write_json(root/PATH,old);current=old
     if current:
         table=json.loads((root/"tabela.json").read_bytes());results=json.loads((root/"resultados.json").read_bytes())

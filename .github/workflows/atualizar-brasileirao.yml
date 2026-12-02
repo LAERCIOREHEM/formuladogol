@@ -247,16 +247,16 @@ jobs:
           EMAIL_REMETENTE: ${{ secrets.EMAIL_REMETENTE }}
         run: python scripts/gerenciar_status_brasileirao.py --from-env --notify
 
+      - name: Gerar auditoria estrutural do calendário
+        if: steps.espn.outputs.sincronizado == 'true'
+        run: python scripts/gerar_auditoria_calendario.py
+
       - name: SC-HF2 — atualizar disciplina oficial CBF sem bloquear fatos
         if: steps.espn.outputs.sincronizado == 'true'
         run: |
           if ! python scripts/sc_r1_confirm_closure.py --refresh-discipline; then
             echo "::warning::SC-HF2 CBF discipline pending; previous official snapshot preserved."
           fi
-
-      - name: Gerar auditoria estrutural do calendário
-        if: steps.espn.outputs.sincronizado == 'true'
-        run: python scripts/gerar_auditoria_calendario.py
 
       - name: Buscar incrementalmente estatísticas dos jogos finalizados
         if: steps.espn.outputs.sincronizado == 'true'
