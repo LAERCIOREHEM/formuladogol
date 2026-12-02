@@ -338,7 +338,7 @@ async def browser(out):
             assert all(x["inside"] and x["above"] for x in m["labels"])
             await assert_r8_season_link(page)
             # R1: confirm the actual public revision, responsive default and original AF values.
-            assert await page.locator('script[src*="/sl02/app.js?v=sl02-sc-hf2-r1"]').count()==1
+            assert await page.locator('script[src*="/sl02/app.js?v=sl02-sc-hf3"]').count()==1
             assert await page.locator("#sl02-pulse-details").count()==1
             assert not await page.locator("#sl02-pulse-details").evaluate("(e)=>e.open")
             assert not await page.locator("#sl02-freshness").is_visible()

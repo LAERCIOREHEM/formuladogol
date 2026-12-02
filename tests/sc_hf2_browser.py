@@ -10,6 +10,9 @@ def run(origin,out):
     out.mkdir(parents=True,exist_ok=True)
     with urlopen(origin+"/dados-br/disciplina-cbf-2026.json",timeout=20) as r:doc=json.load(r)
     with urlopen(origin+"/jogos.json",timeout=20) as r:games=json.load(r)["jogos"]
+    with urlopen(origin+"/dados-br/probabilidades-jogos.json",timeout=20) as r:forecast=json.load(r)
+    expected={(x["rodada"],x["mandante"],x["visitante"]):x for x in forecast["jogos"]}
+    assert forecast["temporada"]==2026 and len(expected)==10
     snapshot={x["time"]:x for x in doc["standings"]}
     game=next((g for g in games if {g["mandante"]["nome"],g["visitante"]["nome"]}=={"Grêmio","Mirassol"}),None)
     count=0
@@ -54,11 +57,36 @@ def run(origin,out):
                     assert "critério disciplinar" in page.locator('[data-hf2-uncertain]').inner_text()
                     assert page.locator('tr[data-club="Grêmio"][data-hf2-tie="disciplina"]').count()==1
                     assert page.locator('tr[data-club="Mirassol"][data-hf2-tie="disciplina"]').count()==1
+                # Real click, not just the existence of the simulator. Retain full
+                # and partial manual guesses, then verify all remaining modals.
+                eligible=[g for g in games if g["estado"]=="pre" and not g.get("adiado") and not g.get("data_definir")]
+                if eligible:
+                    page.get_by_role("button",name="Limpar palpites",exact=True).click()
+                    page.locator(".r6-simulator").wait_for(timeout=45000)
+                    first=eligible[0];fid=str(first["event_id"])
+                    page.locator('input[data-sim='+json.dumps(fid)+'][data-side="0"]').fill("7")
+                    if len(eligible)>1:
+                        sid=str(eligible[1]["event_id"])
+                        page.locator('input[data-sim='+json.dumps(sid)+'][data-side="0"]').fill("8")
+                        page.locator('input[data-sim='+json.dumps(sid)+'][data-side="1"]').fill("0")
+                    page.get_by_role("button",name="Preencher com AF",exact=True).click()
+                    page.locator("#r5-sim-count").filter(has_text=f"{len(eligible)}/{len(eligible)}").wait_for(timeout=45000)
+                    for i,g in enumerate(eligible):
+                        key=(g["rodada"],g["mandante"]["nome"],g["visitante"]["nome"])
+                        modal=expected[key]["placar_modal"]
+                        eid=str(g["event_id"])
+                        want=(7,modal["visitante"]) if i==0 else (8,0) if i==1 else (modal["mandante"],modal["visitante"])
+                        for side,val in enumerate(want):
+                            assert page.locator('input[data-sim='+json.dumps(eid)+'][data-side="'+str(side)+'"]').input_value()==str(val),(width,theme,eid,side)
+                    page.reload(wait_until="domcontentloaded")
+                    page.locator("#r5-sim-count").filter(has_text=f"{len(eligible)}/{len(eligible)}").wait_for(timeout=45000)
+                    assert page.locator('input[data-sim='+json.dumps(fid)+'][data-side="0"]').input_value()=="7"
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,theme,"sim overflow")
                 assert not errors,(width,theme,errors)
                 page.screenshot(path=str(out/f"{width}-{theme}-sim.png"));page.close();count+=2
         browser.close()
     assert count==40
+    print("SC-HF3 BROWSER PASS: 20 viewport/theme combinations; real AF fill, exact modals, manual guesses and reload persistence")
     print("SC-HF2 BROWSER PASS: 20 viewport/theme combinations; 40 screenshots; CBF CA/CV, mobile expansion and conditional simulator")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--site-root",type=Path);p.add_argument("--output",type=Path,required=True);a=p.parse_args()
