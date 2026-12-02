@@ -2,7 +2,7 @@
   "schema": 1,
   "program": "FDG-SC-2026-R1",
   "package": "SC-R3",
-  "state": "MERGED_NOT_ARMED",
+  "state": "ARMED",
   "base": "b4af0591f4dec06f9c001041ef7610bfa322f88c",
   "branch": "fdg2027/sc-2026-r3",
   "steps": [
@@ -42,7 +42,35 @@
     "archive_job": 143069421242,
     "premerge_gates": "10/10",
     "pages_failed": 46767241043,
-    "pages_failure": "global shell count: generated archive after overlay"
+    "pages_failure": "global shell count: generated archive after overlay",
+    "production_certification": {
+      "pages_run": 46783232490,
+      "pages_number": 4378,
+      "pages_job": 143126528054,
+      "merge": "f157e73fa47989b8cc97c99a3eb69c461d59a4a0",
+      "head": "476a8afaa9dd31dbe3aafa182a7284b7d435f2a8",
+      "certified_at": "2026-12-01T21:59:59-03:00",
+      "closure_state": "WAITING_FINAL",
+      "display_default": 2026,
+      "forecast_state": "FROZEN",
+      "forecast_concluded": 370,
+      "forecast_remaining": 10,
+      "repo_pins": 8,
+      "public_pins": 6,
+      "masthead_pages": 455,
+      "redirects": 3,
+      "cbf_postmerge": 46783232530,
+      "low_latency_postmerge": 46783232566,
+      "premerge_gates": "11/11 SUCCESS",
+      "sc_r4_ci": 46782085195,
+      "sc_r4_job": 143122591834,
+      "screenshots": 60,
+      "viewport_theme_combinations": 20,
+      "public_sl02_browser": "SKIPPED",
+      "sc_r3_public": "PASS",
+      "sc_r4_public": "PASS",
+      "sc_r2": "WAITING_FINAL no final output"
+    }
   },
-  "next": "Certify shell recovery and real production bytes"
+  "next": "Await real 380 FINAL and persisted CBF proof; preserve historical revisions"
 }
