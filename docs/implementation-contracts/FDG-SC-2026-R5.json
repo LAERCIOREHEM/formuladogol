@@ -2,7 +2,7 @@
   "schema": 1,
   "program": "FDG-SC-2026-R1",
   "package": "SC-R5",
-  "state": "IMPLEMENTED_CANDIDATE",
+  "state": "ARMED",
   "base": "9ecab649aa94aef322e80897b2bfd158e77f13f3",
   "branch": "fdg2027/sc-2026-r5",
   "steps": [
@@ -39,10 +39,9 @@
     "stop public editorial polling when three articles and eligible installations drained"
   ],
   "pending": [
-    "latest HEAD applicable CI",
-    "merge and actual Pages + both Workers deployment",
-    "production browser, public bytes, live runtime/cost telemetry",
-    "post-R38 factual certification only when facts exist"
+    "actual R38 380/380 and official CBF reconciliation",
+    "real final analytics, archive, composition, delivery and post-FINAL runtime verification when eligible",
+    "research prospective GO, rights, adapters, quota and distributed rollback separately authorized"
   ],
   "constraints": {
     "new_2026_probabilities": false,
@@ -53,7 +52,7 @@
     "merge_unrelated_prs": false,
     "merge_before_full_gates": false
   },
-  "next": "Verify latest HEAD gates; on success and acceptance mark ready and merge; certify Pages, browser, Workers, frozen hashes, and PMDG. Do not claim ARMED before production proof.",
+  "next": "Await and monitor actual R38 on 02/12/2026 21:30 BRT. Automatic guarded pipeline must reconcile 380/380 plus committed official CBF proof before factual final outputs, archive, composition and deliveries. Certify actual post-FINAL outcomes separately; no new simulations or activation 2027/AF2/AF-Lineup.",
   "pr": 113,
   "stage_a": {
     "head": "f88a97bbb14a277aaa8c6b136c4cbf4b2d469e8f",
@@ -141,5 +140,84 @@
     "skipped": [
       46788522489
     ]
+  },
+  "merge": "19e3916d7d1e78d75f618cb5b182061df7e5c28b",
+  "production_certification": {
+    "certified_at": "2026-12-01T22:59:09-03:00",
+    "merge": "19e3916d7d1e78d75f618cb5b182061df7e5c28b",
+    "head": "62626855a1292bb792613751eeaa544a28003e14",
+    "pr": 113,
+    "premerge_gates": "20/20 SUCCESS",
+    "last_gate": 46789271946,
+    "last_gate_job": 143147252295,
+    "orchestrator_tests": 93,
+    "smtp_tests": 14,
+    "pmdg": "PASS 19 docs at candidate CI",
+    "pages_run": 46790888000,
+    "pages_number": 4379,
+    "pages_job": 143152740376,
+    "browser_job": 143154433346,
+    "browser_artifact": 15562206111,
+    "browser_artifact_sha256": "4dfc3673595dc1582999e5de78031c794e8f7abadc561abe9c4de35585640cf2",
+    "screenshots": 60,
+    "viewport_theme_combinations": 20,
+    "pwa_landing": "PASS",
+    "public_surface": "PASS 380 legacy match URLs, canonical/noindex, unchanged PWA identity",
+    "masthead_pages": 455,
+    "redirects": 3,
+    "public_manifest_sha256": "b9d47ee377751041b47241468f6929d0def08367aae772fe43d95f4e9d152960",
+    "closure_state": "WAITING_FINAL",
+    "forecast_state": "FROZEN",
+    "forecast_concluded": 370,
+    "forecast_remaining": 10,
+    "repo_pins": 8,
+    "public_pins": 6,
+    "display_default": 2026,
+    "af2": "shadow",
+    "af_lineup": "off",
+    "sporting_activation_2027": false,
+    "math_activation_2027": false,
+    "orchestrator": {
+      "run": 46790888273,
+      "job": 143152741622,
+      "version": "2.6.0",
+      "mode": "active",
+      "lifecycle_protocol": 1,
+      "selective_broadcast_retirement": true,
+      "real_tick": "2026-12-01T22:55:59.698-03:00",
+      "result": "none"
+    },
+    "push": {
+      "run": 46790888046,
+      "job": 143152740580,
+      "lifecycle_protocol": 1,
+      "grouping": "atomic-by-installation",
+      "integrated_public_gate": true,
+      "window": "closed",
+      "articles": 0,
+      "hunter_version": 18,
+      "pending": 0,
+      "overdue": 0,
+      "budget_guard": 0
+    },
+    "cost": {
+      "run": 46790888080,
+      "job": 143152739086,
+      "observed_at": "2026-12-01T22:54:15-03:00",
+      "billing_verified": true,
+      "mode": "normal",
+      "daily_usd": 0.007,
+      "cycle_usd": 11.239,
+      "monthly_projected_usd": 25.7843,
+      "scope": "global observed telemetry, not incremental SC-R5 cost"
+    },
+    "other": {
+      "sl02_browser": "SKIPPED not applicable; SC-R5 production browser PASS",
+      "updater_run": 46790898215,
+      "updater_status": "in_progress at certification observation, existing operational dispatch; not manually triggered by this session",
+      "historical_monitor_source_error": "prior ESPN live-play 404/403 observed in Cost Shield snapshot; no active games",
+      "research": "NO_GO; E12 historic pinned chain, artifact retention and real distributed rollback not reverified",
+      "real_final": "not yet occurred; no real final communications sent"
+    }
   }
 }
