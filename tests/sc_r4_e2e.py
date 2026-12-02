@@ -44,7 +44,7 @@ def run(root,site):
     r,t,paths=close(root)
     waiting=p.stage(site,root)
     assert waiting["state"]=="FACTS_RECONCILED_PENDING_CBF" and waiting["display_default"]==2026
-    proof={"schema":1,"season":2026,"source":sc.CBF_URL,"verified_at":"2026-12-03T03:00:00+00:00","factual_revision":sc.factual_revision(r,t),"standings":sc.standings_projection(t)}
+    proof={"schema":1,"season":2026,"source":sc.CBF_URL,"verified_at":"2026-12-03T03:00:00+00:00","factual_revision":sc.factual_revision(r,t),"standings":sc.standings_projection(t),"discipline_schema":1,"discipline":[{"time":x["time"],"jogos":38,"ca":0,"cv":0} for x in sc.standings_projection(t)]}
     write(root,sc.OFFICIAL_PROOF,proof)
     try:p.build(root)
     except ValueError as e:assert "not committed" in str(e)

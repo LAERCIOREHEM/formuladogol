@@ -13,7 +13,7 @@ def commit(root):
     subprocess.run(["git","-C",str(root),"add",*a.FACTS,sc.OFFICIAL_PROOF],check=True)
     subprocess.run(["git","-C",str(root),"-c","user.name=SC-R3 synthetic","-c","user.email=test@example.invalid","commit","-m","Synthetic CBF closure (local test only)"],check=True,stdout=subprocess.DEVNULL)
 def proof(root,r,t):
-    return {"schema":1,"season":2026,"source":sc.CBF_URL,"verified_at":"2026-12-03T03:00:00+00:00","factual_revision":sc.factual_revision(r,t),"standings":parse_standings(synthetic_cbf(t))}
+    return {"schema":1,"season":2026,"source":sc.CBF_URL,"verified_at":"2026-12-03T03:00:00+00:00","factual_revision":sc.factual_revision(r,t),"standings":parse_standings(synthetic_cbf(t)),"discipline_schema":1,"discipline":[{"time":x["time"],"jogos":38,"ca":0,"cv":0} for x in sc.standings_projection(t)]}
 def setup(root,site):
     (site/"analises").mkdir(parents=True)
     for n in ("acuracia.html","analises/index.html"):(site/n).write_text("<html><body><main>Original</main></body></html>",encoding="utf8")

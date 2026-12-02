@@ -2405,16 +2405,19 @@ def reconstruir_tabela_pelos_resultados(
             "sg": int(dados["gp"]) - int(dados["gc"]),
             "aproveitamento": int(round(100 * pontos / (3 * jogos))) if jogos else 0,
         })
-    # Mesmo critério de desempate da tabela oficial do Brasileirão.
-    linhas.sort(key=lambda l: (-l["pontos"], -l["vitorias"], -l["sg"], -l["gp"], l["time"]))
-    for indice, linha in enumerate(linhas, start=1):
-        linha["pos"] = indice
+    # SC-HF2: preserve prior position only as provisional display order.
+    # Apply REC head-to-head and exact official discipline without network.
+    from scripts.sc_hf2_discipline import rank, read_snapshot
+    previous={x["time"]:x.get("pos",999) for x in tabela_payload.get("tabela",[])}
+    linhas.sort(key=lambda l: previous.get(l["time"],999))
+    linhas=rank(linhas,resultados,read_snapshot())
 
     novo = dict(tabela_payload)
     novo["tabela"] = [
         {"pos": l["pos"], "time": l["time"], "pontos": l["pontos"], "jogos": l["jogos"],
          "vitorias": l["vitorias"], "empates": l["empates"], "derrotas": l["derrotas"],
-         "gp": l["gp"], "gc": l["gc"], "sg": l["sg"], "aproveitamento": l["aproveitamento"]}
+         "gp": l["gp"], "gc": l["gc"], "sg": l["sg"], "aproveitamento": l["aproveitamento"],
+         **({"desempate_pendente":l["desempate_pendente"]} if l.get("desempate_pendente") else {})}
         for l in linhas
     ]
     novo["origem_classificacao"] = "reconstruida_dos_resultados"
