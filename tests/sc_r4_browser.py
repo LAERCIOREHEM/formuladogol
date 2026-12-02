@@ -39,6 +39,8 @@ def run(out):
                             page.goto(origin+"/"+p.ROUTE+"/"+mode,wait_until="domcontentloaded")
                             assert page.locator("[data-fdg-release-shell] .fdg-nav a").count()==6
                             assert page.locator("img[src*='header-formula-do-gol-v2.png']").count()==1
+                            assert not errors,errors
+                            page.locator('.season-line [data-season="2027"][aria-current=true]').wait_for(timeout=5000)
                             assert page.locator(".season-line [aria-current=true]").get_attribute("data-season")=="2027"
                             assert page.locator(".fdg-nav a[data-section=games]").get_attribute("href").startswith("/temporadas/2027/")
                             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")

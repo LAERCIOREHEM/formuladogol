@@ -60,6 +60,16 @@
       "e2e": "FAIL git exit 128 instead of ValueError",
       "browser": "NOT_RUN",
       "fix": "normalize missing Git object exception; preserve fail closed"
+    },
+    "browser_recovery": {
+      "head": "0900cd49db75ad384a97465ffa50b87e46ba30c2",
+      "run": 46780581498,
+      "job": 143117398960,
+      "unit": "PASS",
+      "e2e": "PASS",
+      "masthead": "PASS 3 pages",
+      "browser": "FAIL selected season 2027 at home",
+      "fix": "quote numeric CSS attribute selectors; preserve assertion and fail on JS errors"
     }
   },
   "gate": "official CBF 380 FINAL + exact documentary 40 sporting IDs; contradictory administrative evidence blocks; no 2027 engines"
