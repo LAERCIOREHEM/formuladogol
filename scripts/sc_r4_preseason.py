@@ -131,7 +131,11 @@ def build(root=ROOT):
     standings=[]
     if closed:
         raw=(root/OFFICIAL_PROOF).read_bytes()
-        demand(raw==git(root,"show","HEAD:"+OFFICIAL_PROOF),"CBF proof not committed")
+        try:
+            persisted=git(root,"show","HEAD:"+OFFICIAL_PROOF)
+        except subprocess.CalledProcessError as exc:
+            raise ValueError("SC-R4: CBF proof not committed") from exc
+        demand(raw==persisted,"CBF proof not committed")
         table=read(root,"tabela.json")
         standings=[x["time"] for x in standings_projection(table)]
         official={"source":CBF_URL,"proof_sha256":sha(raw),"factual_revision":factual_revision(read(root,"resultados.json"),table)}
