@@ -551,6 +551,8 @@ def _restaurar_evento_normalizado(item: dict[str, Any]) -> dict[str, Any] | None
         "motivo_resultado_manual": str(item.get("motivo_resultado_manual") or ""),
         "_sort": data_dt.timestamp(),
     }
+    from scripts.sc_hf2_discipline import retain_provider
+    retain_provider(restored,item)
     return restored
 
 
@@ -1251,7 +1253,10 @@ def normalizar_eventos_scoreboard(eventos: list[dict[str, Any]]) -> list[dict[st
         if not rodada:
             rodada = legadas.get((mand, vis, dt_brt.strftime("%Y-%m-%d")))
 
+        from scripts.sc_hf2_discipline import provider_cards
+        discipline=provider_cards(casa,fora,ev.get("_hf2_boxscore")) if estado=="post" and concluido and rodada==38 else None
         normalizados.append({
+            **({"disciplina_espn":discipline} if discipline else {}),
             "event_id": str(ev.get("id") or ""),
             "rodada": rodada,
             "data_dt": dt_brt,
@@ -1676,6 +1681,7 @@ def _evento_bruto_do_summary(payload: dict[str, Any], event_id: str) -> dict[str
         "date": competition.get("date") or header.get("date"),
         "status": competition.get("status") or header.get("status"),
         "competitions": [competition],
+        "_hf2_boxscore": payload.get("boxscore"),
     }
 
 
@@ -1977,6 +1983,8 @@ def payload_jogo(e: dict[str, Any], incluir_placar: bool = True) -> dict[str, An
     if e.get("resultado_manual") is True:
         obj["resultado_manual"] = True
         obj["motivo_resultado_manual"] = e.get("motivo_resultado_manual", "")
+    if e.get("estado")=="post" and e.get("disciplina_espn"):
+        obj["disciplina_espn"]=e["disciplina_espn"]
     if incluir_placar:
         obj["placar_mandante"] = e.get("placar_mandante")
         obj["placar_visitante"] = e.get("placar_visitante")
@@ -2024,6 +2032,8 @@ def gerar_jogos_resultados_eventos(eventos_brutos: list[dict[str, Any]],
 
     agora = agora_brt()
     aplicar_finalizados_em(eventos, anteriores or {}, snapshot_anterior_em, agora)
+    from scripts.sc_hf2_discipline import retain_provider
+    for e in eventos:retain_provider(e,(anteriores or {}).get(str(e.get("event_id"))))
     futuros = [
         e for e in eventos
         if isinstance(e.get("data_dt"), datetime)
@@ -2114,6 +2124,7 @@ def gerar_jogos_resultados_eventos(eventos_brutos: list[dict[str, Any]],
                 "origem_resultado": e.get("origem_resultado", ""),
                 "motivo_fallback": e.get("motivo_fallback", ""),
                 "motivo_resultado_manual": e.get("motivo_resultado_manual", ""),
+                **({"disciplina_espn":e["disciplina_espn"]} if e.get("disciplina_espn") else {}),
             }
             for e in eventos
         ],
@@ -2417,7 +2428,8 @@ def reconstruir_tabela_pelos_resultados(
         {"pos": l["pos"], "time": l["time"], "pontos": l["pontos"], "jogos": l["jogos"],
          "vitorias": l["vitorias"], "empates": l["empates"], "derrotas": l["derrotas"],
          "gp": l["gp"], "gc": l["gc"], "sg": l["sg"], "aproveitamento": l["aproveitamento"],
-         **({"desempate_pendente":l["desempate_pendente"]} if l.get("desempate_pendente") else {})}
+         **({"desempate_pendente":l["desempate_pendente"]} if l.get("desempate_pendente") else {}),
+         **({"desempate_provisorio":l["desempate_provisorio"]} if l.get("desempate_provisorio") else {})}
         for l in linhas
     ]
     novo["origem_classificacao"] = "reconstruida_dos_resultados"

@@ -52,11 +52,78 @@ def h2h(matches,a,b):
         p+=3 if ga>gb else -3 if ga<gb else 0
         sg+=ga-gb
     return p or sg
+# R1: explicit provider boxscore counts; missing, duplicate or non-integer is unknown.
+def card_pair(competitor):
+    if not isinstance(competitor,dict):return None
+    stats=competitor.get("statistics")
+    if not isinstance(stats,list):return None
+    def get(key):
+        found=[x for x in stats if isinstance(x,dict) and "".join(c for c in str(x.get("name") or x.get("abbreviation") or "").lower() if c.isascii() and c.isalpha())==key]
+        if len(found)!=1:return None
+        v=found[0].get("value")
+        if v is None:v=found[0].get("displayValue")
+        return int(v) if (type(v) is int and v>=0) or (isinstance(v,str) and v.isascii() and v.isdigit()) else None
+    ca,cv=get("yellowcards"),get("redcards")
+    return {"ca":ca,"cv":cv} if integer(ca) and integer(cv) else None
+
+def provider_cards(home,away,boxscore=None):
+    a,b=card_pair(home),card_pair(away)
+    if a is None or b is None:
+        teams=(boxscore or {}).get("teams",[]) if isinstance(boxscore,dict) else []
+        if not isinstance(teams,list):return None
+        def lookup(competitor):
+            if not isinstance(competitor,dict):return None
+            ident=str((competitor.get("team") or {}).get("id") or "")
+            found=[t for t in teams if isinstance(t,dict) and ident and str((t.get("team") or {}).get("id") or "")==ident]
+            return card_pair(found[0]) if len(found)==1 else None
+        a,b=a or lookup(home),b or lookup(away)
+    return {"source":"ESPN","home":a,"away":b} if a is not None and b is not None else None
+
+def valid_provider(v):
+    return isinstance(v,dict) and v.get("source")=="ESPN" and all(isinstance(v.get(k),dict) and all(integer(v[k].get(c)) for c in ("ca","cv")) for k in ("home","away"))
+
+def match_identity(m):
+    return (str(m.get("event_id") or ""),name(m.get("mandante")),name(m.get("visitante")),m.get("placar_mandante"),m.get("placar_visitante"))
+
+def retain_provider(current,prior):
+    # First complete explicit FINAL observation wins over a missing/stale/conflicting
+    # retry. CBF can correct it later without modifying the ESPN evidence.
+    old=prior.get("disciplina_espn") if isinstance(prior,dict) else None
+    if (current.get("estado")=="post" and prior and prior.get("estado")=="post"
+        and match_identity(current)==match_identity(prior) and valid_provider(old)):
+        current["disciplina_espn"]=old
+    if current.get("estado")!="post" or not valid_provider(current.get("disciplina_espn")):
+        current.pop("disciplina_espn",None)
+
+def provisional_totals(rows,matches,doc):
+    # R38: exactly one missing match per club, anchored in the 37-game CBF
+    # snapshot. Never infer coverage from date, assume zero, or sum a duplicate.
+    if not doc:return {}
+    official={x["time"]:x for x in doc["standings"]}
+    out={}
+    for row in rows:
+        o=official.get(row["time"])
+        if not o or o["jogos"]!=37 or row["jogos"]!=38:continue
+        candidates=[m for m in matches if m.get("rodada")==38 and row["time"] in (name(m.get("mandante")),name(m.get("visitante")))]
+        if len(candidates)!=1:continue
+        m=candidates[0];h,a=m.get("placar_mandante"),m.get("placar_visitante")
+        v=m.get("disciplina_espn")
+        if not integer(h) or not integer(a) or not valid_provider(v):continue
+        home=name(m["mandante"])==row["time"]
+        gf,ga=(h,a) if home else (a,h)
+        delta={"jogos":1,"pontos":3 if gf>ga else 1 if gf==ga else 0,"vitorias":int(gf>ga),"empates":int(gf==ga),"derrotas":int(gf<ga),"gp":gf,"gc":ga,"sg":gf-ga}
+        if not all(row[k]==o[k]+delta[k] for k in FIELDS):continue
+        c=v["home" if home else "away"]
+        out[row["time"]]={"ca":o["ca"]+c["ca"],"cv":o["cv"]+c["cv"]}
+    return out
+
 def rank(rows,matches,doc=None,uncertain=()):
     """Return rows, explicit uncertainty ranges; no alphabetical sporting claim."""
     base=[dict(x) for x in rows]
     cards={x["time"]:x for x in doc["standings"]} if doc else {}
     uncertain=set(uncertain)
+    provisional=provisional_totals(base,matches,doc)
+    for x in base:x.pop("desempate_provisorio",None)
     out=[]
     for _,group in groupby(sorted(base,key=lambda x:tuple(-x[k] for k in PRIMARY)),key=lambda x:tuple(x[k] for k in PRIMARY)):
         g=list(group)
@@ -72,12 +139,18 @@ def rank(rows,matches,doc=None,uncertain=()):
             h=h2h(matches,g[0]["time"],g[1]["time"])
             if h is None:add(g,"confronto_direto");continue
             if h!=0:add(g if h>0 else g[::-1]);continue
-        if not all(x["time"] not in uncertain and x["time"] in cards and
-                   all(x[k]==cards[x["time"]][k] for k in FIELDS) for x in g):
+        def counts(x):
+            o=cards.get(x["time"])
+            if x["time"] in uncertain:return None
+            return o if o and all(x[k]==o[k] for k in FIELDS) else provisional.get(x["time"])
+        if not all(counts(x) is not None for x in g):
             add(g,"disciplina");continue
-        for _,sub in groupby(sorted(g,key=lambda x:(cards[x["time"]]["cv"],cards[x["time"]]["ca"])),
-                             key=lambda x:(cards[x["time"]]["cv"],cards[x["time"]]["ca"])):
-            items=list(sub);add(items,"sorteio" if len(items)>1 else None)
+        temporary=any(x["time"] in provisional for x in g)
+        if temporary:
+            for x in g:x["desempate_provisorio"]="ESPN"
+        def key(x):return counts(x)["cv"],counts(x)["ca"]
+        for _,sub in groupby(sorted(g,key=key),key=key):
+            items=list(sub);add(items,("disciplina" if temporary else "sorteio") if len(items)>1 else None)
     return out
 def apply_official(table,results,doc):
     """Reconcile only exact per-club facts. A real lottery needs separate official evidence."""
@@ -93,7 +166,7 @@ def apply_official(table,results,doc):
     by={x["time"]:x for x in rows}
     new=[]
     for o in official:
-        x=dict(by[o["time"]]);x["pos"]=o["pos"];x.pop("desempate_pendente",None);new.append(x)
+        x=dict(by[o["time"]]);x["pos"]=o["pos"];x.pop("desempate_pendente",None);x.pop("desempate_provisorio",None);new.append(x)
     changed=new!=rows
     if changed:table["tabela"]=new
     return changed
@@ -141,6 +214,22 @@ def guard_candidate(root,baseline):
             if apply_official(table,results,current):write_json(root/"tabela.json",table)
         except ValueError as e:
             print("::warning::"+str(e)+"; factual update remains independent of official tie adjudication")
+def guard_provider(root,baseline):
+    # CAS: retain only identity/score-matched evidence from the current main.
+    # Recompute positions using the official snapshot present after reset.
+    if not baseline.is_file():return
+    prior=json.loads(baseline.read_bytes())
+    by={str(m.get("event_id")):m for m in prior["resultados"]}
+    results=json.loads((root/"resultados.json").read_bytes())
+    events=json.loads((root/"espn_eventos.json").read_bytes())
+    for m in results["resultados"]:retain_provider(m,by.get(str(m.get("event_id"))))
+    by={str(m.get("event_id")):m for m in results["resultados"]}
+    for e in events["eventos"]:retain_provider(e,by.get(str(e.get("event_id"))))
+    table=json.loads((root/"tabela.json").read_bytes())
+    for rel,data in (("resultados.json",results),("espn_eventos.json",events),("tabela.json",reconcile_factual(table,results,root))):
+        path=root/rel
+        if json.loads(path.read_bytes())!=data:write_json(path,data)
+
 def certify_public(site):
     from urllib.request import Request,urlopen
     import hashlib,time
@@ -164,6 +253,7 @@ def certify_public(site):
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group(required=True)
-    g.add_argument("--guard-baseline",type=Path);g.add_argument("--public-site",type=Path);a=p.parse_args()
+    g.add_argument("--guard-baseline",type=Path);g.add_argument("--guard-provider",type=Path);g.add_argument("--public-site",type=Path);a=p.parse_args()
     if a.guard_baseline:guard_candidate(ROOT,a.guard_baseline)
+    elif a.guard_provider:guard_provider(ROOT,a.guard_provider)
     else:certify_public(a.public_site)

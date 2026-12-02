@@ -51,6 +51,24 @@ class HF2(unittest.TestCase):
         fresh=doc_for(rows,{x["time"]:(95 if x["time"]=="Mirassol" else 96,10) for x in rows})
         tied=[x for x in h.rank(rows,games,fresh) if x["time"] in {"Grêmio","Mirassol"}]
         self.assertEqual([x["time"] for x in tied],["Mirassol","Grêmio"])
+    def test_r1_provider_and_anchor(self):
+        stat=lambda ca,cv:{"statistics":[{"name":"yellowCards","displayValue":str(ca)},{"name":"redCards","value":cv}]}
+        cards=h.provider_cards(stat(2,0),stat(3,1))
+        self.assertTrue(h.valid_provider(cards))
+        self.assertIsNone(h.provider_cards(stat(2,0),{"statistics":[]}))
+        rows=copy.deepcopy(self.rows);a=next(x for x in rows if x["time"]=="Grêmio");b=next(x for x in rows if x["time"]=="Mirassol")
+        a.update(jogos=38,pontos=44,vitorias=11,gp=42,sg=-8);b.update(jogos=38,derrotas=16,gc=50,sg=-8)
+        final={**game("Grêmio","Mirassol",1,0),"rodada":38,"event_id":"401841347","estado":"post","disciplina_espn":cards}
+        games=self.results+[final]
+        self.assertEqual(h.provisional_totals(rows,games,self.doc)["Grêmio"],{"ca":98,"cv":10})
+        tied=[x for x in h.rank(rows,games,self.doc) if x["time"] in {"Grêmio","Mirassol"}]
+        self.assertEqual([x["time"] for x in tied],["Grêmio","Mirassol"])
+        self.assertTrue(all(x["desempate_provisorio"]=="ESPN" for x in tied))
+        self.assertEqual(h.provisional_totals(rows,games+[final],self.doc),{})
+        missing={k:v for k,v in final.items() if k!="disciplina_espn"}
+        h.retain_provider(missing,final);self.assertEqual(missing["disciplina_espn"],cards)
+        mismatch={**missing,"placar_mandante":2};mismatch.pop("disciplina_espn")
+        h.retain_provider(mismatch,final);self.assertNotIn("disciplina_espn",mismatch)
     def test_proof_and_regression(self):
         final=[{**x,"jogos":38} for x in self.doc["standings"]]
         p={"standings":final,"discipline_schema":1,"discipline":h.discipline_rows(final)}
