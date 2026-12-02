@@ -587,6 +587,27 @@
     return (await fetchLiveState(options)).liveMap;
   }
 
+  // Bounded free ESPN fallback for scoreboard entries without complete CA/CV.
+  // Reuse the existing summary contract; match exact event, participants and score.
+  function summaryDiscipline(payload,game,canonicalize){
+    const header=payload?.header,comp=header?.competitions?.[0],teams=comp?.competitors;
+    if(String(header?.id||comp?.id||"")!==String(game.eventId)||!Array.isArray(teams))return null;
+    const canon=canonicalize||((v)=>v);
+    const home=teams.find(t=>t.homeAway==="home"),away=teams.find(t=>t.homeAway==="away");
+    if(!home||!away)return null;
+    const team=t=>canon(t.team?.displayName||t.team?.shortDisplayName||t.team?.name);
+    if(team(home)!==game.mandante||team(away)!==game.visitante||numberScore(competitorScore(home))!==numberScore(game.placarMandante)||numberScore(competitorScore(away))!==numberScore(game.placarVisitante))return null;
+    if(String(game.estado)==="post"&&(comp.status?.type?.completed!==true||comp.status?.type?.state!=="post"))return null;
+    const lookup=t=>{
+      const id=String(t.team?.id||""),found=(payload?.boxscore?.teams||[]).filter(x=>id&&String(x.team?.id||"")===id);
+      return scoreboardCards(t)||(found.length===1?scoreboardCards(found[0]):null);
+    };
+    const a=lookup(home),b=lookup(away);return a&&b?{home:a,away:b}:null;
+  }
+  async function fetchDiscipline(game,options={}){
+    const payload=await fetchSummary(game.eventId,{...options,worker:false,state:game.estado,expectedHome:game.placarMandante,expectedAway:game.placarVisitante,directTimeoutMs:3000});
+    return summaryDiscipline(payload,game,options.canonicalize);
+  }
   async function fetchSummary(eventId, options) {
     const opts = options || {};
     const id = encodeURIComponent(String(eventId || ""));
@@ -781,14 +802,31 @@
     for(const m of pair){const diff=(m.placar_mandante-m.placar_visitante)*(name(m.mandante)===a?1:-1);points+=Math.sign(diff)*3;sg+=diff;}
     return points||sg;
   }
+  function providerTotals(rows,matches,cards){
+    const out=new Map(),name=v=>v&&typeof v==="object"?v.nome:v;
+    for(const r of rows){
+      const o=cards?.get(r.time);
+      if(!o||o.jogos!==37||r.jogos!==38)continue;
+      const list=matches.filter(m=>m.rodada===38&&[name(m.mandante),name(m.visitante)].includes(r.time));
+      if(list.length!==1)continue;
+      const m=list[0],h=m.placar_mandante,a=m.placar_visitante,v=m.disciplina_espn;
+      if(!validCard(h)||!validCard(a)||v?.source!=="ESPN"||!["home","away"].every(k=>validCard(v[k]?.ca)&&validCard(v[k]?.cv)))continue;
+      const home=name(m.mandante)===r.time,gf=home?h:a,ga=home?a:h,d={jogos:1,pontos:gf>ga?3:gf===ga?1:0,vitorias:Number(gf>ga),empates:Number(gf===ga),derrotas:Number(gf<ga),gp:gf,gc:ga,sg:gf-ga};
+      if(!FACT_FIELDS.every(k=>r[k]===o[k]+d[k]))continue;
+      const c=v[home?"home":"away"];out.set(r.time,{ca:o.ca+c.ca,cv:o.cv+c.cv});
+    }
+    return out;
+  }
   function rankStandings(rows,matches,doc,options={}){
     const cards=officialDiscipline(doc,rows),pending=new Set(options.pendingTeams||[]);
     const same=(row,o)=>!!o&&FACT_FIELDS.every(k=>row[k]===o[k]);
+    const provisional=options.hypothetical?new Map():providerTotals(rows,matches||[],cards);
     const base=rows.map((r,i)=>{
       const o=cards?.get(r.time),confirmed=same(r,o)&&!pending.has(r.time);
       const x={...r,_hf2Order:Number(r.pos||r._basePos||i+1),ca:o?.ca??null,cv:o?.cv??null,
         _disciplineBaseGames:o?.jogos??null,_disciplineState:!o?"unavailable":confirmed?"official":"pending"};
-      delete x._tiePending;delete x.desempate_pendente;return x;
+      const v=provisional.get(r.time);if(!confirmed&&v){x.ca=v.ca;x.cv=v.cv;x._disciplineState="provisional";}
+      delete x._tiePending;delete x.desempate_pendente;delete x.desempate_provisorio;delete x._tieProvisional;return x;
     });
     const exact=!!cards&&base.length===20&&base.every(x=>x._disciplineState==="official")&&!options.hypothetical;
     if(exact&&(!base.every(x=>x.jogos===38)||options.officialFinal===true)){
@@ -810,11 +848,12 @@
         if(h===null){add(g,"confronto_direto");continue;}
         if(h!==0){add(h>0?g:g.reverse());continue;}
       }
-      if(!g.every(x=>x._disciplineState==="official")){add(g,"disciplina");continue;}
+      if(!g.every(x=>["official","provisional"].includes(x._disciplineState))){add(g,"disciplina");continue;}
+      const temporary=g.some(x=>x._disciplineState==="provisional");if(temporary)for(const x of g)x._tieProvisional=true;
       g.sort((a,b)=>a.cv-b.cv||a.ca-b.ca||a._hf2Order-b._hf2Order);
       for(let j=0;j<g.length;){
         let k=j+1;while(k<g.length&&g[j].cv===g[k].cv&&g[j].ca===g[k].ca)k++;
-        add(g.slice(j,k),k-j>1?"sorteio":null);j=k;
+        add(g.slice(j,k),k-j>1?(temporary?"disciplina":"sorteio"):null);j=k;
       }
     }
     return out;
@@ -888,19 +927,10 @@
         : 0;
     }
     const matches=[...(opts.results||[]),...games.map(g=>({mandante:g.mandante,visitante:g.visitante,
-      placar_mandante:g.placarMandante,placar_visitante:g.placarVisitante}))];
+      rodada:g.rodada||38,placar_mandante:g.placarMandante,placar_visitante:g.placarVisitante,
+      ...(opts.liveStale!==true&&g.disciplineProvisional?{disciplina_espn:{source:"ESPN",...g.disciplineProvisional}}:{})}))];
     const ranked=rankStandings(base,matches,opts.discipline,{pendingTeams:games.flatMap(g=>[g.mandante,g.visitante]),
       officialFinal:opts.officialFinal});
-    // Provider counts are display-only: the official tie-break must wait for CBF.
-    // Anchor each delta to the exact pregame CBF facts and never double-count a stored FINAL.
-    const official=officialDiscipline(opts.discipline,table);
-    if(opts.liveStale!==true&&official)for(const r of ranked){
-      const o=official.get(r.time),before=table.find(x=>canonicalize(x.time||x.clube)===r.time);
-      const active=games.filter(g=>g.mandante===r.time||g.visitante===r.time);
-      if(!o||!before||active.length!==1||r.jogos!==o.jogos+1||!FACT_FIELDS.every(k=>before[k]===o[k]))continue;
-      const g=active[0],d=g.disciplineProvisional?.[g.mandante===r.time?"home":"away"];
-      if(d&&validCard(d.ca)&&validCard(d.cv)){r.ca=o.ca+d.ca;r.cv=o.cv+d.cv;r._disciplineState="provisional";}
-    }
     return {tabela:ranked,jogos:games};
   }
 
@@ -948,6 +978,8 @@
     normalizeScoreboard,
     fetchLiveState,
     fetchScoreboard,
+    fetchDiscipline,
+    summaryDiscipline,
     fetchSummary,
     fetchMatchFacts,
     eventIdFromGame,
