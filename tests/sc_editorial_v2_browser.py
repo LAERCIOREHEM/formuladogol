@@ -15,7 +15,11 @@ def run(site,out):
         soup=BeautifulSoup(path.read_text(encoding="utf-8"),"html.parser")
         article=soup.select_one("article.ed-story")
         assert article is not None and soup.select_one('main[data-editorial-version="FDG-EDITORIAL-2.0"]')
-        assert article.select_one("figure.ed-cover svg[role=img]")
+        cover=article.select_one("figure.ed-cover img")
+        assert cover and cover["alt"] and cover["width"]=="1672" and cover["height"]=="941"
+        name=cover["src"].split("/")[-1]
+        assert name.startswith("sc-r2-2026-cover-"+slug+"-") and name in manifest["covers"]
+        assert (site/"analises"/name).is_file()
         assert len(article.select("p"))>=12 and len(article.select("table"))<=1
         sizes[slug]=len(re.findall(r"\S+",article.get_text(" ",strip=True)))
         text=article.get_text(" ",strip=True)
@@ -43,7 +47,10 @@ def run(site,out):
                             assert page.goto(base+path,wait_until="domcontentloaded").status==200
                             page.locator("main.ed-special").wait_for()
                             page.evaluate("(t)=>document.documentElement.setAttribute('data-fdg-release-theme',t)",theme)
-                            assert page.locator("figure.ed-cover svg").is_visible()
+                            assert page.locator("figure.ed-cover img").is_visible()
+                            page.wait_for_function("()=>{const i=document.querySelector('figure.ed-cover img');return i&&i.complete&&i.naturalWidth===1672&&i.naturalHeight===941}")
+                            assert page.locator("figure.ed-cover img").get_attribute("src").startswith("/analises/sc-r2-2026-cover-"+slug+"-")
+                            assert page.evaluate("()=>{const i=document.querySelector('figure.ed-cover img'),r=i.getBoundingClientRect();return r.width>0&&Math.abs(r.height/r.width-941/1672)<.01}")
                             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,theme,slug)
                             assert page.evaluate("()=>[...document.querySelectorAll('.ed-story p,.ed-story h2,.ed-bar')].every(e=>e.scrollWidth<=e.clientWidth+2)"),(width,theme,slug,"local overflow")
                             assert page.locator("[data-fdg-release-shell]").count()==1

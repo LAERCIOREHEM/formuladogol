@@ -1,9 +1,5 @@
 name: FDG-EDITORIAL-2.0 — Public browser certification
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/sc-editorial-v2-public-certification.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -26,7 +23,7 @@ jobs:
           python - <<'PY'
           from urllib.request import urlopen, Request
           from bs4 import BeautifulSoup
-          import json
+          import json, hashlib, re, subprocess
           base="https://formuladogol.com.br/"
           def read(path):
               with urlopen(Request(base+path, headers={"Cache-Control":"no-cache"}),timeout=30) as r:
@@ -34,15 +31,25 @@ jobs:
                   return r.read()
           status=json.loads(read("dados-br/status-deploy.json"))
           print("Live deployment source:",status.get("source_commit"))
-          assert status.get("source_commit")=="8b50af429e721b6668857454e0aa858729b3171a",status
+          sha=status.get("source_commit","")
+          assert re.fullmatch(r"[0-9a-f]{40}",sha),status
+          subprocess.run(["git","merge-base","--is-ancestor",sha,"HEAD"],check=True)
+          manifest=json.loads(read("analises/sc-r2-2026-manifest.json"))
+          assert len(manifest.get("covers",{}))==3
           for slug in ("r38","retrospectiva","auditoria"):
               s=BeautifulSoup(read("analises/sc-r2-2026-"+slug+".html"),"html.parser")
               a=s.select_one('main[data-editorial-version="FDG-EDITORIAL-2.0"] article.ed-story')
-              assert a and a.select_one("figure.ed-cover svg")
+              assert a
+              cover=a.select_one("figure.ed-cover img")
+              assert cover and cover["width"]=="1672" and cover["height"]=="941"
+              path=cover["src"].lstrip("/")
+              name=path.split("/")[-1]
+              assert name.startswith("sc-r2-2026-cover-"+slug+"-")
+              assert hashlib.sha256(read(path)).hexdigest()==manifest["covers"][name]
               charts=a.select("figure.ed-chart")
               if slug!="r38":
                   assert charts and all(c.select(".ed-bar") for c in charts)
-              print("LIVE",slug,"cover SVG",len(charts),"charts")
+              print("LIVE",slug,"cover WebP",len(charts),"charts")
           print("FDG-EDITORIAL-2.0 LIVE CONTENT PASS")
           PY
       - name: Run existing public native browser gate (20 combinations)

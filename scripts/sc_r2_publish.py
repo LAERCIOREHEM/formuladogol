@@ -32,6 +32,7 @@ JSON=PREFIX+"metricas.json"
 MANIFEST=PREFIX+"manifest.json"
 NAMES={R38:editorial.TITLES["r38"],RETRO:editorial.TITLES["retrospectiva"],AUDIT:editorial.TITLES["auditoria"],PANEL:"Painel científico 2026"}
 OWNED=set(NAMES)|{CSV,JSON,MANIFEST}
+COVER_FILES={editorial.cover_name(k):k for k in editorial.COVER_META}
 NS="http://www.sitemaps.org/schemas/sitemap/0.9"
 LINK_ID="sc-r2-2026-links"
 
@@ -158,11 +159,21 @@ def stage(site,root=ROOT):
     state=factual(root)
     if state is None:
         # Never ship a candidate or leave stale definitive files in a rebuilt artifact.
-        for n in OWNED:
+        for n in OWNED|set(COVER_FILES):
             if (folder/n).exists():raise ValueError("Premature SC-R2 file: "+n)
         print("SC-R2 WAITING_FINAL: no public output")
         return None
     files,status=final_pages(state,root)
+    covers={}
+    for name,kind in COVER_FILES.items():
+        article={"r38":R38,"retrospectiva":RETRO,"auditoria":AUDIT}[kind]
+        if ('src="/analises/'+name+'"').encode() not in files.get(article,b""):
+            continue
+        raw=editorial.cover_source(root,kind).read_bytes()
+        if digest(raw)!=editorial.COVER_META[kind][1]:raise ValueError("SC-R2 cover source hash mismatch: "+name)
+        covers[name]=digest(raw)
+        (folder/name).write_bytes(raw)
+    for name in set(COVER_FILES)-set(covers):(folder/name).unlink(missing_ok=True)
     articles=[{"id_editorial":n[:-5],"slug":n,"url":SITE+"/analises/"+n,"tipo":"sc-r2","titulo":NAMES[n],
                "email_assunto":"Fórmula do Gol — "+NAMES[n],"email_chamada":editorial.DECKS[{R38:"r38",RETRO:"retrospectiva",AUDIT:"auditoria"}[n]],
                "sha256":digest(files[n])} for n in (R38,RETRO,AUDIT) if n in files]
@@ -170,6 +181,7 @@ def stage(site,root=ROOT):
     manifest={"schema":1,"state":"OFFICIALLY_RECONCILED" if state.get("official_closure",True) else "SPORTING_RELEASE","season":2026,"factual_revision":state["factual_revision"],
               "forecast_revision":state["forecast_revision"],"verified_at":state["verified_at"],"status":status,
               "files":{n:digest(raw) for n,raw in files.items()},"artigos":articles}
+    if covers:manifest["covers"]=covers
     for n in OWNED:
         if n not in files and n!=MANIFEST:(folder/n).unlink(missing_ok=True)
     for n,raw in files.items():
@@ -191,6 +203,13 @@ def verify_local(site):
         if n in NAMES:
             text=(folder/n).read_text(encoding="utf-8")
             if 'rel="canonical" href="'+SITE+"/analises/"+n+'"' not in text or "noindex,nofollow" in text:raise ValueError("SC-R2 SEO mismatch")
+    covers=doc.get("covers",{})
+    if not isinstance(covers,dict) or not set(covers)<=set(COVER_FILES):raise ValueError("Invalid SC-R2 covers")
+    for name,kind in COVER_FILES.items():
+        article={"r38":R38,"retrospectiva":RETRO,"auditoria":AUDIT}[kind]
+        referenced=article in doc["files"] and ('src="/analises/'+name+'"') in (folder/article).read_text(encoding="utf-8")
+        if referenced!=(name in covers):raise ValueError("SC-R2 cover reference mismatch: "+name)
+        if referenced and (covers[name]!=editorial.COVER_META[kind][1] or digest((folder/name).read_bytes())!=covers[name]):raise ValueError("SC-R2 cover hash mismatch: "+name)
     if (doc["status"]["scientific"]=="CERTIFIED_COHORT") != ({AUDIT,PANEL,CSV,JSON}<=set(doc["files"])):raise ValueError("Partial scientific bundle")
     if {a["slug"] for a in doc["artigos"]}!=({R38,RETRO,AUDIT}&set(doc["files"])):raise ValueError("SC-R2 outbox mismatch")
     for a in doc["artigos"]:
@@ -211,7 +230,10 @@ def certify_public(site,fetch=public_bytes):
     if fetch(MANIFEST)!=(site/"analises"/MANIFEST).read_bytes():raise ValueError("SC-R2 public revision mismatch")
     for n,h in doc["files"].items():
         if digest(fetch(n))!=h:raise ValueError("SC-R2 public bytes mismatch: "+n)
-    print("SC-R2 public bytes certified:",len(doc["files"]))
+    for n,h in doc.get("covers",{}).items():
+        if digest(fetch(n))!=h:raise ValueError("SC-R2 public cover bytes mismatch: "+n)
+        print("SC-R2 LIVE COVER",n,h)
+    print("SC-R2 public bytes certified:",len(doc["files"]),"covers",len(doc.get("covers",{})))
     return doc
 
 def notify(site):

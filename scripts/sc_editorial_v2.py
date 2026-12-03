@@ -1,4 +1,4 @@
-"""FDG-EDITORIAL-2.0: original reporting and vector illustrations from audited local sources.
+"""FDG-EDITORIAL-2.0: original reporting and editorial illustrations from audited local sources.
 No network, model execution, source-data writes or retrospective forecast invention.
 """
 from collections import Counter, defaultdict
@@ -55,7 +55,20 @@ def coverage(root,d):
             if (x["mandante"],x["visitante"],x["placar_mandante"],x["placar_visitante"])!=(key(f)[1],key(f)[2],f["placar_mandante"],f["placar_visitante"]):return None
         return a
     except (KeyError,TypeError,ValueError,OSError):return None
-def figure(kind,headline,sub):
+COVER_META={
+ "r38":("38 RODADAS","d1feafdf6d8bc24c2b6daaf47c9d75ac4bfed4df969cdf00709e47d12e0b4551"),
+ "retrospectiva":("1.011 GOLS","d592b6f201c16cd9d5e8ddc291bb25e6645983cca9281b8dd3084e34f15e4a6b"),
+ "auditoria":("30 PLACARES","f5994ff0b8df9000b100b6b1d03580dedd795a375ec5502510e2f3f0c97e56b1"),
+}
+def cover_name(kind):
+    return "sc-r2-2026-cover-"+kind+"-"+COVER_META[kind][1][:12]+".webp"
+def cover_source(root,kind):
+    return root/"scripts"/"editorial-assets"/"2026"/(kind+".webp")
+def figure(kind,headline,sub,root=None):
+    # Historical/synthetic datasets keep their dynamic vector cover when the
+    # approved image is absent or the embedded numeric headline differs.
+    if root is not None and headline==COVER_META[kind][0] and cover_source(root,kind).is_file():
+        return '<figure class="ed-cover"><img src="/analises/'+cover_name(kind)+'" alt="'+esc(headline+" — "+sub)+'" width="1672" height="941" fetchpriority="high" decoding="async"><figcaption>Ilustração editorial gerada por IA · Fórmula do GOL. Não é fotografia documental.</figcaption></figure>'
     # Hand-authored vector art; not documentary photography. No licensed third-party assets.
     palette={"r38":("#102d35","#f5c94e"),"retrospectiva":("#122e44","#6ee7b7"),"auditoria":("#272649","#8ad7fa")}
     bg,accent=palette[kind]
@@ -73,7 +86,7 @@ def bar_chart(title,rows,unit,maximum=None):
 def fact_cards(items):
     return '<div class="ed-facts">'+''.join('<div><strong>'+esc(v)+'</strong><span>'+esc(k)+'</span></div>' for k,v in items)+'</div>'
 def sources(*items):
-    return '<section class="ed-sources"><h2>Como apuramos</h2>'+p("A reportagem usa os registros preservados do Fórmula do GOL, conciliados com a classificação oficial. As imagens são ilustrações vetoriais próprias; nenhum lance foi representado como fotografia.")+"<p>"+" · ".join(link(u,l) for u,l in items)+"</p></section>"
+    return '<section class="ed-sources"><h2>Como apuramos</h2>'+p("A reportagem usa os registros preservados do Fórmula do GOL, conciliados com a classificação oficial. As capas são ilustrações editoriais próprias; as versões fotorrealistas são geradas por IA e não representam fotografias documentais.")+"<p>"+" · ".join(link(u,l) for u,l in items)+"</p></section>"
 CSS="""
 body{margin:0;background:#f5f3ef;color:#172d36;font:16px/1.6 system-ui,sans-serif}
 main.ed-special{--ed-ink:#172d36;--ed-bg:#f5f3ef;--ed-paper:#fff;--ed-muted:#52646b;--ed-accent:#09634c;--ed-border:#d9e0db;max-width:1040px;margin:0 auto;padding:24px clamp(12px,4vw,40px) 48px;color:var(--ed-ink);box-sizing:border-box}
@@ -94,6 +107,7 @@ html[data-fdg-release-theme=dark] main.ed-special{--ed-ink:#e8edf0;--ed-bg:#101a
 .ed-special h3{font-size:1.1rem;margin:.9em 0 .3em}
 .ed-special figure{margin:24px 0}
 .ed-special svg{display:block;width:100%;height:auto}
+.ed-special .ed-cover img{display:block;width:100%;height:auto;border-radius:6px;object-fit:contain}
 .ed-special .ed-cover figcaption{margin:7px 0}
 .ed-special .ed-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:24px 0}
 .ed-special .ed-facts>div,.ed-special .ed-note,.ed-special .ed-chart,.ed-special details{background:var(--ed-paper);border:1px solid var(--ed-border);padding:16px;border-radius:10px}
@@ -139,7 +153,7 @@ def r38(d,root,continental):
         _,a,b=key(g);h,v=g["placar_mandante"],g["placar_visitante"]
         prev[a]+=3 if h>v else int(h==v);prev[b]+=3 if v>h else int(h==v)
     goals=sum(x["placar_mandante"]+x["placar_visitante"] for x in games)
-    out=figure("r38","38 RODADAS","O peso do último apito")+lead(f'O campeonato terminou com {top["time"]} campeão, {top["pontos"]} pontos e quatro despedidas. Os dez confrontos da última rodada produziram {goals} gols. A maior parte dos clubes já sabia que o saldo de uma temporada não caberia em noventa minutos; para quem estava na fronteira da Série B, porém, cada resultado ainda tinha consequências.')
+    out=figure("r38","38 RODADAS","O peso do último apito",root)+lead(f'O campeonato terminou com {top["time"]} campeão, {top["pontos"]} pontos e quatro despedidas. Os dez confrontos da última rodada produziram {goals} gols. A maior parte dos clubes já sabia que o saldo de uma temporada não caberia em noventa minutos; para quem estava na fronteira da Série B, porém, cada resultado ainda tinha consequências.')
     out+=section("Uma última noite que valeu uma temporada",f'{top["time"]} terminou {top["pontos"]-t[1]["pontos"]} pontos à frente de {t[1]["time"]}. O limite da permanência ficou entre {t[15]["time"]}, com {t[15]["pontos"]}, e {t[16]["time"]}, com {t[16]["pontos"]}. Esta distância não é uma abstração: equivale a menos do que uma vitória durante 38 jogos. A campanha inteira, e não apenas o último domingo ou a última quarta-feira, explica quem ficou e quem caiu.')
     cards={x["time"]:x for x in d["official_discipline"]}
     a,b=t[14],t[15]
@@ -168,7 +182,7 @@ def r38(d,root,continental):
 
 def retrospective(d,root,extras):
     t,by,f,c=facts(d); total=sum(x["placar_mandante"]+x["placar_visitante"] for x in f);a=coverage(root,d)
-    out=figure("retrospectiva",num(total)+" GOLS","Um ano de futebol em números")+lead(f'Uma temporada não se resume à fotografia da classificação. Foram {len(f)} partidas, {num(total)} gols e vinte trajetórias diferentes. O título de {t[0]["time"]} é o grande fato esportivo; a transformação das campanhas, o comportamento das torcidas e o valor econômico do espetáculo contam histórias que não aparecem na coluna de pontos.')
+    out=figure("retrospectiva",num(total)+" GOLS","Um ano de futebol em números",root)+lead(f'Uma temporada não se resume à fotografia da classificação. Foram {len(f)} partidas, {num(total)} gols e vinte trajetórias diferentes. O título de {t[0]["time"]} é o grande fato esportivo; a transformação das campanhas, o comportamento das torcidas e o valor econômico do espetáculo contam histórias que não aparecem na coluna de pontos.')
     first=c["turno"];second=c["returno"];home=c["mandante"];away=c["visitante"]
     delta=sorted(by,key=lambda x:second[x]["pontos"]-first[x]["pontos"],reverse=True)
     out+=section("O campeonato que mudou de direção",f'{max(first,key=lambda n:first[n]["pontos"])} liderou o recorte de pontos do primeiro turno. {max(second,key=lambda n:second[n]["pontos"])} foi o destaque do returno. {delta[0]} ganhou {second[delta[0]]["pontos"]-first[delta[0]]["pontos"]} pontos de uma metade para a outra, enquanto {delta[-1]} variou {second[delta[-1]]["pontos"]-first[delta[-1]]["pontos"]} pontos. O mesmo campeonato, com os mesmos adversários, revelou uma hierarquia diferente na segunda metade.',"Os recortes são definidos pelas rodadas 1 a 19 e 20 a 38, não por datas de calendário; os adiamentos não deslocam partidas de um turno para o outro. O recorte de pontos não substitui os critérios oficiais de classificação.")
@@ -284,7 +298,7 @@ def retrospective(d,root,extras):
 
 def prediction(d,root,a,position):
     m=a["metrics"];rows=a["matches"];n=m["jogos"];actual={x["time"]:x["pos"] for x in d["classification"]};r38=[x for x in rows if x["rodada"]==38]
-    out=figure("auditoria",str(m["placares_exatos"])+" PLACARES","O teste da matemática")+lead(f'Não existe retrospectiva honesta de um modelo de previsão sem o registro do que ele disse antes de a bola rolar. Em 2026, {n} das 380 partidas têm essa prova documental. O AF-Previsão acertou {m["acertos_ved_top1"]} desfechos entre {m["previsoes_ved_top1_avaliaveis"]} avaliáveis e {m["placares_exatos"]} placares exatos. Os demais jogos não foram transformados retrospectivamente em previsões.')
+    out=figure("auditoria",str(m["placares_exatos"])+" PLACARES","O teste da matemática",root)+lead(f'Não existe retrospectiva honesta de um modelo de previsão sem o registro do que ele disse antes de a bola rolar. Em 2026, {n} das 380 partidas têm essa prova documental. O AF-Previsão acertou {m["acertos_ved_top1"]} desfechos entre {m["previsoes_ved_top1_avaliaveis"]} avaliáveis e {m["placares_exatos"]} placares exatos. Os demais jogos não foram transformados retrospectivamente em previsões.')
     out+=fact_cards([("V/E/D agregado",pct(m["taxa_ved_top1_pct"])),("Placar exato",pct(m["taxa_placar_exato_pct"])),("Top 3",pct(m["taxa_top3_pct"]))])
     out+=section("Acertar o vencedor é uma coisa. Acertar o placar é outra.","O desfecho agrega todas as possibilidades de vitória de cada lado e de empate; o placar modal é a combinação individual de gols de maior probabilidade. Uma equipe pode ser favorita e, ainda assim, o 1 a 1 ser o placar isolado mais provável. Comparar as duas taxas como se fossem a mesma previsão seria uma distorção.",f'Dos {n} confrontos, o placar real esteve entre os três mais prováveis em {m["top3_confirmados"]} ocasiões. Os erros do modelo também fazem parte do balanço: {m["previsoes_ved_top1_avaliaveis"]-m["acertos_ved_top1"]} desfechos agregados não foram acertados e {n-m["placares_exatos"]} placares modais não se concretizaram. A amostra documental não é aleatória; os percentuais não são uma promessa para 2027.')
     out+=section("O último teste: dez jogos e nenhuma segunda chance",f'Na rodada 38, a coorte inclui {len(r38)} partidas. O algoritmo acertou {sum(x["acerto_ved_top1"] is True for x in r38)} desfechos agregados, {sum(x["acerto_exato"] for x in r38)} placares modais e {sum(x["acerto_top3"] for x in r38)} resultados no Top 3. As previsões abaixo foram preservadas antes do jogo, não alteradas depois da conclusão.')

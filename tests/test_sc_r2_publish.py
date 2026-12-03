@@ -31,6 +31,24 @@ class Publication(unittest.TestCase):
                 with self.assertRaises(ValueError):p.certify_public(site,lambda n:b"stale")
                 (site/"analises"/p.RETRO).write_text("tampered")
                 with self.assertRaises(ValueError):p.verify_local(site)
+    def test_cover_hash_contract(self):
+        from af_season_freeze import ROOT
+        name=p.editorial.cover_name("r38")
+        html=p.editorial.figure("r38","38 RODADAS","O peso do último apito",ROOT)
+        self.assertIn(name,html)
+        self.assertIn("<svg",p.editorial.figure("retrospectiva","999 GOLS","Teste",ROOT))
+        state={"factual_revision":"a"*64,"forecast_revision":"b"*64,"verified_at":"2026-12-03T00:00:00-03:00"}
+        files={n:p.page(p.NAMES[n],html if n==p.R38 else "body",False,"analises/"+n).encode() for n in (p.R38,p.RETRO)}
+        status={"scientific":"PENDING","supplements":"PENDING","rankings":"PENDING"}
+        with tempfile.TemporaryDirectory() as d:
+            site=self.site(d)
+            with patch.object(p,"factual",return_value=state),patch.object(p,"final_pages",return_value=(files,status)):
+                doc=p.stage(site)
+                self.assertEqual(doc["covers"],{name:p.editorial.COVER_META["r38"][1]})
+                self.assertEqual(p.certify_public(site,lambda n:(site/"analises"/n).read_bytes()),doc)
+                with self.assertRaises(ValueError):p.certify_public(site,lambda n:b"wrong" if n==name else (site/"analises"/n).read_bytes())
+                (site/"analises"/name).write_bytes(b"wrong")
+                with self.assertRaises(ValueError):p.verify_local(site)
     def test_final_gate(self):
         with patch.object(p,"inspect",return_value={"official_closure_certified":False,"concluded":380,"state":"FACTS_RECONCILED_PENDING_CBF"}):
             self.assertIsNone(p.factual(p.ROOT))
