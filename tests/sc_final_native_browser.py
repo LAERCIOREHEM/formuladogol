@@ -36,7 +36,10 @@ def run(origin,out):
                         response=page.goto(origin+"/analises/sc-r2-2026-"+slug+".html",wait_until="domcontentloaded")
                         assert response.status==200 and page.locator("h1").count()==1
                         assert page.locator('main[data-editorial-version="FDG-EDITORIAL-2.0"] article.ed-story').count()==1
-                        assert page.locator("figure.ed-cover svg").is_visible()
+                        assert page.locator("figure.ed-cover img").is_visible()
+                        page.wait_for_function("()=>{const i=document.querySelector('figure.ed-cover img');return i&&i.complete&&i.naturalWidth===1672&&i.naturalHeight===941}")
+                        assert page.locator("figure.ed-cover img").get_attribute("src").startswith("/analises/sc-r2-2026-cover-"+slug+"-")
+                        assert page.evaluate("()=>{const i=document.querySelector('figure.ed-cover img'),r=i.getBoundingClientRect();return r.width>0&&Math.abs(r.height/r.width-941/1672)<.01}")
                         assert page.locator("article.ed-story table").count()<=1
                         assert page.evaluate("()=>[...document.querySelectorAll('.ed-story p,.ed-story h2,.ed-bar')].every(e=>e.scrollWidth<=e.clientWidth+2)")
                         assert page.locator("[data-fdg-release-shell]").count()==1

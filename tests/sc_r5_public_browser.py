@@ -76,6 +76,10 @@ def preupload(site):
         if not required:
             required=any(hashlib.sha256((site/rel).read_bytes()).digest()!=hashlib.sha256(read_public(rel)).digest()
                          for rel in ("sl02/app.js","sl02/design.css","js/br-classificacao-live.js"))
+        if not required:
+            rel="analises/sc-r2-2026-manifest.json"
+            if (site/rel).is_file():
+                required=(site/rel).read_bytes()!=read_public(rel)
     except (OSError,ValueError,TypeError,KeyError):
         required=True
     with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf8") as out:out.write("required="+str(required).lower()+"\n")

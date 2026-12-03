@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/sc_editorial_v2.py'
+      - 'scripts/editorial-assets/**'
+      - 'tests/sc_final_native_browser.py'
       - 'scripts/sc_r2_publish.py'
       - 'tests/sc_editorial_v2_browser.py'
       - '.github/workflows/sc-editorial-v2-ci.yml'
