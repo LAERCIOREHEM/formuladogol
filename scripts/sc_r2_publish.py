@@ -105,6 +105,10 @@ def final_pages(d,root):
         m=a["metrics"];c=a["coverage"]
         lead='<h2>O que o modelo realmente antecipou</h2><p>Dos 380 resultados do campeonato, '+str(c["documented_predictions"])+' possuem previsões comprovadamente anteriores ao jogo. A avaliação usa essa coorte, sem reconstruir previsões passadas. O desfecho V/E/D agregado mede a categoria mais provável; o placar modal mede outra decisão e os dois não devem ser confundidos.</p><p>O modelo acertou '+str(m["acertos_ved_top1"])+' desfechos agregados entre '+str(m["previsoes_ved_top1_avaliaveis"])+' avaliáveis, '+str(m["placares_exatos"])+' placares exatos e '+str(m["top3_confirmados"])+' resultados entre os três placares mais prováveis. A calibração e as referências na mesma coorte permitem avaliar a qualidade probabilística sem confundir acerto bruto com superioridade estatística.</p>'
         bodies[AUDIT]=editorial.prediction(d,root,a,payload["position_audit"])
+        rr=[x for x in a["matches"] if x["rodada"]==38]
+        last=editorial.section("O último teste do AF-Previsão",f'Nos {len(rr)} jogos avaliáveis da última rodada, o modelo acertou {sum(x["acerto_ved_top1"] is True for x in rr)} desfechos agregados, {sum(x["acerto_exato"] for x in rr)} placares exatos e {sum(x["acerto_top3"] for x in rr)} resultados entre os três placares mais prováveis. Veja a comparação jogo a jogo no especial de previsões.')
+        last+='<p>'+editorial.link("/analises/"+AUDIT,"Leia a investigação completa")+'</p>'
+        bodies[R38]=bodies[R38].replace('<section class="ed-sources">',last+'<section class="ed-sources">',1)
         bodies[PANEL]=lead+scientific(payload)+'<h2>Exportação agregada</h2><a href="'+CSV+'">CSV</a> · <a href="'+JSON+'">JSON</a>'
         exports[JSON]=encoded({k:payload[k] for k in ("metrics","coverage","by_round","methodology")})
         buf=io.StringIO();w=csv.writer(buf);w.writerow(["rodada","n","brier_div3","log_loss"])

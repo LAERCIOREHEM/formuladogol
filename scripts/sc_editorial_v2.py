@@ -14,7 +14,7 @@ from gerar_acuracia_af_previsao import build_timelines
 VERSION="FDG-EDITORIAL-2.0"
 TITLES={
  "r38":"Um cartão amarelo, quatro despedidas e a última noite do Brasileirão",
- "retrospectiva":"9,6 milhões nas arquibancadas: o Brasileirão 2026 por dentro",
+ "retrospectiva":"O Brasileirão 2026 por dentro: o futebol, as arquibancadas e as cifras",
  "auditoria":"O futuro estava escrito? O que a matemática acertou e o futebol desmentiu"}
 DECKS={
  "r38":"A rodada decisiva, as campanhas que terminaram no abismo e o desempate que atravessou 38 jogos.",
@@ -176,7 +176,7 @@ def retrospective(d,root,extras):
     if a:
         public=a["publico"]; rows=a["jogos"]; allp=sum(x["publico"] or 0 for x in rows); allr=sum(Decimal(str(x["renda"] or 0)) for x in rows)
         assert allp==public["total_publico"] and abs(float(allr)-public["renda_total"])<.011
-        out+=section("O Brasileirão das arquibancadas",f'{num(allp)} entradas de espectadores, não pessoas únicas, e {money(allr)} em bilheteria bruta. A média de {num(allp/len(rows))} torcedores por partida revela a escala do espetáculo. O campeonato mobilizou recursos superiores a meio bilhão de reais quando a soma documental atingiu esse patamar.',"A bilheteria não é o lucro do clube. Aluguel, operação, segurança, impostos, taxas e contratos de estádio podem reduzir a quantia efetivamente recebida. Também não se deve somar esta receita à de televisão como se ambas tivessem a mesma cobertura contábil.")
+        out+=section("O Brasileirão das arquibancadas",f'{num(allp)} entradas de espectadores, não pessoas únicas, e {money(allr)} em bilheteria bruta. A média de {num(allp/public["jogos_com_publico"])} torcedores por partida com público informado revela a escala do espetáculo. A renda é a soma dos valores documentados, sem estimar os campos ausentes.',"A bilheteria não é o lucro do clube. Aluguel, operação, segurança, impostos, taxas e contratos de estádio podem reduzir a quantia efetivamente recebida. Também não se deve somar esta receita à de televisão como se ambas tivessem a mesma cobertura contábil.")
         out+=fact_cards([("Público total",num(allp)),("Renda bruta",millions(float(allr))),("Cobertura público/renda",str(public["jogos_com_publico"])+"/"+str(len(rows)))])
         clubs={}
         for n in by:
@@ -211,18 +211,48 @@ def retrospective(d,root,extras):
             out+=p(f'{n[0]}, do {n[1]}, lidera ou divide a liderança no cruzamento por nome e clube de gols e assistências: {v[0]} gols e {v[1]} passes para gol, {sum(v)} participações. Trata-se de uma soma descritiva, sem ponderar a dificuldade de cada lance.')
         if rank:
             out+=section("O jogo além do placar","O AF-Score sintetiza dimensões de desempenho coletivo. A classificação premia pontos, não domínio territorial nem qualidade de chances. Por isso, divergências entre os dois rankings são uma pauta, não um erro automático. O AF-Player e o AF-Squad ainda são experimentais, com cobertura parcial; não se atribui a eles o prêmio definitivo de melhor jogador ou elenco.")
+    # Dated, cross-competition prizes reported by ge/Gato Mestre, not Série A distributions.
+    prizes={"Palmeiras":246938048,"Flamengo":83100624,"Fluminense":66993632,"Grêmio":61837760,"Corinthians":55872928,"Atlético-MG":50561600,"Vasco da Gama":45976800,"Cruzeiro":38208448,"Mirassol":36162864,"Santos":24757280,"Botafogo":21874240,"São Paulo":16771680,"Bragantino":15313200,"Vitória":14900000,"Internacional":9000000,"Chapecoense":5650000,"Remo":5200000,"Bahia":5171200,"Athletico-PR":5000000,"Coritiba":2000000}
+    angles={
+      "Flamengo":"O título nasceu de uma campanha que cresceu no returno: o time combinou regularidade fora de casa com produção ofensiva. A disputa pelo primeiro lugar não terminou como começou.",
+      "Palmeiras":"A liderança do primeiro turno mostrou a força de uma campanha que depois perdeu velocidade. O vice-campeonato não apaga a conquista continental, mas são duas histórias esportivas distintas.",
+      "Cruzeiro":"A arrancada do returno transformou a disputa pelo pódio. O melhor recorte da segunda metade foi construído sem que a campanha inteira tivesse a mesma consistência.",
+      "Fluminense":"O peso dos jogos em casa explica parte importante da campanha. Comparar o desempenho no mando com o visitante ajuda a entender a distância para os dois primeiros.",
+      "Bahia":"A campanha tem uma característica pouco vistosa e valiosa em pontos corridos: consistência. O quinto lugar resultou do equilíbrio entre as metades, não de uma única arrancada.",
+      "Athletico-PR":"O ataque produziu números de destaque, com um protagonista na disputa pela artilharia. O recorte do segundo turno, porém, mostra o custo da perda de pontos na reta final.",
+      "Santos":"A reação após a metade da temporada transformou o horizonte do clube. A goleada sobre o Botafogo encerrou uma campanha cujo retorno à parte alta se explica sobretudo pelo segundo turno.",
+      "Bragantino":"A força como mandante contrasta com a colheita menor fora de casa. Essa assimetria ajuda a explicar por que a equipe não sustentou o mesmo ritmo em todos os recortes.",
+      "Vasco da Gama":"O salto do returno foi um dos movimentos mais relevantes do campeonato. O primeiro turno não foi uma boa medida do que a equipe conseguiria produzir na segunda metade.",
+      "Atlético-MG":"O contraste entre casa e fora é uma chave para interpretar a posição intermediária. A equipe somou pontos suficientes para permanecer distante da fronteira final do descenso.",
+      "São Paulo":"A campanha foi muito mais produtiva em casa. O desempenho visitante, em comparação, ajuda a dimensionar os pontos que separaram o clube do grupo superior.",
+      "Corinthians":"O rendimento do primeiro turno não se repetiu na segunda metade. A vitória da última rodada, embora expressiva, chegou tarde para mudar substancialmente a trajetória acumulada.",
+      "Coritiba":"A diferença entre o desempenho medido e o resultado na tabela merece atenção. Josué foi um personagem de criação destacado no levantamento de assistências.",
+      "Vitória":"O mando de campo foi o grande sustentáculo da permanência. O contraste entre as pontuações em casa e fora expõe uma vulnerabilidade para a próxima temporada.",
+      "Mirassol":"Poucos finais poderiam ser tão apertados: a igualdade esportiva com o Grêmio avançou até os critérios disciplinares. A permanência foi conquistada por pontos; o cartão decidiu a ordem entre ambos.",
+      "Grêmio":"A permanência por margem estreita convive com uma campanha de Copa do Brasil que abre uma perspectiva continental. O caso ilustra a independência dos caminhos competitivos.",
+      "Botafogo":"O declínio entre os turnos e a quantidade de gols sofridos no segundo recorte explicam mais do que a goleada final isoladamente. A queda não se resume a noventa minutos.",
+      "Internacional":"A recuperação necessária não veio. O saldo de gols menos negativo que o de outros rebaixados não compensa a pontuação: a tabela prioriza pontos e vitórias.",
+      "Remo":"A queda de rendimento no returno agravou uma campanha que já exigia reação. O público do último jogo também mostra que presença da torcida não se converte automaticamente em resultado.",
+      "Chapecoense":"A segunda metade foi mais produtiva que a primeira, mas a distância acumulada não foi revertida. O caso ilustra o custo de um início muito abaixo da média."
+    }
+    # Specific story angles require the actual 2026 final classification; synthetic
+    # fixtures and a future factual correction must not inherit fixed prose.
+    canonical=[("Flamengo",82),("Palmeiras",75),("Cruzeiro",72),("Fluminense",63),("Bahia",60),("Athletico-PR",58),("Santos",56),("Bragantino",53),("Vasco da Gama",53),("Atlético-MG",52),("São Paulo",49),("Corinthians",47),("Coritiba",47),("Vitória",44),("Mirassol",44),("Grêmio",44),("Botafogo",43),("Internacional",41),("Remo",32),("Chapecoense",25)]
+    real=[(x["time"],x["pontos"]) for x in t]==canonical and d["official_closure"] and a is not None
     out+=section("Vinte clubes, vinte maneiras de viver o mesmo ano","Abaixo, um balanço individual. Cada parágrafo combina pontos, desempenho nos dois turnos e diferença de mando; quando disponível, também a bilheteria bruta dos jogos como mandante.")
     for x in t:
         n=x["time"];a1=first[n];a2=second[n];dh=home[n]["pontos"]-away[n]["pontos"]
         gap=a2["pontos"]-a1["pontos"]
         theme=("A consistência entre as duas metades foi a marca do clube." if gap==0 else "O segundo turno foi o motor da reação." if gap>0 else "A perda de rendimento na segunda metade marcou a trajetória.")
         extra=f' A bilheteria bruta de seus {clubs[n][3]} jogos com renda informada somou {money(clubs[n][1])}, com {num(clubs[n][0])} entradas registradas.' if n in clubs else ""
+        if real and n in prizes:extra+=f' Em prêmios de outras competições, o levantamento do ge de 29/11 registrava {money(prizes[n])}; não inclui a distribuição final da Série A.'
+        if real:theme=angles[n]
         out+='<div class="ed-match"><h3>'+esc(f'{x["pos"]}º · {n}')+'</h3>'+p(f'{x["pontos"]} pontos, {x["vitorias"]} vitórias e {x["gp"]} gols marcados. {theme} Foram {a1["pontos"]} pontos no turno e {a2["pontos"]} no returno. {home[n]["pontos"]} em casa e {away[n]["pontos"]} fora: uma diferença de {abs(dh)} pontos entre os dois recortes. A defesa sofreu {x["gc"]} gols, para um saldo de {x["sg"]:+d}.'+extra)+'</div>'
     out+=section("As descobertas escondidas nos 380 placares","Os recordes são levantados a partir de todos os resultados e não de uma seleção de partidas famosas. Quando há empate no recorde, citamos os clubes ou partidas conjuntamente.")
     freq=Counter((x["placar_mandante"],x["placar_visitante"]) for x in f); hv=sum(v for (h,a),v in freq.items() if h>a);av=sum(v for (h,a),v in freq.items() if h<a);draw=len(f)-hv-av
     records=[]
     records.extend([f'{hv} vitórias de mandantes ({pct(100*hv/len(f))}).',f'{av} vitórias de visitantes ({pct(100*av/len(f))}).',f'{draw} empates ({pct(100*draw/len(f))}).',f'{freq[(0,0)]} empates sem gols.',f'{sum(v for (h,a),v in freq.items() if h+a>=4)} partidas com quatro gols ou mais.',f'{sum(v for (h,a),v in freq.items() if abs(h-a)>=3)} partidas decididas por pelo menos três gols.',f'{sum(h*v for (h,a),v in freq.items())} gols dos mandantes.',f'{sum(a*v for (h,a),v in freq.items())} gols dos visitantes.',f'Média de {num(total/len(f),2)} gols por jogo.'])
-    for (h,a),v in freq.most_common(8):records.append(f'O placar {h} × {a} ocorreu {v} vezes.')
+    for (hg,ag),v in freq.most_common(8):records.append(f'O placar {hg} × {ag} ocorreu {v} vezes.')
     for field,label,reverse in [("gp","Melhor ataque",True),("gc","Melhor defesa",False),("gc","Defesa mais vazada",True),("gp","Menor produção ofensiva",False),("vitorias","Mais vitórias",True),("empates","Mais empates",True),("derrotas","Mais derrotas",True),("sg","Maior saldo",True)]:
         val=(max if reverse else min)(x[field] for x in t);records.append(f'{label}: '+", ".join(x["time"] for x in t if x[field]==val)+f' ({val}).')
     for label,group in [("turno",first),("returno",second),("mandante",home),("visitante",away)]:
@@ -240,12 +270,15 @@ def retrospective(d,root,extras):
         firstwins=turnarounds=0
         for x,gg in valid:
             if not gg:continue
-            _,a,b=key(x);h,v=x["placar_mandante"],x["placar_visitante"];winner=a if h>v else b if v>h else None
+            _,hn,an=key(x);h,v=x["placar_mandante"],x["placar_visitante"];winner=hn if h>v else an if v>h else None
             scorer=sorted(gg,key=minute)[0].get("time")
-            firstwins+=int(winner is not None and scorer==winner);turnarounds+=int(winner is not None and scorer in (a,b) and scorer!=winner)
+            firstwins+=int(winner is not None and scorer==winner);turnarounds+=int(winner is not None and scorer in (hn,an) and scorer!=winner)
         records.extend([f'{firstwins} vitórias da equipe que marcou primeiro.',f'{turnarounds} vitórias de equipes que sofreram o primeiro gol.'])
     if a:
         records.extend([f'{num(public["total_publico"])} entradas no total.',f'{money(public["renda_total"])} de renda bruta documentada.',f'Maior público individual: {num(hi["publico"])}.',f'Menor público individual: {num(lo["publico"])}.',f'Maior renda individual: {money(richest["renda"])}.',f'{len(both)} partidas com renda e pagantes simultaneamente informados.'])
+    records.extend([f'{sum(v for (hg,ag),v in freq.items() if hg==0 or ag==0)} partidas em que pelo menos um time não marcou.',f'{sum(v for (hg,ag),v in freq.items() if hg>0 and ag>0)} partidas com gols dos dois lados.',f'{sum(v for (hg,ag),v in freq.items() if abs(hg-ag)==1)} partidas decididas por um gol.',f'{sum(v for (hg,ag),v in freq.items() if hg+ag>=5)} partidas com cinco gols ou mais.'])
+    if d["official_discipline"]:
+        cards=d["official_discipline"];records.extend([f'{sum(x["ca"] for x in cards)} cartões amarelos oficiais.',f'{sum(x["cv"] for x in cards)} cartões vermelhos oficiais.',"Mais amarelos: "+", ".join(x["time"] for x in cards if x["ca"]==max(y["ca"] for y in cards))+".","Mais vermelhos: "+", ".join(x["time"] for x in cards if x["cv"]==max(y["cv"] for y in cards))+"."])
     out+='<details open><summary>'+str(len(records))+' descobertas e recordes do campeonato</summary><ol>'+''.join('<li>'+esc(x)+'</li>' for x in records)+'</ol></details>'
     return out+sources((CBF_URL,"Tabela oficial"),("/dados-br/estatisticas-competicao.json","Base de estatísticas e bilheterias"),("/dados-br/lideres-jogadores.json","Artilharia e assistências"),("/dados-br/auditoria-reconciliacao-publicos.json","Auditoria de público e renda"))
 
@@ -281,6 +314,12 @@ def prediction(d,root,a,position):
         if fav!=last:flips.append((ss["gerado_em"],fav,best));last=fav
     for timestamp,fav,best in flips:
         out+=p(f'{date(timestamp)} — favoritismo ao título: '+", ".join(fav)+f', {pct(best)}. É a primeira observação disponível desta mudança, não o instante exato em que a probabilidade se alterou.')
+    if snap:
+        first_champ=next((ss for ss in snap if any(x["clube"]==champion and x.get("campeao_pct")==max(y.get("campeao_pct") or 0 for y in ss["clubes"]) for x in ss["clubes"])),None)
+        if first_champ:out+=p(f'{champion} apareceu pela primeira vez como favorito ou cofavorito nos registros em {date(first_champ["gerado_em"])}.')
+        for team in [x["time"] for x in d["classification"][-4:]]:
+            risk=[(ss["gerado_em"],x["rebaixamento_pct"]) for ss in snap for x in ss["clubes"] if x["clube"]==team and isinstance(x.get("rebaixamento_pct"),(int,float))]
+            if risk:out+=p(f'{team}: risco de queda de {pct(risk[0][1])} no primeiro registro ({date(risk[0][0])}) e {pct(risk[-1][1])} no último ({date(risk[-1][0])}).')
     out+=section("A posição de cada clube: primeiro acerto, último acerto e estabilidade","A posição projetada é a classificação projetada inteira publicada; não arredondamos a posição média para criar um acerto. O primeiro acerto pode ser transitório, enquanto o acerto sustentado é a primeira observação a partir da qual todos os registros posteriores mantêm a posição final. A antecedência é medida por jogos ainda não disputados pelo clube, não por número de rodadas de calendário.")
     entries=[]
     for team,pos in actual.items():
@@ -300,6 +339,9 @@ def prediction(d,root,a,position):
         hit=(f' Primeiro acerto: {date(hits[0]["gerado_em"])}, com {38-hits[0]["jogos_atuais"]} partidas ainda por disputar.' if hits else " A posição exata não apareceu nos registros elegíveis.")
         stay=(f' Acerto sustentado desde {date(durable["gerado_em"])} (após {durable["jogos_atuais"]} jogos).' if durable else " Não houve acerto mantido até a última projeção.")
         out+='<div class="ed-match"><h3>'+esc(team)+'</h3>'+p(intro+hit+stay)+'</div>'
+    if entries:
+        misses0=sorted(entries,key=lambda v:-abs(v[2]["posicao_projetada"]-v[1]))
+        out+=p("Os maiores desvios na primeira projeção elegível foram "+ "; ".join(f'{v[0]}: {v[2]["posicao_projetada"]}º estimado contra {v[1]}º final' for v in misses0[:5])+". A diferença mede posição, não qualidade do modelo em cada partida.")
     out+=section("AF-Score: fotografia do desempenho, não previsão","O histórico AF-Score 2.0 é recalculado a partir de resultados e boxscores por amostras iguais de jogos. É legítimo comparar a posição desse ranking com o resultado final, mas não chamar essa comparação de previsão originalmente publicada no início do ano.")
     try:
         hs=read(root,"dados-br/historico-ranking-desempenho.json")["snapshots"]
@@ -307,6 +349,18 @@ def prediction(d,root,a,position):
         comparisons=[(x["time"],x["pos"],actual[x["time"]]) for x in r if x["time"] in actual]
         exacts=[n for n,s,f in comparisons if s==f];largest=sorted(comparisons,key=lambda x:-abs(x[1]-x[2]))[:5]
         out+=p(f'Após cinco partidas por clube, {len(exacts)} dos {len(comparisons)} lugares no ranking recalculado coincidiam com a posição final. '+(", ".join(exacts)+"." if exacts else "Nenhum clube coincidiu exatamente.")+" Os maiores desvios foram "+ "; ".join(f'{n}: {s}º no AF-Score, {f}º na tabela final' for n,s,f in largest)+". Essa é uma análise retrospectiva de desempenho, sem alegação de prognóstico contemporâneo.")
+        af_history=defaultdict(list)
+        for snap in sorted(hs,key=lambda z:z.get("jogos_por_clube") or 0):
+            games=snap.get("jogos_por_clube")
+            if not snap.get("fechado") or not isinstance(games,int) or not 5<=games<=37:continue
+            for x in snap["ranking"]:
+                if x["time"] in actual:af_history[x["time"]].append((games,x["pos"]))
+        out+='<details><summary>AF-Score histórico: quando cada clube coincidiu com a posição final</summary><ol>'
+        for team,pos in actual.items():
+            series=af_history.get(team,[]);hits=[g for g,v in series if v==pos]
+            if not series:continue
+            out+='<li>'+esc(f'{team}: primeiro marco {series[0][1]}º após {series[0][0]} jogos; '+(f'primeira coincidência após {hits[0]} jogos; última após {hits[-1]} jogos.' if hits else 'nenhuma coincidência até o marco de 37 jogos.')+f' Posição final {pos}º.')+'</li>'
+        out+='</ol></details>'
         current=read(root,"dados-br/ranking-desempenho.json")["ranking"]
         if all(x["jogos"]==38 for x in current):
             ordered=sorted(current,key=lambda x:-x["score"]);comp=[(x["time"],1+sum(y["score"]>x["score"] for y in ordered),actual[x["time"]]) for x in ordered]
