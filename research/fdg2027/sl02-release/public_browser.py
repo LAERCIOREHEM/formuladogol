@@ -335,6 +335,29 @@ async def browser(out):
             assert urlparse(page.url).hostname=="formuladogol.com.br"
             assert await page.locator("#fdg-main h1").text_content()!="Dados indisponíveis"
             assert await page.locator(".fdg-nav").count()==1
+            # Validate the actual home/PWA route against the published lifecycle before
+            # exercising the historical probability interface. Never infer finality
+            # from a hash alone, or skip the historical regression suite.
+            lifecycle=await page.evaluate("""async()=>{const r=await fetch('/dados-br/season-lifecycle.json',{cache:'no-store'});if(!r.ok)throw Error('lifecycle '+r.status);return r.json()}""")
+            assert lifecycle["display_default"] in (2026,2027)
+            assert lifecycle["finals"]+lifecycle["remaining"]==380
+            if lifecycle["display_default"]==2027:
+                assert lifecycle["finals"]==380 and lifecycle["remaining"]==0
+                assert lifecycle["official_reconciled"] or lifecycle["sporting_release"]
+                assert urlparse(page.url).fragment=="stats/table/2027-a"
+                panel=page.locator('[data-sc-final-composition=true][data-r8-division=A]')
+                await panel.wait_for(timeout=30000)
+                assert await panel.locator("[data-r8-member]").count()==20
+                assert await panel.locator("tbody tr").count()==20
+                assert await panel.locator("tbody td").evaluate_all("es=>es.every(e=>e.textContent==='0')")
+                await assert_r9_crests(page,panel)
+                await page.screenshot(path=str(out/f"producao-{width}-entrada-2027.png"))
+            else:
+                assert urlparse(page.url).fragment in ("","stats/prob")
+                await assert_r8_season_link(page)
+            await page.goto(HOST+"/estatisticas.html#stats/prob",wait_until="domcontentloaded",timeout=35000)
+            await page.locator("#fdg-main[aria-busy=false]").wait_for(timeout=30000)
+            await page.locator(".hf-matrix").wait_for(timeout=30000)
             m=await page.evaluate(MEASURE)
             if not mobile:
                 artwork=await page.locator(".brandline").evaluate("(e)=>({ratio:e.querySelector(\'img\').getBoundingClientRect().width/e.getBoundingClientRect().width,fit:getComputedStyle(e.querySelector(\'img\')).objectFit})")
