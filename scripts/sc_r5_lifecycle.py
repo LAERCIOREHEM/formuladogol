@@ -80,6 +80,7 @@ def desired(root=ROOT):
     facts = inspect(root)
     preseason = r4.build(root)
     official = facts["official_closure_certified"]
+    sporting = preseason.get("sporting_release",False)
     require(facts["concluded"] + facts["remaining"] == 380, "factual partition")
     require(preseason["closure_2026"] == facts["state"], "preseason factual gate")
     require(preseason["forecast_hashes"] == facts["sha256"], "preseason forecast pins")
@@ -96,13 +97,13 @@ def desired(root=ROOT):
     counts = {k: v["confirmados_esportivamente"] for k, v in preseason["divisions"].items()}
     if preseason["display_default"] == 2027:
         ids = [c["id"] for v in preseason["divisions"].values() for c in v["clubes"]]
-        require(official and counts == {"A": 20, "B": 20}
+        require((official or sporting) and counts == {"A": 20, "B": 20}
                 and len(ids) == len(set(ids)) == 40, "presentation without 40 distinct official sporting identities")
     else:
         require(preseason["display_default"] == 2026, "invalid display season")
     return {"schema": 1, "competition": "BRA-A", "factual_season": 2026,
             "factual_state": facts["state"], "finals": facts["concluded"],
-            "remaining": facts["remaining"], "official_reconciled": official,
+            "remaining": facts["remaining"], "official_reconciled": official,"sporting_release": sporting,
             "factual_revision": factual_revision(read(root, "resultados.json"), read(root, "tabela.json")),
             "official_proof_sha256": proof_hash, "display_default": preseason["display_default"],
             "forecast": {"state": "FROZEN", "model": "AF-Previsão 1.3",
@@ -132,20 +133,20 @@ def build(site, root=ROOT):
     require(digest((site / PRESEASON).read_bytes()) == doc["preseason"]["manifest_sha256"]
             and preseason["display_default"] == doc["display_default"], "stale preseason")
     analytics = r2.verify_local(site)
-    require((analytics is not None) == doc["official_reconciled"], "editorial official gate mismatch")
+    require((analytics is not None) == (doc["official_reconciled"] or doc["sporting_release"]), "editorial release gate mismatch")
     refs = [ARCHIVE, PRESEASON]
     if analytics is not None:
         require(analytics["factual_revision"] == doc["factual_revision"]
                 and analytics["forecast_revision"] == doc["forecast"]["revision"], "analytics revision mismatch")
         versions = [v for v in archive["versions"] if v["revision"] == archive["current_revision"]]
-        require(len(versions) == 1 and versions[0]["factual_revision"] == doc["factual_revision"],
+        require(doc["sporting_release"] or (len(versions) == 1 and versions[0]["factual_revision"] == doc["factual_revision"]),
                 "current archive revision mismatch")
         refs.append(ANALYTICS)
     doc["archive"] = {"current_revision": archive["current_revision"],
                       "historical_revisions": [v["revision"] for v in archive["versions"]]}
     doc["analytics"] = {"state": analytics["state"] if analytics else "WAITING_FINAL",
                         "coverage_status": analytics["status"] if analytics else None,
-                        "delivery_gate": "PUBLIC_CERTIFICATION_THEN_EXISTING_CAS_LEDGER" if analytics else "BLOCKED"}
+                        "delivery_gate": "PUBLIC_CERTIFICATION_THEN_EXISTING_CAS_LEDGER" if analytics and doc["official_reconciled"] else "BLOCKED"}
     doc["components"] = {rel: digest((site / rel).read_bytes()) for rel in refs}
     doc["integrity"] = "COMPONENTS_STAGED_NOT_RUNTIME_CERTIFIED"
     return doc
@@ -174,7 +175,7 @@ def public(site, root=ROOT, fetch=r3.public_bytes):
     print("SC-R5 LIVE PASS", doc["factual_state"], "display", doc["display_default"], digest(encoded(doc)))
     return doc
 
-REVISION_KEYS = ("schema", "factual_state", "factual_revision", "official_proof_sha256",
+REVISION_KEYS = ("schema", "factual_state", "factual_revision", "official_proof_sha256", "sporting_release",
                  "display_default", "forecast", "preseason", "activation", "readiness_2027", "documentary_inputs")
 
 def same_revision(current, expected):

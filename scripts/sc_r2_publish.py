@@ -12,7 +12,7 @@ import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from af_season_freeze import ROOT, inspect, read, key, factual_revision, OFFICIAL_PROOF
+from af_season_freeze import ROOT, inspect, read, key, factual_revision, OFFICIAL_PROOF, sporting_release
 from sc_r2_analytics import build as audit_build, cuts
 from sc_r2_dossier import page, table, esc, scientific, retrospective, supplements, rankings, position_audit, e4_build, E4
 from editorial_delivery import Remote, deliver_group, check_article, REQUIRED
@@ -37,23 +37,27 @@ def digest(raw):return hashlib.sha256(raw).hexdigest()
 def encoded(x):return (json.dumps(x,ensure_ascii=False,sort_keys=True,allow_nan=False)+"\n").encode()
 def factual(root):
     state=inspect(root)
-    if not state["official_closure_certified"] or state["concluded"]!=380 or state["state"]!="OFFICIALLY_RECONCILED":
+    official=state["official_closure_certified"]
+    release=sporting_release(root,state) if not official else None
+    if state["concluded"]!=380 or not (official or release):
         return None
     results=read(root,"resultados.json");table_data=read(root,"tabela.json")
     table_rows=sorted(table_data["tabela"],key=lambda x:x["pos"])
     finals=results["resultados"]
     r38=[x for x in finals if x["rodada"]==38]
     if len(r38)!=10:raise ValueError("R38 cardinality")
-    return {"official_closure":True,"forecast_revision":state["forecast_revision"],
-            "factual_revision":factual_revision(results,table_data),"classification":table_rows,"official_discipline":read(root,OFFICIAL_PROOF)["discipline"],
-            "finals":finals,"r38":r38,"verified_at":state["official_verified_at"]}
+    return {"official_closure":official,"sporting_release":release,"forecast_revision":state["forecast_revision"],
+            "factual_revision":factual_revision(results,table_data),"classification":table_rows,"official_discipline":read(root,OFFICIAL_PROOF)["discipline"] if official else [],
+            "finals":finals,"r38":r38,"verified_at":state["official_verified_at"] if official else release["authorized_at"]}
 
 def factual_body(d):
     t=d["classification"]
     body='<p>Campeão confirmado: '+esc(t[0]["time"])+'. Rebaixados: '+esc(", ".join(x["time"] for x in t[-4:]))+'.</p>'
     cards={x["time"]:x for x in d["official_discipline"]}
-    body+=table(["Posição","Clube","P","J","V","E","D","GP","GC","SG","CA","CV"],[(x["pos"],x["time"],x["pontos"],x["jogos"],x["vitorias"],x["empates"],x["derrotas"],x["gp"],x["gc"],x["sg"],cards[x["time"]]["ca"],cards[x["time"]]["cv"]) for x in t])
-    body+='<p>CA/CV: disciplina oficial CBF. Desempates conforme o artigo 15 do REC.</p>'
+    fields=["pos","time","pontos","jogos","vitorias","empates","derrotas","gp","gc","sg"]
+    body+=table(["Posição","Clube","P","J","V","E","D","GP","GC","SG"]+(["CA","CV"] if cards else []),
+                [tuple(x[k] for k in fields)+((cards[x["time"]]["ca"],cards[x["time"]]["cv"]) if cards else ()) for x in t])
+    body+='<p>CA/CV: disciplina oficial CBF. Desempates conforme o artigo 15 do REC.</p>' if cards else '<p>Classificação esportiva pela ESPN e pelos placares reconciliados; a homologação e os cartões oficiais da CBF ainda não constam nesta revisão. Mirassol e Grêmio estão empatados nos quatro critérios iniciais. A ordem entre eles não altera a permanência dos dois: 44 pontos, contra 43 do 17º.</p>'
     body+='<p>Gols registrados: '+str(sum(x["placar_mandante"]+x["placar_visitante"] for x in d["finals"]))+'. Vagas continentais dependentes de outras competições não são antecipadas.</p>'
     for label,rows in cuts(d["finals"],[x["time"] for x in t]).items():
         if label=="geral":continue
@@ -61,7 +65,13 @@ def factual_body(d):
     return body
 
 def final_pages(d,root):
-    bodies={R38:'<p>Os dez resultados finais da rodada foram reconciliados com a classificação da CBF.</p>'+table(["Mandante","Placar","Visitante"],[(key(x)[1],str(x["placar_mandante"])+" × "+str(x["placar_visitante"]),key(x)[2]) for x in d["r38"]])+factual_body(d),
+    release=d.get("sporting_release")
+    intro='<p>Os dez resultados finais da rodada foram reconciliados com a classificação da CBF.</p>'
+    if release:
+        intro=('<p>O Grêmio venceu o Mirassol por 1 a 0 e escapou do rebaixamento. Santos 4 a 0 Botafogo e Cruzeiro 3 a 2 Internacional definiram as duas últimas quedas, ao lado de Remo e Chapecoense. O Bahia bateu o Atlético-MG por 2 a 1, fez 60 pontos e terminou em quinto. Flamengo fechou com 82, Palmeiras com 75 e Cruzeiro com 72.</p>'
+               '<p>Não há repasse pela queda do Grêmio: o clube permaneceu na Série A. A fase de entrada na Libertadores depende da final da Copa do Brasil. Novorizontino, Juventude, Fortaleza e Vila Nova sobem da Série B.</p>'
+               '<p>Fontes: <a href="'+esc(release["standings_source"])+'">ESPN</a> · <a href="'+esc(release["access_source"])+'">CBF: acessos</a> · <a href="'+esc(release["corroboration"])+'">Resultados e rebaixados: UOL</a>.</p>')
+    bodies={R38:intro+table(["Mandante","Placar","Visitante"],[(key(x)[1],str(x["placar_mandante"])+" × "+str(x["placar_visitante"]),key(x)[2]) for x in d["r38"]])+factual_body(d),
             RETRO:factual_body(d)}
     # Ranking and complementary data may not veto reconciled facts.
     status={}
@@ -83,12 +93,12 @@ def final_pages(d,root):
     exports={}
     try:
         a=audit_build(root)
-        if (not a["official_closure"] or not a["documentary_coverage_ready"] or a["coverage"]["factual_finals"]!=380
+        if (not (a["official_closure"] or release) or not a["documentary_coverage_ready"] or a["coverage"]["factual_finals"]!=380
             or a["factual_revision"]!=d["factual_revision"] or e4_build(root)!=read(root,E4)):
             raise ValueError("Scientific gate pending")
         payload={**d,"metrics":a["metrics"],"coverage":a["coverage"],"by_round":a["by_round"],
                  "by_club":a["by_club"],"by_model":a["by_model_version"],"methodology":a["methodology"],
-                 "position_audit":position_audit(root,d["classification"],True)}
+                 "position_audit":position_audit(root,d["classification"],d["official_closure"])}
         bodies[AUDIT]=scientific(payload)
         bodies[PANEL]=bodies[AUDIT]+'<h2>Exportação agregada</h2><a href="'+CSV+'">CSV</a> · <a href="'+JSON+'">JSON</a>'
         exports[JSON]=encoded({k:payload[k] for k in ("metrics","coverage","by_round","methodology")})
@@ -102,15 +112,18 @@ def final_pages(d,root):
     files={}
     for name,body in bodies.items():
         text=page(NAMES[name],body,False,"analises/"+name)
+        if release:
+            text=text.replace("Campeão e rebaixamentos finais aguardam reconciliação oficial neste pacote.", "Campeão e rebaixados já apurados; homologação da CBF pendente.").replace("fatos oficiais preservados", "fatos esportivos preservados")
+            text=text.replace("Brasileirão 2026 · fechamento oficial reconciliado","Brasileirão 2026 · fechamento esportivo; homologação CBF pendente")
         text=re.sub(r"<nav>.*?</nav>","<nav>"+links+' · <a href="/analises/">Análises</a> · <a href="/acuracia.html">Acurácia</a></nav>',text,count=1)
         text=text.replace("<main>","<main data-fdg-editorial-id=\""+name[:-5]+"\" data-sc-r2-factual-revision=\""+d["factual_revision"]+"\">",1)
         files[name]=attach(text).encode()
     files.update(exports)
     return files,status
 
-def update_links(site,names):
+def update_links(site,names,sporting=False):
     links="".join('<li><a href="/analises/'+n+'">'+esc(NAMES[n])+'</a></li>' for n in names)
-    section='<section id="'+LINK_ID+'"><h2>Encerramento oficial 2026</h2><ul>'+links+'</ul></section>' if names else ""
+    section='<section id="'+LINK_ID+'"><h2>Encerramento '+('esportivo' if sporting else 'oficial')+' 2026</h2><ul>'+links+'</ul></section>' if names else ""
     for name in ("analises/index.html","acuracia.html"):
         path=site/name
         raw=path.read_text(encoding="utf-8")
@@ -141,17 +154,17 @@ def stage(site,root=ROOT):
         return None
     files,status=final_pages(state,root)
     articles=[{"id_editorial":n[:-5],"slug":n,"url":SITE+"/analises/"+n,"tipo":"sc-r2","titulo":NAMES[n],
-               "email_assunto":"Fórmula do Gol — "+NAMES[n],"email_chamada":"Encerramento oficial do Brasileirão 2026.",
+               "email_assunto":"Fórmula do Gol — "+NAMES[n],"email_chamada":"Encerramento esportivo do Brasileirão 2026." if state.get("sporting_release") else "Encerramento oficial do Brasileirão 2026.",
                "sha256":digest(files[n])} for n in (R38,RETRO,AUDIT) if n in files]
     for a in articles:check_article(a)
-    manifest={"schema":1,"state":"OFFICIALLY_RECONCILED","season":2026,"factual_revision":state["factual_revision"],
+    manifest={"schema":1,"state":"OFFICIALLY_RECONCILED" if state.get("official_closure",True) else "SPORTING_RELEASE","season":2026,"factual_revision":state["factual_revision"],
               "forecast_revision":state["forecast_revision"],"verified_at":state["verified_at"],"status":status,
               "files":{n:digest(raw) for n,raw in files.items()},"artigos":articles}
     for n in OWNED:
         if n not in files and n!=MANIFEST:(folder/n).unlink(missing_ok=True)
     for n,raw in files.items():
         p=folder/n;p.write_bytes(raw)
-    update_links(site,[n for n in NAMES if n in files])
+    update_links(site,[n for n in NAMES if n in files],bool(state.get("sporting_release")))
     (folder/MANIFEST).write_bytes(encoded(manifest))
     verify_local(site)
     print("SC-R2 staged:",status,"files",len(files))
@@ -161,7 +174,7 @@ def verify_local(site):
     folder=site/"analises";p=folder/MANIFEST
     if not p.exists():return None
     doc=json.loads(p.read_bytes())
-    if doc["state"]!="OFFICIALLY_RECONCILED" or doc["season"]!=2026 or not {R38,RETRO}<=set(doc["files"]) or not set(doc["files"])<=OWNED-{MANIFEST}:
+    if doc["state"] not in ("OFFICIALLY_RECONCILED","SPORTING_RELEASE") or doc["season"]!=2026 or not {R38,RETRO}<=set(doc["files"]) or not set(doc["files"])<=OWNED-{MANIFEST}:
         raise ValueError("Invalid SC-R2 manifest")
     for n,h in doc["files"].items():
         if digest((folder/n).read_bytes())!=h:raise ValueError("SC-R2 hash mismatch: "+n)
@@ -193,7 +206,7 @@ def certify_public(site,fetch=public_bytes):
 
 def notify(site):
     doc=certify_public(site)
-    if doc is None:return
+    if doc is None or doc["state"]!="OFFICIALLY_RECONCILED":return
     env=dict(os.environ)
     if any(not env.get(k,"").strip() for k in REQUIRED):
         print("::warning::SC-R2 SMTP configuration unavailable; no delivery initiated")

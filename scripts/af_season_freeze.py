@@ -142,6 +142,24 @@ def closure_state(root=ROOT, proof_root=ROOT):
             pass
     return state
 
+SPORTING_RELEASE = "dados-br/season-sporting-release-2026.json"
+
+def sporting_release(root, state):
+    """Owner-authorized publication of an exact sporting revision, not CBF certification."""
+    if state["concluded"] != 380 or state.get("remaining") != 0 or not (root / SPORTING_RELEASE).is_file():
+        return None
+    policy = read(root, SPORTING_RELEASE)
+    if (policy.get("schema"), policy.get("season"), policy.get("scope")) != (1, 2026, "SPORTING_RELEASE_ONLY"):
+        return None
+    results, table = read(root, "resultados.json"), read(root, "tabela.json")
+    if policy.get("factual_revision") != factual_revision(results, table):
+        return None
+    rows = standings_projection(table)
+    # A strict points gap at 16/17 rules out disciplinary effects on A/B identity.
+    if rows[15]["pontos"] <= rows[16]["pontos"] or policy.get("relegated") != [r["time"] for r in rows[16:]]:
+        return None
+    return policy
+
 def inspect(root=ROOT):
     f=verify(root)
     state=closure_state(root,root)

@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import time
 from pathlib import Path
-from af_season_freeze import ROOT, OFFICIAL_PROOF, CBF_URL, inspect, read, standings_projection, factual_revision
+from af_season_freeze import ROOT, OFFICIAL_PROOF, CBF_URL, inspect, read, standings_projection, factual_revision, sporting_release
 from sc_closure_shell import attach
 
 IDENTITY="research/fdg2027/sl02-release/club-identity.json"
@@ -90,7 +90,7 @@ def encoded(x): return (json.dumps(x,ensure_ascii=False,sort_keys=True,indent=2,
 def sortkey(x): return unicodedata.normalize("NFKD",x).encode("ascii","ignore").decode().casefold()
 def esc(x): return html.escape(str(x),quote=True)
 
-def composition(identities, prior_a, closed, *, crest_exists):
+def composition(identities, prior_a, closed, *, crest_exists, a_source=CBF_URL):
     """Only a verified official closure may contribute A-2026 identities."""
     rows=identities["clubes"]
     names={x["nome"]:x for x in rows}
@@ -112,7 +112,7 @@ def composition(identities, prior_a, closed, *, crest_exists):
             i=names[n]
             demand(i["escudo"]=="/sl02/crests/"+i["id"]+".svg" and bool(i["sigla"]) and bool(i["fonte"]) and crest_exists(i),"missing local crest "+n)
             clubs.append({"id":i["id"],"nome":n,"sigla":i["sigla"],"escudo":i["escudo"],"origem":origin,
-                          "fontes":[SOURCES[s] for s in source],"confirmacao_esportiva":"DOCUMENTADA",
+                          "fontes":[a_source if s=="A" else SOURCES[s] for s in source],"confirmacao_esportiva":"DOCUMENTADA",
                           "confirmacao_administrativa":"AGUARDANDO_HOMOLOGACAO_2027",
                           "estatisticas":dict.fromkeys(ZERO,0)})
         demand(len(clubs)<=20,"division overflow")
@@ -127,10 +127,12 @@ def build(root=ROOT):
     for constant,values in (("R8_PROMOTED",B_UP),("R8_B_STAY",B_STAY),("R8_C_PROMOTED",C_UP)):
         demand("const "+constant+"=["+",".join("'"+v+"'" for v in values)+"];" in source,"R8 documentary provenance mismatch")
     demand(all(url in source for k,url in SOURCES.items() if k!="A"),"R8 source mismatch")
-    closed=state["official_closure_certified"]
+    certified=state["official_closure_certified"]
+    release=sporting_release(root,state) if not certified else None
+    closed=certified or bool(release)
     official=None
     standings=[]
-    if closed:
+    if certified:
         raw=(root/OFFICIAL_PROOF).read_bytes()
         try:
             persisted=git(root,"show","HEAD:"+OFFICIAL_PROOF)
@@ -140,7 +142,9 @@ def build(root=ROOT):
         table=read(root,"tabela.json")
         standings=[x["time"] for x in standings_projection(table)]
         official={"source":CBF_URL,"proof_sha256":sha(raw),"factual_revision":factual_revision(read(root,"resultados.json"),table)}
-    divisions=composition(read(root,IDENTITY),standings,closed,crest_exists=lambda i:(root/"research/fdg2027/sl02-release"/i["escudo"].removeprefix("/sl02/")).is_file())
+    if release:
+        standings=[x["time"] for x in standings_projection(read(root,"tabela.json"))]
+    divisions=composition(read(root,IDENTITY),standings,closed,a_source=release["standings_source"] if release else CBF_URL,crest_exists=lambda i:(root/"research/fdg2027/sl02-release"/i["escudo"].removeprefix("/sl02/")).is_file())
     admin=administrative_proof(root,divisions,official)
     if admin:
         for division in divisions.values():
@@ -164,7 +168,7 @@ def build(root=ROOT):
             "calendar_state":"OFFICIAL_DOCUMENTED" if calendar else "AWAITING_OFFICIAL_CALENDAR","calendar":calendar,"administrative_state":"DOCUMENTED" if admin else "BLOCKED_DOCUMENT_CONFLICT" if administrative_block else "AWAITING_OFFICIAL_2027_HOMOLOGATION","administrative_proof":admin,
             "closure_2026":state["state"],"factual_completed":state["concluded"],"forecast_state":"FROZEN",
             "forecast_revision":state["forecast_revision"],"forecast_concluded":370,"forecast_remaining":10,
-            "forecast_hashes":state["sha256"],"official_a":official,
+            "forecast_hashes":state["sha256"],"official_a":official,"sporting_release":bool(release),
             "bc_provenance":{"source_commit":SOURCE_COMMIT,"source_path":R8,"verification_reference":"2026-11-30","sources":SOURCES},
             "divisions":divisions}
 
@@ -191,6 +195,7 @@ def links(division):
 def pulse(doc):
     closed=doc["closure_2026"]=="OFFICIALLY_RECONCILED"
     factual="Temporada 2026 encerrada e reconciliada" if closed else "Encerramento em reconciliação" if doc["factual_completed"]==380 else "Temporada 2026 em andamento"
+    if doc.get("sporting_release"):factual="Fechamento esportivo publicado; homologação CBF pendente"
     cal="Calendário oficial documentado" if doc["calendar"] else "Calendário aguardando fonte oficial"
     return '<aside class="pulse" aria-label="Data Pulse" data-sc-r4-state="'+esc(doc["state"])+'" data-factual-state="'+esc(doc["closure_2026"])+'" data-forecast-state="FROZEN" data-calendar-state="'+esc(doc["calendar_state"])+'"><p><strong>Data Pulse · Pré-temporada</strong></p><p>'+factual+' · '+str(doc["factual_completed"])+'/380 FINAL</p><p>AF-Previsão 1.3 · previsão histórica congelada 370/10 (2 milhões de simulações originais)</p><p>'+cal+' · Modelos em preparação, inativos</p><p>Dados complementares de 2026: consulte a cobertura no acervo. Ausência normal de jogos de 2027 não é falha de atualização.</p><p data-sc-r5-lifecycle role="status">Manifesto integrado: aguardando verificação.</p><a href="/dados-br/season-lifecycle.json">Manifesto do ciclo</a></aside>'
 def table_markup(doc,division,compact=False):

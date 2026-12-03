@@ -30,7 +30,7 @@ def surface(fetch, staged=False):
             and manifest["forecast"]["remaining"]==10 and len(manifest["forecast"]["sha256"])==8,"freeze")
     require(manifest["finals"]+manifest["remaining"]==380,"factual partition")
     if manifest["display_default"]==2027:
-        require(manifest["official_reconciled"] and manifest["preseason"]["confirmed"]=={"A":20,"B":20},"display gate")
+        require((manifest["official_reconciled"] or manifest.get("sporting_release")) and manifest["preseason"]["confirmed"]=={"A":20,"B":20},"display gate")
     pwa=json.loads(fetch("manifest.webmanifest"))
     require((pwa["id"],pwa["scope"],pwa["start_url"],pwa["display"])==("/","/","/?source=pwa","standalone"),"PWA identity")
     require({x["sizes"] for x in pwa["icons"]}>={"192x192","512x512"},"PWA icons")

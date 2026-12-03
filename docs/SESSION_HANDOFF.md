@@ -212,3 +212,8 @@ P0 autorizado antes da R38. Diagnóstico reproduzido na main `77944a2d4864e0e6e7
 
 ### HF3 — correção de escopo da agenda (02/12/2026)
 Após recuperação do Actions, JS/Python HF3, HF2, freeze e PMDG aprovados no HEAD `765c862ac1bdcc9bf80c5e2ca7c30363b3aa39bf`; CBF Calendar CI 46949144212/job 143705367243 reprovou na linha 224: helper adicionava flag em objetos fora do escopo, inclusive fixtures sintéticas R35/LIVE/FINAL. Correção: reconciliar exclusivamente flag existente em cards BRA-A R38 PRE não concluídos, sem alterar objetos alheios; teste negativo explícito. Não enfraquecer teste CBF nem alterar dados. Novo HEAD exige gates aplicáveis; PR117 permanece sem merge até aprovação. Browser anterior 143705366303 ainda não concluído na observação.
+
+## SC-R38 — publicação esportiva autorizada (03/12/2026 UTC)
+- Base 35a86e4823a7f7e60a4236bbb24a54696e6b5bb1: 380 FINAL, classificação ESPN conciliada partida a partida, 44 pontos no 16º ante 43 no 17º. A tabela CBF consultada ainda exibia 37 jogos. O proprietário autorizou publicação esportiva sem aguardar essa tabela.
+- Exceção vinculada a uma revisão factual exata; não emite prova CBF, não certifica cartões, não determina ordem disciplinar entre Mirassol e Grêmio. Editorial R38 e retrospectiva, tabelas 20+20 documentais e ciência apenas sob coorte verificável. Acervo oficial e entregas externas permanecem protegidos. O caminho oficial substitui esta exceção se houver prova válida.
+- Sem consultas pagas, novas probabilidades ou ativação de motores. Branch fdg2027/r38-publicacao-esportiva. Verificar CI e bytes públicos antes de declarar publicação.
