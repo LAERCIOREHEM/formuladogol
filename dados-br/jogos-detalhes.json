@@ -1,10 +1,10 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-12-02T23:39:06.330803-03:00",
+  "gerado_em": "2026-12-03T00:16:30.828620-03:00",
   "fonte": "ESPN summary + scoreboard",
   "total_jogos": 380,
   "total_com_estatisticas": 380,
-  "total_com_publico": 370,
+  "total_com_publico": 371,
   "total_com_eventos": 380,
   "total_com_jogadores": 380,
   "total_eventos_validados": 380,
@@ -2250,9 +2250,9 @@
       "placar_mandante": 1,
       "placar_visitante": 0,
       "estadio": "Arena do Grêmio",
-      "publico": null,
-      "publico_tipo": "",
-      "publico_fonte": "",
+      "publico": 54430,
+      "publico_tipo": "presente",
+      "publico_fonte": "https://www.futebolinterior.com.br/gremio-1-x-0-mirassol-imortal-segue-na-elite",
       "arbitro": "",
       "stats": [
         {
@@ -2761,7 +2761,8 @@
       "origem_resultado": "",
       "motivo_resultado_manual": "",
       "preservado_de_execucao_anterior": false,
-      "atualizado_em": "2026-12-02T23:38:54.601752-03:00"
+      "atualizado_em": "2026-12-02T23:38:54.601752-03:00",
+      "renda": 2447513
     },
     "401841343": {
       "event_id": "401841343",
@@ -214999,5 +215000,7 @@
       "renda": 588128,
       "dados_publico_fonte_adicional": "Gato Mestre/ge: público, pagantes e renda da rodada"
     }
-  }
+  },
+  "total_com_publico_pagante": 331,
+  "total_com_renda": 371
 }
