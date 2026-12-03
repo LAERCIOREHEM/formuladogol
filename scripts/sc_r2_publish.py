@@ -60,7 +60,7 @@ def factual_body(d):
     body+=table(["Posição","Clube","P","J","V","E","D","GP","GC","SG"]+(["CA","CV"] if cards else []),
                 [tuple(x[k] for k in fields)+((cards[x["time"]]["ca"],cards[x["time"]]["cv"]) if cards else ()) for x in t])
     body+='<p>CA/CV: disciplina oficial CBF. Desempates conforme o artigo 15 do REC.</p>' if cards else '<p>Classificação esportiva pela ESPN e pelos placares reconciliados; a homologação e os cartões oficiais da CBF ainda não constam nesta revisão. Mirassol e Grêmio estão empatados nos quatro critérios iniciais. A ordem entre eles não altera a permanência dos dois: 44 pontos, contra 43 do 17º.</p>'
-    body+='<p>Gols registrados: '+str(sum(x["placar_mandante"]+x["placar_visitante"] for x in d["finals"]))+'. Vagas continentais dependentes de outras competições não são antecipadas.</p>'
+    body+='<p>Gols registrados: '+str(sum(x["placar_mandante"]+x["placar_visitante"] for x in d["finals"]))+'. Destinos continentais são apresentados somente quando sustentados por fatos e regras documentados.</p>'
     for label,rows in cuts(d["finals"],[x["time"] for x in t]).items():
         if label=="geral":continue
         body+='<h2>'+esc(label.capitalize())+'</h2>'+table(["Clube","P","J","GP","GC","SG","Aproveitamento %"],[(x["time"],x["pontos"],x["jogos"],x["gp"],x["gc"],x["sg"],x["aproveitamento_pct"]) for x in rows])
@@ -89,7 +89,7 @@ def final_pages(d,root):
     intro='<p>Os dez resultados finais da rodada foram reconciliados com a classificação da CBF.</p>'
     if release:
         intro=('<p>O Grêmio venceu o Mirassol por 1 a 0 e escapou do rebaixamento. Santos 4 a 0 Botafogo e Cruzeiro 3 a 2 Internacional definiram as duas últimas quedas, ao lado de Remo e Chapecoense. O Bahia bateu o Atlético-MG por 2 a 1, fez 60 pontos e terminou em quinto. Flamengo fechou com 82, Palmeiras com 75 e Cruzeiro com 72.</p>'
-               '<p>Não há repasse pela queda do Grêmio: o clube permaneceu na Série A. A fase de entrada na Libertadores depende da final da Copa do Brasil. Novorizontino, Juventude, Fortaleza e Vila Nova sobem da Série B.</p>'
+               '<p>Não há repasse pela queda do Grêmio: o clube permaneceu na Série A. A distribuição continental é detalhada a seguir com as regras de repasse e a ressalva de homologação. Novorizontino, Juventude, Fortaleza e Vila Nova sobem da Série B.</p>'
                '<p>Fontes: <a href="'+esc(release["standings_source"])+'">ESPN</a> · <a href="'+esc(release["access_source"])+'">CBF: acessos</a> · <a href="'+esc(release["corroboration"])+'">Resultados e rebaixados: UOL</a>.</p>')
     top=d["classification"]; champion=top[0]; runner=top[1]; relegated=top[-4:]
     by_team={x["time"]:x for x in top}

@@ -1,5 +1,5 @@
 """Offline regression from the actual frozen forecast and provider calendar."""
-import json,sys,unittest
+import json,sys,unittest,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -8,9 +8,9 @@ class FixtureIdentity(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.doc=json.loads((ROOT/"dados-br/probabilidades-jogos.json").read_text())
-        cls.games=json.loads((ROOT/"jogos.json").read_text())["jogos"]
-        cls.calendar=json.loads((ROOT/"dados-br/calendario-completo.json").read_text())["jogos"]
-        cls.agenda=json.loads((ROOT/"dados-br/agenda-clubes-br.json").read_text())["jogos"]
+        cls.games=json.loads(subprocess.check_output(["git","show","61fbce41c91652e3e0d5dde4c4709fe551d8542c:jogos.json"],cwd=ROOT))["jogos"]
+        cls.calendar=json.loads(subprocess.check_output(["git","show","61fbce41c91652e3e0d5dde4c4709fe551d8542c:dados-br/calendario-completo.json"],cwd=ROOT))["jogos"]
+        cls.agenda=json.loads(subprocess.check_output(["git","show","61fbce41c91652e3e0d5dde4c4709fe551d8542c:dados-br/agenda-clubes-br.json"],cwd=ROOT))["jogos"]
     def test_frozen_partition(self):
         self.assertEqual(len(self.doc["jogos"]),10)
         self.assertEqual(len({fixture_key(x) for x in self.doc["jogos"]}),10)
