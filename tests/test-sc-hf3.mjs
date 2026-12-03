@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {execFileSync} from 'node:child_process';
 const app=fs.readFileSync('research/fdg2027/sl02-release/app.js','utf8');
-const data={pre:JSON.parse(fs.readFileSync('dados-br/probabilidades-jogos.json')),games:JSON.parse(fs.readFileSync('jogos.json'))};
+const data={pre:JSON.parse(fs.readFileSync('dados-br/probabilidades-jogos.json')),games:JSON.parse(execFileSync('git',['show','61fbce41c91652e3e0d5dde4c4709fe551d8542c:jogos.json'],{encoding:'utf8'}))};
 const context=vm.createContext({data,state:{sim:{}},pendingGames:()=>data.games.jogos.filter(g=>g.estado==='pre'),cleanSim:()=>{}});
 const code=app.slice(app.indexOf('function afFixtureKey('),app.indexOf('function simFill()'))+app.split('\n').find(l=>l.startsWith('function validScore('))+'\n'+app.split('\n').find(l=>l.startsWith('function simFill()'));
 vm.runInContext(code,context);

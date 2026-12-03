@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),live=require('../js/br-classificacao-live.js');
-const read=p=>JSON.parse(readFileSync(p,'utf8'));
+const read=p=>JSON.parse(execFileSync('git',['show','61fbce41c91652e3e0d5dde4c4709fe551d8542c:'+p],{encoding:'utf8',maxBuffer:16*1024*1024}));
 const doc=read('dados-br/disciplina-cbf-2026.json'),table=read('tabela.json').tabela,results=read('resultados.json').resultados;
 const ranks=live.rankStandings(table,results,doc);
 assert.equal(ranks.length,20);assert.equal(ranks.find(x=>x.time==='Mirassol').ca,95);assert.equal(ranks.find(x=>x.time==='Grêmio').cv,10);

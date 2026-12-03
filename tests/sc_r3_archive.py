@@ -108,6 +108,8 @@ if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="sc-r3-") as d:
         root=Path(d)/"checkout";site=Path(d)/"site"
         subprocess.run(["git","worktree","add","--detach",str(root),"HEAD"],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
+        # Restore only sporting inputs from the verified 370/10 snapshot in this disposable worktree.
+        subprocess.run(["git","restore","--source=61fbce41c91652e3e0d5dde4c4709fe551d8542c","--worktree","--","dados-br","tabela.json","resultados.json","jogos.json","espn_eventos.json"],cwd=root,check=True)
         try:
             preview,final=run(root,site)
             if args.output:

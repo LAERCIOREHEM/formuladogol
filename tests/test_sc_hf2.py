@@ -1,12 +1,13 @@
 """Deterministic official discipline/tie-break tests. No model, paid API or writes to production."""
-import copy,json,sys,tempfile,unittest
+import copy,json,sys,tempfile,unittest,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from scripts import sc_hf2_discipline as h
 from scripts.sc_r1_confirm_closure import parse_standings
 from scripts.af_season_freeze import verify
-def read(p):return json.loads((ROOT/p).read_bytes())
+PRE_FINAL="61fbce41c91652e3e0d5dde4c4709fe551d8542c"
+def read(p):return json.loads(subprocess.check_output(["git","show",PRE_FINAL+":"+str(p)],cwd=ROOT))
 def game(a,b,x,y):return {"mandante":a,"visitante":b,"placar_mandante":x,"placar_visitante":y}
 def row(name,p=44,v=11,sg=-8,gp=42,j=38):return {"time":name,"pontos":p,"vitorias":v,"sg":sg,"gp":gp,"jogos":j,"empates":p-3*v,"derrotas":j-v-(p-3*v),"gc":gp-sg}
 def doc_for(rows,cards):return {"standings":[{**r,"ca":cards[r["time"]][0],"cv":cards[r["time"]][1]} for r in rows]}

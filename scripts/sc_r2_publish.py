@@ -18,6 +18,8 @@ from sc_r2_dossier import page, table, esc, scientific, retrospective, supplemen
 from editorial_delivery import Remote, deliver_group, check_article, REQUIRED
 
 from sc_closure_shell import attach
+from gerar_status_vagas_libertadores import compact
+from sc_r4_preseason import composition as preseason_composition, IDENTITY, CBF_URL
 SITE="https://formuladogol.com.br"
 PREFIX="sc-r2-2026-"
 R38=PREFIX+"r38.html"
@@ -27,7 +29,7 @@ PANEL=PREFIX+"painel.html"
 CSV=PREFIX+"metricas.csv"
 JSON=PREFIX+"metricas.json"
 MANIFEST=PREFIX+"manifest.json"
-NAMES={R38:"Rodada 38 — os fatos decisivos",RETRO:"Retrospectiva do Brasileirão 2026",
+NAMES={R38:"Rodada 38: o desfecho do Brasileirão 2026",RETRO:"Retrospectiva do Brasileirão 2026",
        AUDIT:"AF-Previsão 2026 — acertos, erros e aprendizados",PANEL:"Painel científico 2026"}
 OWNED=set(NAMES)|{CSV,JSON,MANIFEST}
 NS="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -52,26 +54,54 @@ def factual(root):
 
 def factual_body(d):
     t=d["classification"]
-    body='<p>Campeão confirmado: '+esc(t[0]["time"])+'. Rebaixados: '+esc(", ".join(x["time"] for x in t[-4:]))+'.</p>'
+    body='<h2>Classificação final</h2><p>Campeão confirmado: '+esc(t[0]["time"])+'. Rebaixados: '+esc(", ".join(x["time"] for x in t[-4:]))+'.</p>'
     cards={x["time"]:x for x in d["official_discipline"]}
     fields=["pos","time","pontos","jogos","vitorias","empates","derrotas","gp","gc","sg"]
     body+=table(["Posição","Clube","P","J","V","E","D","GP","GC","SG"]+(["CA","CV"] if cards else []),
                 [tuple(x[k] for k in fields)+((cards[x["time"]]["ca"],cards[x["time"]]["cv"]) if cards else ()) for x in t])
     body+='<p>CA/CV: disciplina oficial CBF. Desempates conforme o artigo 15 do REC.</p>' if cards else '<p>Classificação esportiva pela ESPN e pelos placares reconciliados; a homologação e os cartões oficiais da CBF ainda não constam nesta revisão. Mirassol e Grêmio estão empatados nos quatro critérios iniciais. A ordem entre eles não altera a permanência dos dois: 44 pontos, contra 43 do 17º.</p>'
-    body+='<p>Gols registrados: '+str(sum(x["placar_mandante"]+x["placar_visitante"] for x in d["finals"]))+'. Vagas continentais dependentes de outras competições não são antecipadas.</p>'
+    body+='<p>Gols registrados: '+str(sum(x["placar_mandante"]+x["placar_visitante"] for x in d["finals"]))+'. Destinos continentais são apresentados somente quando sustentados por fatos e regras documentados.</p>'
     for label,rows in cuts(d["finals"],[x["time"] for x in t]).items():
         if label=="geral":continue
         body+='<h2>'+esc(label.capitalize())+'</h2>'+table(["Clube","P","J","GP","GC","SG","Aproveitamento %"],[(x["time"],x["pontos"],x["jogos"],x["gp"],x["gc"],x["sg"],x["aproveitamento_pct"]) for x in rows])
     return body
 
+def continental_body(d,root):
+    """Deterministic allocation for the documented 2026 final configuration."""
+    names=[x["time"] for x in d["classification"]]
+    def final(path):
+        events=compact(read(root,"dados-br/competicoes-af-previsao/"+path))["eventos"]
+        return events[0] if len(events)==1 else {}
+    cup,lib,sula=(final(p) for p in ("copa-do-brasil.json","libertadores.json","sul-americana.json"))
+    finalists={cup.get("mandante",{}).get("nome"),cup.get("visitante",{}).get("nome")}
+    if (len(names)==20 and finalists=={"Grêmio","Palmeiras"} and "Grêmio" in names[:16]
+        and "Grêmio" not in names[:7] and "Palmeiras" in names[:4]
+        and lib.get("concluido") and lib.get("estado")=="post" and lib.get("vencedor")=="Palmeiras"
+        and sula.get("concluido") and sula.get("estado")=="post" and sula.get("vencedor")=="Boca Juniors"):
+        groups=names[:5]+["Grêmio"];prelim=names[5:7];south=[n for n in names[:16] if n not in groups+prelim][:6]
+        if len(set(groups+prelim+south))!=14 or len(south)!=6:
+            raise ValueError("Continental partition")
+        status="Final da Copa do Brasil ainda pendente." if not cup.get("concluido") else "Resultado da Copa do Brasil: "+esc(cup.get("vencedor"))
+        return '<h2>Libertadores e Sul-Americana</h2><p>Palmeiras campeão da Libertadores e Boca Juniors campeão da Sul-Americana. '+status+' Grêmio permaneceu na Série A. Pela regra de repasse utilizada pelo projeto (art. 4º do REC), se o Palmeiras vencer a Copa, o Grêmio herda a vaga de grupos; se o Grêmio vencer, usa a vaga de campeão. Nos dois casos, a vaga preliminar sobreposta retorna ao Brasileiro. São oito clubes brasileiros na Libertadores, seis na fase de grupos e dois na preliminar, e seis na Sul-Americana, sujeitas à homologação e a decisões administrativas posteriores.</p>'+table(["Destino esportivo","Clubes"],[("Libertadores · fase de grupos",", ".join(groups)),("Pré-Libertadores",", ".join(prelim)),("Sul-Americana",", ".join(south))])+'<p><a href="/analises/copa-do-brasil-2026-finalistas.html">Regra da Copa e repasses</a></p>'
+    return '<h2>Libertadores e Sul-Americana</h2><p>Configuração continental ainda não conciliada integralmente. As vagas dependem dos resultados das competições, elegibilidade e repasses previstos no regulamento; não antecipamos destinos não comprovados.</p>'
 def final_pages(d,root):
     release=d.get("sporting_release")
     intro='<p>Os dez resultados finais da rodada foram reconciliados com a classificação da CBF.</p>'
     if release:
         intro=('<p>O Grêmio venceu o Mirassol por 1 a 0 e escapou do rebaixamento. Santos 4 a 0 Botafogo e Cruzeiro 3 a 2 Internacional definiram as duas últimas quedas, ao lado de Remo e Chapecoense. O Bahia bateu o Atlético-MG por 2 a 1, fez 60 pontos e terminou em quinto. Flamengo fechou com 82, Palmeiras com 75 e Cruzeiro com 72.</p>'
-               '<p>Não há repasse pela queda do Grêmio: o clube permaneceu na Série A. A fase de entrada na Libertadores depende da final da Copa do Brasil. Novorizontino, Juventude, Fortaleza e Vila Nova sobem da Série B.</p>'
+               '<p>Não há repasse pela queda do Grêmio: o clube permaneceu na Série A. A distribuição continental é detalhada a seguir com as regras de repasse e a ressalva de homologação. Novorizontino, Juventude, Fortaleza e Vila Nova sobem da Série B.</p>'
                '<p>Fontes: <a href="'+esc(release["standings_source"])+'">ESPN</a> · <a href="'+esc(release["access_source"])+'">CBF: acessos</a> · <a href="'+esc(release["corroboration"])+'">Resultados e rebaixados: UOL</a>.</p>')
-    bodies={R38:intro+table(["Mandante","Placar","Visitante"],[(key(x)[1],str(x["placar_mandante"])+" × "+str(x["placar_visitante"]),key(x)[2]) for x in d["r38"]])+factual_body(d),
+    top=d["classification"]; champion=top[0]; runner=top[1]; relegated=top[-4:]
+    by_team={x["time"]:x for x in top}
+    narrative='<h2>O título e a luta pela permanência</h2><p>'+esc(champion["time"])+' encerrou o campeonato com '+str(champion["pontos"])+' pontos, '+str(champion["vitorias"])+' vitórias e saldo de '+str(champion["sg"])+' gols. A diferença para '+esc(runner["time"])+' foi de '+str(champion["pontos"]-runner["pontos"])+' pontos. A disputa pela permanência terminou com '+esc(top[15]["time"])+' em '+str(top[15]["pontos"])+' pontos e '+esc(top[16]["time"])+' em '+str(top[16]["pontos"])+' pontos.</p>'
+    narrative+='<h2>Os quatro rebaixados</h2>'+table(["Clube","Pontos","Vitórias","Saldo"],[(x["time"],x["pontos"],x["vitorias"],x["sg"]) for x in relegated])
+    narrative+=continental_body(d,root)
+    narrative+='<h2>Temporada 2027</h2><p>A composição esportiva é de 16 remanescentes da Série A mais quatro acessos da Série B; na Série B, 12 remanescentes, quatro rebaixados da A e quatro acessos da C. Consulte as identidades, origens e fontes documentais nas tabelas, sem atribuir posições competitivas antes do início.</p><p><a href="/estatisticas.html#stats/table/2027-a">Série A 2027</a> · <a href="/estatisticas.html#stats/table/2027-b">Série B 2027</a></p>'
+    divisions=preseason_composition(read(root,IDENTITY),[x["time"] for x in d["classification"]],True,a_source=release["standings_source"] if release else CBF_URL,crest_exists=lambda i:(root/"research/fdg2027/sl02-release"/i["escudo"].removeprefix("/sl02/")).is_file())
+    if all(v["confirmados_esportivamente"]==20 for v in divisions.values()):
+        for division,v in divisions.items():
+            narrative+='<h3>Série '+division+' · 2027</h3>'+table(["Clube","Origem esportiva"],[(x["nome"],x["origem"]) for x in v["clubes"]])
+    bodies={R38:intro+narrative+'<h2>Os dez jogos da rodada</h2>'+table(["Mandante","Placar","Visitante"],[(key(x)[1],str(x["placar_mandante"])+" × "+str(x["placar_visitante"]),key(x)[2]) for x in d["r38"]])+factual_body(d),
             RETRO:factual_body(d)}
     # Ranking and complementary data may not veto reconciled facts.
     status={}
@@ -99,7 +129,9 @@ def final_pages(d,root):
         payload={**d,"metrics":a["metrics"],"coverage":a["coverage"],"by_round":a["by_round"],
                  "by_club":a["by_club"],"by_model":a["by_model_version"],"methodology":a["methodology"],
                  "position_audit":position_audit(root,d["classification"],d["official_closure"])}
-        bodies[AUDIT]=scientific(payload)
+        m=a["metrics"];c=a["coverage"]
+        lead='<h2>O que o modelo realmente antecipou</h2><p>Dos 380 resultados do campeonato, '+str(c["documented_predictions"])+' possuem previsões comprovadamente anteriores ao jogo. A avaliação usa essa coorte, sem reconstruir previsões passadas. O desfecho V/E/D agregado mede a categoria mais provável; o placar modal mede outra decisão e os dois não devem ser confundidos.</p><p>O modelo acertou '+str(m["acertos_ved_top1"])+' desfechos agregados entre '+str(m["previsoes_ved_top1_avaliaveis"])+' avaliáveis, '+str(m["placares_exatos"])+' placares exatos e '+str(m["top3_confirmados"])+' resultados entre os três placares mais prováveis. A calibração e as referências na mesma coorte permitem avaliar a qualidade probabilística sem confundir acerto bruto com superioridade estatística.</p>'
+        bodies[AUDIT]=lead+scientific(payload)
         bodies[PANEL]=bodies[AUDIT]+'<h2>Exportação agregada</h2><a href="'+CSV+'">CSV</a> · <a href="'+JSON+'">JSON</a>'
         exports[JSON]=encoded({k:payload[k] for k in ("metrics","coverage","by_round","methodology")})
         buf=io.StringIO();w=csv.writer(buf);w.writerow(["rodada","n","brier_div3","log_loss"])

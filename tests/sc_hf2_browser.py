@@ -14,6 +14,23 @@ def run(origin,out):
     expected={(x["rodada"],x["mandante"],x["visitante"]):x for x in forecast["jogos"]}
     assert forecast["temporada"]==2026 and len(expected)==10
     snapshot={x["time"]:x for x in doc["standings"]}
+    with urlopen(origin+"/resultados.json",timeout=20) as r:finals=json.load(r)["resultados"]
+    with urlopen(origin+"/tabela.json",timeout=20) as r:standings={x["time"]:x for x in json.load(r)["tabela"]}
+    fields=("jogos","pontos","vitorias","empates","derrotas","gp","gc","sg")
+    def expected_cards(team,row):
+        current=standings[team]
+        if all(current[k]==row[k] for k in fields):
+            return row["ca"],row["cv"],""
+        games=[g for g in finals if g["rodada"]==38 and team in (g["mandante"]["nome"],g["visitante"]["nome"])]
+        if row["jogos"]==37 and current["jogos"]==38 and len(games)==1:
+            g=games[0];home=g["mandante"]["nome"]==team
+            gf,ga=(g["placar_mandante"],g["placar_visitante"]) if home else (g["placar_visitante"],g["placar_mandante"])
+            delta=dict(zip(fields,(1,3 if gf>ga else 1 if gf==ga else 0,int(gf>ga),int(gf==ga),int(gf<ga),gf,ga,gf-ga)))
+            cards=g.get("disciplina_espn") or {}
+            if cards.get("source")=="ESPN" and all(current[k]==row[k]+delta[k] for k in fields) and all(isinstance(cards.get(side,{}).get(k),int) and cards[side][k]>=0 for side in ("home","away") for k in ("ca","cv")):
+                v=cards["home" if home else "away"]
+                return row["ca"]+v["ca"],row["cv"]+v["cv"],"~"
+        return row["ca"],row["cv"],"*"
     game=next((g for g in games if {g["mandante"]["nome"],g["visitante"]["nome"]}=={"Grêmio","Mirassol"}),None)
     count=0
     with sync_playwright() as pw:
@@ -37,8 +54,9 @@ def run(origin,out):
                     assert ca.is_visible() and cv.is_visible()
                 for team,row in snapshot.items():
                     el=tab.locator('tr[data-club='+json.dumps(team,ensure_ascii=False)+']')
-                    for key in ("ca","cv"):
-                        assert el.locator('[data-field='+key+']').inner_text().rstrip("*~")==str(row[key]),(team,key,width)
+                    expected_ca,expected_cv,suffix=expected_cards(team,row)
+                    for key,value in (("ca",expected_ca),("cv",expected_cv)):
+                        assert el.locator('[data-field='+key+']').inner_text()==str(value)+suffix,(team,key,width,value,suffix)
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,theme,"document overflow")
                 x=tab.evaluate("(e)=>{const a=e.querySelector('tbody .hf-sticky');const b=a.getBoundingClientRect().left;e.scrollLeft=e.scrollWidth;const o={before:b,after:a.getBoundingClientRect().left,max:e.scrollWidth-e.clientWidth,left:e.scrollLeft};e.scrollLeft=0;return o}")
                 assert abs(x["before"]-x["after"])<=2 and abs(x["max"]-x["left"])<=2,(width,theme,x)
@@ -47,7 +65,7 @@ def run(origin,out):
                     toggle.click();assert not ca.is_visible() and not cv.is_visible()
                 page.goto(origin+"/estatisticas.html#stats/sim",wait_until="domcontentloaded")
                 page.locator(".r6-simulator").wait_for(timeout=45000)
-                if game and all(x["jogos"]==37 for x in doc["standings"]):
+                if game and game.get("estado")=="pre" and all(x["jogos"]==37 for x in doc["standings"]):
                     eid=str(game["event_id"])
                     home=page.locator('input[data-sim='+json.dumps(eid)+'][data-side="0"]')
                     away=page.locator('input[data-sim='+json.dumps(eid)+'][data-side="1"]')
