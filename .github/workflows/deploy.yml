@@ -17,6 +17,7 @@ on:
       - 'research/fdg2027/sl02-release/shell.css'
       - 'scripts/editorial_delivery.py'
       - 'scripts/sc_r4_preseason.py'
+      - 'scripts/sc_final_native.py'
       - 'scripts/sc_r5_lifecycle.py'
       - 'dados-br/season-presentation-policy.json'
       - 'tests/sc_r5_public_browser.py'
@@ -1918,6 +1919,9 @@ jobs:
         run: |
           python scripts/sc_r5_lifecycle.py stage --site-root _site
           python scripts/sc_r5_lifecycle.py verify --site-root _site
+
+      - name: FDG-SC-FINAL-R1 — integrate closing articles in native navigation
+        run: python scripts/sc_final_native.py --site-root _site
 
       - name: SC-R5 — gate final SEO and PWA surface before upload
         id: sc_r5_browser
