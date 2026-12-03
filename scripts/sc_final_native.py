@@ -9,9 +9,9 @@ from pathlib import Path
 PREFIX="sc-r2-2026-"
 MANIFEST=PREFIX+"manifest.json"
 META={
- PREFIX+"r38.html":("RODADA 38 · FINAL","Os dez jogos decisivos, campeão, rebaixamento e transição para 2027.",38),
- PREFIX+"retrospectiva.html":("TEMPORADA 2026 · RETROSPECTIVA","Campanhas, rankings, estatísticas e cobertura documental do Brasileirão.",None),
- PREFIX+"auditoria.html":("AF-PREVISÃO · AUDITORIA FINAL","Acertos, erros, calibração e referências na coorte de previsões pré-jogo comprovadas.",None),
+ PREFIX+"r38.html":("RODADA 38 · FINAL","A última noite: os dez jogos, o desempate por um cartão e as quatro despedidas.",38),
+ PREFIX+"retrospectiva.html":("TEMPORADA 2026 · RETROSPECTIVA","Anuário: arquibancadas, bilheterias, protagonistas, vinte clubes e recordes.",None),
+ PREFIX+"auditoria.html":("AF-PREVISÃO · AUDITORIA FINAL","Os placares cravados, as zebras e a trajetória histórica das projeções.",None),
 }
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -44,7 +44,7 @@ def integrate(site):
         record={**item,"tipo":"sc-r2","categoria":label,"linha_fina":summary,
                 "publicado_em":previous.get(slug,{}).get("publicado_em",stamp),
                 "modificado_em":stamp,"jogos_concluidos":10 if round_ else 380,
-                "jogos_pendentes":0,"origem_editorial":"FDG-SC-FINAL-R1","factual_revision":doc["factual_revision"]}
+                "jogos_pendentes":0,"origem_editorial":"FDG-EDITORIAL-2.0","factual_revision":doc["factual_revision"]}
         if round_:
             record["rodada"]=round_
         added.append(record)

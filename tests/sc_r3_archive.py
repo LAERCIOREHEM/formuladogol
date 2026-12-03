@@ -107,9 +107,9 @@ if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--output",type=Path);args=p.parse_args()
     with tempfile.TemporaryDirectory(prefix="sc-r3-") as d:
         root=Path(d)/"checkout";site=Path(d)/"site"
-        subprocess.run(["git","worktree","add","--detach",str(root),"HEAD"],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
-        # Restore only sporting inputs from the verified 370/10 snapshot in this disposable worktree.
-        subprocess.run(["git","restore","--source=61fbce41c91652e3e0d5dde4c4709fe551d8542c","--worktree","--","dados-br","tabela.json","resultados.json","jogos.json","espn_eventos.json"],cwd=root,check=True)
+        subprocess.run(["git","worktree","add","--detach",str(root),"61fbce41c91652e3e0d5dde4c4709fe551d8542c"],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
+        # Both the working files AND first-parent history must begin before the actual official proof.
+        # Production archive code continues to retain all real historical revisions.
         try:
             preview,final=run(root,site)
             if args.output:

@@ -18,6 +18,7 @@ from sc_r2_dossier import page, table, esc, scientific, retrospective, supplemen
 from editorial_delivery import Remote, deliver_group, check_article, REQUIRED
 
 from sc_closure_shell import attach
+import sc_editorial_v2 as editorial
 from gerar_status_vagas_libertadores import compact
 from sc_r4_preseason import composition as preseason_composition, IDENTITY, CBF_URL
 SITE="https://formuladogol.com.br"
@@ -29,8 +30,7 @@ PANEL=PREFIX+"painel.html"
 CSV=PREFIX+"metricas.csv"
 JSON=PREFIX+"metricas.json"
 MANIFEST=PREFIX+"manifest.json"
-NAMES={R38:"Rodada 38: o desfecho do Brasileirão 2026",RETRO:"Retrospectiva do Brasileirão 2026",
-       AUDIT:"AF-Previsão 2026 — acertos, erros e aprendizados",PANEL:"Painel científico 2026"}
+NAMES={R38:editorial.TITLES["r38"],RETRO:editorial.TITLES["retrospectiva"],AUDIT:editorial.TITLES["auditoria"],PANEL:"Painel científico 2026"}
 OWNED=set(NAMES)|{CSV,JSON,MANIFEST}
 NS="http://www.sitemaps.org/schemas/sitemap/0.9"
 LINK_ID="sc-r2-2026-links"
@@ -86,40 +86,13 @@ def continental_body(d,root):
     return '<h2>Libertadores e Sul-Americana</h2><p>Configuração continental ainda não conciliada integralmente. As vagas dependem dos resultados das competições, elegibilidade e repasses previstos no regulamento; não antecipamos destinos não comprovados.</p>'
 def final_pages(d,root):
     release=d.get("sporting_release")
-    intro='<p>Os dez resultados finais da rodada foram reconciliados com a classificação da CBF.</p>'
-    if release:
-        intro=('<p>O Grêmio venceu o Mirassol por 1 a 0 e escapou do rebaixamento. Santos 4 a 0 Botafogo e Cruzeiro 3 a 2 Internacional definiram as duas últimas quedas, ao lado de Remo e Chapecoense. O Bahia bateu o Atlético-MG por 2 a 1, fez 60 pontos e terminou em quinto. Flamengo fechou com 82, Palmeiras com 75 e Cruzeiro com 72.</p>'
-               '<p>Não há repasse pela queda do Grêmio: o clube permaneceu na Série A. A distribuição continental é detalhada a seguir com as regras de repasse e a ressalva de homologação. Novorizontino, Juventude, Fortaleza e Vila Nova sobem da Série B.</p>'
-               '<p>Fontes: <a href="'+esc(release["standings_source"])+'">ESPN</a> · <a href="'+esc(release["access_source"])+'">CBF: acessos</a> · <a href="'+esc(release["corroboration"])+'">Resultados e rebaixados: UOL</a>.</p>')
-    top=d["classification"]; champion=top[0]; runner=top[1]; relegated=top[-4:]
-    by_team={x["time"]:x for x in top}
-    narrative='<h2>O título e a luta pela permanência</h2><p>'+esc(champion["time"])+' encerrou o campeonato com '+str(champion["pontos"])+' pontos, '+str(champion["vitorias"])+' vitórias e saldo de '+str(champion["sg"])+' gols. A diferença para '+esc(runner["time"])+' foi de '+str(champion["pontos"]-runner["pontos"])+' pontos. A disputa pela permanência terminou com '+esc(top[15]["time"])+' em '+str(top[15]["pontos"])+' pontos e '+esc(top[16]["time"])+' em '+str(top[16]["pontos"])+' pontos.</p>'
-    narrative+='<h2>Os quatro rebaixados</h2>'+table(["Clube","Pontos","Vitórias","Saldo"],[(x["time"],x["pontos"],x["vitorias"],x["sg"]) for x in relegated])
-    narrative+=continental_body(d,root)
-    narrative+='<h2>Temporada 2027</h2><p>A composição esportiva é de 16 remanescentes da Série A mais quatro acessos da Série B; na Série B, 12 remanescentes, quatro rebaixados da A e quatro acessos da C. Consulte as identidades, origens e fontes documentais nas tabelas, sem atribuir posições competitivas antes do início.</p><p><a href="/estatisticas.html#stats/table/2027-a">Série A 2027</a> · <a href="/estatisticas.html#stats/table/2027-b">Série B 2027</a></p>'
-    divisions=preseason_composition(read(root,IDENTITY),[x["time"] for x in d["classification"]],True,a_source=release["standings_source"] if release else CBF_URL,crest_exists=lambda i:(root/"research/fdg2027/sl02-release"/i["escudo"].removeprefix("/sl02/")).is_file())
-    if all(v["confirmados_esportivamente"]==20 for v in divisions.values()):
-        for division,v in divisions.items():
-            narrative+='<h3>Série '+division+' · 2027</h3>'+table(["Clube","Origem esportiva"],[(x["nome"],x["origem"]) for x in v["clubes"]])
-    bodies={R38:intro+narrative+'<h2>Os dez jogos da rodada</h2>'+table(["Mandante","Placar","Visitante"],[(key(x)[1],str(x["placar_mandante"])+" × "+str(x["placar_visitante"]),key(x)[2]) for x in d["r38"]])+factual_body(d),
-            RETRO:factual_body(d)}
-    # Ranking and complementary data may not veto reconciled facts.
     status={}
     extras={}
     for name,fn in (("supplements",lambda:supplements(root,d["finals"])),("rankings",lambda:rankings(root,d["classification"],380))):
         try:extras[name]=fn();status[name]="AVAILABLE_WITH_DECLARED_COVERAGE"
         except (ValueError,KeyError,TypeError,AssertionError,OSError) as exc:
             status[name]="PENDING";print("::warning::SC-R2 "+name+" pending: "+type(exc).__name__)
-    if len(extras)==2:
-        bodies[RETRO]+=retrospective({**d,**extras})
-    else:
-        bodies[RETRO]+="<h2>Dados complementares</h2><p>Consolidação complementar pendente; fatos oficiais preservados.</p>"
-        if "supplements" in extras:
-            s=extras["supplements"]
-            bodies[RETRO]+=table(["Indicador","Cobertura","Soma"],[(k,str(v["n"])+"/"+str(v["total"]),v["soma"]) for k,v in s["coverage"].items()])
-        if "rankings" in extras:
-            r=extras["rankings"]
-            bodies[RETRO]+=table(["Clube","Tabela","AF-Score posição","AF-Squad posição"],[(x["time"],x["pos_tabela"],x["rank_score"],x["rank_squad"]) for x in r["compare"]])+"<p>AF-Player e AF-Squad: R5 experimental parcial, não integral.</p>"
+    bodies={R38:editorial.r38(d,root,continental_body(d,root)),RETRO:editorial.retrospective(d,root,extras)}
     exports={}
     try:
         a=audit_build(root)
@@ -131,8 +104,12 @@ def final_pages(d,root):
                  "position_audit":position_audit(root,d["classification"],d["official_closure"])}
         m=a["metrics"];c=a["coverage"]
         lead='<h2>O que o modelo realmente antecipou</h2><p>Dos 380 resultados do campeonato, '+str(c["documented_predictions"])+' possuem previsões comprovadamente anteriores ao jogo. A avaliação usa essa coorte, sem reconstruir previsões passadas. O desfecho V/E/D agregado mede a categoria mais provável; o placar modal mede outra decisão e os dois não devem ser confundidos.</p><p>O modelo acertou '+str(m["acertos_ved_top1"])+' desfechos agregados entre '+str(m["previsoes_ved_top1_avaliaveis"])+' avaliáveis, '+str(m["placares_exatos"])+' placares exatos e '+str(m["top3_confirmados"])+' resultados entre os três placares mais prováveis. A calibração e as referências na mesma coorte permitem avaliar a qualidade probabilística sem confundir acerto bruto com superioridade estatística.</p>'
-        bodies[AUDIT]=lead+scientific(payload)
-        bodies[PANEL]=bodies[AUDIT]+'<h2>Exportação agregada</h2><a href="'+CSV+'">CSV</a> · <a href="'+JSON+'">JSON</a>'
+        bodies[AUDIT]=editorial.prediction(d,root,a,payload["position_audit"])
+        rr=[x for x in a["matches"] if x["rodada"]==38]
+        last=editorial.section("O último teste do AF-Previsão",f'Nos {len(rr)} jogos avaliáveis da última rodada, o modelo acertou {sum(x["acerto_ved_top1"] is True for x in rr)} desfechos agregados, {sum(x["acerto_exato"] for x in rr)} placares exatos e {sum(x["acerto_top3"] for x in rr)} resultados entre os três placares mais prováveis. Veja a comparação jogo a jogo no especial de previsões.')
+        last+='<p>'+editorial.link("/analises/"+AUDIT,"Leia a investigação completa")+'</p>'
+        bodies[R38]=bodies[R38].replace('<section class="ed-sources">',last+'<section class="ed-sources">',1)
+        bodies[PANEL]=lead+scientific(payload)+'<h2>Exportação agregada</h2><a href="'+CSV+'">CSV</a> · <a href="'+JSON+'">JSON</a>'
         exports[JSON]=encoded({k:payload[k] for k in ("metrics","coverage","by_round","methodology")})
         buf=io.StringIO();w=csv.writer(buf);w.writerow(["rodada","n","brier_div3","log_loss"])
         for rnd,x in sorted(a["by_round"].items(),key=lambda x:int(x[0])):w.writerow([rnd,x["jogos"],x["brier_multiclasse_div3"],x["log_loss"]])
@@ -143,12 +120,13 @@ def final_pages(d,root):
     links=" · ".join('<a href="/analises/'+name+'">'+esc(NAMES[name])+'</a>' for name in NAMES if name in bodies)
     files={}
     for name,body in bodies.items():
-        text=page(NAMES[name],body,False,"analises/"+name)
+        kind={R38:"r38",RETRO:"retrospectiva",AUDIT:"auditoria"}.get(name)
+        text=editorial.page(NAMES[name],kind,body,"analises/"+name,d["official_closure"]) if kind else page(NAMES[name],body,False,"analises/"+name)
         if release:
             text=text.replace("Campeão e rebaixamentos finais aguardam reconciliação oficial neste pacote.", "Campeão e rebaixados já apurados; homologação da CBF pendente.").replace("fatos oficiais preservados", "fatos esportivos preservados")
             text=text.replace("Brasileirão 2026 · fechamento oficial reconciliado","Brasileirão 2026 · fechamento esportivo; homologação CBF pendente")
         text=re.sub(r"<nav>.*?</nav>","<nav>"+links+' · <a href="/analises/">Análises</a> · <a href="/acuracia.html">Acurácia</a></nav>',text,count=1)
-        text=text.replace("<main>","<main data-fdg-editorial-id=\""+name[:-5]+"\" data-sc-r2-factual-revision=\""+d["factual_revision"]+"\">",1)
+        text=text.replace("<main","<main data-fdg-editorial-id=\""+name[:-5]+"\" data-sc-r2-factual-revision=\""+d["factual_revision"]+"\"",1)
         files[name]=attach(text).encode()
     files.update(exports)
     return files,status
@@ -186,7 +164,7 @@ def stage(site,root=ROOT):
         return None
     files,status=final_pages(state,root)
     articles=[{"id_editorial":n[:-5],"slug":n,"url":SITE+"/analises/"+n,"tipo":"sc-r2","titulo":NAMES[n],
-               "email_assunto":"Fórmula do Gol — "+NAMES[n],"email_chamada":"Encerramento esportivo do Brasileirão 2026." if state.get("sporting_release") else "Encerramento oficial do Brasileirão 2026.",
+               "email_assunto":"Fórmula do Gol — "+NAMES[n],"email_chamada":editorial.DECKS[{R38:"r38",RETRO:"retrospectiva",AUDIT:"auditoria"}[n]],
                "sha256":digest(files[n])} for n in (R38,RETRO,AUDIT) if n in files]
     for a in articles:check_article(a)
     manifest={"schema":1,"state":"OFFICIALLY_RECONCILED" if state.get("official_closure",True) else "SPORTING_RELEASE","season":2026,"factual_revision":state["factual_revision"],

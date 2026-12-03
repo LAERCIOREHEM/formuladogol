@@ -35,6 +35,10 @@ def run(origin,out):
                     for slug in SLUGS:
                         response=page.goto(origin+"/analises/sc-r2-2026-"+slug+".html",wait_until="domcontentloaded")
                         assert response.status==200 and page.locator("h1").count()==1
+                        assert page.locator('main[data-editorial-version="FDG-EDITORIAL-2.0"] article.ed-story').count()==1
+                        assert page.locator("figure.ed-cover svg").is_visible()
+                        assert page.locator("article.ed-story table").count()<=1
+                        assert page.evaluate("()=>[...document.querySelectorAll('.ed-story p,.ed-story h2,.ed-bar')].every(e=>e.scrollWidth<=e.clientWidth+2)")
                         assert page.locator("[data-fdg-release-shell]").count()==1
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,theme,slug)
                         page.screenshot(path=str(out/f"{slug}-{width}-{theme}.png"))
