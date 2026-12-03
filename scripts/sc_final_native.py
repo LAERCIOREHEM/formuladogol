@@ -57,6 +57,22 @@ def integrate(site):
     path.write_text(json.dumps(base,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return len(added)
 
+def verify_final(site):
+    life=json.loads((site/"dados-br/season-lifecycle.json").read_bytes())
+    if life["finals"]!=380 or not (life.get("sporting_release") or life["official_reconciled"]):return
+    doc=json.loads((site/"analises"/MANIFEST).read_bytes())
+    if doc["status"]["scientific"]!="CERTIFIED_COHORT":raise ValueError("Final science not certified")
+    index=json.loads((site/"dados-br/analises.json").read_bytes())
+    records={a["slug"]:a for a in index["artigos"] if a["slug"] in META}
+    if set(records)!=set(META):raise ValueError("Final native editorial missing")
+    for name in records:
+        if records[name]["sha256"]!=digest(site/"analises"/name):raise ValueError("Native article bytes mismatch")
+    metrics=json.loads((site/"analises"/(PREFIX+"metricas.json")).read_bytes())
+    e4=json.loads((site/"dados-br/acuracia-placares-af-2026.json").read_bytes())
+    if metrics["coverage"]["factual_finals"]!=380 or e4["escopo"]["resultados_finais_auditados"]!=380 or metrics["coverage"]["documented_predictions"]!=e4["metricas"]["jogos"]:raise ValueError("Scientific cohort mismatch")
+
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--site-root",type=Path,required=True)
-    print("FDG-SC-FINAL-R1 native closing articles:",integrate(p.parse_args().site_root))
+    site=p.parse_args().site_root
+    print("FDG-SC-FINAL-R1 native closing articles:",integrate(site))
+    verify_final(site)

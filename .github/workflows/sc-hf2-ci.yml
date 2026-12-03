@@ -72,7 +72,12 @@ jobs:
           python scripts/gerar_acuracia_placares_e4.py
           python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/hf2-site"
           python research/fdg2027/sl02-release/release.py stage --site-root "$RUNNER_TEMP/hf2-site" --backup "$RUNNER_TEMP/hf2-backup" --mode sl02
+          python scripts/sc_r2_publish.py stage --site-root "$RUNNER_TEMP/hf2-site"
+          python scripts/sc_r3_archive.py stage --site-root "$RUNNER_TEMP/hf2-site"
           python scripts/sc_r4_preseason.py stage --site-root "$RUNNER_TEMP/hf2-site"
+          python scripts/sc_r5_lifecycle.py stage --site-root "$RUNNER_TEMP/hf2-site"
+          python scripts/sc_final_native.py --site-root "$RUNNER_TEMP/hf2-site"
+          python tests/sc_final_native_browser.py --site-root "$RUNNER_TEMP/hf2-site" --output "$RUNNER_TEMP/hf2-browser/final-native"
           python tests/sc_hf2_browser.py --site-root "$RUNNER_TEMP/hf2-site" --output "$RUNNER_TEMP/hf2-browser"
           python scripts/af_season_freeze.py --verify-only
       - uses: actions/upload-artifact@v4

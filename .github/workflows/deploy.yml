@@ -2404,6 +2404,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - run: python tests/sc_r5_public_browser.py public --output "$RUNNER_TEMP/sc-r5-public"
       - run: python tests/sc_hf2_browser.py --output "$RUNNER_TEMP/sc-r5-public/hf2"
+      - run: python tests/sc_final_native_browser.py --output "$RUNNER_TEMP/sc-r5-public/final-native"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
