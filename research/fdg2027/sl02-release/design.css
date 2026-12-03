@@ -381,3 +381,34 @@
 .hf-standings tr[data-hf2-tie] .hf-pos{flex-basis:36px;width:36px;font-size:.72rem}
 @media(min-width:900px){.hf2-card-table .hf-standings{min-width:840px}.hf2-card-table .hf2-card-col{width:46px}}
 @media(max-width:899px){.hf2-card-toggle{display:inline-flex}.hf2-card-table:not(.hf2-cards-open) .hf2-card-col,.hf2-card-table:not(.hf2-cards-open) [data-field=ca],.hf2-card-table:not(.hf2-cards-open) [data-field=cv]{display:none}.hf2-cards-open .hf-standings{min-width:640px}.hf2-cards-open .hf2-card-col{width:40px}}
+
+
+/* SC-FINAL-R1-HF2: isolated 2027 standings, fixed club track and local scroll.
+   Equal fixed-layout columns previously let full names paint across P/J. */
+#fdg-main [data-sc-final-composition=true]{min-width:0;grid-template-columns:minmax(0,1fr)}
+#fdg-main .sc-preseason-scroll{min-width:0;width:100%;max-width:100%;margin-bottom:2px;overflow-x:auto}
+#fdg-main .sc-preseason-scroll-hint{margin:0;color:var(--muted);font-size:.76rem;line-height:1.35}
+#fdg-main .sc-preseason-scroll .sc-preseason-table{width:100%;min-width:624px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#fdg-main .sc-preseason-table .sc-preseason-club-col{width:240px}
+#fdg-main .sc-preseason-table .sc-preseason-num-col{width:auto}
+#fdg-main .sc-preseason-table :is(th,td){box-sizing:border-box;vertical-align:middle}
+#fdg-main .sc-preseason-table .sc-preseason-club{position:sticky;left:0;z-index:2;text-align:left;padding:6px 8px;border-right:1px solid var(--border);overflow:hidden;white-space:normal}
+#fdg-main .sc-preseason-table thead .sc-preseason-club{z-index:3;background:var(--raised)}
+#fdg-main .sc-preseason-table tbody .sc-preseason-club{background:var(--surface);color:var(--text)}
+#fdg-main .sc-preseason-table tbody tr:nth-child(even) .sc-preseason-club{background:var(--raised)}
+#fdg-main .sc-preseason-table .sc-preseason-club>.team{display:flex;width:100%;max-width:100%;min-width:0;gap:6px;align-items:center;font-size:.93rem;line-height:1.2;white-space:normal}
+#fdg-main .sc-preseason-table .team>.crest{flex:0 0 28px;width:28px;height:28px}
+#fdg-main .sc-preseason-table .team>.crest img{width:22px;height:22px;inset:2px}
+#fdg-main .sc-preseason-table .team>span:last-child{display:block;flex:1 1 0%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+#fdg-main .sc-preseason-table :is(th,td):not(.sc-preseason-club){text-align:center;padding:7px 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#fdg-main .sc-preseason-table tbody td{color:var(--text)}
+#fdg-main .sc-preseason-table tbody td.hf-points{color:var(--accent)}
+@media(max-width:899px){
+ #fdg-main .sc-preseason-scroll .sc-preseason-table{min-width:528px}
+ #fdg-main .sc-preseason-table .sc-preseason-club-col{width:176px}
+ #fdg-main .sc-preseason-table .sc-preseason-club{padding:5px 6px}
+ #fdg-main .sc-preseason-table .sc-preseason-club>.team{font-size:.85rem;gap:5px}
+ #fdg-main .sc-preseason-table .team>.crest{flex-basis:25px;width:25px;height:25px}
+ #fdg-main .sc-preseason-table .team>.crest img{width:19px;height:19px}
+}
+@media(min-width:900px){#fdg-main .sc-preseason-scroll-hint{display:none}}
