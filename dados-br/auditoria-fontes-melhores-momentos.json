@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-03T00:26:46-03:00",
+  "atualizado_em": "2026-12-03T00:36:48-03:00",
   "fonte": "auditoria local das fontes dos melhores momentos",
   "politica": {
     "regra": "GE/Globo/sportv/Premiere/Globoplay, Amazon Prime Video e CazéTV são prioritários. UOL Esporte é aceito como fallback após 48 horas ou por vínculo manual conferido.",
@@ -14,34 +14,17 @@
   },
   "resumo": {
     "jogos_resultados": 380,
-    "jogos_com_video": 378,
-    "ge_globo": 357,
-    "amazon_prime_video": 6,
+    "jogos_com_video": 380,
+    "ge_globo": 358,
+    "amazon_prime_video": 7,
     "cazetv": 12,
     "uol_esporte": 3,
     "outros": 0,
-    "sem_video": 2,
+    "sem_video": 0,
     "percentual_fontes_preferidas": 100.0
   },
   "outros_sites_ainda_em_uso": [],
-  "sem_video": [
-    {
-      "event_id": "401841341",
-      "rodada": 38,
-      "mandante": "Flamengo",
-      "visitante": "Chapecoense",
-      "placar_mandante": 0,
-      "placar_visitante": 0
-    },
-    {
-      "event_id": "401841342",
-      "rodada": 38,
-      "mandante": "Vasco da Gama",
-      "visitante": "Vitória",
-      "placar_mandante": 3,
-      "placar_visitante": 0
-    }
-  ],
+  "sem_video": [],
   "detalhamento": {
     "ge_globo": [
       {
@@ -5693,6 +5676,22 @@
         "confianca": 1.0
       },
       {
+        "event_id": "401841341",
+        "rodada": 38,
+        "mandante": "Flamengo",
+        "visitante": "Chapecoense",
+        "placar_mandante": 0,
+        "placar_visitante": 0,
+        "categoria_fonte": "ge_globo",
+        "origem_vinculo": "automatico",
+        "fonte": "GE TV / YouTube",
+        "fonte_busca": "cloudflare-fastlane-youtube-uploads",
+        "channel_title": "GE TV",
+        "titulo": "FLAMENGO 0 X 0 CHAPECOENSE | MELHORES MOMENTOS | 38ª RODADA | BRASILEIRÃO 2026 | ge.globo",
+        "url": "https://www.youtube.com/watch?v=BV0Wrf3VwO0",
+        "confianca": 1.0
+      },
+      {
         "event_id": "401841347",
         "rodada": 38,
         "mandante": "Grêmio",
@@ -5852,6 +5851,22 @@
         "channel_title": "Prime Video Sport Brasil",
         "titulo": "CORINTHIANS 3 X 1 GRÊMIO | MELHORES MOMENTOS | CAMPEONATO BRASILEIRO 2026",
         "url": "https://www.youtube.com/watch?v=2GRWTyhJ_FI",
+        "confianca": 1.0
+      },
+      {
+        "event_id": "401841342",
+        "rodada": 38,
+        "mandante": "Vasco da Gama",
+        "visitante": "Vitória",
+        "placar_mandante": 3,
+        "placar_visitante": 0,
+        "categoria_fonte": "amazon_prime_video",
+        "origem_vinculo": "automatico",
+        "fonte": "Prime Video Sport Brasil / YouTube",
+        "fonte_busca": "cloudflare-fastlane-youtube-uploads",
+        "channel_title": "Prime Video Sport Brasil",
+        "titulo": "Vasco 3 X 0 VITÓRIA | MELHORES MOMENTOS | CAMPEONATO BRASILEIRO 2026",
+        "url": "https://www.youtube.com/watch?v=0dBbbCEub5Q",
         "confianca": 1.0
       }
     ],
