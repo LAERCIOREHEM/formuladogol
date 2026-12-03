@@ -243,10 +243,13 @@ def notify_recovery(root=ROOT, fetch=r3.public_bytes, env=None, store=None, conn
     files=manifest.get("files",{})
     require(isinstance(files,dict) and {r2.R38,r2.RETRO}<=set(files)<=r2.OWNED-{r2.MANIFEST},
             "invalid outbox file set")
+    covers=manifest.get("covers",{})
+    require(isinstance(covers,dict) and set(covers)<=set(r2.COVER_FILES),
+            "invalid outbox cover set")
     with tempfile.TemporaryDirectory(prefix="sc-r5-outbox-") as tmp:
         site=Path(tmp);folder=site/"analises";folder.mkdir()
         (folder/r2.MANIFEST).write_bytes(raw)
-        for name in files:
+        for name in (*files,*covers):
             (folder/name).write_bytes(fetch("analises/"+name))
         verified=r2.verify_local(site)
         require(verified==manifest and fetch(PATH)==current_raw,"outbox superseded")
