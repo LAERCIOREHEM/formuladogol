@@ -18,6 +18,8 @@ from sc_r2_dossier import page, table, esc, scientific, retrospective, supplemen
 from editorial_delivery import Remote, deliver_group, check_article, REQUIRED
 
 from sc_closure_shell import attach
+from gerar_status_vagas_libertadores import compact
+from sc_r4_preseason import composition as preseason_composition, IDENTITY, CBF_URL
 SITE="https://formuladogol.com.br"
 PREFIX="sc-r2-2026-"
 R38=PREFIX+"r38.html"
@@ -64,6 +66,24 @@ def factual_body(d):
         body+='<h2>'+esc(label.capitalize())+'</h2>'+table(["Clube","P","J","GP","GC","SG","Aproveitamento %"],[(x["time"],x["pontos"],x["jogos"],x["gp"],x["gc"],x["sg"],x["aproveitamento_pct"]) for x in rows])
     return body
 
+def continental_body(d,root):
+    """Deterministic allocation for the documented 2026 final configuration."""
+    names=[x["time"] for x in d["classification"]]
+    def final(path):
+        events=compact(read(root,"dados-br/competicoes-af-previsao/"+path))["eventos"]
+        return events[0] if len(events)==1 else {}
+    cup,lib,sula=(final(p) for p in ("copa-do-brasil.json","libertadores.json","sul-americana.json"))
+    finalists={cup.get("mandante",{}).get("nome"),cup.get("visitante",{}).get("nome")}
+    if (len(names)==20 and finalists=={"Grêmio","Palmeiras"} and "Grêmio" in names[:16]
+        and "Grêmio" not in names[:7] and "Palmeiras" in names[:4]
+        and lib.get("concluido") and lib.get("estado")=="post" and lib.get("vencedor")=="Palmeiras"
+        and sula.get("concluido") and sula.get("estado")=="post" and sula.get("vencedor")=="Boca Juniors"):
+        groups=names[:5]+["Grêmio"];prelim=names[5:7];south=[n for n in names[:16] if n not in groups+prelim][:6]
+        if len(set(groups+prelim+south))!=14 or len(south)!=6:
+            raise ValueError("Continental partition")
+        status="Final da Copa do Brasil ainda pendente." if not cup.get("concluido") else "Resultado da Copa do Brasil: "+esc(cup.get("vencedor"))
+        return '<h2>Libertadores e Sul-Americana</h2><p>Palmeiras campeão da Libertadores e Boca Juniors campeão da Sul-Americana. '+status+' Grêmio permaneceu na Série A. Pela regra de repasse utilizada pelo projeto (art. 4º do REC), se o Palmeiras vencer a Copa, o Grêmio herda a vaga de grupos; se o Grêmio vencer, usa a vaga de campeão. Nos dois casos, a vaga preliminar sobreposta retorna ao Brasileiro. São oito clubes brasileiros na Libertadores, seis na fase de grupos e dois na preliminar, e seis na Sul-Americana, sujeitas à homologação e a decisões administrativas posteriores.</p>'+table(["Destino esportivo","Clubes"],[("Libertadores · fase de grupos",", ".join(groups)),("Pré-Libertadores",", ".join(prelim)),("Sul-Americana",", ".join(south))])+'<p><a href="/analises/copa-do-brasil-2026-finalistas.html">Regra da Copa e repasses</a></p>'
+    return '<h2>Libertadores e Sul-Americana</h2><p>Configuração continental ainda não conciliada integralmente. As vagas dependem dos resultados das competições, elegibilidade e repasses previstos no regulamento; não antecipamos destinos não comprovados.</p>'
 def final_pages(d,root):
     release=d.get("sporting_release")
     intro='<p>Os dez resultados finais da rodada foram reconciliados com a classificação da CBF.</p>'
@@ -75,8 +95,12 @@ def final_pages(d,root):
     by_team={x["time"]:x for x in top}
     narrative='<h2>O título e a luta pela permanência</h2><p>'+esc(champion["time"])+' encerrou o campeonato com '+str(champion["pontos"])+' pontos, '+str(champion["vitorias"])+' vitórias e saldo de '+str(champion["sg"])+' gols. A diferença para '+esc(runner["time"])+' foi de '+str(champion["pontos"]-runner["pontos"])+' pontos. A disputa pela permanência terminou com '+esc(top[15]["time"])+' em '+str(top[15]["pontos"])+' pontos e '+esc(top[16]["time"])+' em '+str(top[16]["pontos"])+' pontos.</p>'
     narrative+='<h2>Os quatro rebaixados</h2>'+table(["Clube","Pontos","Vitórias","Saldo"],[(x["time"],x["pontos"],x["vitorias"],x["sg"]) for x in relegated])
-    narrative+='<h2>Libertadores e Sul-Americana</h2><p>A classificação continental não se resume à posição na tabela. O resultado da Copa do Brasil determina a fase de entrada e eventuais repasses. O Grêmio permaneceu na Série A; portanto, não ocorre repasse por rebaixamento do clube. A distribuição definitiva depende da aplicação do regulamento e das competições ainda em andamento. A previsão congelada não equivale a classificação oficial.</p><p><a href="/analises/copa-do-brasil-2026-finalistas.html">Contexto da Copa do Brasil e das vagas continentais</a> · <a href="/estatisticas.html#stats/table">Classificação esportiva</a></p>'
+    narrative+=continental_body(d,root)
     narrative+='<h2>Temporada 2027</h2><p>A composição esportiva é de 16 remanescentes da Série A mais quatro acessos da Série B; na Série B, 12 remanescentes, quatro rebaixados da A e quatro acessos da C. Consulte as identidades, origens e fontes documentais nas tabelas, sem atribuir posições competitivas antes do início.</p><p><a href="/estatisticas.html#stats/table/2027-a">Série A 2027</a> · <a href="/estatisticas.html#stats/table/2027-b">Série B 2027</a></p>'
+    divisions=preseason_composition(read(root,IDENTITY),[x["time"] for x in d["classification"]],True,a_source=release["standings_source"] if release else CBF_URL,crest_exists=lambda i:(root/"research/fdg2027/sl02-release"/i["escudo"].removeprefix("/sl02/")).is_file())
+    if all(v["confirmados_esportivamente"]==20 for v in divisions.values()):
+        for division,v in divisions.items():
+            narrative+='<h3>Série '+division+' · 2027</h3>'+table(["Clube","Origem esportiva"],[(x["nome"],x["origem"]) for x in v["clubes"]])
     bodies={R38:intro+narrative+'<h2>Os dez jogos da rodada</h2>'+table(["Mandante","Placar","Visitante"],[(key(x)[1],str(x["placar_mandante"])+" × "+str(x["placar_visitante"]),key(x)[2]) for x in d["r38"]])+factual_body(d),
             RETRO:factual_body(d)}
     # Ranking and complementary data may not veto reconciled facts.

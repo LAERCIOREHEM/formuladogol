@@ -56,7 +56,12 @@ class Preseason(unittest.TestCase):
             d=stage(Path(tmp))
             self.assertFalse(d["forecast_activation"])
             self.assertFalse(d["sporting_activation"])
-            self.assertEqual(d["display_default"],2026)
+            ready=d["state"]=="PRESEASON_READY"
+            self.assertEqual(d["display_default"],2027 if ready else 2026)
+            if ready:
+                self.assertEqual(d["factual_completed"],380)
+                self.assertTrue(d["sporting_release"] or d["official_a"])
+                self.assertEqual([d["divisions"][k]["confirmados_esportivamente"] for k in ("A","B")],[20,20])
             self.assertEqual(len(d["forecast_hashes"]),8)
             for k in ("A","B"):
                 s=(Path(tmp)/ROUTE/("serie-"+k.lower())/"index.html").read_text()

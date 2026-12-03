@@ -186,6 +186,10 @@ async def assert_r8_public_preview(page, source, out, width):
     safe={c["clube"] for c in source["clubes"] if c["probabilidades_detalhes"]["rebaixamento"]["impossivel_estruturalmente"] is True}
     down={c["clube"] for c in source["clubes"] if c["probabilidades_detalhes"]["rebaixamento"]["certeza_estrutural"] is True}
     assert len(safe)<=16 and len(down)<=4 and not safe&down
+    factual=await page.evaluate("""async()=>{const r=await fetch('/tabela.json',{cache:'no-cache'});if(!r.ok)throw Error('final standings');return (await r.json()).tabela}""")
+    if len(factual)==20 and all(x["jogos"]==38 for x in factual):
+        ordered=sorted(factual,key=lambda x:x["pos"])
+        safe={x["time"] for x in ordered[:16]};down={x["time"] for x in ordered[16:]}
     stay_b={"Atlético-GO","Athletic","Botafogo-SP","Ceará","CRB","Criciúma","Cuiabá","Goiás","Náutico","Operário-PR","São Bernardo","Sport"}
     from_c={"Ferroviária","Inter de Limeira","Maringá","Santa Cruz"}
     from_b={"Novorizontino","Juventude","Fortaleza","Vila Nova"}
@@ -201,6 +205,10 @@ async def assert_r8_public_preview(page, source, out, width):
         actual=set(await panel.locator("[data-r8-member]").evaluate_all("es=>es.map(e=>e.dataset.r8Member)"))
         assert actual==expected,(div,sorted(actual^expected))
         assert await panel.locator(".r8-pending").count()==20-len(expected)
+        if len(expected)==20:
+            assert await panel.get_attribute("data-sc-final-composition")=="true"
+            assert await panel.locator("tbody tr").count()==20
+            assert await panel.locator("tbody td").evaluate_all("es=>es.every(e=>e.textContent==='0')")
         assert await panel.locator("progress").get_attribute("value")==str(len(expected))
         assert await page.get_by_role("tab").count()==1
         assert await page.locator(".hf-standings").count()==0

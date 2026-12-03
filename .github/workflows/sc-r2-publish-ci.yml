@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -25,8 +26,22 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_sc_r2_publish.py -v
           mkdir -p /tmp/sc-r2-site/analises
+          printf '<html><body><main>Test</main></body></html>' > /tmp/sc-r2-site/analises/index.html
+          cp /tmp/sc-r2-site/analises/index.html /tmp/sc-r2-site/acuracia.html
+          printf '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>' > /tmp/sc-r2-site/sitemap.xml
           python scripts/sc_r2_publish.py stage --site-root /tmp/sc-r2-site
-          test ! -e /tmp/sc-r2-site/analises/sc-r2-2026-manifest.json
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          import sc_r2_publish as p
+          site=Path("/tmp/sc-r2-site")
+          state=p.factual(p.ROOT)
+          assert (site/"analises"/p.MANIFEST).exists() == (state is not None)
+          if state is not None:
+              d=p.verify_local(site)
+              assert {p.R38,p.RETRO} <= set(d["files"])
+          PY
           python scripts/sc_r2_publish.py verify --site-root /tmp/sc-r2-site
           python scripts/af_season_freeze.py --verify-only
           python docs/tools/validate_pmdg.py
