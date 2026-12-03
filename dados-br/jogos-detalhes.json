@@ -1,15 +1,537 @@
 {
   "_comentario": "Gerado por scripts/buscar_detalhes_jogos_brasileirao.py. Gols e cartões são deduplicados e validados contra placar/boxscore.",
-  "gerado_em": "2026-12-02T06:55:38.416379-03:00",
+  "gerado_em": "2026-12-02T23:29:21.765213-03:00",
   "fonte": "ESPN summary + scoreboard",
-  "total_jogos": 370,
-  "total_com_estatisticas": 370,
+  "total_jogos": 371,
+  "total_com_estatisticas": 371,
   "total_com_publico": 370,
-  "total_com_eventos": 370,
-  "total_com_jogadores": 370,
-  "total_eventos_validados": 370,
+  "total_com_eventos": 371,
+  "total_com_jogadores": 371,
+  "total_eventos_validados": 371,
   "total_eventos_pendentes_detalhes": 0,
   "jogos": {
+    "401841341": {
+      "event_id": "401841341",
+      "event_id_fonte_detalhes": "401841341",
+      "rodada": 38,
+      "data_iso": "2026-12-02T21:30",
+      "mandante": "Flamengo",
+      "visitante": "Chapecoense",
+      "placar_mandante": 0,
+      "placar_visitante": 0,
+      "estadio": "Estadio do Maracana",
+      "publico": null,
+      "publico_tipo": "",
+      "publico_fonte": "",
+      "arbitro": "",
+      "stats": [
+        {
+          "nome": "Posse",
+          "home": "63%",
+          "away": "37%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "21",
+          "away": "5"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "7",
+          "away": "1"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "5",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "20%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "9",
+          "away": "4"
+        },
+        {
+          "nome": "Defesas",
+          "home": "1",
+          "away": "7"
+        },
+        {
+          "nome": "Passes",
+          "home": "681",
+          "away": "405"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "616",
+          "away": "338"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "12",
+          "away": "17"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "4",
+          "away": "12"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "6",
+          "away": "5"
+        },
+        {
+          "nome": "Cortes",
+          "home": "4",
+          "away": "23"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "14",
+          "away": "0"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "1"
+        }
+      ],
+      "estatisticas": [
+        {
+          "nome": "Posse",
+          "home": "63%",
+          "away": "37%"
+        },
+        {
+          "nome": "Finalizações",
+          "home": "21",
+          "away": "5"
+        },
+        {
+          "nome": "Chutes no gol",
+          "home": "7",
+          "away": "1"
+        },
+        {
+          "nome": "Chutes bloqueados",
+          "home": "5",
+          "away": "1"
+        },
+        {
+          "nome": "Aproveitamento dos chutes",
+          "home": "30%",
+          "away": "20%",
+          "note": "chutes no gol ÷ finalizações"
+        },
+        {
+          "nome": "Faltas",
+          "home": "9",
+          "away": "4"
+        },
+        {
+          "nome": "Defesas",
+          "home": "1",
+          "away": "7"
+        },
+        {
+          "nome": "Passes",
+          "home": "681",
+          "away": "405"
+        },
+        {
+          "nome": "Passes certos",
+          "home": "616",
+          "away": "338"
+        },
+        {
+          "nome": "Precisão de passe",
+          "home": "90%",
+          "away": "80%"
+        },
+        {
+          "nome": "Desarmes",
+          "home": "12",
+          "away": "17"
+        },
+        {
+          "nome": "Interceptações",
+          "home": "4",
+          "away": "12"
+        },
+        {
+          "nome": "Cruzamentos",
+          "home": "6",
+          "away": "5"
+        },
+        {
+          "nome": "Cortes",
+          "home": "4",
+          "away": "23"
+        },
+        {
+          "nome": "Escanteios",
+          "home": "14",
+          "away": "0"
+        },
+        {
+          "nome": "Amarelos",
+          "home": "0",
+          "away": "1"
+        },
+        {
+          "nome": "Vermelhos",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "nome": "Impedimentos",
+          "home": "1",
+          "away": "1"
+        }
+      ],
+      "gols": [],
+      "cartoes": [
+        {
+          "tipo": "amarelo",
+          "minuto": "53'",
+          "jogador": "Yago Felipe",
+          "time": "Chapecoense",
+          "descricao": "Yellow Card 94 Yago Felipe (Chapecoense) is shown the yellow card for a bad foul. Yago Felipe Yellow Card"
+        }
+      ],
+      "jogadores": [
+        {
+          "athlete_id": "234012",
+          "nome": "Bruno",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "396967",
+          "nome": "David",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "319649",
+          "nome": "Eduardo Doma",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "301225",
+          "nome": "Fernando",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "285446",
+          "nome": "Heitor",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "338663",
+          "nome": "Kauan",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "269645",
+          "nome": "Matheus",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "287768",
+          "nome": "Max",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "3108270",
+          "nome": "Túlio Eduardo Silva De Oliveira",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "250918",
+          "nome": "Victor Caetano",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "202554",
+          "nome": "Yago Felipe",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "319505",
+          "nome": "Mancha",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "306516",
+          "nome": "Miguel Carvalho",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "385180",
+          "nome": "Rodrigo Endrio Azevedo Tiago",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "3097100",
+          "nome": "Rosivan Macedo Soares",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "359385",
+          "nome": "Rubens Tadeu Hartmann Ricoldi",
+          "time": "Chapecoense",
+          "team_id": "9318",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "215388",
+          "nome": "Agustín Rossi",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "125514",
+          "nome": "Alex Sandro",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "201683",
+          "nome": "Bruno Henrique",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "170369",
+          "nome": "Danilo",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "334752",
+          "nome": "Evertton",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "179767",
+          "nome": "Giorgian de Arrascaeta",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "188368",
+          "nome": "Guillermo Varela",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "165778",
+          "nome": "Jorginho",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "252316",
+          "nome": "Léo Ortiz",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "235017",
+          "nome": "Pedro",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "253937",
+          "nome": "Samuel Lino",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": true,
+          "entrou": false
+        },
+        {
+          "athlete_id": "343843",
+          "nome": "Dyogo Alves",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "202533",
+          "nome": "Erick Pulgar",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "414769",
+          "nome": "Joaquin Freitas",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "208700",
+          "nome": "Jorge Carrascal",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": false,
+          "entrou": true
+        },
+        {
+          "athlete_id": "251889",
+          "nome": "Nicolás de la Cruz",
+          "time": "Flamengo",
+          "team_id": "819",
+          "titular": false,
+          "entrou": true
+        }
+      ],
+      "jogadores_preservados_de_execucao_anterior": false,
+      "validacao_eventos": {
+        "gols_esperados": {
+          "Flamengo": 0,
+          "Chapecoense": 0
+        },
+        "gols_extraidos": {
+          "Flamengo": 0,
+          "Chapecoense": 0
+        },
+        "gols_completos": true,
+        "gols_sem_excesso": true,
+        "gols_time_desconhecido": 0,
+        "gols_duplicados": 0,
+        "gols_compativeis": true,
+        "gols_ok": true,
+        "cartoes_esperados": {
+          "Flamengo": {
+            "amarelo": 0,
+            "vermelho": 0
+          },
+          "Chapecoense": {
+            "amarelo": 1,
+            "vermelho": 0
+          }
+        },
+        "cartoes_extraidos": {
+          "Flamengo": {
+            "amarelo": 0,
+            "vermelho": 0
+          },
+          "Chapecoense": {
+            "amarelo": 1,
+            "vermelho": 0
+          }
+        },
+        "cartoes_completos": true,
+        "cartoes_sem_excesso": true,
+        "cartoes_time_desconhecido": 0,
+        "cartoes_duplicados": 0,
+        "cartoes_compativeis": true,
+        "cartoes_ok": true,
+        "ok": true,
+        "pendente_detalhes": false,
+        "tipo_pendencia": "",
+        "motivo": ""
+      },
+      "fonte": "ESPN summary",
+      "resultado_manual": false,
+      "origem_resultado": "",
+      "motivo_resultado_manual": "",
+      "preservado_de_execucao_anterior": false,
+      "atualizado_em": "2026-12-02T23:29:21.678303-03:00"
+    },
     "401841328": {
       "event_id": "401841328",
       "event_id_fonte_detalhes": "401841328",
