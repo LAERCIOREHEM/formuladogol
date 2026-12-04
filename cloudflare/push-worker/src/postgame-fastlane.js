@@ -18,7 +18,7 @@ const MAX_API_EVENT_IDS = 40;
 const STATIC_SEED_INTERVAL_MS = 10 * 60_000;
 const RECENT_RESULT_WINDOW_MS = 48 * 60 * 60_000;
 const CLEANUP_WINDOW_DAYS = 30;
-export const POSTGAME_POLICY_VERSION = 17;
+export const POSTGAME_POLICY_VERSION = 18;
 
 /*
  * Postgame Fastlane v15 — R10R17.7 (Melhores Momentos Série A) + R10R17.1 (attendance eligibility) + R10R16.1 Factual Integrity + R10R15.1 SLA Migration Suppression:
@@ -690,8 +690,11 @@ async function upsertTask(env, row, staticData = {}) {
   const parts = score.match(/^(\d+)\s*[-x×]\s*(\d+)$/i);
   const homeScore = num(row.home_score ?? row.placar_mandante ?? (parts ? parts[1] : null));
   const awayScore = num(row.away_score ?? row.placar_visitante ?? (parts ? parts[2] : null));
-  const publico = clampInt(staticData.publico, 500, 150000);
-  const pagantes = clampInt(staticData.publico_pagante ?? staticData.pagantes, 0, 150000);
+  const incoming={publico:staticData.publico,publico_pagante:staticData.publico_pagante??staticData.pagantes};
+  const incomingSources={...(staticData.public_sources||{})};
+  if(quarantineR37Attendance(eventId,incoming,incomingSources))staticData={...staticData,public_sources:incomingSources};
+  const publico = clampInt(incoming.publico, 500, 150000);
+  const pagantes = clampInt(incoming.publico_pagante, 0, 150000);
   const renda = clampMoney(staticData.renda);
   const highlight = staticData.highlight && typeof staticData.highlight === 'object' ? staticData.highlight : null;
   const publicComplete = publico != null && renda != null;
@@ -1074,8 +1077,9 @@ async function cachedSources(env,eventId){
 
 // Uma manchete que apenas anuncia o resultado não justifica chamada Workers AI.
 // Só extrair quando há rótulo financeiro e valor numérico no trecho da partida.
-export function hasLabeledFinancialEvidence(value='') {
+export function hasLabeledFinancialEvidence(value='', missing=[]) {
   const body=text(value).replace(/\s+/g,' ');
+  if(missing.length===1&&missing[0]==='renda')return /\b(?:renda(?:\s+bruta)?|bilheteria|arrecada[çc][ãa]o)\b\s*[:=–—-]?\s*(?:R\$\s*)?\d[\d.,]{2,}/i.test(body);
   return /\b(?:p[úu]blico|pagantes?|renda|bilheteria|arrecada[çc][ãa]o)\b.{0,110}(?:R\$\s*)?[0-9][0-9., ]{2,}/i.test(body);
 }
 function validateGroundedValues(parsed, sourceUrls='', task = null, options = {}) {
@@ -1091,6 +1095,17 @@ function validateGroundedValues(parsed, sourceUrls='', task = null, options = {}
   return verified.accepted ? verified : null;
 }
 
+function r37WrongSource(url){return /fogaonet\.com\/noticias-do-botafogo\/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026(?:[/?#]|$)/i.test(text(url));}
+function quarantineR37Attendance(eventId,values,sources){
+  if(text(eventId)!=='401841336')return false;
+  let changed=false;
+  for(const [key,bad] of [['publico',32903],['publico_pagante',30347]]){
+    if(Number(values[key])===bad&&r37WrongSource(sources?.[key])){
+      values[key]=null;delete sources[key];changed=true;
+    }
+  }
+  return changed;
+}
 async function refreshCachedPublicSources(env,task,values,sources){
   const rows=await cachedSources(env,task.event_id); let checked=0; let foundAny=false; let lastError='';
   // Apenas consultas realmente realizadas consomem o limite do ciclo; itens
@@ -1099,7 +1114,7 @@ async function refreshCachedPublicSources(env,task,values,sources){
     if(checked>=6)break;
     // Busca ampla não significa fetch arbitrário (SSRF/UGC/clubes estranhos).
     // Fontes novas só poderão publicar via gate e extrator deterministicamente rotulado.
-    if(!isAcceptedAttendanceSource(row.url,task) && !isCandidateEditorialAttendanceSource(row.url,task)) {
+    if((text(task.event_id)==='401841336'&&r37WrongSource(row.url))||(!isAcceptedAttendanceSource(row.url,task) && !isCandidateEditorialAttendanceSource(row.url,task))) {
       await recordPublicSourceObservation(env,{eventId:task.event_id,url:row.url,provider:row.provider,outcome:'rejected',reason:'source_not_eligible'});
       await env.DB.prepare(`UPDATE postgame_source_cache SET last_checked_at=CURRENT_TIMESTAMP,last_status=?,failures=failures+1 WHERE event_id=? AND url=?`).bind('source_not_eligible',task.event_id,row.url).run();
       continue;
@@ -1172,7 +1187,7 @@ async function refreshCachedPublicSources(env,task,values,sources){
 
     // Só gasta Workers AI quando a página realmente fala da partida e o parser
     // de rótulos não conseguiu extrair nenhum campo confiável.
-    if(!valid&&!isStructuredRoundup&&!documentaryCandidate&&hasLabeledFinancialEvidence(scopedSource.text)){
+    if(!valid&&!isStructuredRoundup&&!documentaryCandidate&&hasLabeledFinancialEvidence(scopedSource.text,missingPublicFields(values))){
       // R10R19: cache persistente por evento, URL, modelo e SHA-256 do TEXTO
       // escopado. Revalida o payload armazenado pelo mesmo guard factual antes
       // de reutilizá-lo. Falhas expiram em 20 min; página alterada reabre a IA.
@@ -1412,6 +1427,10 @@ export function shouldImmediateOpenAiFallback({ageMinutes=0,forcedUpgrade=false,
   return (Boolean(forcedUpgrade)&&Number(openAiAttempts)===0) || Number(openAiAttempts)<expectedOpenAiAttempts(ageMinutes);
 }
 
+export function latePaidCooldown(ageMinutes,lastAt,now=Date.now()){
+  const last=Date.parse(text(lastAt));
+  return ageMinutes>=1440 && Number.isFinite(last) && now-last<12*3600000;
+}
 export function nextPublicAttemptMs(task, phaseDone, nextPlan, now=Date.now(), ai={}) {
   const end=taskEndMs(task,now); const ageMinutes=Math.max(0,(now-end)/60_000); const floor=now+60_000;
   if(nextPlan.phase==='openai'||nextPlan.phase==='gemini') return floor;
@@ -1532,6 +1551,7 @@ async function processPublicTask(env, task, now = Date.now()) {
   const [ai,diag]=await Promise.all([readPublicAiState(env,eventId),readSearchDiag(env,eventId)]);
   const values={publico:num(task.publico),publico_pagante:num(task.publico_pagante),renda:num(task.renda)};
   let sources=safeJson(task.public_sources_json,{})||{};
+  quarantineR37Attendance(eventId,values,sources);
   let next={...ai,sol_completed:0};
   // v10: não apaga diagnóstico útil só porque uma passada determinística não
   // produziu erro. O último erro só some quando público+renda forem resolvidos.
@@ -1550,7 +1570,8 @@ async function processPublicTask(env, task, now = Date.now()) {
   // O upgrade v10 marca cada pendência no próprio row. Assim a primeira passada
   // executa a cascata nova mesmo que existam contadores históricos de v7/v8.
   const forceGeminiV10=ageMinutesAtStart>=PUBLIC_POLICY.aiStartMinutes && text(task.public_last_error)==='requeued_attendance_hunter_v10_gemini_discovery_circuit';
-  let plan=forceGeminiV10?{phase:'gemini',ageMinutes:ageMinutesAtStart,forcedV10:true}:planPublicStep(task,ai,now,budget);
+  const lateCooldown=latePaidCooldown(ageMinutesAtStart,diag.last_at,now);
+  let plan=lateCooldown?{phase:'deterministic',ageMinutes:ageMinutesAtStart}:forceGeminiV10?{phase:'gemini',ageMinutes:ageMinutesAtStart,forcedV10:true}:planPublicStep(task,ai,now,budget);
 
   // Antes de uma busca paga/grounded, avalia o budget usando o ledger real.
   if(plan.phase==='gemini'||plan.phase==='openai'){
@@ -1640,7 +1661,7 @@ async function processPublicTask(env, task, now = Date.now()) {
     // que não resolva público+renda aciona OpenAI. Na primeira execução v10 isso
     // também vale imediatamente para pendências antigas, como a que motivou o hotfix.
     const geminiInfraFailure=Number(found.searchCalls||0)<1 || discovered.length<1 || Number(found.httpStatus||0)>=400;
-    immediateOpenAiFallback=shouldImmediateOpenAiFallback({ageMinutes:ageMinutesAtStart,forcedUpgrade:plan.forcedV10===true,budget,openAiAttempts:next.sol_attempts,complete:isPublicComplete(values)});
+    immediateOpenAiFallback=ageMinutesAtStart<1440 && shouldImmediateOpenAiFallback({ageMinutes:ageMinutesAtStart,forcedUpgrade:plan.forcedV10===true,budget,openAiAttempts:next.sol_attempts,complete:isPublicComplete(values)});
     if(immediateOpenAiFallback){
       // Re-read the cost ledger AFTER Gemini; no fail-open when accounting is unavailable.
       const freshCost=await postgamePublicCostSummary(env,now,eventId).catch(()=>null);
@@ -1699,7 +1720,7 @@ async function processPublicTask(env, task, now = Date.now()) {
   let nextAt=null;
   if(!complete){
     const nextPlan=planPublicStep(task,next,now,budget);
-    const nextMs=forceRetrySoon?now+60_000:nextPublicAttemptMs(task,plan.phase,nextPlan,now,next);
+    const nextMs=ageMinutes>=1440?now+60*60_000:forceRetrySoon?now+60_000:nextPublicAttemptMs(task,plan.phase,nextPlan,now,next);
     nextAt=nowIso(nextMs);
     if(budget.reason && !lastError) lastError=`budget:${budget.reason}`;
 
@@ -1871,6 +1892,13 @@ export async function ensurePolicyVersion(env, now = Date.now()) {
       .bind(isoNow,nowIso(now-48*60*60_000),isoNow).run();
   }
 
+  if(current<18){
+    const row=await env.DB.prepare("SELECT event_id,publico,publico_pagante,renda,public_sources_json FROM postgame_fastlane WHERE event_id=? AND league='bra.1'").bind('401841336').first();
+    if(row){const sources=safeJson(row.public_sources_json,{})||{};if(quarantineR37Attendance(row.event_id,row,sources)){
+      await env.DB.prepare("UPDATE postgame_fastlane SET publico=?,publico_pagante=?,public_sources_json=?,public_status='pending',public_next_at=?,public_last_error='factual_integrity:PREMATCH_OTHER_FIXTURE',updated_at=CURRENT_TIMESTAMP WHERE event_id=?").bind(row.publico,row.publico_pagante,JSON.stringify(sources),isoNow,row.event_id).run();
+      await markPublicAdministrativeReopen(env,row.event_id,now);
+    }}
+  }
   // v17: new timing applies only to pending recent matches; no reset of counters,
   // no historical replay, no reopening of resolved events, and no shortening active leases.
   await metaPut(env, 'policy_version', String(POSTGAME_POLICY_VERSION));

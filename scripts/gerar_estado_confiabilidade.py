@@ -54,6 +54,8 @@ def main() -> int:
             "remaining": report["metrics"]["remaining"],
             "simulations": report["metrics"]["simulations"],
             "af_reference": report["metrics"]["af_reference"],
+            "forecast_state": report["metrics"].get("forecast_state", "ACTIVE"),
+            "forecast_concluded": report["metrics"].get("forecast_concluded", report["metrics"]["concluded"]),
         },
         "enrichment": {
             "pending_public": public_pending,

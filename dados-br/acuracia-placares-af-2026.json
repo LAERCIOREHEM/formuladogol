@@ -4,60 +4,60 @@
   "tipo": "acuracia_placares_af_previsao",
   "status": "ok",
   "escopo": {
-    "resultados_finais_auditados": 364,
-    "jogos_com_previsao_certificada": 182,
+    "resultados_finais_auditados": 370,
+    "jogos_com_previsao_certificada": 188,
     "sem_prova_historica": 182,
     "em_quarentena": 0,
     "observacao": "Esta é uma amostra documental histórica, não a totalidade do Brasileirão."
   },
   "origem": {
     "e1": "dados-br/auditoria-historica-placares-af-2026.json",
-    "e1_sha256": "380e85126bc9e9bb71b1090d6dbb16bdb8b531ef388a6fe7a1e9510f76001999",
-    "e1_hash_jogos": "53f7791647b6376e54a8475d41e7485d4cd93d0ef7840bbee2152a3c1dc8f697",
+    "e1_sha256": "3327e8a0040329ebf82a9f9b74ec47ff98be61c8d248f5d69ed8458dfd69e8ab",
+    "e1_hash_jogos": "a5ada37f1935e4938a9addc48f60c87331848e7f84938159a8a7747d65b1b6e9",
     "e3": "dados-br/resultados-af-placares-2026.json",
-    "e3_sha256": "858b66eecd42c318e87beb356357ebe76055e99392bff4eb720e9c9c54eead46",
-    "e3_hash_jogos": "ad07da34c3d20615783007b5f7fdff7b85b4d41fcbe04587a1b27ea3bad72f84"
+    "e3_sha256": "cf19ebc88b354192c9d644fc0f4f61ad63c0d507a290093bdbeadf2d03d6705e",
+    "e3_hash_jogos": "abe386595d445fa7998b270882faf1de12a69aabb4f803745baf9c84c0d13de6"
   },
   "metricas": {
-    "jogos": 182,
+    "jogos": 188,
     "placares_exatos": 29,
-    "top3_confirmados": 65,
-    "taxa_placar_exato_pct": 15.93,
-    "taxa_top3_pct": 35.71,
+    "top3_confirmados": 66,
+    "taxa_placar_exato_pct": 15.43,
+    "taxa_top3_pct": 35.11,
     "ic95_placar_exato_pct": [
-      11.33,
-      21.95
+      10.96,
+      21.28
     ],
     "ic95_top3_pct": [
-      29.11,
-      42.9
+      28.64,
+      42.17
     ],
-    "erro_absoluto_medio_gols_por_equipe": 0.8501,
-    "erro_absoluto_medio_gols_mandante": 0.8906,
-    "erro_absoluto_medio_gols_visitante": 0.8096,
-    "erro_absoluto_medio_total_gols": 1.2494,
-    "previsoes_ved_top1_avaliaveis": 182,
-    "acertos_ved_top1": 91,
+    "erro_absoluto_medio_gols_por_equipe": 0.8547,
+    "erro_absoluto_medio_gols_mandante": 0.8978,
+    "erro_absoluto_medio_gols_visitante": 0.8117,
+    "erro_absoluto_medio_total_gols": 1.2504,
+    "previsoes_ved_top1_avaliaveis": 188,
+    "acertos_ved_top1": 94,
     "taxa_ved_top1_pct": 50.0,
     "probabilidade_media_modal_pct": 12.65,
-    "frequencia_modal_observada_pct": 15.93,
-    "probabilidade_media_top3_pct": 34.09,
-    "frequencia_top3_observada_pct": 35.71,
+    "frequencia_modal_observada_pct": 15.43,
+    "probabilidade_media_top3_pct": 34.08,
+    "frequencia_top3_observada_pct": 35.11,
     "calibracao_modal": [
       {
         "faixa_pct": [
           10,
           15
         ],
-        "amostra": 175,
+        "amostra": 181,
         "ocorrencias": 29,
-        "ocorrencias_esperadas": 21.9305,
+        "ocorrencias_esperadas": 22.6875,
         "probabilidade_media_pct": 12.53,
-        "frequencia_observada_pct": 16.57,
-        "diferenca_observado_menos_previsto_pp": 4.04,
+        "frequencia_observada_pct": 16.02,
+        "diferenca_observado_menos_previsto_pp": 3.49,
         "intervalo_wilson_95_pct": [
-          11.79,
-          22.79
+          11.39,
+          22.06
         ],
         "amostra_reduzida": false
       },
@@ -102,15 +102,15 @@
           30,
           40
         ],
-        "amostra": 171,
-        "ocorrencias": 63,
-        "ocorrencias_esperadas": 58.5094,
-        "probabilidade_media_pct": 34.22,
-        "frequencia_observada_pct": 36.84,
-        "diferenca_observado_menos_previsto_pp": 2.63,
+        "amostra": 177,
+        "ocorrencias": 64,
+        "ocorrencias_esperadas": 60.5386,
+        "probabilidade_media_pct": 34.2,
+        "frequencia_observada_pct": 36.16,
+        "diferenca_observado_menos_previsto_pp": 1.96,
         "intervalo_wilson_95_pct": [
-          29.98,
-          44.29
+          29.44,
+          43.46
         ],
         "amostra_reduzida": false
       },
@@ -1665,45 +1665,45 @@
     {
       "rodada": 37,
       "metricas": {
-        "jogos": 4,
+        "jogos": 10,
         "placares_exatos": 0,
-        "top3_confirmados": 0,
+        "top3_confirmados": 1,
         "taxa_placar_exato_pct": 0.0,
-        "taxa_top3_pct": 0.0,
+        "taxa_top3_pct": 10.0,
         "ic95_placar_exato_pct": [
           0,
-          48.99
+          27.75
         ],
         "ic95_top3_pct": [
-          0,
-          48.99
+          1.79,
+          40.42
         ],
-        "erro_absoluto_medio_gols_por_equipe": 1.1045,
-        "erro_absoluto_medio_gols_mandante": 1.4,
-        "erro_absoluto_medio_gols_visitante": 0.8091,
-        "erro_absoluto_medio_total_gols": 0.8608,
-        "previsoes_ved_top1_avaliaveis": 4,
-        "acertos_ved_top1": 1,
-        "taxa_ved_top1_pct": 25.0,
-        "probabilidade_media_modal_pct": 12.83,
+        "erro_absoluto_medio_gols_por_equipe": 1.0385,
+        "erro_absoluto_medio_gols_mandante": 1.229,
+        "erro_absoluto_medio_gols_visitante": 0.8479,
+        "erro_absoluto_medio_total_gols": 1.1128,
+        "previsoes_ved_top1_avaliaveis": 10,
+        "acertos_ved_top1": 4,
+        "taxa_ved_top1_pct": 40.0,
+        "probabilidade_media_modal_pct": 12.7,
         "frequencia_modal_observada_pct": 0.0,
-        "probabilidade_media_top3_pct": 34.34,
-        "frequencia_top3_observada_pct": 0.0,
+        "probabilidade_media_top3_pct": 34.03,
+        "frequencia_top3_observada_pct": 10.0,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 4,
+            "amostra": 10,
             "ocorrencias": 0,
-            "ocorrencias_esperadas": 0.5134,
-            "probabilidade_media_pct": 12.83,
+            "ocorrencias_esperadas": 1.2704,
+            "probabilidade_media_pct": 12.7,
             "frequencia_observada_pct": 0.0,
-            "diferenca_observado_menos_previsto_pp": -12.83,
+            "diferenca_observado_menos_previsto_pp": -12.7,
             "intervalo_wilson_95_pct": [
               0,
-              48.99
+              27.75
             ],
             "amostra_reduzida": true
           }
@@ -1714,15 +1714,15 @@
               30,
               40
             ],
-            "amostra": 4,
-            "ocorrencias": 0,
-            "ocorrencias_esperadas": 1.3735,
-            "probabilidade_media_pct": 34.34,
-            "frequencia_observada_pct": 0.0,
-            "diferenca_observado_menos_previsto_pp": -34.34,
+            "amostra": 10,
+            "ocorrencias": 1,
+            "ocorrencias_esperadas": 3.4027,
+            "probabilidade_media_pct": 34.03,
+            "frequencia_observada_pct": 10.0,
+            "diferenca_observado_menos_previsto_pp": -24.03,
             "intervalo_wilson_95_pct": [
-              0,
-              48.99
+              1.79,
+              40.42
             ],
             "amostra_reduzida": true
           }
@@ -1734,45 +1734,45 @@
     {
       "clube": "Athletico-PR",
       "metricas": {
-        "jogos": 18,
+        "jogos": 19,
         "placares_exatos": 1,
         "top3_confirmados": 6,
-        "taxa_placar_exato_pct": 5.56,
-        "taxa_top3_pct": 33.33,
+        "taxa_placar_exato_pct": 5.26,
+        "taxa_top3_pct": 31.58,
         "ic95_placar_exato_pct": [
-          0.99,
-          25.76
+          0.94,
+          24.64
         ],
         "ic95_top3_pct": [
-          16.28,
-          56.25
+          15.36,
+          53.99
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.9531,
-        "erro_absoluto_medio_gols_mandante": 0.87,
-        "erro_absoluto_medio_gols_visitante": 1.0362,
-        "erro_absoluto_medio_total_gols": 1.4087,
-        "previsoes_ved_top1_avaliaveis": 18,
-        "acertos_ved_top1": 8,
-        "taxa_ved_top1_pct": 44.44,
-        "probabilidade_media_modal_pct": 12.94,
-        "frequencia_modal_observada_pct": 5.56,
-        "probabilidade_media_top3_pct": 34.61,
-        "frequencia_top3_observada_pct": 33.33,
+        "erro_absoluto_medio_gols_por_equipe": 0.9715,
+        "erro_absoluto_medio_gols_mandante": 0.9036,
+        "erro_absoluto_medio_gols_visitante": 1.0394,
+        "erro_absoluto_medio_total_gols": 1.3562,
+        "previsoes_ved_top1_avaliaveis": 19,
+        "acertos_ved_top1": 9,
+        "taxa_ved_top1_pct": 47.37,
+        "probabilidade_media_modal_pct": 12.91,
+        "frequencia_modal_observada_pct": 5.26,
+        "probabilidade_media_top3_pct": 34.5,
+        "frequencia_top3_observada_pct": 31.58,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 17,
+            "amostra": 18,
             "ocorrencias": 1,
-            "ocorrencias_esperadas": 2.1724,
-            "probabilidade_media_pct": 12.78,
-            "frequencia_observada_pct": 5.88,
-            "diferenca_observado_menos_previsto_pp": -6.9,
+            "ocorrencias_esperadas": 2.2954,
+            "probabilidade_media_pct": 12.75,
+            "frequencia_observada_pct": 5.56,
+            "diferenca_observado_menos_previsto_pp": -7.2,
             "intervalo_wilson_95_pct": [
-              1.05,
-              26.98
+              0.99,
+              25.76
             ],
             "amostra_reduzida": true
           },
@@ -1817,15 +1817,15 @@
               30,
               40
             ],
-            "amostra": 17,
+            "amostra": 18,
             "ocorrencias": 6,
-            "ocorrencias_esperadas": 5.9324,
-            "probabilidade_media_pct": 34.9,
-            "frequencia_observada_pct": 35.29,
-            "diferenca_observado_menos_previsto_pp": 0.4,
+            "ocorrencias_esperadas": 6.2589,
+            "probabilidade_media_pct": 34.77,
+            "frequencia_observada_pct": 33.33,
+            "diferenca_observado_menos_previsto_pp": -1.44,
             "intervalo_wilson_95_pct": [
-              17.31,
-              58.7
+              16.28,
+              56.25
             ],
             "amostra_reduzida": true
           }
@@ -1835,45 +1835,45 @@
     {
       "clube": "Atlético-MG",
       "metricas": {
-        "jogos": 18,
+        "jogos": 19,
         "placares_exatos": 3,
         "top3_confirmados": 8,
-        "taxa_placar_exato_pct": 16.67,
-        "taxa_top3_pct": 44.44,
+        "taxa_placar_exato_pct": 15.79,
+        "taxa_top3_pct": 42.11,
         "ic95_placar_exato_pct": [
-          5.84,
-          39.22
+          5.52,
+          37.57
         ],
         "ic95_top3_pct": [
-          24.56,
-          66.28
+          23.14,
+          63.72
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.7688,
-        "erro_absoluto_medio_gols_mandante": 0.8683,
-        "erro_absoluto_medio_gols_visitante": 0.6693,
-        "erro_absoluto_medio_total_gols": 1.2175,
-        "previsoes_ved_top1_avaliaveis": 18,
+        "erro_absoluto_medio_gols_por_equipe": 0.7954,
+        "erro_absoluto_medio_gols_mandante": 0.9028,
+        "erro_absoluto_medio_gols_visitante": 0.6881,
+        "erro_absoluto_medio_total_gols": 1.1796,
+        "previsoes_ved_top1_avaliaveis": 19,
         "acertos_ved_top1": 9,
-        "taxa_ved_top1_pct": 50.0,
-        "probabilidade_media_modal_pct": 13.11,
-        "frequencia_modal_observada_pct": 16.67,
-        "probabilidade_media_top3_pct": 35.31,
-        "frequencia_top3_observada_pct": 44.44,
+        "taxa_ved_top1_pct": 47.37,
+        "probabilidade_media_modal_pct": 13.08,
+        "frequencia_modal_observada_pct": 15.79,
+        "probabilidade_media_top3_pct": 35.26,
+        "frequencia_top3_observada_pct": 42.11,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 16,
+            "amostra": 17,
             "ocorrencias": 3,
-            "ocorrencias_esperadas": 2.0495,
-            "probabilidade_media_pct": 12.81,
-            "frequencia_observada_pct": 18.75,
-            "diferenca_observado_menos_previsto_pp": 5.94,
+            "ocorrencias_esperadas": 2.1749,
+            "probabilidade_media_pct": 12.79,
+            "frequencia_observada_pct": 17.65,
+            "diferenca_observado_menos_previsto_pp": 4.85,
             "intervalo_wilson_95_pct": [
-              6.59,
-              43.01
+              6.19,
+              41.03
             ],
             "amostra_reduzida": true
           },
@@ -1901,15 +1901,15 @@
               30,
               40
             ],
-            "amostra": 18,
+            "amostra": 19,
             "ocorrencias": 8,
-            "ocorrencias_esperadas": 6.3558,
-            "probabilidade_media_pct": 35.31,
-            "frequencia_observada_pct": 44.44,
-            "diferenca_observado_menos_previsto_pp": 9.13,
+            "ocorrencias_esperadas": 6.6988,
+            "probabilidade_media_pct": 35.26,
+            "frequencia_observada_pct": 42.11,
+            "diferenca_observado_menos_previsto_pp": 6.85,
             "intervalo_wilson_95_pct": [
-              24.56,
-              66.28
+              23.14,
+              63.72
             ],
             "amostra_reduzida": true
           }
@@ -2070,45 +2070,45 @@
     {
       "clube": "Bragantino",
       "metricas": {
-        "jogos": 17,
+        "jogos": 18,
         "placares_exatos": 4,
-        "top3_confirmados": 10,
-        "taxa_placar_exato_pct": 23.53,
-        "taxa_top3_pct": 58.82,
+        "top3_confirmados": 11,
+        "taxa_placar_exato_pct": 22.22,
+        "taxa_top3_pct": 61.11,
         "ic95_placar_exato_pct": [
-          9.56,
-          47.26
+          9.0,
+          45.21
         ],
         "ic95_top3_pct": [
-          36.01,
-          78.39
+          38.62,
+          79.69
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.6922,
-        "erro_absoluto_medio_gols_mandante": 0.7574,
-        "erro_absoluto_medio_gols_visitante": 0.6271,
-        "erro_absoluto_medio_total_gols": 1.0749,
-        "previsoes_ved_top1_avaliaveis": 17,
-        "acertos_ved_top1": 10,
-        "taxa_ved_top1_pct": 58.82,
-        "probabilidade_media_modal_pct": 13.0,
-        "frequencia_modal_observada_pct": 23.53,
-        "probabilidade_media_top3_pct": 34.99,
-        "frequencia_top3_observada_pct": 58.82,
+        "erro_absoluto_medio_gols_por_equipe": 0.6931,
+        "erro_absoluto_medio_gols_mandante": 0.7345,
+        "erro_absoluto_medio_gols_visitante": 0.6518,
+        "erro_absoluto_medio_total_gols": 1.094,
+        "previsoes_ved_top1_avaliaveis": 18,
+        "acertos_ved_top1": 11,
+        "taxa_ved_top1_pct": 61.11,
+        "probabilidade_media_modal_pct": 12.99,
+        "frequencia_modal_observada_pct": 22.22,
+        "probabilidade_media_top3_pct": 34.96,
+        "frequencia_top3_observada_pct": 61.11,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 16,
+            "amostra": 17,
             "ocorrencias": 4,
-            "ocorrencias_esperadas": 2.0527,
+            "ocorrencias_esperadas": 2.1813,
             "probabilidade_media_pct": 12.83,
-            "frequencia_observada_pct": 25.0,
-            "diferenca_observado_menos_previsto_pp": 12.17,
+            "frequencia_observada_pct": 23.53,
+            "diferenca_observado_menos_previsto_pp": 10.7,
             "intervalo_wilson_95_pct": [
-              10.18,
-              49.5
+              9.56,
+              47.26
             ],
             "amostra_reduzida": true
           },
@@ -2136,15 +2136,15 @@
               30,
               40
             ],
-            "amostra": 17,
-            "ocorrencias": 10,
-            "ocorrencias_esperadas": 5.948,
-            "probabilidade_media_pct": 34.99,
-            "frequencia_observada_pct": 58.82,
-            "diferenca_observado_menos_previsto_pp": 23.84,
+            "amostra": 18,
+            "ocorrencias": 11,
+            "ocorrencias_esperadas": 6.2921,
+            "probabilidade_media_pct": 34.96,
+            "frequencia_observada_pct": 61.11,
+            "diferenca_observado_menos_previsto_pp": 26.15,
             "intervalo_wilson_95_pct": [
-              36.01,
-              78.39
+              38.62,
+              79.69
             ],
             "amostra_reduzida": true
           }
@@ -2238,45 +2238,45 @@
     {
       "clube": "Corinthians",
       "metricas": {
-        "jogos": 18,
+        "jogos": 19,
         "placares_exatos": 1,
         "top3_confirmados": 5,
-        "taxa_placar_exato_pct": 5.56,
-        "taxa_top3_pct": 27.78,
+        "taxa_placar_exato_pct": 5.26,
+        "taxa_top3_pct": 26.32,
         "ic95_placar_exato_pct": [
-          0.99,
-          25.76
+          0.94,
+          24.64
         ],
         "ic95_top3_pct": [
-          12.5,
-          50.87
+          11.81,
+          48.79
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.8448,
-        "erro_absoluto_medio_gols_mandante": 1.0039,
-        "erro_absoluto_medio_gols_visitante": 0.6858,
-        "erro_absoluto_medio_total_gols": 1.0818,
-        "previsoes_ved_top1_avaliaveis": 18,
-        "acertos_ved_top1": 8,
-        "taxa_ved_top1_pct": 44.44,
+        "erro_absoluto_medio_gols_por_equipe": 0.8441,
+        "erro_absoluto_medio_gols_mandante": 1.0353,
+        "erro_absoluto_medio_gols_visitante": 0.653,
+        "erro_absoluto_medio_total_gols": 1.1124,
+        "previsoes_ved_top1_avaliaveis": 19,
+        "acertos_ved_top1": 9,
+        "taxa_ved_top1_pct": 47.37,
         "probabilidade_media_modal_pct": 13.57,
-        "frequencia_modal_observada_pct": 5.56,
-        "probabilidade_media_top3_pct": 36.62,
-        "frequencia_top3_observada_pct": 27.78,
+        "frequencia_modal_observada_pct": 5.26,
+        "probabilidade_media_top3_pct": 36.58,
+        "frequencia_top3_observada_pct": 26.32,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 17,
+            "amostra": 18,
             "ocorrencias": 1,
-            "ocorrencias_esperadas": 2.2811,
+            "ocorrencias_esperadas": 2.4165,
             "probabilidade_media_pct": 13.42,
-            "frequencia_observada_pct": 5.88,
-            "diferenca_observado_menos_previsto_pp": -7.54,
+            "frequencia_observada_pct": 5.56,
+            "diferenca_observado_menos_previsto_pp": -7.87,
             "intervalo_wilson_95_pct": [
-              1.05,
-              26.98
+              0.99,
+              25.76
             ],
             "amostra_reduzida": true
           },
@@ -2304,15 +2304,15 @@
               30,
               40
             ],
-            "amostra": 16,
+            "amostra": 17,
             "ocorrencias": 5,
-            "ocorrencias_esperadas": 5.7862,
-            "probabilidade_media_pct": 36.16,
-            "frequencia_observada_pct": 31.25,
-            "diferenca_observado_menos_previsto_pp": -4.91,
+            "ocorrencias_esperadas": 6.1449,
+            "probabilidade_media_pct": 36.15,
+            "frequencia_observada_pct": 29.41,
+            "diferenca_observado_menos_previsto_pp": -6.73,
             "intervalo_wilson_95_pct": [
-              14.16,
-              55.6
+              13.28,
+              53.13
             ],
             "amostra_reduzida": true
           },
@@ -2339,45 +2339,45 @@
     {
       "clube": "Coritiba",
       "metricas": {
-        "jogos": 18,
+        "jogos": 19,
         "placares_exatos": 3,
         "top3_confirmados": 7,
-        "taxa_placar_exato_pct": 16.67,
-        "taxa_top3_pct": 38.89,
+        "taxa_placar_exato_pct": 15.79,
+        "taxa_top3_pct": 36.84,
         "ic95_placar_exato_pct": [
-          5.84,
-          39.22
+          5.52,
+          37.57
         ],
         "ic95_top3_pct": [
-          20.31,
-          61.38
+          19.15,
+          58.96
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.9319,
-        "erro_absoluto_medio_gols_mandante": 1.0961,
-        "erro_absoluto_medio_gols_visitante": 0.7677,
-        "erro_absoluto_medio_total_gols": 1.454,
-        "previsoes_ved_top1_avaliaveis": 18,
+        "erro_absoluto_medio_gols_por_equipe": 0.9164,
+        "erro_absoluto_medio_gols_mandante": 1.096,
+        "erro_absoluto_medio_gols_visitante": 0.7368,
+        "erro_absoluto_medio_total_gols": 1.4446,
+        "previsoes_ved_top1_avaliaveis": 19,
         "acertos_ved_top1": 8,
-        "taxa_ved_top1_pct": 44.44,
-        "probabilidade_media_modal_pct": 11.97,
-        "frequencia_modal_observada_pct": 16.67,
-        "probabilidade_media_top3_pct": 32.21,
-        "frequencia_top3_observada_pct": 38.89,
+        "taxa_ved_top1_pct": 42.11,
+        "probabilidade_media_modal_pct": 11.96,
+        "frequencia_modal_observada_pct": 15.79,
+        "probabilidade_media_top3_pct": 32.28,
+        "frequencia_top3_observada_pct": 36.84,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 18,
+            "amostra": 19,
             "ocorrencias": 3,
-            "ocorrencias_esperadas": 2.154,
-            "probabilidade_media_pct": 11.97,
-            "frequencia_observada_pct": 16.67,
-            "diferenca_observado_menos_previsto_pp": 4.7,
+            "ocorrencias_esperadas": 2.2733,
+            "probabilidade_media_pct": 11.96,
+            "frequencia_observada_pct": 15.79,
+            "diferenca_observado_menos_previsto_pp": 3.82,
             "intervalo_wilson_95_pct": [
-              5.84,
-              39.22
+              5.52,
+              37.57
             ],
             "amostra_reduzida": true
           }
@@ -2405,15 +2405,15 @@
               30,
               40
             ],
-            "amostra": 16,
+            "amostra": 17,
             "ocorrencias": 6,
-            "ocorrencias_esperadas": 5.2229,
-            "probabilidade_media_pct": 32.64,
-            "frequencia_observada_pct": 37.5,
-            "diferenca_observado_menos_previsto_pp": 4.86,
+            "ocorrencias_esperadas": 5.5588,
+            "probabilidade_media_pct": 32.7,
+            "frequencia_observada_pct": 35.29,
+            "diferenca_observado_menos_previsto_pp": 2.6,
             "intervalo_wilson_95_pct": [
-              18.48,
-              61.36
+              17.31,
+              58.7
             ],
             "amostra_reduzida": true
           }
@@ -2507,47 +2507,47 @@
     {
       "clube": "Flamengo",
       "metricas": {
-        "jogos": 19,
+        "jogos": 20,
         "placares_exatos": 5,
         "top3_confirmados": 8,
-        "taxa_placar_exato_pct": 26.32,
-        "taxa_top3_pct": 42.11,
+        "taxa_placar_exato_pct": 25.0,
+        "taxa_top3_pct": 40.0,
         "ic95_placar_exato_pct": [
-          11.81,
-          48.79
+          11.19,
+          46.87
         ],
         "ic95_top3_pct": [
-          23.14,
-          63.72
+          21.88,
+          61.34
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.7483,
-        "erro_absoluto_medio_gols_mandante": 0.579,
-        "erro_absoluto_medio_gols_visitante": 0.9176,
-        "erro_absoluto_medio_total_gols": 1.0769,
-        "previsoes_ved_top1_avaliaveis": 19,
+        "erro_absoluto_medio_gols_por_equipe": 0.7427,
+        "erro_absoluto_medio_gols_mandante": 0.6048,
+        "erro_absoluto_medio_gols_visitante": 0.8807,
+        "erro_absoluto_medio_total_gols": 1.0868,
+        "previsoes_ved_top1_avaliaveis": 20,
         "acertos_ved_top1": 14,
-        "taxa_ved_top1_pct": 73.68,
-        "probabilidade_media_modal_pct": 12.36,
-        "frequencia_modal_observada_pct": 26.32,
+        "taxa_ved_top1_pct": 70.0,
+        "probabilidade_media_modal_pct": 12.33,
+        "frequencia_modal_observada_pct": 25.0,
         "probabilidade_media_top3_pct": 33.54,
-        "frequencia_top3_observada_pct": 42.11,
+        "frequencia_top3_observada_pct": 40.0,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 19,
+            "amostra": 20,
             "ocorrencias": 5,
-            "ocorrencias_esperadas": 2.3475,
-            "probabilidade_media_pct": 12.36,
-            "frequencia_observada_pct": 26.32,
-            "diferenca_observado_menos_previsto_pp": 13.96,
+            "ocorrencias_esperadas": 2.4668,
+            "probabilidade_media_pct": 12.33,
+            "frequencia_observada_pct": 25.0,
+            "diferenca_observado_menos_previsto_pp": 12.67,
             "intervalo_wilson_95_pct": [
-              11.81,
-              48.79
+              11.19,
+              46.87
             ],
-            "amostra_reduzida": true
+            "amostra_reduzida": false
           }
         ],
         "calibracao_top3": [
@@ -2556,17 +2556,17 @@
               30,
               40
             ],
-            "amostra": 19,
+            "amostra": 20,
             "ocorrencias": 8,
-            "ocorrencias_esperadas": 6.3726,
+            "ocorrencias_esperadas": 6.7085,
             "probabilidade_media_pct": 33.54,
-            "frequencia_observada_pct": 42.11,
-            "diferenca_observado_menos_previsto_pp": 8.57,
+            "frequencia_observada_pct": 40.0,
+            "diferenca_observado_menos_previsto_pp": 6.46,
             "intervalo_wilson_95_pct": [
-              23.14,
-              63.72
+              21.88,
+              61.34
             ],
-            "amostra_reduzida": true
+            "amostra_reduzida": false
           }
         ]
       }
@@ -2641,45 +2641,45 @@
     {
       "clube": "Grêmio",
       "metricas": {
-        "jogos": 17,
+        "jogos": 18,
         "placares_exatos": 4,
         "top3_confirmados": 5,
-        "taxa_placar_exato_pct": 23.53,
-        "taxa_top3_pct": 29.41,
+        "taxa_placar_exato_pct": 22.22,
+        "taxa_top3_pct": 27.78,
         "ic95_placar_exato_pct": [
-          9.56,
-          47.26
+          9.0,
+          45.21
         ],
         "ic95_top3_pct": [
-          13.28,
-          53.13
+          12.5,
+          50.87
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.8283,
-        "erro_absoluto_medio_gols_mandante": 0.8454,
-        "erro_absoluto_medio_gols_visitante": 0.8112,
-        "erro_absoluto_medio_total_gols": 1.2657,
-        "previsoes_ved_top1_avaliaveis": 17,
-        "acertos_ved_top1": 8,
-        "taxa_ved_top1_pct": 47.06,
-        "probabilidade_media_modal_pct": 12.41,
-        "frequencia_modal_observada_pct": 23.53,
-        "probabilidade_media_top3_pct": 33.39,
-        "frequencia_top3_observada_pct": 29.41,
+        "erro_absoluto_medio_gols_por_equipe": 0.8285,
+        "erro_absoluto_medio_gols_mandante": 0.8873,
+        "erro_absoluto_medio_gols_visitante": 0.7697,
+        "erro_absoluto_medio_total_gols": 1.2877,
+        "previsoes_ved_top1_avaliaveis": 18,
+        "acertos_ved_top1": 9,
+        "taxa_ved_top1_pct": 50.0,
+        "probabilidade_media_modal_pct": 12.48,
+        "frequencia_modal_observada_pct": 22.22,
+        "probabilidade_media_top3_pct": 33.53,
+        "frequencia_top3_observada_pct": 27.78,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 17,
+            "amostra": 18,
             "ocorrencias": 4,
-            "ocorrencias_esperadas": 2.1104,
-            "probabilidade_media_pct": 12.41,
-            "frequencia_observada_pct": 23.53,
-            "diferenca_observado_menos_previsto_pp": 11.12,
+            "ocorrencias_esperadas": 2.2457,
+            "probabilidade_media_pct": 12.48,
+            "frequencia_observada_pct": 22.22,
+            "diferenca_observado_menos_previsto_pp": 9.75,
             "intervalo_wilson_95_pct": [
-              9.56,
-              47.26
+              9.0,
+              45.21
             ],
             "amostra_reduzida": true
           }
@@ -2690,15 +2690,15 @@
               30,
               40
             ],
-            "amostra": 17,
+            "amostra": 18,
             "ocorrencias": 5,
-            "ocorrencias_esperadas": 5.6762,
-            "probabilidade_media_pct": 33.39,
-            "frequencia_observada_pct": 29.41,
-            "diferenca_observado_menos_previsto_pp": -3.98,
+            "ocorrencias_esperadas": 6.0349,
+            "probabilidade_media_pct": 33.53,
+            "frequencia_observada_pct": 27.78,
+            "diferenca_observado_menos_previsto_pp": -5.75,
             "intervalo_wilson_95_pct": [
-              13.28,
-              53.13
+              12.5,
+              50.87
             ],
             "amostra_reduzida": true
           }
@@ -2708,45 +2708,45 @@
     {
       "clube": "Internacional",
       "metricas": {
-        "jogos": 18,
+        "jogos": 19,
         "placares_exatos": 5,
-        "top3_confirmados": 8,
-        "taxa_placar_exato_pct": 27.78,
-        "taxa_top3_pct": 44.44,
+        "top3_confirmados": 9,
+        "taxa_placar_exato_pct": 26.32,
+        "taxa_top3_pct": 47.37,
         "ic95_placar_exato_pct": [
-          12.5,
-          50.87
+          11.81,
+          48.79
         ],
         "ic95_top3_pct": [
-          24.56,
-          66.28
+          27.33,
+          68.29
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.809,
-        "erro_absoluto_medio_gols_mandante": 0.7208,
-        "erro_absoluto_medio_gols_visitante": 0.8972,
-        "erro_absoluto_medio_total_gols": 1.3016,
-        "previsoes_ved_top1_avaliaveis": 18,
-        "acertos_ved_top1": 10,
-        "taxa_ved_top1_pct": 55.56,
-        "probabilidade_media_modal_pct": 12.95,
-        "frequencia_modal_observada_pct": 27.78,
-        "probabilidade_media_top3_pct": 34.74,
-        "frequencia_top3_observada_pct": 44.44,
+        "erro_absoluto_medio_gols_por_equipe": 0.8037,
+        "erro_absoluto_medio_gols_mandante": 0.7011,
+        "erro_absoluto_medio_gols_visitante": 0.9064,
+        "erro_absoluto_medio_total_gols": 1.3077,
+        "previsoes_ved_top1_avaliaveis": 19,
+        "acertos_ved_top1": 11,
+        "taxa_ved_top1_pct": 57.89,
+        "probabilidade_media_modal_pct": 12.94,
+        "frequencia_modal_observada_pct": 26.32,
+        "probabilidade_media_top3_pct": 34.73,
+        "frequencia_top3_observada_pct": 47.37,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 18,
+            "amostra": 19,
             "ocorrencias": 5,
-            "ocorrencias_esperadas": 2.3307,
-            "probabilidade_media_pct": 12.95,
-            "frequencia_observada_pct": 27.78,
-            "diferenca_observado_menos_previsto_pp": 14.83,
+            "ocorrencias_esperadas": 2.4593,
+            "probabilidade_media_pct": 12.94,
+            "frequencia_observada_pct": 26.32,
+            "diferenca_observado_menos_previsto_pp": 13.37,
             "intervalo_wilson_95_pct": [
-              12.5,
-              50.87
+              11.81,
+              48.79
             ],
             "amostra_reduzida": true
           }
@@ -2774,15 +2774,15 @@
               30,
               40
             ],
-            "amostra": 17,
-            "ocorrencias": 8,
-            "ocorrencias_esperadas": 5.9593,
-            "probabilidade_media_pct": 35.05,
-            "frequencia_observada_pct": 47.06,
-            "diferenca_observado_menos_previsto_pp": 12.0,
+            "amostra": 18,
+            "ocorrencias": 9,
+            "ocorrencias_esperadas": 6.3035,
+            "probabilidade_media_pct": 35.02,
+            "frequencia_observada_pct": 50.0,
+            "diferenca_observado_menos_previsto_pp": 14.98,
             "intervalo_wilson_95_pct": [
-              26.17,
-              69.04
+              29.03,
+              70.97
             ],
             "amostra_reduzida": true
           }
@@ -2792,45 +2792,45 @@
     {
       "clube": "Mirassol",
       "metricas": {
-        "jogos": 18,
+        "jogos": 19,
         "placares_exatos": 6,
         "top3_confirmados": 11,
-        "taxa_placar_exato_pct": 33.33,
-        "taxa_top3_pct": 61.11,
+        "taxa_placar_exato_pct": 31.58,
+        "taxa_top3_pct": 57.89,
         "ic95_placar_exato_pct": [
-          16.28,
-          56.25
+          15.36,
+          53.99
         ],
         "ic95_top3_pct": [
-          38.62,
-          79.69
+          36.28,
+          76.86
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.6572,
-        "erro_absoluto_medio_gols_mandante": 0.5089,
-        "erro_absoluto_medio_gols_visitante": 0.8055,
-        "erro_absoluto_medio_total_gols": 1.0282,
-        "previsoes_ved_top1_avaliaveis": 18,
-        "acertos_ved_top1": 10,
-        "taxa_ved_top1_pct": 55.56,
-        "probabilidade_media_modal_pct": 12.61,
-        "frequencia_modal_observada_pct": 33.33,
-        "probabilidade_media_top3_pct": 33.33,
-        "frequencia_top3_observada_pct": 61.11,
+        "erro_absoluto_medio_gols_por_equipe": 0.6913,
+        "erro_absoluto_medio_gols_mandante": 0.5616,
+        "erro_absoluto_medio_gols_visitante": 0.8209,
+        "erro_absoluto_medio_total_gols": 0.9957,
+        "previsoes_ved_top1_avaliaveis": 19,
+        "acertos_ved_top1": 11,
+        "taxa_ved_top1_pct": 57.89,
+        "probabilidade_media_modal_pct": 12.59,
+        "frequencia_modal_observada_pct": 31.58,
+        "probabilidade_media_top3_pct": 33.29,
+        "frequencia_top3_observada_pct": 57.89,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 18,
+            "amostra": 19,
             "ocorrencias": 6,
-            "ocorrencias_esperadas": 2.27,
-            "probabilidade_media_pct": 12.61,
-            "frequencia_observada_pct": 33.33,
-            "diferenca_observado_menos_previsto_pp": 20.72,
+            "ocorrencias_esperadas": 2.393,
+            "probabilidade_media_pct": 12.59,
+            "frequencia_observada_pct": 31.58,
+            "diferenca_observado_menos_previsto_pp": 18.98,
             "intervalo_wilson_95_pct": [
-              16.28,
-              56.25
+              15.36,
+              53.99
             ],
             "amostra_reduzida": true
           }
@@ -2858,15 +2858,15 @@
               30,
               40
             ],
-            "amostra": 17,
+            "amostra": 18,
             "ocorrencias": 10,
-            "ocorrencias_esperadas": 5.701,
-            "probabilidade_media_pct": 33.54,
-            "frequencia_observada_pct": 58.82,
-            "diferenca_observado_menos_previsto_pp": 25.29,
+            "ocorrencias_esperadas": 6.0276,
+            "probabilidade_media_pct": 33.49,
+            "frequencia_observada_pct": 55.56,
+            "diferenca_observado_menos_previsto_pp": 22.07,
             "intervalo_wilson_95_pct": [
-              36.01,
-              78.39
+              33.72,
+              75.44
             ],
             "amostra_reduzida": true
           }
@@ -3095,45 +3095,45 @@
     {
       "clube": "Santos",
       "metricas": {
-        "jogos": 17,
+        "jogos": 18,
         "placares_exatos": 2,
         "top3_confirmados": 5,
-        "taxa_placar_exato_pct": 11.76,
-        "taxa_top3_pct": 29.41,
+        "taxa_placar_exato_pct": 11.11,
+        "taxa_top3_pct": 27.78,
         "ic95_placar_exato_pct": [
-          3.29,
-          34.34
+          3.1,
+          32.8
         ],
         "ic95_top3_pct": [
-          13.28,
-          53.13
+          12.5,
+          50.87
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.7945,
-        "erro_absoluto_medio_gols_mandante": 0.8556,
-        "erro_absoluto_medio_gols_visitante": 0.7335,
-        "erro_absoluto_medio_total_gols": 0.8993,
-        "previsoes_ved_top1_avaliaveis": 17,
+        "erro_absoluto_medio_gols_por_equipe": 0.8176,
+        "erro_absoluto_medio_gols_mandante": 0.8423,
+        "erro_absoluto_medio_gols_visitante": 0.7929,
+        "erro_absoluto_medio_total_gols": 0.9838,
+        "previsoes_ved_top1_avaliaveis": 18,
         "acertos_ved_top1": 3,
-        "taxa_ved_top1_pct": 17.65,
-        "probabilidade_media_modal_pct": 12.02,
-        "frequencia_modal_observada_pct": 11.76,
-        "probabilidade_media_top3_pct": 32.15,
-        "frequencia_top3_observada_pct": 29.41,
+        "taxa_ved_top1_pct": 16.67,
+        "probabilidade_media_modal_pct": 12.04,
+        "frequencia_modal_observada_pct": 11.11,
+        "probabilidade_media_top3_pct": 32.14,
+        "frequencia_top3_observada_pct": 27.78,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 17,
+            "amostra": 18,
             "ocorrencias": 2,
-            "ocorrencias_esperadas": 2.0426,
-            "probabilidade_media_pct": 12.02,
-            "frequencia_observada_pct": 11.76,
-            "diferenca_observado_menos_previsto_pp": -0.25,
+            "ocorrencias_esperadas": 2.168,
+            "probabilidade_media_pct": 12.04,
+            "frequencia_observada_pct": 11.11,
+            "diferenca_observado_menos_previsto_pp": -0.93,
             "intervalo_wilson_95_pct": [
-              3.29,
-              34.34
+              3.1,
+              32.8
             ],
             "amostra_reduzida": true
           }
@@ -3161,15 +3161,15 @@
               30,
               40
             ],
-            "amostra": 15,
+            "amostra": 16,
             "ocorrencias": 4,
-            "ocorrencias_esperadas": 4.8765,
-            "probabilidade_media_pct": 32.51,
-            "frequencia_observada_pct": 26.67,
-            "diferenca_observado_menos_previsto_pp": -5.84,
+            "ocorrencias_esperadas": 5.1974,
+            "probabilidade_media_pct": 32.48,
+            "frequencia_observada_pct": 25.0,
+            "diferenca_observado_menos_previsto_pp": -7.48,
             "intervalo_wilson_95_pct": [
-              10.9,
-              51.95
+              10.18,
+              49.5
             ],
             "amostra_reduzida": true
           }
@@ -3263,45 +3263,45 @@
     {
       "clube": "Vasco da Gama",
       "metricas": {
-        "jogos": 17,
+        "jogos": 18,
         "placares_exatos": 3,
         "top3_confirmados": 5,
-        "taxa_placar_exato_pct": 17.65,
-        "taxa_top3_pct": 29.41,
+        "taxa_placar_exato_pct": 16.67,
+        "taxa_top3_pct": 27.78,
         "ic95_placar_exato_pct": [
-          6.19,
-          41.03
+          5.84,
+          39.22
         ],
         "ic95_top3_pct": [
-          13.28,
-          53.13
+          12.5,
+          50.87
         ],
-        "erro_absoluto_medio_gols_por_equipe": 1.0896,
-        "erro_absoluto_medio_gols_mandante": 1.2024,
-        "erro_absoluto_medio_gols_visitante": 0.9767,
-        "erro_absoluto_medio_total_gols": 1.4524,
-        "previsoes_ved_top1_avaliaveis": 17,
+        "erro_absoluto_medio_gols_por_equipe": 1.0999,
+        "erro_absoluto_medio_gols_mandante": 1.2202,
+        "erro_absoluto_medio_gols_visitante": 0.9795,
+        "erro_absoluto_medio_total_gols": 1.3993,
+        "previsoes_ved_top1_avaliaveis": 18,
         "acertos_ved_top1": 9,
-        "taxa_ved_top1_pct": 52.94,
-        "probabilidade_media_modal_pct": 11.61,
-        "frequencia_modal_observada_pct": 17.65,
-        "probabilidade_media_top3_pct": 31.63,
-        "frequencia_top3_observada_pct": 29.41,
+        "taxa_ved_top1_pct": 50.0,
+        "probabilidade_media_modal_pct": 11.67,
+        "frequencia_modal_observada_pct": 16.67,
+        "probabilidade_media_top3_pct": 31.78,
+        "frequencia_top3_observada_pct": 27.78,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 17,
+            "amostra": 18,
             "ocorrencias": 3,
-            "ocorrencias_esperadas": 1.9744,
-            "probabilidade_media_pct": 11.61,
-            "frequencia_observada_pct": 17.65,
-            "diferenca_observado_menos_previsto_pp": 6.03,
+            "ocorrencias_esperadas": 2.0998,
+            "probabilidade_media_pct": 11.67,
+            "frequencia_observada_pct": 16.67,
+            "diferenca_observado_menos_previsto_pp": 5.0,
             "intervalo_wilson_95_pct": [
-              6.19,
-              41.03
+              5.84,
+              39.22
             ],
             "amostra_reduzida": true
           }
@@ -3329,15 +3329,15 @@
               30,
               40
             ],
-            "amostra": 15,
+            "amostra": 16,
             "ocorrencias": 5,
-            "ocorrencias_esperadas": 4.8071,
-            "probabilidade_media_pct": 32.05,
-            "frequencia_observada_pct": 33.33,
-            "diferenca_observado_menos_previsto_pp": 1.29,
+            "ocorrencias_esperadas": 5.1501,
+            "probabilidade_media_pct": 32.19,
+            "frequencia_observada_pct": 31.25,
+            "diferenca_observado_menos_previsto_pp": -0.94,
             "intervalo_wilson_95_pct": [
-              15.18,
-              58.29
+              14.16,
+              55.6
             ],
             "amostra_reduzida": true
           }
@@ -3347,45 +3347,45 @@
     {
       "clube": "Vitória",
       "metricas": {
-        "jogos": 18,
+        "jogos": 19,
         "placares_exatos": 2,
         "top3_confirmados": 5,
-        "taxa_placar_exato_pct": 11.11,
-        "taxa_top3_pct": 27.78,
+        "taxa_placar_exato_pct": 10.53,
+        "taxa_top3_pct": 26.32,
         "ic95_placar_exato_pct": [
-          3.1,
-          32.8
+          2.94,
+          31.39
         ],
         "ic95_top3_pct": [
-          12.5,
-          50.87
+          11.81,
+          48.79
         ],
-        "erro_absoluto_medio_gols_por_equipe": 0.9236,
-        "erro_absoluto_medio_gols_mandante": 0.7046,
-        "erro_absoluto_medio_gols_visitante": 1.1426,
-        "erro_absoluto_medio_total_gols": 1.2447,
-        "previsoes_ved_top1_avaliaveis": 18,
+        "erro_absoluto_medio_gols_por_equipe": 0.9387,
+        "erro_absoluto_medio_gols_mandante": 0.7,
+        "erro_absoluto_medio_gols_visitante": 1.1774,
+        "erro_absoluto_medio_total_gols": 1.3066,
+        "previsoes_ved_top1_avaliaveis": 19,
         "acertos_ved_top1": 11,
-        "taxa_ved_top1_pct": 61.11,
-        "probabilidade_media_modal_pct": 13.48,
-        "frequencia_modal_observada_pct": 11.11,
-        "probabilidade_media_top3_pct": 36.0,
-        "frequencia_top3_observada_pct": 27.78,
+        "taxa_ved_top1_pct": 57.89,
+        "probabilidade_media_modal_pct": 13.43,
+        "frequencia_modal_observada_pct": 10.53,
+        "probabilidade_media_top3_pct": 35.79,
+        "frequencia_top3_observada_pct": 26.32,
         "calibracao_modal": [
           {
             "faixa_pct": [
               10,
               15
             ],
-            "amostra": 16,
+            "amostra": 17,
             "ocorrencias": 2,
-            "ocorrencias_esperadas": 2.1162,
-            "probabilidade_media_pct": 13.23,
-            "frequencia_observada_pct": 12.5,
-            "diferenca_observado_menos_previsto_pp": -0.73,
+            "ocorrencias_esperadas": 2.2416,
+            "probabilidade_media_pct": 13.19,
+            "frequencia_observada_pct": 11.76,
+            "diferenca_observado_menos_previsto_pp": -1.42,
             "intervalo_wilson_95_pct": [
-              3.5,
-              36.02
+              3.29,
+              34.34
             ],
             "amostra_reduzida": true
           },
@@ -3413,15 +3413,15 @@
               30,
               40
             ],
-            "amostra": 18,
+            "amostra": 19,
             "ocorrencias": 5,
-            "ocorrencias_esperadas": 6.4792,
-            "probabilidade_media_pct": 36.0,
-            "frequencia_observada_pct": 27.78,
-            "diferenca_observado_menos_previsto_pp": -8.22,
+            "ocorrencias_esperadas": 6.8001,
+            "probabilidade_media_pct": 35.79,
+            "frequencia_observada_pct": 26.32,
+            "diferenca_observado_menos_previsto_pp": -9.47,
             "intervalo_wilson_95_pct": [
-              12.5,
-              50.87
+              11.81,
+              48.79
             ],
             "amostra_reduzida": true
           }
@@ -11983,6 +11983,288 @@
       "erro_absoluto_gols_visitante": 0.9139,
       "erro_absoluto_total_gols": 0.38,
       "commit_prova": "debf3e4d60e29da1d0526d7d85a31ba64e4cca64"
+    },
+    {
+      "event_id": "401841333",
+      "rodada": 37,
+      "mandante": "Coritiba",
+      "visitante": "Flamengo",
+      "inicio_factual": "2026-11-29T19:00:00+00:00",
+      "placar_final": {
+        "mandante": 2,
+        "visitante": 2
+      },
+      "placar_modal": {
+        "mandante": 0,
+        "visitante": 1
+      },
+      "gols_projetados": {
+        "mandante": 0.9044,
+        "visitante": 1.8203
+      },
+      "top3_placares": [
+        {
+          "mandante": 0,
+          "visitante": 1,
+          "probabilidade_pct": 11.9345
+        },
+        {
+          "mandante": 0,
+          "visitante": 2,
+          "probabilidade_pct": 10.8624
+        },
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 10.7938
+        }
+      ],
+      "probabilidade_modal_pct": 11.9345,
+      "probabilidade_top3_pct": 33.5907,
+      "acerto_exato": false,
+      "acerto_top3": false,
+      "acerto_ved_top1": false,
+      "palpite_ved_top1": "visitante",
+      "resultado_ved_observado": "empate",
+      "erro_absoluto_gols_mandante": 1.0956,
+      "erro_absoluto_gols_visitante": 0.1797,
+      "erro_absoluto_total_gols": 1.2753,
+      "commit_prova": "04a818cb3418869e9194c14de74a684c5c6373c2"
+    },
+    {
+      "event_id": "401841332",
+      "rodada": 37,
+      "mandante": "Vitória",
+      "visitante": "Santos",
+      "inicio_factual": "2026-11-29T19:00:00+00:00",
+      "placar_final": {
+        "mandante": 2,
+        "visitante": 3
+      },
+      "placar_modal": {
+        "mandante": 1,
+        "visitante": 1
+      },
+      "gols_projetados": {
+        "mandante": 1.3841,
+        "visitante": 1.1961
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.5421
+        },
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 10.486
+        },
+        {
+          "mandante": 0,
+          "visitante": 1,
+          "probabilidade_pct": 9.0615
+        }
+      ],
+      "probabilidade_modal_pct": 12.5421,
+      "probabilidade_top3_pct": 32.0896,
+      "acerto_exato": false,
+      "acerto_top3": false,
+      "acerto_ved_top1": false,
+      "palpite_ved_top1": "mandante",
+      "resultado_ved_observado": "visitante",
+      "erro_absoluto_gols_mandante": 0.6159,
+      "erro_absoluto_gols_visitante": 1.8039,
+      "erro_absoluto_total_gols": 2.4198,
+      "commit_prova": "04a818cb3418869e9194c14de74a684c5c6373c2"
+    },
+    {
+      "event_id": "401841334",
+      "rodada": 37,
+      "mandante": "Corinthians",
+      "visitante": "Grêmio",
+      "inicio_factual": "2026-11-29T21:30:00+00:00",
+      "placar_final": {
+        "mandante": 3,
+        "visitante": 1
+      },
+      "placar_modal": {
+        "mandante": 1,
+        "visitante": 0
+      },
+      "gols_projetados": {
+        "mandante": 1.4006,
+        "visitante": 0.9362
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 13.5349
+        },
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.6714
+        },
+        {
+          "mandante": 0,
+          "visitante": 0,
+          "probabilidade_pct": 9.6637
+        }
+      ],
+      "probabilidade_modal_pct": 13.5349,
+      "probabilidade_top3_pct": 35.87,
+      "acerto_exato": false,
+      "acerto_top3": false,
+      "acerto_ved_top1": true,
+      "palpite_ved_top1": "mandante",
+      "resultado_ved_observado": "mandante",
+      "erro_absoluto_gols_mandante": 1.5994,
+      "erro_absoluto_gols_visitante": 0.0638,
+      "erro_absoluto_total_gols": 1.6632,
+      "commit_prova": "677462a768a3a42638c601b7a8cb9a419401662f"
+    },
+    {
+      "event_id": "401841331",
+      "rodada": 37,
+      "mandante": "Internacional",
+      "visitante": "Bragantino",
+      "inicio_factual": "2026-11-29T21:30:00+00:00",
+      "placar_final": {
+        "mandante": 1,
+        "visitante": 0
+      },
+      "placar_modal": {
+        "mandante": 1,
+        "visitante": 1
+      },
+      "gols_projetados": {
+        "mandante": 1.3459,
+        "visitante": 1.0714
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.8571
+        },
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 12.0008
+        },
+        {
+          "mandante": 0,
+          "visitante": 1,
+          "probabilidade_pct": 9.5526
+        }
+      ],
+      "probabilidade_modal_pct": 12.8571,
+      "probabilidade_top3_pct": 34.4105,
+      "acerto_exato": false,
+      "acerto_top3": true,
+      "acerto_ved_top1": true,
+      "palpite_ved_top1": "mandante",
+      "resultado_ved_observado": "mandante",
+      "erro_absoluto_gols_mandante": 0.3459,
+      "erro_absoluto_gols_visitante": 1.0714,
+      "erro_absoluto_total_gols": 1.4173,
+      "commit_prova": "677462a768a3a42638c601b7a8cb9a419401662f"
+    },
+    {
+      "event_id": "401841330",
+      "rodada": 37,
+      "mandante": "Mirassol",
+      "visitante": "Athletico-PR",
+      "inicio_factual": "2026-11-29T21:30:00+00:00",
+      "placar_final": {
+        "mandante": 3,
+        "visitante": 0
+      },
+      "placar_modal": {
+        "mandante": 1,
+        "visitante": 1
+      },
+      "gols_projetados": {
+        "mandante": 1.4899,
+        "visitante": 1.0982
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.2982
+        },
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 11.1982
+        },
+        {
+          "mandante": 2,
+          "visitante": 1,
+          "probabilidade_pct": 9.1615
+        }
+      ],
+      "probabilidade_modal_pct": 12.2982,
+      "probabilidade_top3_pct": 32.6579,
+      "acerto_exato": false,
+      "acerto_top3": false,
+      "acerto_ved_top1": true,
+      "palpite_ved_top1": "mandante",
+      "resultado_ved_observado": "mandante",
+      "erro_absoluto_gols_mandante": 1.5101,
+      "erro_absoluto_gols_visitante": 1.0982,
+      "erro_absoluto_total_gols": 0.4119,
+      "commit_prova": "677462a768a3a42638c601b7a8cb9a419401662f"
+    },
+    {
+      "event_id": "401841328",
+      "rodada": 37,
+      "mandante": "Atlético-MG",
+      "visitante": "Vasco da Gama",
+      "inicio_factual": "2026-11-29T22:30:00+00:00",
+      "placar_final": {
+        "mandante": 0,
+        "visitante": 2
+      },
+      "placar_modal": {
+        "mandante": 1,
+        "visitante": 0
+      },
+      "gols_projetados": {
+        "mandante": 1.5233,
+        "visitante": 0.974
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 12.5384
+        },
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.2119
+        },
+        {
+          "mandante": 2,
+          "visitante": 0,
+          "probabilidade_pct": 9.5498
+        }
+      ],
+      "probabilidade_modal_pct": 12.5384,
+      "probabilidade_top3_pct": 34.3001,
+      "acerto_exato": false,
+      "acerto_top3": false,
+      "acerto_ved_top1": false,
+      "palpite_ved_top1": "mandante",
+      "resultado_ved_observado": "visitante",
+      "erro_absoluto_gols_mandante": 1.5233,
+      "erro_absoluto_gols_visitante": 1.026,
+      "erro_absoluto_total_gols": 0.4973,
+      "commit_prova": "677462a768a3a42638c601b7a8cb9a419401662f"
     }
   ],
   "metodologia": {
@@ -11998,7 +12280,7 @@
   },
   "integridade": {
     "algoritmo": "SHA-256",
-    "hash_jogos": "b1123119cd4db7e928bea324ff3e32e35328d7d5c2d8015bad47f0e6b2c259d3",
-    "hash_metricas": "e82158a86f16a362fc11a2d9a6717cd98a5133c9895b9cd817dbe5ef59d800bc"
+    "hash_jogos": "5fecc2b942bab9abdff9c71d9a8c2cde4d38c1a830e3b495a38cb9253b20db4e",
+    "hash_metricas": "578ff40c9488c0072d2f3cc96346d94a70a3cd11077d60b3fcd2de9c2db0c4ee"
   }
 }

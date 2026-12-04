@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "program": "FDG-SC-2026-R1",
+  "package": "SC-R4",
+  "state": "ARMED",
+  "base": "81c4097a59fb236670d137bd3fd40dfe11b18e59",
+  "branch": "fdg2027/sc-2026-r4",
+  "steps": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "implemented": [
+    "offline documentary composition",
+    "isolated candidate A/B tables",
+    "preseason semantic labels",
+    "guarded Pages stage and public smoke",
+    "documentary home",
+    "division recortes and module links",
+    "semantic preseason Data Pulse",
+    "conditional default redirect"
+  ],
+  "pending": [
+    "real 380 FINAL plus official committed CBF proof and 40 sporting documentary identities",
+    "administrative evidence when available",
+    "official calendar when available"
+  ],
+  "sc_r3": {
+    "merge": "81c4097a59fb236670d137bd3fd40dfe11b18e59",
+    "pages_run_number": 4377,
+    "evidence": "SC-R3 LIVE PASS Pages #4378/job 143126528054, six public pins and eight repository pins"
+  },
+  "constraints": {
+    "new_2026_probabilities": false,
+    "new_2027_probabilities": false,
+    "activate_2027": false,
+    "promote_af2": false,
+    "paid_calls": false,
+    "merge_unrelated_prs": false,
+    "sc_r5": false
+  },
+  "evidence": {
+    "stage_a": {
+      "head": "f026367a71cf617475bafe1bf675ed87f988fd92",
+      "composition_run": 46777078421,
+      "composition_job": 143105271217,
+      "pmdg_run": 46777078381,
+      "pmdg_job": 143105271440,
+      "status": "SUCCESS"
+    },
+    "proof_rejection_recovery": {
+      "head": "e8569dfebbe728054ba87e2cf2dbaa891e312d8d",
+      "run": 46779542759,
+      "job": 143113777377,
+      "unit": "SUCCESS 6 tests",
+      "masthead": "SUCCESS 5 pages",
+      "e2e": "FAIL git exit 128 instead of ValueError",
+      "browser": "NOT_RUN",
+      "fix": "normalize missing Git object exception; preserve fail closed"
+    },
+    "browser_recovery": {
+      "head": "0900cd49db75ad384a97465ffa50b87e46ba30c2",
+      "run": 46780581498,
+      "job": 143117398960,
+      "unit": "PASS",
+      "e2e": "PASS",
+      "masthead": "PASS 3 pages",
+      "browser": "FAIL selected season 2027 at home",
+      "fix": "quote numeric CSS attribute selectors; preserve assertion and fail on JS errors"
+    },
+    "production_certification": {
+      "pages_run": 46783232490,
+      "pages_number": 4378,
+      "pages_job": 143126528054,
+      "merge": "f157e73fa47989b8cc97c99a3eb69c461d59a4a0",
+      "head": "476a8afaa9dd31dbe3aafa182a7284b7d435f2a8",
+      "certified_at": "2026-12-01T21:59:59-03:00",
+      "closure_state": "WAITING_FINAL",
+      "display_default": 2026,
+      "forecast_state": "FROZEN",
+      "forecast_concluded": 370,
+      "forecast_remaining": 10,
+      "repo_pins": 8,
+      "public_pins": 6,
+      "masthead_pages": 455,
+      "redirects": 3,
+      "cbf_postmerge": 46783232530,
+      "low_latency_postmerge": 46783232566,
+      "premerge_gates": "11/11 SUCCESS",
+      "sc_r4_ci": 46782085195,
+      "sc_r4_job": 143122591834,
+      "screenshots": 60,
+      "viewport_theme_combinations": 20,
+      "public_sl02_browser": "SKIPPED",
+      "sc_r3_public": "PASS",
+      "sc_r4_public": "PASS",
+      "sc_r2": "WAITING_FINAL no final output"
+    }
+  },
+  "gate": "official CBF 380 FINAL + exact documentary 40 sporting IDs; contradictory administrative evidence blocks; no 2027 engines",
+  "next": "Wait real official closure, keep default 2026 and engines inactive"
+}

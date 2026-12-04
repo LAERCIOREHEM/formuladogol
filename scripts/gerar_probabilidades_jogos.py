@@ -20,6 +20,8 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any, Sequence
 
+from af_season_freeze import frozen as season_frozen, verify as verify_season_freeze, prohibit_generation
+
 from gerar_probabilidades_brasileirao import (
     AUDIT_MODELS_PATH,
     BRT,
@@ -425,6 +427,7 @@ def enrich_fixture_event_ids(
 
 
 def generate() -> tuple[dict[str, Any], dict[str, Any]]:
+    prohibit_generation()
     config = load_json(CONFIG_PATH)
     audit_models = load_json(AUDIT_MODELS_PATH)
     table = load_json(TABLE_PATH)
@@ -613,6 +616,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.self_test:
         self_test()
+        return 0
+    if season_frozen():
+        verify_season_freeze()
+        print("SC-R1: pregame forecast frozen; no generation")
         return 0
     try:
         document, audit = generate()

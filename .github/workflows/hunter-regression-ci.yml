@@ -32,6 +32,12 @@ jobs:
       - name: Full sports and hunter regressions
         working-directory: cloudflare/push-worker
         run: npm run test:sports
+      - name: Python factual quarantine and propagation regression
+        run: |
+          python scripts/postgame_factual_integrity.py
+          python scripts/atualizar_publicos_brasileirao.py --self-test
+          python scripts/importar_postgame_fastlane.py --self-test
+          python scripts/completar_publicos_ia.py --self-test
       - name: Validate verified attendance data
         run: |
           python -m json.tool dados-br/correcoes/publicos-verificados.json >/dev/null

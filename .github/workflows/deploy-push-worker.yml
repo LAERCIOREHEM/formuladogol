@@ -928,3 +928,17 @@ jobs:
           fi
 
           echo 'OK: deploy, smoke test e validação de e-mail do Push Worker concluídos.'
+
+      - name: SC-R5 — verify deployed editorial protocol without delivery
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 6); do
+            if curl -fsS --max-time 10 https://push.formuladogol.com.br/v1/editorial-2026/status -o /tmp/sc-r5-editorial-status.json && node -e '
+              const s=JSON.parse(require("fs").readFileSync("/tmp/sc-r5-editorial-status.json","utf8"));
+              if(s.ok!==true || s.lifecycleProtocol!==1 || s.grouping!=="atomic-by-installation" || s.integratedPublicGate!==true)process.exit(1);
+              console.log("SC-R5 push runtime protocol verified; editorial window:",s.window,"articles:",s.articles);
+            '; then exit 0; fi
+            sleep 5
+          done
+          exit 1

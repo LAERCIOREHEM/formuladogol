@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   readiness:
-    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index' || github.head_ref == 'fdg2027/ux-r5-navigation' || github.head_ref == 'fdg2027/afp-r4-final' || github.head_ref == 'fdg2027/afp-r5-unified' || github.head_ref == 'fdg2027/ux-r6-premium-experience' || github.head_ref == 'fdg2027/ux-r6-live-density-repair' || github.head_ref == 'fdg2027/ux-r7-transmissoes' || github.head_ref == 'fdg2027/ux-r7-r1-broadcast-identity' || github.head_ref == 'fdg2027/live-r2-restoration' || github.head_ref == 'fdg2027/afp-r6-continuous')
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fdg2027/sl02-integration' || github.head_ref == 'fdg2027/sl02-hf1' || github.head_ref == 'fdg2027/sl02-hf2' || github.head_ref == 'fdg2027/sl02-r1-density' || github.head_ref == 'fdg2027/ux-hf1-statistical-clarity' || github.head_ref == 'fdg2027/ux-hf2-match-experience' || github.head_ref == 'fdg2027/ux-hf2-r1-banner-official-media' || github.head_ref == 'fdg2027/afp-r1-public-adapter' || github.head_ref == 'fdg2027/ux-hf3-single-masthead' || github.head_ref == 'fdg2027/afp-r2-index' || github.head_ref == 'fdg2027/ux-r5-navigation' || github.head_ref == 'fdg2027/afp-r4-final' || github.head_ref == 'fdg2027/afp-r5-unified' || github.head_ref == 'fdg2027/ux-r6-premium-experience' || github.head_ref == 'fdg2027/ux-r6-live-density-repair' || github.head_ref == 'fdg2027/ux-r7-transmissoes' || github.head_ref == 'fdg2027/ux-r7-r1-broadcast-identity' || github.head_ref == 'fdg2027/live-r2-restoration' || github.head_ref == 'fdg2027/ux-r8-composition' || github.head_ref == 'fdg2027/ux-r9-objective-intelligence' || github.head_ref == 'fdg2027/sc-2026-r1' || github.head_ref == 'fdg2027/afp-r6-continuous')
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     steps:
@@ -24,6 +24,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: UX-R8 pure snapshot and syntax regression
+        if: github.head_ref == 'fdg2027/ux-r8-composition' || github.head_ref == 'fdg2027/ux-r9-objective-intelligence'
+        run: |
+          node --check research/fdg2027/sl02-release/app.js
+          node --check research/fdg2027/sl02-release/shell.js
+          node research/fdg2027/sl02-release/test_ux_r8.mjs
       - name: Dependencies - no sports provider
         run: |
           python -m pip install pillow==11.3.0 beautifulsoup4==4.13.4 playwright==1.52.0
@@ -31,15 +37,18 @@ jobs:
           python research/fdg2027/sl02-release/test_afp_public.py
           python -m playwright install --with-deps chromium
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.52.0
-      - name: LIVE-R2 regenerate documentary accuracy before candidate assembly
-        if: github.head_ref == 'fdg2027/live-r2-restoration' || github.head_ref == 'fdg2027/afp-r6-continuous'
+      - name: Regenerate documentary accuracy before every candidate assembly (offline)
         run: |
           set -euo pipefail
           # Same source-based derivations as production deploy; never forge E1.
           python scripts/auditar_historico_placares_af.py --self-test
           python scripts/auditar_historico_placares_af.py
+          python scripts/gerar_resultados_af_e3.py --self-test
           python scripts/gerar_resultados_af_e3.py
+          python scripts/gerar_acuracia_placares_e4.py --self-test
           python scripts/gerar_acuracia_placares_e4.py
+          node tests/test-af-e3-resultados.mjs
+          node tests/test-af-e4-acuracia.mjs
           node tests/test-br-data-pulse-certification.mjs
       - name: Assemble from current checkout, no temporary artifact
         id: assembly
@@ -62,6 +71,14 @@ jobs:
           node tests/test-sula-final-navigation.mjs
           python research/fdg2027/sl02-release/sula_smoke.py --self-test
           python tests/test_sula_final_2026.py
+      - name: UX-R8 focused browser and composition regression
+        if: github.head_ref == 'fdg2027/ux-r8-composition' || github.head_ref == 'fdg2027/ux-r9-objective-intelligence'
+        run: python research/fdg2027/sl02-release/test_ux_r8.py "$RUNNER_TEMP/sl02-candidate"
+      - name: UX-R9 deterministic and shared browser contract
+        if: github.head_ref == 'fdg2027/ux-r9-objective-intelligence'
+        run: |
+          node research/fdg2027/sl02-release/test_ux_r9.mjs
+          python research/fdg2027/sl02-release/test_ux_r9.py "$RUNNER_TEMP/sl02-candidate" "$RUNNER_TEMP/sl02-browser/r9"
       - name: Offline original domain contract regression suite
         run: |
           set -euo pipefail
@@ -131,3 +148,33 @@ jobs:
             ${{ runner.temp }}/sl02-rollback/rollback.json
           if-no-files-found: warn
           retention-days: 30
+
+  r8_public_smoke_recovery:
+    # Test-only recovery of the already-published R8; no Pages deployment.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'hotfix/ux-r8-public-smoke'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Syntax and unchanged schedule guard
+        run: |
+          python -m py_compile research/fdg2027/sl02-release/public_browser.py research/fdg2027/sl02-release/test_ux_r8.py
+          python research/fdg2027/sl02-release/public_browser.py self-test
+      - name: Browser dependencies
+        run: |
+          python -m pip install beautifulsoup4==4.13.4 playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - name: Certify deployed R8 and original public browser contracts (read-only)
+        run: python research/fdg2027/sl02-release/public_browser.py browser --output "$RUNNER_TEMP/sl02-public"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fdg-r8-public-smoke-recovery
+          path: ${{ runner.temp }}/sl02-public/
+          if-no-files-found: warn
+          retention-days: 14

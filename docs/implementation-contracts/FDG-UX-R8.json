@@ -1,0 +1,21 @@
+{
+  "id": "FDG-UX-R8",
+  "authorization": "2026-11-30T21:04:28-03:00",
+  "base": "17b7c40f0e332c746d51ac4f2d67bc1ae5d9035e",
+  "scope": [
+    "restore original comparison 2–3 clubs six AF-Score dimensions",
+    "same-sample historical evolution if available",
+    "preliminary A/B 2027 roster via CBF B/C and certified 2026 structural flags",
+    "no 2027 model activation or paid queries"
+  ],
+  "sources": [
+    "https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-b/2026/2009?documento=Documentos+Gerais",
+    "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-b/fortaleza-e-vila-nova-garantem-acesso-a-serie-a-de-2027",
+    "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-c/a/titulo-do-maringa-encerra-ultima-serie-c-com-20-clubes"
+  ],
+  "gates": [
+    "offline CI and browser tests",
+    "separate authorized release GO and production smoke",
+    "preserve 2026 release-mode and AF1.3"
+  ]
+}

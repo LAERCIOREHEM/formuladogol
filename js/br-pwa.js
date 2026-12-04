@@ -50,7 +50,7 @@
     // A raiz do FDG redireciona imediatamente para /estatisticas.html.
     // Portanto, Estatísticas é também a landing page efetiva da Home e deve
     // receber o onboarding de instalação no primeiro acesso mobile.
-    return path === '/' || path === '/index.html' || path === '/estatisticas.html';
+    return path === '/' || path === '/index.html' || path === '/estatisticas.html' || path === '/temporadas/2027';
   }
 
   function supportsServiceWorker() {

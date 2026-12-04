@@ -117,8 +117,8 @@ assert.equal(unknown.highlight_status, 'pending', 'reclassificação explícita 
 assert.ok(unknown.highlight_next_at);
 
 const status = await postgameStatus(env);
-assert.equal(status.version, 17);
-assert.equal(status.storedPolicyVersion, 17);
+assert.equal(status.version, 18);
+assert.equal(status.storedPolicyVersion, 18);
 assert.equal(status.highlightRequiredLeague, 'bra.1');
 assert.equal(status.highlightEligibilityPolicyVersion, 1);
 assert.equal(status.highlightNotApplicable, 3);
@@ -172,3 +172,17 @@ console.log('R10R17.7 SQLite integration: BR Série A, COPA/CONMEBOL dispensadas
  sqlite.prepare("UPDATE postgame_fastlane SET public_status='pending',publico=NULL,publico_pagante=NULL,renda=NULL,public_sources_json='{}',public_next_at=? WHERE event_id='401841248'").run(lease);
  assert.equal(Number(sqlite.prepare(cas[1]).run(...args).changes),1,'valid lease and unchanged fields can persist');
  console.log('R37-HF2 migration and concurrent correction CAS PASS');
+
+ // v18 migration corrects only the contaminated fields, preserves independent revenue and historical counters.
+ await add('401841336','bra.1');
+ const wrongSource='https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026';
+ sqlite.prepare("UPDATE postgame_fastlane SET public_status='overdue',publico=32903,publico_pagante=30347,public_attempts=160,public_sources_json=? WHERE event_id='401841336'").run(JSON.stringify({publico:wrongSource,publico_pagante:wrongSource}));
+ sqlite.prepare("UPDATE postgame_meta SET value='17' WHERE key='policy_version'").run();
+ assert.equal(await ensurePolicyVersion(env,end+300000),true);
+ const corrected=sqlite.prepare("SELECT * FROM postgame_fastlane WHERE event_id='401841336'").get();
+ assert.equal(corrected.publico,null);
+ assert.equal(corrected.publico_pagante,null);
+ assert.equal(corrected.public_status,'pending');
+ assert.equal(corrected.public_attempts,160);
+ assert.equal(await ensurePolicyVersion(env,end+300000),false);
+ console.log('R37 factual migration: targeted quarantine and attempt history PASS');

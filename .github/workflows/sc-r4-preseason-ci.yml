@@ -1,0 +1,41 @@
+name: SC-R4 — Documentary composition and preseason candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/sc_r4_preseason.py'
+      - 'tests/sc_r4_preseason.py'
+      - 'tests/sc_r4_browser.py'
+      - 'tests/sc_r4_e2e.py'
+      - '.github/workflows/deploy.yml'
+      - 'dados-br/composicao-oficial-2027.json'
+      - 'dados-br/calendario-oficial-pretemporada-2027.json'
+      - '.github/workflows/sc-r4-preseason-ci.yml'
+permissions:
+  contents: read
+jobs:
+  composition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install beautifulsoup4==4.13.4 playwright==1.52.0
+      - run: python tests/sc_r4_preseason.py
+      - run: python tests/sc_r4_e2e.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/sc_r4_browser.py --output "$RUNNER_TEMP/sc-r4-browser"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sc-r4-browser
+          path: ${{ runner.temp }}/sc-r4-browser
+          if-no-files-found: warn
+          retention-days: 14
+      - run: python docs/tools/validate_pmdg.py
+      - run: git diff --exit-code

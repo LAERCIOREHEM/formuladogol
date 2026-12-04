@@ -310,6 +310,8 @@ def estado_rodada(rodada: int, momento: datetime, config: dict[str, Any]) -> dic
         espera_cumprida = bool(ultima and momento >= ultima + timedelta(hours=espera_horas))
         if pendencia_distante and espera_cumprida:
             fechamento_editorial, motivo = True, "janela encerrada com partida adiada"
+    if rodada == 38 and Path("dados-br/af-season-freeze-2026.json").is_file():
+        fechamento_editorial, motivo = False, "SC-R2: editorial final factual; AF encerrado na R37"
     return {
         "rodada": rodada,
         "jogos_previstos": len(previstos),
@@ -1416,6 +1418,9 @@ def executar(args: argparse.Namespace) -> int:
             return 0
         rodada = max(candidatas)
     estado = estado_rodada(rodada, momento, config)
+    if rodada == 38 and Path("dados-br/af-season-freeze-2026.json").is_file():
+        print("SC-R1: editorial probabilístico legado da R38 desativado; aguardar SC-R2 factual.")
+        return 0
     if not estado["elegivel"] and not args.forcar:
         print(f"Rodada {rodada} não elegível: {estado['motivo']} ({estado['jogos_concluidos']}/{TOTAL_JOGOS_RODADA}).")
         return 0

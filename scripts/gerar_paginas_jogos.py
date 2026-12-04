@@ -18,6 +18,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+try:
+    from .sc_hf3_fixture_identity import resolve_forecast
+except ImportError:
+    from sc_hf3_fixture_identity import resolve_forecast
+
 SITE = "https://formuladogol.com.br"
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 FUSO_BR = timezone(timedelta(hours=-3))
@@ -739,7 +744,6 @@ def build(site_dir: Path, *, check: bool) -> dict[str, Any]:
         raise SystemExit("ORG-5 ERRO: nenhuma partida com data confirmada")
 
     result_map = {normalize_event_id(g.get("event_id")): g for g in results}
-    current_prob_map = {normalize_event_id(g.get("event_id")): g for g in current_probs}
     history_map: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for item in history:
         eid = normalize_event_id(item.get("event_id"))
@@ -778,7 +782,7 @@ def build(site_dir: Path, *, check: bool) -> dict[str, Any]:
         historical_pred = certified_prediction(e3_evidence) if e3_evidence else {}
         if historical_pred:
             historical_safe += 1
-        current_pred = current_prob_map.get(eid) or {}
+        current_pred = resolve_forecast(current_prob_manifest, game) if not completed else {}
         home = team_name(game, "mandante")
         away = team_name(game, "visitante")
         related = [

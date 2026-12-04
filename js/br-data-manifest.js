@@ -4,7 +4,7 @@
   const manifestPath='/dados-br/fdg-data-pulse.json';
   const sha=/^[a-f0-9]{64}$/;
   const paths=new Set(['tabela.json','resultados.json','jogos.json','espn_eventos.json',
-    ...['agenda-clubes-br','lideres-jogadores','estatisticas-competicao','jogos-detalhes','ranking-desempenho','historico-ranking-desempenho','auditoria-estatisticas','status-atualizacao','probabilidades-brasileirao','auditoria-probabilidades','historico-probabilidades','marcos-af-previsao','auditoria-modelos-af-previsao','avaliacao-af-previsao','probabilidades-por-pontuacao','auditoria-competicoes-af-previsao','probabilidades-jogos','vagas-libertadores-2027','acuracia-af-previsao','acuracia-placares-af-2026','resultados-af-placares-2026'].map(x=>'dados-br/'+x+'.json')]);
+    ...['agenda-clubes-br','lideres-jogadores','estatisticas-competicao','jogos-detalhes','ranking-desempenho','historico-ranking-desempenho','auditoria-estatisticas','status-atualizacao','probabilidades-brasileirao','auditoria-probabilidades','historico-probabilidades','marcos-af-previsao','auditoria-modelos-af-previsao','avaliacao-af-previsao','probabilidades-por-pontuacao','auditoria-competicoes-af-previsao','probabilidades-jogos','vagas-libertadores-2027','acuracia-af-previsao','acuracia-placares-af-2026','resultados-af-placares-2026','disciplina-cbf-2026'].map(x=>'dados-br/'+x+'.json')]);
   const core=new Set(['tabela.json','resultados.json','jogos.json','espn_eventos.json',...['agenda-clubes-br','probabilidades-brasileirao','probabilidades-por-pontuacao','probabilidades-jogos','auditoria-probabilidades','auditoria-competicoes-af-previsao','vagas-libertadores-2027'].map(x=>'dados-br/'+x+'.json')]);
   const cache=new Map(), inflight=new Map();
   let manifest=null, flight=null, checked=0, healthy=false;

@@ -551,6 +551,8 @@ def _restaurar_evento_normalizado(item: dict[str, Any]) -> dict[str, Any] | None
         "motivo_resultado_manual": str(item.get("motivo_resultado_manual") or ""),
         "_sort": data_dt.timestamp(),
     }
+    from scripts.sc_hf2_discipline import retain_provider
+    retain_provider(restored,item)
     return restored
 
 
@@ -898,10 +900,17 @@ def aplicar_ajustes_calendario(eventos: list[dict[str, Any]]) -> None:
         oficial_final = str(ajuste.get("fonte_calendario") or "").startswith("CBF oficial — tabela detalhada")
         if oficial_final and mand and vis:
             iguais = [e for e in eventos if e.get("mandante_nome") == mand and e.get("visitante_nome") == vis]
-            reais = [e for e in iguais if not str(e.get("event_id") or "").startswith("cbf-2026-")]
-            if reais:
+            # Uma restauração CBF pode ter ID ESPN numérico já conhecido.
+            # Proveniência, e não apenas formato do ID, distingue o fallback.
+            def restaurado_cbf(e):
+                return (str(e.get("event_id") or "").startswith("cbf-2026-")
+                        or str(e.get("fonte_evento") or "").startswith("CBF oficial"))
+            reais = [e for e in iguais if not restaurado_cbf(e)]
+            if len(reais) == 1:
                 for antigo in iguais:
-                    if antigo not in reais:
+                    if (restaurado_cbf(antigo)
+                            and antigo.get("estado") == "pre"
+                            and antigo.get("concluido") is not True):
                         eventos.remove(antigo)
         alvo = next((
             e for e in eventos
@@ -1244,7 +1253,10 @@ def normalizar_eventos_scoreboard(eventos: list[dict[str, Any]]) -> list[dict[st
         if not rodada:
             rodada = legadas.get((mand, vis, dt_brt.strftime("%Y-%m-%d")))
 
+        from scripts.sc_hf2_discipline import provider_cards
+        discipline=provider_cards(casa,fora,ev.get("_hf2_boxscore")) if estado=="post" and concluido and rodada==38 else None
         normalizados.append({
+            **({"disciplina_espn":discipline} if discipline else {}),
             "event_id": str(ev.get("id") or ""),
             "rodada": rodada,
             "data_dt": dt_brt,
@@ -1669,6 +1681,7 @@ def _evento_bruto_do_summary(payload: dict[str, Any], event_id: str) -> dict[str
         "date": competition.get("date") or header.get("date"),
         "status": competition.get("status") or header.get("status"),
         "competitions": [competition],
+        "_hf2_boxscore": payload.get("boxscore"),
     }
 
 
@@ -1970,6 +1983,8 @@ def payload_jogo(e: dict[str, Any], incluir_placar: bool = True) -> dict[str, An
     if e.get("resultado_manual") is True:
         obj["resultado_manual"] = True
         obj["motivo_resultado_manual"] = e.get("motivo_resultado_manual", "")
+    if e.get("estado")=="post" and e.get("disciplina_espn"):
+        obj["disciplina_espn"]=e["disciplina_espn"]
     if incluir_placar:
         obj["placar_mandante"] = e.get("placar_mandante")
         obj["placar_visitante"] = e.get("placar_visitante")
@@ -2017,6 +2032,8 @@ def gerar_jogos_resultados_eventos(eventos_brutos: list[dict[str, Any]],
 
     agora = agora_brt()
     aplicar_finalizados_em(eventos, anteriores or {}, snapshot_anterior_em, agora)
+    from scripts.sc_hf2_discipline import retain_provider
+    for e in eventos:retain_provider(e,(anteriores or {}).get(str(e.get("event_id"))))
     futuros = [
         e for e in eventos
         if isinstance(e.get("data_dt"), datetime)
@@ -2107,6 +2124,7 @@ def gerar_jogos_resultados_eventos(eventos_brutos: list[dict[str, Any]],
                 "origem_resultado": e.get("origem_resultado", ""),
                 "motivo_fallback": e.get("motivo_fallback", ""),
                 "motivo_resultado_manual": e.get("motivo_resultado_manual", ""),
+                **({"disciplina_espn":e["disciplina_espn"]} if e.get("disciplina_espn") else {}),
             }
             for e in eventos
         ],
@@ -2398,20 +2416,25 @@ def reconstruir_tabela_pelos_resultados(
             "sg": int(dados["gp"]) - int(dados["gc"]),
             "aproveitamento": int(round(100 * pontos / (3 * jogos))) if jogos else 0,
         })
-    # Mesmo critério de desempate da tabela oficial do Brasileirão.
-    linhas.sort(key=lambda l: (-l["pontos"], -l["vitorias"], -l["sg"], -l["gp"], l["time"]))
-    for indice, linha in enumerate(linhas, start=1):
-        linha["pos"] = indice
+    # SC-HF2: preserve prior position only as provisional display order.
+    # Apply REC head-to-head and exact official discipline without network.
+    from scripts.sc_hf2_discipline import rank, read_snapshot
+    previous={x["time"]:x.get("pos",999) for x in tabela_payload.get("tabela",[])}
+    linhas.sort(key=lambda l: previous.get(l["time"],999))
+    linhas=rank(linhas,resultados,read_snapshot())
 
     novo = dict(tabela_payload)
     novo["tabela"] = [
         {"pos": l["pos"], "time": l["time"], "pontos": l["pontos"], "jogos": l["jogos"],
          "vitorias": l["vitorias"], "empates": l["empates"], "derrotas": l["derrotas"],
-         "gp": l["gp"], "gc": l["gc"], "sg": l["sg"], "aproveitamento": l["aproveitamento"]}
+         "gp": l["gp"], "gc": l["gc"], "sg": l["sg"], "aproveitamento": l["aproveitamento"],
+         **({"desempate_pendente":l["desempate_pendente"]} if l.get("desempate_pendente") else {}),
+         **({"desempate_provisorio":l["desempate_provisorio"]} if l.get("desempate_provisorio") else {})}
         for l in linhas
     ]
     novo["origem_classificacao"] = "reconstruida_dos_resultados"
-    return novo
+    from scripts.sc_hf2_discipline import reconcile_factual
+    return reconcile_factual(novo,resultados_payload)
 
 
 def resumir_discrepancias(discrepancias: list[dict[str, Any]], limite: int = 8) -> str:
@@ -3020,6 +3043,8 @@ def main() -> None:
                 )
 
             if not discrepancias:
+                from scripts.sc_hf2_discipline import reconcile_factual
+                tabela = reconcile_factual(tabela,resultados)
                 fallbacks = listar_fallbacks_eventos(eventos_normalizados)
                 gravar_json_atomico("tabela.json", tabela)
                 gravar_json_atomico("jogos.json", jogos)

@@ -8639,21 +8639,168 @@
         "SporTV"
       ],
       "status": "sem_chamada"
+    },
+    {
+      "event_id": "401841338",
+      "jogo": "Athletico-PR x São Paulo",
+      "data_iso": "2026-12-02T21:30:00-03:00",
+      "checkpoint": -15,
+      "executado_em": "2026-12-02T21:45:20-03:00",
+      "chamada_openai": true,
+      "motivo_chamada": "há player YouTube que precisa auditoria de escopo/estado",
+      "canais_antes": [
+        "CazéTV",
+        "Premiere",
+        "Record"
+      ],
+      "status": "confirmado",
+      "modelo": "gpt-5.6-terra",
+      "fontes_web": [
+        "https://ge.globo.com/ba/futebol/brasileirao-serie-a/noticia/2026/11/06/cbf-divulga-datas-e-horarios-das-duas-ultimas-rodadas-do-brasileirao-veja-detalhes.ghtml",
+        "https://ge.globo.com/futebol/times/sao-paulo/noticia/2026/12/01/escalacao-sao-paulo-viaja-sem-seis-titulares-para-enfrentar-o-athletico-pr.ghtml",
+        "https://ge.globo.com/google/amp/ba/futebol/brasileirao-serie-a/noticia/2026/12/02/brasileirao-2026-veja-onde-assistir-ao-vivo-aos-jogos-da-38a-rodada.ghtml",
+        "https://ge.globo.com/google/amp/pr/futebol/brasileirao-serie-a/noticia/2026/12/02/athletico-x-sao-paulo-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
+        "https://ge.globo.com/pr/futebol/brasileirao-serie-a/jogo/02-12-2026/atletico-pr-sao-paulo.ghtml",
+        "https://ge.globo.com/pr/futebol/times/athletico-pr",
+        "https://ge.globo.com/pr/futebol/times/athletico-pr/noticia/2026/11/09/agenda-do-athletico-veja-as-datas-dos-jogos-ate-a-ultima-rodada-do-brasileirao.ghtml",
+        "https://ge.globo.com/pr/futebol/times/athletico-pr/noticia/2026/11/26/athletico-vai-a-estadio-inedito-na-despedida-como-visitante-no-brasileirao.ghtml",
+        "https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2026/athletico-paranaense-x-sao-paulo/832268",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-a/a/brasileirao-2026-define-vagas-de-competicoes-conmebol-e-rebaixamento-nesta-quarta-feira",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-a/onde-assistir-a-ultima-rodada-do-brasileirao-serie-a",
+        "https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2026",
+        "https://www.youtube.com/watch?v=NFh0GlQLxK8",
+        "https://www.youtube.com/watch?v=djYK6lMheNs"
+      ],
+      "canais_depois": [
+        "CazéTV",
+        "Premiere",
+        "Record"
+      ],
+      "exclusivo": false,
+      "confianca": 0.99,
+      "fontes_aceitas": [
+        "https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2026/athletico-paranaense-x-sao-paulo/832268",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-a/onde-assistir-a-ultima-rodada-do-brasileirao-serie-a",
+        "https://ge.globo.com/google/amp/pr/futebol/brasileirao-serie-a/noticia/2026/12/02/athletico-x-sao-paulo-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
+        "https://www.youtube.com/watch?v=djYK6lMheNs"
+      ],
+      "youtube": [
+        {
+          "url": "https://www.youtube.com/watch?v=djYK6lMheNs",
+          "scope": "match",
+          "valid_for_match": true,
+          "reason": "Vídeo oficial da CazéTV intitulado para Athletico-PR x São Paulo, 38ª rodada, cuja descrição informa explicitamente: transmissão ao vivo e com imagens da partida."
+        }
+      ],
+      "youtube_removidos": [],
+      "overlay_alterado": true,
+      "resumo": "Confirmado para o Brasil: Athletico-PR x São Paulo, Brasileirão Série A 2026, fase única, 38ª rodada, em 02/12/2026 às 21h30 (horário de Brasília), na Arena da Baixada. A grade completa foi Record, CazéTV e Premiere. A CBF publicou essas três transmissões para a partida; o ge confirmou a mesma grade. O vídeo da CazéTV indicado no dossiê declara transmissão ao vivo e com imagens do jogo integral, portanto é válido como transmissão da partida — não apenas pré/pós-jogo ou watchalong."
+    },
+    {
+      "event_id": "401841339",
+      "jogo": "Bahia x Atlético-MG",
+      "data_iso": "2026-12-02T21:30:00-03:00",
+      "checkpoint": -15,
+      "executado_em": "2026-12-02T21:45:30-03:00",
+      "chamada_openai": false,
+      "motivo_chamada": "grade forte já confirmada; checkpoint intermediário não exige nova chamada",
+      "canais_antes": [
+        "Premiere"
+      ],
+      "status": "sem_chamada"
+    },
+    {
+      "event_id": "401841340",
+      "jogo": "Cruzeiro x Internacional",
+      "data_iso": "2026-12-02T21:30:00-03:00",
+      "checkpoint": -15,
+      "executado_em": "2026-12-02T21:45:30-03:00",
+      "chamada_openai": false,
+      "motivo_chamada": "grade forte já confirmada; checkpoint intermediário não exige nova chamada",
+      "canais_antes": [
+        "Premiere",
+        "SporTV"
+      ],
+      "status": "sem_chamada"
+    },
+    {
+      "event_id": "401841341",
+      "jogo": "Flamengo x Chapecoense",
+      "data_iso": "2026-12-02T21:30:00-03:00",
+      "checkpoint": -15,
+      "executado_em": "2026-12-02T21:45:30-03:00",
+      "chamada_openai": false,
+      "motivo_chamada": "grade forte já confirmada; checkpoint intermediário não exige nova chamada",
+      "canais_antes": [
+        "Premiere"
+      ],
+      "status": "sem_chamada"
+    },
+    {
+      "event_id": "401841343",
+      "jogo": "Palmeiras x Coritiba",
+      "data_iso": "2026-12-02T21:30:00-03:00",
+      "checkpoint": -15,
+      "executado_em": "2026-12-02T21:45:30-03:00",
+      "chamada_openai": false,
+      "motivo_chamada": "grade forte já confirmada; checkpoint intermediário não exige nova chamada",
+      "canais_antes": [
+        "Premiere"
+      ],
+      "status": "sem_chamada"
+    },
+    {
+      "event_id": "401841344",
+      "jogo": "Bragantino x Fluminense",
+      "data_iso": "2026-12-02T21:30:00-03:00",
+      "checkpoint": -15,
+      "executado_em": "2026-12-02T21:45:30-03:00",
+      "chamada_openai": false,
+      "motivo_chamada": "grade forte já confirmada; checkpoint intermediário não exige nova chamada",
+      "canais_antes": [
+        "Premiere"
+      ],
+      "status": "sem_chamada"
+    },
+    {
+      "event_id": "401841345",
+      "jogo": "Remo x Corinthians",
+      "data_iso": "2026-12-02T21:30:00-03:00",
+      "checkpoint": -15,
+      "executado_em": "2026-12-02T21:45:31-03:00",
+      "chamada_openai": false,
+      "motivo_chamada": "grade forte já confirmada; checkpoint intermediário não exige nova chamada",
+      "canais_antes": [
+        "Premiere"
+      ],
+      "status": "sem_chamada"
+    },
+    {
+      "event_id": "401841347",
+      "jogo": "Grêmio x Mirassol",
+      "data_iso": "2026-12-02T21:30:00-03:00",
+      "checkpoint": -15,
+      "executado_em": "2026-12-02T21:45:31-03:00",
+      "chamada_openai": false,
+      "motivo_chamada": "grade forte já confirmada; checkpoint intermediário não exige nova chamada",
+      "canais_antes": [
+        "Premiere"
+      ],
+      "status": "sem_chamada"
     }
   ],
   "ultima_execucao": {
-    "event_id": "401841328",
-    "jogo": "Atlético-MG x Vasco da Gama",
-    "data_iso": "2026-11-29T19:30:00-03:00",
+    "event_id": "401841347",
+    "jogo": "Grêmio x Mirassol",
+    "data_iso": "2026-12-02T21:30:00-03:00",
     "checkpoint": -15,
-    "executado_em": "2026-11-29T19:22:23-03:00",
+    "executado_em": "2026-12-02T21:45:31-03:00",
     "chamada_openai": false,
     "motivo_chamada": "grade forte já confirmada; checkpoint intermediário não exige nova chamada",
     "canais_antes": [
-      "Premiere",
-      "SporTV"
+      "Premiere"
     ],
     "status": "sem_chamada"
   },
-  "atualizado_em": "2026-11-29T19:22:23-03:00"
+  "atualizado_em": "2026-12-02T21:45:31-03:00"
 }

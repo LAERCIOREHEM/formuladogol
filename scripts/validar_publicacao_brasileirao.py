@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.fdg_reliability import classify_exception, write_diagnostic  # noqa: E402
 from scripts.validar_snapshot_esportivo import validate_snapshot  # noqa: E402
+from scripts.af_season_freeze import frozen as season_frozen
 
 
 def validate_publication() -> None:
@@ -273,7 +274,9 @@ def validate_publication() -> None:
         af_updated = os.environ.get('AF_UPDATED') == 'true'
         af_cobre_snapshots_atuais = hash_continental_af == hash_continental_atual
         if not af_cobre_snapshots_atuais:
-            if continental_changed and not af_updated:
+            if season_frozen():
+                print('SC-R1: dados continentais factuais independentes da previsão histórica congelada')
+            elif continental_changed and not af_updated:
                 # Estado transacional deliberado: o working tree contém a coleta
                 # nova, porém o bloco de commit exclui esses snapshots enquanto
                 # não existir AF correspondente. Validar o AF antigo contra a
@@ -358,7 +361,7 @@ def validate_publication() -> None:
         assert chave not in mapa_jogos, f'confronto duplicado nas probabilidades por jogo: {chave}'
         mapa_jogos[chave] = item
     assert len(ids_jogos) == len(set(ids_jogos)), 'event_id duplicado nas probabilidades por jogo'
-    assert set(mapa_jogos) == set(mapa_restantes), (
+    assert (set(mapa_restantes) <= set(mapa_jogos) if season_frozen() else set(mapa_jogos) == set(mapa_restantes)), (
         'cobertura das probabilidades por jogo diverge do calendário restante; '
         f'faltam={sorted(set(mapa_restantes) - set(mapa_jogos))[:3]} '
         f'sobram={sorted(set(mapa_jogos) - set(mapa_restantes))[:3]}'

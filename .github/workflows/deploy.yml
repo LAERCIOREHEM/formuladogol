@@ -18,6 +18,15 @@ on:
       - 'research/fdg2027/sl02-release/shell.js'
       - 'research/fdg2027/sl02-release/shell.css'
       - 'scripts/editorial_delivery.py'
+      - 'scripts/sc_r4_preseason.py'
+      - 'scripts/sc_editorial_v2.py'
+      - 'scripts/sc_r2_publish.py'
+      - 'scripts/editorial-assets/**'
+      - 'scripts/sc_final_native.py'
+      - 'scripts/sc_r5_lifecycle.py'
+      - 'dados-br/season-presentation-policy.json'
+      - 'tests/sc_r5_public_browser.py'
+      - 'tests/sc_hf2_browser.py'
       - 'index.html'
       - 'aovivo.html'
       - 'agenda.html'
@@ -160,6 +169,7 @@ jobs:
     timeout-minutes: 60
     outputs:
       sl02_activation: ${{ steps.sl02_activation.outputs.active }}
+      sc_r5_browser: ${{ steps.sc_r5_browser.outputs.required }}
 
     environment:
       name: github-pages
@@ -181,8 +191,8 @@ jobs:
         run: |
           set -euo pipefail
           current="$(python -c 'import json; print(json.load(open("research/fdg2027/sl02-release/release-mode.json"))["mode"])')"
-          # Dispatch from an ordinary data publisher has no event.before. Resolve
-          # the actual deployed commit rather than misclassifying it as legacy.
+          # workflow_dispatch has no event.before. Compare against the deployed
+          # artifact instead of classifying ordinary sporting updates as legacy.
           if [ -z "${EVENT_BEFORE:-}" ]; then
             EVENT_BEFORE="$(python - <<'PY'
           import json,re
@@ -194,6 +204,7 @@ jobs:
           PY
           )"
             git cat-file -e "$EVENT_BEFORE^{commit}"
+            git merge-base --is-ancestor "$EVENT_BEFORE" HEAD
           fi
           previous=legacy
           if [ -n "${EVENT_BEFORE:-}" ]; then
@@ -439,6 +450,7 @@ jobs:
           print('AF E4: painel historicamente certificado e consistente com E3')
           PY
           node tests/test-br-data-pulse-certification.mjs
+          node tests/test_ux_r7_transmissoes.mjs
 
       - name: CBF R36-R38 + final Copa 2026 — auditoria documental integral
         shell: bash
@@ -561,6 +573,7 @@ jobs:
           )
 
           PUBLIC_DATA=(
+            dados-br/disciplina-cbf-2026.json
             dados-br/agenda-clubes-br.json
             dados-br/ajustes-calendario.json
             dados-br/auditoria-estatisticas.json
@@ -798,7 +811,9 @@ jobs:
           python scripts/gerar_paginas_clubes.py --site-root _site --check
 
       - name: R36-R4 — gerar manifesto local do pacote público
-        run: python scripts/publicar_af_core_r36.py --site-manifest _site
+        run: |
+          python scripts/publicar_af_core_r36.py --site-manifest _site
+          if [[ -f dados-br/af-season-freeze-2026.json ]]; then python scripts/af_season_freeze.py --verify-only; fi
 
       - name: R36-R1 — certificar final continental, probabilidades e 20 páginas
         shell: bash
@@ -1886,6 +1901,37 @@ jobs:
         if: steps.sl02_activation.outputs.visual_only == 'true'
         run: python research/fdg2027/sl02-release/visual_guard.py preupload --site-root _site
 
+      - name: SC-R2 — stage only officially reconciled closure
+        run: |
+          python scripts/sc_r2_publish.py stage --site-root _site
+          python scripts/sc_r2_publish.py verify --site-root _site
+          python scripts/gerar_fdg_data_manifest.py --site-root _site --check
+
+      - name: SC-R3 — stage historical archive and museum after SC-R2
+        run: |
+          python scripts/sc_r3_archive.py stage --site-root _site
+          python scripts/sc_r3_archive.py verify --site-root _site
+          python scripts/gerar_fdg_data_manifest.py --site-root _site --check
+          python research/fdg2027/sl02-release/release.py verify --site-root _site
+
+      - name: SC-R4 — stage guarded preseason presentation
+        run: |
+          python scripts/sc_r4_preseason.py stage --site-root _site
+          python scripts/sc_r4_preseason.py verify --site-root _site
+          python research/fdg2027/sl02-release/release.py verify --site-root _site
+
+      - name: SC-R5 — stage integrated lifecycle manifest
+        run: |
+          python scripts/sc_r5_lifecycle.py stage --site-root _site
+          python scripts/sc_r5_lifecycle.py verify --site-root _site
+
+      - name: FDG-SC-FINAL-R1 — integrate closing articles in native navigation
+        run: python scripts/sc_final_native.py --site-root _site
+
+      - name: SC-R5 — gate final SEO and PWA surface before upload
+        id: sc_r5_browser
+        run: python tests/sc_r5_public_browser.py preupload --site-root _site
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -1997,8 +2043,12 @@ jobs:
                   n=len(results.get('resultados',[]))
                   assert results.get('total_resultados')==n, 'cobertura de resultados inconsistentes'
                   base_af=af.get('base_corrente') or {}
-                  assert af.get('status')=='ok' and base_af.get('partidas_concluidas')==n, 'AF não recalculado na produção'
-                  assert base_af.get('partidas_totais')==380 and base_af.get('partidas_restantes')==len(upcoming.get('jogos',[])), 'AF/agenda divergentes'
+                  core=json.loads(get('/dados-br/af-core-manifest.json'))
+                  assert core['concluidos']==n and core['restantes']==len(upcoming.get('jogos',[])), 'Manifesto factual divergente'
+                  assert af.get('status')=='ok' and base_af.get('partidas_concluidas')==core.get('forecast_concluded',n), 'Base AF divergente'
+                  assert base_af.get('partidas_totais')==380 and base_af.get('partidas_restantes')==core.get('forecast_remaining',len(upcoming.get('jogos',[]))), 'AF/agenda divergentes'
+                  if core.get('forecast_state')=='FROZEN':
+                      assert core['forecast_concluded']==370 and core['forecast_remaining']==10 and n>=370
                   assert sum(int(x.get('jogos') or 0) for x in table.get('tabela',[]))==2*n, 'classificação atrasada'
                   print('PRODUÇÃO CERTIFICADA: CBF 21h30, '+('FINAL' if finals else 'PRE')+
                         ', '+str(n)+' resultados consolidados, AF e tabela coerentes')
@@ -2143,6 +2193,38 @@ jobs:
         if: success()
         shell: bash
         run: python scripts/verificar_estatisticas_publicas_r36r7.py --site-root _site
+
+      - name: SC-R2 — certify public final bytes before delivery
+        if: success()
+        run: python scripts/sc_r2_publish.py public --site-root _site
+
+      - name: SC-R3 — certify archive and museum public bytes
+        if: success()
+        run: python scripts/sc_r3_archive.py public --site-root _site
+
+      - name: SC-R4 — certify public preseason bytes
+        if: success()
+        run: python scripts/sc_r4_preseason.py public --site-root _site
+
+      - name: SC-R5 — certify integrated public lifecycle before notification
+        if: success()
+        run: python scripts/sc_r5_lifecycle.py public --site-root _site
+
+      - name: SC-HF2 — verify official discipline and frontend public bytes
+        if: success()
+        run: python scripts/sc_hf2_discipline.py --public-site _site
+
+      - name: SC-R2 — deliver only public certified articles via existing ledger
+        if: success()
+        continue-on-error: true
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_DESTINO: ${{ secrets.EMAIL_DESTINO_SUGESTOES }}
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/sc_r2_publish.py notify --site-root _site
 
       - name: Confirmar e avisar publicação editorial
         if: success()
@@ -2304,5 +2386,34 @@ jobs:
         with:
           name: fdg-sl02-public-browser
           path: ${{ runner.temp }}/sl02-public/
+          if-no-files-found: warn
+          retention-days: 30
+
+  sc_r5_public_browser:
+    name: SC-R5 — public lifecycle and PWA browser
+    needs: deploy
+    if: needs.deploy.outputs.sc_r5_browser == 'true' && success()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install beautifulsoup4==4.13.4 playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - run: python tests/sc_r5_public_browser.py public --output "$RUNNER_TEMP/sc-r5-public"
+      - run: python tests/sc_hf2_browser.py --output "$RUNNER_TEMP/sc-r5-public/hf2"
+      - run: python tests/sc_final_native_browser.py --output "$RUNNER_TEMP/sc-r5-public/final-native"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fdg-sc-r5-public-browser
+          path: ${{ runner.temp }}/sc-r5-public/
           if-no-files-found: warn
           retention-days: 30

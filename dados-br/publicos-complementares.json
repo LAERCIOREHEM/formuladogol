@@ -1,6 +1,6 @@
 {
   "_comentario": "Complemento documental de público presente, pagantes e renda. Correções verificadas por event_id são mescladas por campo antes da coleta; a busca automática prioriza ge/Gato Mestre. Público pagante nunca substitui público presente e fontes avulsas podem cobrir jogos remarcados.",
-  "atualizado_em": "2026-11-30T00:11:39.230754Z",
+  "atualizado_em": "2026-12-04T06:16:18.710369-03:00",
   "jogos": {
     "401840808": {
       "tipo": "presente",
@@ -4675,7 +4675,7 @@
     },
     "401841335": {
       "origem": "openai:web_search",
-      "fonte_adicional": "Camada de IA sobre reportagem do jogo",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
       "confianca": 0.95,
       "tipo": "presente",
       "fonte": "https://esporte.ig.com.br/parceiros/jogada10/2026-11-24/com-time-misto--palmeiras-perde-para-a-lanterna-chapecoense.html",
@@ -4684,7 +4684,10 @@
       "renda": 340600,
       "renda_status": "divulgado",
       "fonte_renda": "https://terra.com.br/esportes/palmeiras/com-time-misto-palmeiras-perde-para-a-lanterna-chapecoense,e0044a19711c269e06d878f44f8906212191gaxp.html",
-      "fonte_preferida": false
+      "fonte_preferida": false,
+      "pagantes": 4265,
+      "pagantes_status": "divulgado",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml"
     },
     "401841319": {
       "tipo": "presente",
@@ -4712,7 +4715,11 @@
       "renda_status": "divulgado",
       "fonte_renda": "https://esportes.r7.com/jogada-10/sao-paulo-sob-vaias-vence-o-remo-com-gols-no-fim-27112026",
       "origem": "cloudflare-postgame-fastlane",
-      "verificado_em": "2026-11-27T03:11:36.861305Z"
+      "verificado_em": "2026-11-27T03:11:36.861305Z",
+      "pagantes": 16357,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml"
     },
     "401841337": {
       "publico": 35155,
@@ -4729,18 +4736,33 @@
     },
     "401841336": {
       "tipo": "presente",
-      "publico": 32903,
       "publico_status": "divulgado",
-      "fonte": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026",
-      "fonte_publico": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026",
-      "pagantes": 30347,
+      "fonte": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-campeonato-brasileiro-2026",
       "pagantes_status": "divulgado",
-      "fonte_pagantes": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-30-mil-ingressos-quebrar-recorde-publico-2026",
-      "origem": "openai:web_search",
-      "verificado_em": "2026-11-29T09:57:17.659664-03:00",
-      "fonte_adicional": "Camada de IA sobre reportagem do jogo",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-01T10:31:34.244294Z",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
       "confianca": 0.95,
-      "fonte_preferida": false
+      "fonte_preferida": false,
+      "renda_status": "divulgado",
+      "integridade_factual": {
+        "policy_version": 2,
+        "estado": "quarentena",
+        "incidentes": [
+          "PREMATCH_OTHER_FIXTURE"
+        ],
+        "campos": [
+          "publico",
+          "pagantes"
+        ],
+        "detectado_em": "2026-11-30T10:15:35.181929-03:00"
+      },
+      "publico": 32171,
+      "fonte_publico": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-campeonato-brasileiro-2026",
+      "pagantes": 24110,
+      "fonte_pagantes": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-campeonato-brasileiro-2026",
+      "renda": 589620,
+      "fonte_renda": "https://www.fogaonet.com/noticias-do-botafogo/botafogo-bahia-campeonato-brasileiro-2026"
     },
     "401841333": {
       "tipo": "presente",
@@ -4752,7 +4774,9 @@
       "renda_status": "divulgado",
       "fonte_renda": "https://esporte.ig.com.br/parceiros/jogada10/2026-11-29/flamengo-e-coritiba-empatam-pelo-brasileirao--pedro-deixa-o-dele.html.amp",
       "origem": "cloudflare-postgame-fastlane",
-      "verificado_em": "2026-11-29T22:01:42.180583Z"
+      "verificado_em": "2026-11-29T22:01:42.180583Z",
+      "pagantes_status": "nao_divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados."
     },
     "401841332": {
       "pagantes": 28861,
@@ -4762,7 +4786,12 @@
       "renda_status": "divulgado",
       "fonte_renda": "https://ge.globo.com/google/amp/ba/futebol/times/vitoria/noticia/2026/11/27/contra-o-santos-vitoria-se-despede-do-barradao-onde-vibrou-com-titulo-viradas-e-fez-80percent-dos-pontos.ghtml",
       "origem": "cloudflare-postgame-fastlane",
-      "verificado_em": "2026-11-29T19:01:42.644233-03:00"
+      "verificado_em": "2026-11-29T22:21:47.768461-03:00",
+      "tipo": "presente",
+      "publico": 29245,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml"
     },
     "401841331": {
       "tipo": "presente",
@@ -4774,7 +4803,213 @@
       "renda_status": "divulgado",
       "fonte_renda": "https://www.estadao.com.br/esportes/futebol/inter-bate-o-red-bull-bragantino-continua-no-z-4-e-depende-de-tropecos-de-rivais-para-nao-cair",
       "origem": "cloudflare-postgame-fastlane",
-      "verificado_em": "2026-11-30T00:11:39.230754Z"
+      "verificado_em": "2026-11-30T00:11:39.230754Z",
+      "pagantes": 26462,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841334": {
+      "tipo": "presente",
+      "publico": 46860,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "pagantes": 46432,
+      "pagantes_status": "divulgado",
+      "fonte_pagantes": "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/brasileirao-serie-a/corinthians-vence-gremio-e-encaminha-permanencia-na-serie-a-tricolor-se-complica",
+      "renda": 2590488.28,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://jogada10.com.br/com-inicio-avassalador-corinthians-vence-gremio-em-confronto-direto/amp",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-11-30T01:21:47.265856Z"
+    },
+    "401841330": {
+      "tipo": "presente",
+      "publico": 7295,
+      "publico_status": "divulgado",
+      "fonte": "https://www.futebolinterior.com.br/mirassol-3-x-0-athletico-pr-leao-vence-e-respira-fora-do-z-4",
+      "fonte_publico": "https://www.futebolinterior.com.br/mirassol-3-x-0-athletico-pr-leao-vence-e-respira-fora-do-z-4",
+      "renda": 163520,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://www.futebolinterior.com.br/mirassol-3-x-0-athletico-pr-leao-vence-e-respira-fora-do-z-4",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-11-29T22:21:47.768461-03:00",
+      "pagantes": 7270,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841328": {
+      "tipo": "presente",
+      "publico": 23782,
+      "publico_status": "divulgado",
+      "fonte": "https://vasconoticias.com.br/noticias/publico-e-renda-de-atletico-mg-0-x-2-vasco-pelo-brasileiro",
+      "fonte_publico": "https://vasconoticias.com.br/noticias/publico-e-renda-de-atletico-mg-0-x-2-vasco-pelo-brasileiro",
+      "renda": 1086987.02,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://vasconoticias.com.br/noticias/publico-e-renda-de-atletico-mg-0-x-2-vasco-pelo-brasileiro",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-11-30T01:31:41.781223Z",
+      "pagantes": 21582,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841347": {
+      "tipo": "presente",
+      "publico": 54430,
+      "publico_status": "divulgado",
+      "fonte": "https://www.futebolinterior.com.br/gremio-1-x-0-mirassol-imortal-segue-na-elite",
+      "fonte_publico": "https://www.futebolinterior.com.br/gremio-1-x-0-mirassol-imortal-segue-na-elite",
+      "renda": 2447513,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://www.futebolinterior.com.br/gremio-1-x-0-mirassol-imortal-segue-na-elite",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-03T03:16:30.494830Z",
+      "pagantes": 54140,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841338": {
+      "tipo": "presente",
+      "publico": 31080,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "renda": 1773352,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-03T03:46:39.150165Z",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841344": {
+      "tipo": "presente",
+      "publico": 2644,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "renda": 73810,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-03T00:46:39.452242-03:00",
+      "pagantes": 2575,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841343": {
+      "tipo": "presente",
+      "publico": 22290,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "renda": 1775560,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-03T00:46:39.452242-03:00",
+      "pagantes": 22284,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841339": {
+      "tipo": "presente",
+      "publico": 37573,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "renda": 1273368,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-03T00:46:39.452242-03:00",
+      "pagantes": 37420,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841342": {
+      "tipo": "presente",
+      "publico": 19321,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "pagantes": 18592,
+      "pagantes_status": "divulgado",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "renda": 1031451,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-03T00:46:39.452242-03:00"
+    },
+    "401841346": {
+      "renda": 1126244,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-03T04:21:40.412744Z",
+      "tipo": "presente",
+      "publico": 11777,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "pagantes": 11774,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841341": {
+      "tipo": "presente",
+      "publico": 70548,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "pagantes": 36634,
+      "pagantes_status": "divulgado",
+      "fonte_pagantes": "https://www.srgoool.com.br/Noticia/Novo-Maracana-tem-apenas-publico-modesto-e-fracassa-na-arrecadacao",
+      "renda": 7978393,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-03T00:46:39.452242-03:00"
+    },
+    "401841340": {
+      "tipo": "presente",
+      "publico": 59928,
+      "publico_status": "divulgado",
+      "fonte": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte_publico": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "renda": 2079626,
+      "renda_status": "divulgado",
+      "fonte_renda": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "origem": "cloudflare-postgame-fastlane",
+      "verificado_em": "2026-12-03T03:51:40.286292Z",
+      "pagantes": 44858,
+      "pagantes_status": "divulgado",
+      "fonte_adicional": "Público total/presente, pagantes e renda: ge/Gato Mestre, quando divulgados.",
+      "fonte_pagantes": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml"
+    },
+    "401841345": {
+      "publico": 34765,
+      "publico_status": "divulgado",
+      "tipo": "presente",
+      "pagantes": 30838,
+      "pagantes_status": "divulgado",
+      "renda": 2647645,
+      "renda_status": "divulgado",
+      "fonte": "Chumbo Grosso: Sem censura — publicação no Facebook, captura fornecida pelo proprietário em 03/12/2026 (URL do post não informada)",
+      "fonte_publico": "Chumbo Grosso: Sem censura — publicação no Facebook, captura fornecida pelo proprietário em 03/12/2026 (URL do post não informada)",
+      "fonte_pagantes": "Chumbo Grosso: Sem censura — publicação no Facebook, captura fornecida pelo proprietário em 03/12/2026 (URL do post não informada)",
+      "fonte_renda": "Chumbo Grosso: Sem censura — publicação no Facebook, captura fornecida pelo proprietário em 03/12/2026 (URL do post não informada)",
+      "origem": "complemento documental fornecido pelo proprietário — imprensa/redes sociais, sem borderô oficial",
+      "verificado_em": "2026-12-03"
     }
   },
   "fontes_rodadas": {
@@ -4920,6 +5155,14 @@
     },
     "36": {
       "url": "https://ge.globo.com/gato-mestre/noticia/2026/11/23/santos-x-gremio-tem-o-maior-publico-da-36a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte": "ge/Gato Mestre"
+    },
+    "37": {
+      "url": "https://ge.globo.com/gato-mestre/noticia/2026/11/29/corinthians-3-x-1-gremio-tem-o-maior-publico-da-37a-rodada-do-brasileiro-veja-a-lista.ghtml",
+      "fonte": "ge/Gato Mestre"
+    },
+    "38": {
+      "url": "https://ge.globo.com/gato-mestre/noticia/2026/12/03/flamengo-0-x-0-chapecoense-tem-o-maior-publico-da-38a-rodada-do-brasileiro-veja-a-lista.ghtml",
       "fonte": "ge/Gato Mestre"
     }
   }

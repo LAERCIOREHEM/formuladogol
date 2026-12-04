@@ -251,6 +251,13 @@ jobs:
         if: steps.espn.outputs.sincronizado == 'true'
         run: python scripts/gerar_auditoria_calendario.py
 
+      - name: SC-HF2 — atualizar disciplina oficial CBF sem bloquear fatos
+        if: steps.espn.outputs.sincronizado == 'true'
+        run: |
+          if ! python scripts/sc_r1_confirm_closure.py --refresh-discipline; then
+            echo "::warning::SC-HF2 CBF discipline pending; previous official snapshot preserved."
+          fi
+
       - name: Buscar incrementalmente estatísticas dos jogos finalizados
         if: steps.espn.outputs.sincronizado == 'true'
         run: python scripts/buscar_detalhes_jogos_brasileirao.py --refresh-hours 48
@@ -411,6 +418,9 @@ jobs:
               forcar or faltando or continental_changed or antes != depois
               or desatualizado or not continental_pronto
           )
+          from scripts.af_season_freeze import frozen as season_frozen
+          if season_frozen():
+              solicitado = False
           executar = solicitado and base_valida and continental_pronto
           motivos_vigencia = '; '.join(vigencia.get('motivos') or [])
           motivos_coleta = '; '.join(coleta.get('motivos') or [])
@@ -503,7 +513,7 @@ jobs:
           python scripts/gerar_marcos_af_previsao.py --validar
 
       - name: Auditar histórico e preparar avaliação final do AF-Previsão
-        if: steps.af_generate.outputs.af_updated == 'true'
+        if: steps.af_generate.outputs.af_updated == 'true' || (steps.espn.outputs.sincronizado == 'true' && steps.af_gate.outputs.base_valida == 'true')
         run: python scripts/avaliar_af_previsao.py --strict
 
       - name: Gerar editorial determinístico da fase atual da Copa do Brasil
@@ -686,7 +696,7 @@ jobs:
           assert audit.get('status') == 'ok' and audit.get('coleta_confiavel') is True, 'auditoria continental não está confiável'
           assert len(audit.get('competicoes') or []) == 3, 'auditoria continental incompleta'
 
-          if changed and not af_updated:
+          if changed and not af_updated and not Path('dados-br/af-season-freeze-2026.json').exists():
               # NAO e erro. E o estado de preservacao previsto pelo proprio
               # workflow, e ele ja esta tratado corretamente logo adiante:
               #
@@ -757,7 +767,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/detectar_mudanca_material.py --github-output "$GITHUB_OUTPUT" --paths \
-            tabela.json espn_eventos.json jogos.json resultados.json \
+            tabela.json espn_eventos.json jogos.json resultados.json dados-br/disciplina-cbf-2026.json \
             dados-br/transmissoes-tv.json dados-br/estatisticas.json \
             dados-br/ranking-desempenho.json dados-br/historico-ranking-desempenho.json \
             dados-br/jogadores.json dados-br/lideres-jogadores.json dados-br/jogos-detalhes.json \
@@ -793,11 +803,12 @@ jobs:
             "dados-br/slo-confiabilidade.json"
             "dados-br/historico-probabilidades-jogos.json"
             "dados-br/acuracia-af-previsao.json"
+            "dados-br/avaliacao-af-previsao.json"
             "dados-br/marcos-af-previsao.json"
             "dados-br/analises.json"
           )
           if [[ "${CONTINENTAL_READY:-false}" == "true" ]]; then
-            if [[ "${CONTINENTAL_CHANGED:-false}" != "true" || "${AF_UPDATED:-false}" == "true" ]]; then
+            if [[ "${CONTINENTAL_CHANGED:-false}" != "true" || "${AF_UPDATED:-false}" == "true" || -f dados-br/af-season-freeze-2026.json ]]; then
               FILES+=(
                 "dados-br/competicoes-af-previsao/copa-do-brasil.json"
                 "dados-br/competicoes-af-previsao/libertadores.json"
@@ -854,8 +865,12 @@ jobs:
             # Publica o bundle somente quando o AF vigente é certificado.
             # Enriquecimento sem AF novo continua permitido; nunca publica um
             # bundle parcial, nem substitui dados do Fastlane com AF obsoleto.
+            if [[ -f dados-br/af-season-freeze-2026.json ]]; then
+              python scripts/af_season_freeze.py --verify-only
+            fi
             if python scripts/publicar_af_core_r36.py; then
               git add dados-br/af-core-manifest.json dados-br/af-core-snapshot.json
+              if [[ -f dados-br/season-closure-2026.json ]]; then git add dados-br/season-closure-2026.json; fi
             else
               echo "::warning::Snapshot rápido anterior preservado (base ainda não certificada)."
             fi
@@ -896,6 +911,7 @@ jobs:
           # do AF que os incorporou; isso impede JSONs matematicamente contraditórios.
           FILES=(
             "tabela.json"
+            "dados-br/disciplina-cbf-2026.json"
             "espn_eventos.json"
             "jogos.json"
             "resultados.json"
@@ -906,6 +922,7 @@ jobs:
             "dados-br/slo-confiabilidade.json"
             "dados-br/historico-probabilidades-jogos.json"
             "dados-br/acuracia-af-previsao.json"
+            "dados-br/avaliacao-af-previsao.json"
             "dados-br/estatisticas.json"
             "dados-br/ranking-desempenho.json"
             "dados-br/historico-ranking-desempenho.json"
@@ -932,7 +949,7 @@ jobs:
           )
 
           if [[ "${CONTINENTAL_READY:-false}" == "true" ]]; then
-            if [[ "${CONTINENTAL_CHANGED:-false}" != "true" || "${AF_UPDATED:-false}" == "true" ]]; then
+            if [[ "${CONTINENTAL_CHANGED:-false}" != "true" || "${AF_UPDATED:-false}" == "true" || -f dados-br/af-season-freeze-2026.json ]]; then
               FILES+=(
                 "dados-br/competicoes-af-previsao/copa-do-brasil.json"
                 "dados-br/competicoes-af-previsao/libertadores.json"
@@ -992,6 +1009,8 @@ jobs:
 
             # R36-R7: nunca regredir fichas ou público/renda já publicados por outro escritor.
             git show HEAD:dados-br/estatisticas-competicao.json > "$TMP_DIR/r36r7-baseline.json"
+            git show HEAD:dados-br/disciplina-cbf-2026.json > "$TMP_DIR/hf2-baseline.json"
+            git show HEAD:resultados.json > "$TMP_DIR/hf2-r1-prior-results.json"
             for f in "${FILES[@]}"; do
               if [[ -e "$TMP_DIR/$f" ]]; then
                 rm -rf "$f"
@@ -1000,6 +1019,8 @@ jobs:
               fi
             done
 
+            python scripts/sc_hf2_discipline.py --guard-baseline "$TMP_DIR/hf2-baseline.json"
+            python scripts/sc_hf2_discipline.py --guard-provider "$TMP_DIR/hf2-r1-prior-results.json"
             python scripts/validar_recuperacao_estatistica_r36r7.py --protect-only --baseline "$TMP_DIR/r36r7-baseline.json"
 
             # Impedir que snapshots AF antigos sobrescrevam um título já
@@ -1014,8 +1035,12 @@ jobs:
             # Publica o bundle somente quando o AF vigente é certificado.
             # Enriquecimento sem AF novo continua permitido; nunca publica um
             # bundle parcial, nem substitui dados do Fastlane com AF obsoleto.
+            if [[ -f dados-br/af-season-freeze-2026.json ]]; then
+              python scripts/af_season_freeze.py --verify-only
+            fi
             if python scripts/publicar_af_core_r36.py; then
               git add dados-br/af-core-manifest.json dados-br/af-core-snapshot.json
+              if [[ -f dados-br/season-closure-2026.json ]]; then git add dados-br/season-closure-2026.json; fi
             else
               echo "::warning::Snapshot rápido anterior preservado (base ainda não certificada)."
             fi
@@ -1058,6 +1083,9 @@ jobs:
           # deploy.yml aceita workflow_dispatch, portanto o acionamos
           # explicitamente após o commit ter sido publicado no main.
           gh workflow run deploy.yml --ref main
+          if test -f dados-br/af-season-freeze-2026.json && python -c 'import json; assert len(json.load(open("resultados.json"))["resultados"]) == 380'; then
+            gh workflow run sc-r1-closure.yml --ref main
+          fi
           gh workflow run af-postgame-audit.yml --ref main
           echo "Deploy e certificação histórica E1–E4 disparados para o main recém-publicado."
 
@@ -1115,6 +1143,8 @@ jobs:
               ):
                   elegiveis.append(rodada)
           alvo = max(elegiveis, default=0)
+          if alvo == 38 and Path('dados-br/af-season-freeze-2026.json').is_file():
+              alvo = 0  # SC-R2 owns final editorial; do not launch legacy workflow.
           print(f'Editorial closure: pendentes={elegiveis}, escolhido={alvo}, cobertura_publicada={publicados.get(alvo, 0)}')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f'editorial_round={alvo}\n')

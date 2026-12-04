@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from af_season_freeze import frozen as season_frozen, verify as verify_season_freeze
 
 ROOT = Path(__file__).resolve().parents[1]
 PRE = ROOT / "dados-br/probabilidades-jogos.json"
@@ -56,6 +57,9 @@ def compatible(a: dict, b: dict) -> bool:
 
 
 def synchronize() -> dict:
+    if season_frozen():
+        verify_season_freeze()
+        return {"jogos":10,"top3_original_transportado":0,"hash_saida":load(AUDIT)["hash_saida"],"frozen":True}
     current, full, audited = load(PRE), load(FULL), load(AUDIT)
     if (current.get("status") != "ok" or full.get("status") != "ok" or
             current.get("gerado_em") != full.get("gerado_em") or

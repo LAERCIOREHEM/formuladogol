@@ -1,0 +1,53 @@
+name: FDG-EDITORIAL-2.0 — Actual final reporting and responsive browser
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/sc_editorial_v2.py'
+      - 'scripts/editorial-assets/**'
+      - 'tests/sc_final_native_browser.py'
+      - 'scripts/sc_r2_publish.py'
+      - 'tests/sc_editorial_v2_browser.py'
+      - '.github/workflows/sc-editorial-v2-ci.yml'
+permissions:
+  contents: read
+jobs:
+  editorial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt playwright==1.52.0 beautifulsoup4==4.13.4
+      - run: |
+          python -m playwright install --with-deps chromium
+          python -m py_compile scripts/sc_editorial_v2.py scripts/sc_r2_publish.py
+          python scripts/af_season_freeze.py --verify-only
+          python scripts/auditar_historico_placares_af.py
+          python scripts/gerar_resultados_af_e3.py
+          python scripts/gerar_acuracia_placares_e4.py
+          mkdir -p /tmp/ed-site/analises /tmp/ed-site/sl02 /tmp/ed-site/img
+          printf '<html><body><main>Test</main></body></html>' > /tmp/ed-site/analises/index.html
+          cp /tmp/ed-site/analises/index.html /tmp/ed-site/acuracia.html
+          printf '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>' > /tmp/ed-site/sitemap.xml
+          cp research/fdg2027/sl02-release/shell.{css,js} /tmp/ed-site/sl02/
+          cp img/header-formula-do-gol-v2.png /tmp/ed-site/img/
+          python scripts/sc_r2_publish.py stage --site-root /tmp/ed-site
+          python scripts/sc_r2_publish.py verify --site-root /tmp/ed-site
+          python tests/sc_editorial_v2_browser.py --site-root /tmp/ed-site --output "$RUNNER_TEMP/editorial-v2"
+          python scripts/af_season_freeze.py --verify-only
+          python docs/tools/validate_pmdg.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fdg-editorial-v2-proof
+          path: |
+            ${{ runner.temp }}/editorial-v2
+            /tmp/ed-site/analises/sc-r2-2026-*.html
+          if-no-files-found: warn
+          retention-days: 30

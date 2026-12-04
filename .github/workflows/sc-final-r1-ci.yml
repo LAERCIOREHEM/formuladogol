@@ -1,0 +1,24 @@
+name: FDG-SC-FINAL-R1 native integration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/sc_final_native.py'
+      - 'tests/test_sc_final_native.py'
+      - 'scripts/sc_r2_publish.py'
+      - 'research/fdg2027/sl02-release/app.js'
+      - '.github/workflows/sc-final-r1-ci.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_sc_final_native.py
+      - run: python -m py_compile scripts/sc_final_native.py scripts/sc_r2_publish.py
+      - run: node --check research/fdg2027/sl02-release/app.js
+      - run: python docs/tools/validate_pmdg.py

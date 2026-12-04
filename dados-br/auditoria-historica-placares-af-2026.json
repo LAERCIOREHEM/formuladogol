@@ -5,23 +5,23 @@
   "temporada": 2026,
   "status": "auditado_com_lacunas",
   "resumo": {
-    "total_resultados_unicos": 364,
-    "jogos_com_placar_prejogo_comprovado": 182,
+    "total_resultados_unicos": 370,
+    "jogos_com_placar_prejogo_comprovado": 188,
     "jogos_sem_prova_prejogo": 182,
     "jogos_com_conflito": 0,
     "jogos_sem_inicio_factual": 0,
-    "jogos_com_top3_original": 182,
+    "jogos_com_top3_original": 188,
     "jogos_sem_top3_original": 0,
     "partidas_sem_previsao_nao_foram_reconstituidas": true
   },
   "fontes_resultados": {
     "caminho": "resultados.json",
-    "arquivo_sha256": "6b5c61854b20b8ee05e552a96aa4df7b010745e002d6e12b483a797a051fad31",
-    "atualizado_em": "2026-11-29T13:31:27.441667-03:00"
+    "arquivo_sha256": "8edfc3379ca69f9252ac19429d32db5a3666228244b651bd8dee471ed2898312",
+    "atualizado_em": "2026-12-02T06:55:36.550428-03:00"
   },
   "historico_ved_preexistente": {
     "caminho": "dados-br/historico-probabilidades-jogos.json",
-    "arquivo_sha256_antes_da_auditoria": "de6d3de379ed80dd8d1527d6b42ceb2f06f28815ca0ea08e936c8d4aa5a042c1",
+    "arquivo_sha256_antes_da_auditoria": "c91bba0034bda03465dac93637e35ec747bd246febc92627cc73d1f6f6e6a3dc",
     "alterado_pela_e1": false
   },
   "metodologia": {
@@ -41,18 +41,18 @@
   "varredura_git": {
     "fontes": {
       "dados-br/probabilidades-jogos.json": {
-        "commits_localizados": 172,
-        "snapshots_validos": 172,
-        "linhas_prejogo_elegiveis": 14856
+        "commits_localizados": 178,
+        "snapshots_validos": 178,
+        "linhas_prejogo_elegiveis": 15896
       },
       "dados-br/probabilidades-brasileirao.json": {
-        "commits_localizados": 320,
-        "snapshots_validos": 320,
-        "linhas_prejogo_elegiveis": 32087
+        "commits_localizados": 326,
+        "snapshots_validos": 326,
+        "linhas_prejogo_elegiveis": 34015
       }
     },
     "linhas_rejeitadas": {
-      "apos_inicio_factual": 192
+      "apos_inicio_factual": 206
     }
   },
   "jogos": [
@@ -14037,11 +14037,373 @@
         "versao_modelo": "AF-Previsão 1.3",
         "hash_entrada_modelo": "0df7ed371c4a30bbdd58c8294099d50880ba01006b16e1b76495e68a4db927af"
       }
+    },
+    {
+      "event_id": "401841333",
+      "rodada": 37,
+      "mandante": "Coritiba",
+      "visitante": "Flamengo",
+      "inicio_factual": "2026-11-29T19:00:00+00:00",
+      "placar_final": {
+        "mandante": 2,
+        "visitante": 2
+      },
+      "identidade_partida": "coritiba|flamengo",
+      "ids_resultado": [
+        "401841333"
+      ],
+      "situacao": "comprovado",
+      "event_id_previsao": "401841333",
+      "previsao": {
+        "gols_esperados": {
+          "mandante": 0.9044,
+          "visitante": 1.8203
+        },
+        "placar_modal": {
+          "mandante": 0,
+          "visitante": 1
+        },
+        "probabilidades_ved_pct": {
+          "mandante": 18.3447,
+          "empate": 22.6947,
+          "visitante": 58.9607
+        }
+      },
+      "top3_placares": [
+        {
+          "mandante": 0,
+          "visitante": 1,
+          "probabilidade_pct": 11.9345
+        },
+        {
+          "mandante": 0,
+          "visitante": 2,
+          "probabilidade_pct": 10.8624
+        },
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 10.7938
+        }
+      ],
+      "top3_situacao": "nativo_documentado",
+      "proveniencia": {
+        "origem": "dados-br/probabilidades-brasileirao.json",
+        "commit": "04a818cb3418869e9194c14de74a684c5c6373c2",
+        "commit_em": "2026-11-29T03:41:45+00:00",
+        "arquivo_sha256": "712b063f5aabfa1f5c15cb75a446220c457c8a4b6ff74cb4fa04ad25dc07b121",
+        "linha_sha256": "23260561e72df35c130e7ee6c269c9ec61b71f17cdb5c378d75f058b02b2ec64",
+        "gerado_em_modelo": "2026-11-29T01:55:00+00:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_entrada_modelo": "dd95400ffbf42144d6bf7d2ca335fb89924d0f68ce66a09630cf4e678b8bcf71",
+        "calculado_em": "2026-11-29T03:39:34+00:00"
+      }
+    },
+    {
+      "event_id": "401841332",
+      "rodada": 37,
+      "mandante": "Vitória",
+      "visitante": "Santos",
+      "inicio_factual": "2026-11-29T19:00:00+00:00",
+      "placar_final": {
+        "mandante": 2,
+        "visitante": 3
+      },
+      "identidade_partida": "vitoria|santos",
+      "ids_resultado": [
+        "401841332"
+      ],
+      "situacao": "comprovado",
+      "event_id_previsao": "401841332",
+      "previsao": {
+        "gols_esperados": {
+          "mandante": 1.3841,
+          "visitante": 1.1961
+        },
+        "placar_modal": {
+          "mandante": 1,
+          "visitante": 1
+        },
+        "probabilidades_ved_pct": {
+          "mandante": 41.2283,
+          "empate": 26.3694,
+          "visitante": 32.4023
+        }
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.5421
+        },
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 10.486
+        },
+        {
+          "mandante": 0,
+          "visitante": 1,
+          "probabilidade_pct": 9.0615
+        }
+      ],
+      "top3_situacao": "nativo_documentado",
+      "proveniencia": {
+        "origem": "dados-br/probabilidades-brasileirao.json",
+        "commit": "04a818cb3418869e9194c14de74a684c5c6373c2",
+        "commit_em": "2026-11-29T03:41:45+00:00",
+        "arquivo_sha256": "712b063f5aabfa1f5c15cb75a446220c457c8a4b6ff74cb4fa04ad25dc07b121",
+        "linha_sha256": "f5107789022aebd226d612fb8fc82bee1f0b7a4aee4e2f95a4b01bdea1d98e4e",
+        "gerado_em_modelo": "2026-11-29T01:55:00+00:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_entrada_modelo": "dd95400ffbf42144d6bf7d2ca335fb89924d0f68ce66a09630cf4e678b8bcf71",
+        "calculado_em": "2026-11-29T03:39:34+00:00"
+      }
+    },
+    {
+      "event_id": "401841334",
+      "rodada": 37,
+      "mandante": "Corinthians",
+      "visitante": "Grêmio",
+      "inicio_factual": "2026-11-29T21:30:00+00:00",
+      "placar_final": {
+        "mandante": 3,
+        "visitante": 1
+      },
+      "identidade_partida": "corinthians|gremio",
+      "ids_resultado": [
+        "401841334"
+      ],
+      "situacao": "comprovado",
+      "event_id_previsao": "401841334",
+      "previsao": {
+        "gols_esperados": {
+          "mandante": 1.4006,
+          "visitante": 0.9362
+        },
+        "placar_modal": {
+          "mandante": 1,
+          "visitante": 0
+        },
+        "probabilidades_ved_pct": {
+          "mandante": 47.7096,
+          "empate": 27.1464,
+          "visitante": 25.144
+        }
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 13.5349
+        },
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.6714
+        },
+        {
+          "mandante": 0,
+          "visitante": 0,
+          "probabilidade_pct": 9.6637
+        }
+      ],
+      "top3_situacao": "nativo_documentado",
+      "proveniencia": {
+        "origem": "dados-br/probabilidades-jogos.json",
+        "commit": "677462a768a3a42638c601b7a8cb9a419401662f",
+        "commit_em": "2026-11-29T21:09:35+00:00",
+        "arquivo_sha256": "7973151a7e48dc2f351b5430a460e78fc83890657f94602ac39abc66be799223",
+        "linha_sha256": "bdbc6b903c8f3627c731eca7574ff363e37eed542e75fefe5602bf1721822a6d",
+        "gerado_em_modelo": "2026-11-29T21:06:32+00:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_entrada_modelo": "7c79f1a3d0c2fc625233fabaf88eee600008f01436c090fee69379214fe52401"
+      }
+    },
+    {
+      "event_id": "401841331",
+      "rodada": 37,
+      "mandante": "Internacional",
+      "visitante": "Bragantino",
+      "inicio_factual": "2026-11-29T21:30:00+00:00",
+      "placar_final": {
+        "mandante": 1,
+        "visitante": 0
+      },
+      "identidade_partida": "internacional|bragantino",
+      "ids_resultado": [
+        "401841331"
+      ],
+      "situacao": "comprovado",
+      "event_id_previsao": "401841331",
+      "previsao": {
+        "gols_esperados": {
+          "mandante": 1.3459,
+          "visitante": 1.0714
+        },
+        "placar_modal": {
+          "mandante": 1,
+          "visitante": 1
+        },
+        "probabilidades_ved_pct": {
+          "mandante": 43.0063,
+          "empate": 27.2219,
+          "visitante": 29.7718
+        }
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.8571
+        },
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 12.0008
+        },
+        {
+          "mandante": 0,
+          "visitante": 1,
+          "probabilidade_pct": 9.5526
+        }
+      ],
+      "top3_situacao": "nativo_documentado",
+      "proveniencia": {
+        "origem": "dados-br/probabilidades-jogos.json",
+        "commit": "677462a768a3a42638c601b7a8cb9a419401662f",
+        "commit_em": "2026-11-29T21:09:35+00:00",
+        "arquivo_sha256": "7973151a7e48dc2f351b5430a460e78fc83890657f94602ac39abc66be799223",
+        "linha_sha256": "8f914e619ec386c262b67a34a4f3d1e54a3bdbd50718b8f2762461110178acc8",
+        "gerado_em_modelo": "2026-11-29T21:06:32+00:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_entrada_modelo": "7c79f1a3d0c2fc625233fabaf88eee600008f01436c090fee69379214fe52401"
+      }
+    },
+    {
+      "event_id": "401841330",
+      "rodada": 37,
+      "mandante": "Mirassol",
+      "visitante": "Athletico-PR",
+      "inicio_factual": "2026-11-29T21:30:00+00:00",
+      "placar_final": {
+        "mandante": 3,
+        "visitante": 0
+      },
+      "identidade_partida": "mirassol|athletico pr",
+      "ids_resultado": [
+        "401841330"
+      ],
+      "situacao": "comprovado",
+      "event_id_previsao": "401841330",
+      "previsao": {
+        "gols_esperados": {
+          "mandante": 1.4899,
+          "visitante": 1.0982
+        },
+        "placar_modal": {
+          "mandante": 1,
+          "visitante": 1
+        },
+        "probabilidades_ved_pct": {
+          "mandante": 46.2049,
+          "empate": 25.8595,
+          "visitante": 27.9356
+        }
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.2982
+        },
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 11.1982
+        },
+        {
+          "mandante": 2,
+          "visitante": 1,
+          "probabilidade_pct": 9.1615
+        }
+      ],
+      "top3_situacao": "nativo_documentado",
+      "proveniencia": {
+        "origem": "dados-br/probabilidades-jogos.json",
+        "commit": "677462a768a3a42638c601b7a8cb9a419401662f",
+        "commit_em": "2026-11-29T21:09:35+00:00",
+        "arquivo_sha256": "7973151a7e48dc2f351b5430a460e78fc83890657f94602ac39abc66be799223",
+        "linha_sha256": "638e37056078d33003c2eba91bf475980770e2904442e7e7ea0475b401d8e3cb",
+        "gerado_em_modelo": "2026-11-29T21:06:32+00:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_entrada_modelo": "7c79f1a3d0c2fc625233fabaf88eee600008f01436c090fee69379214fe52401"
+      }
+    },
+    {
+      "event_id": "401841328",
+      "rodada": 37,
+      "mandante": "Atlético-MG",
+      "visitante": "Vasco da Gama",
+      "inicio_factual": "2026-11-29T22:30:00+00:00",
+      "placar_final": {
+        "mandante": 0,
+        "visitante": 2
+      },
+      "identidade_partida": "atletico mg|vasco da gama",
+      "ids_resultado": [
+        "401841328"
+      ],
+      "situacao": "comprovado",
+      "event_id_previsao": "401841328",
+      "previsao": {
+        "gols_esperados": {
+          "mandante": 1.5233,
+          "visitante": 0.974
+        },
+        "placar_modal": {
+          "mandante": 1,
+          "visitante": 0
+        },
+        "probabilidades_ved_pct": {
+          "mandante": 50.0305,
+          "empate": 25.7927,
+          "visitante": 24.1768
+        }
+      },
+      "top3_placares": [
+        {
+          "mandante": 1,
+          "visitante": 0,
+          "probabilidade_pct": 12.5384
+        },
+        {
+          "mandante": 1,
+          "visitante": 1,
+          "probabilidade_pct": 12.2119
+        },
+        {
+          "mandante": 2,
+          "visitante": 0,
+          "probabilidade_pct": 9.5498
+        }
+      ],
+      "top3_situacao": "nativo_documentado",
+      "proveniencia": {
+        "origem": "dados-br/probabilidades-jogos.json",
+        "commit": "677462a768a3a42638c601b7a8cb9a419401662f",
+        "commit_em": "2026-11-29T21:09:35+00:00",
+        "arquivo_sha256": "7973151a7e48dc2f351b5430a460e78fc83890657f94602ac39abc66be799223",
+        "linha_sha256": "7728dad36ff9035aebd1ac9c7a79ab8c76bb9a028c2a90a516fe1140a1ac8a33",
+        "gerado_em_modelo": "2026-11-29T21:06:32+00:00",
+        "versao_modelo": "AF-Previsão 1.3",
+        "hash_entrada_modelo": "7c79f1a3d0c2fc625233fabaf88eee600008f01436c090fee69379214fe52401"
+      }
     }
   ],
   "integridade": {
     "algoritmo": "SHA-256",
-    "hash_jogos": "53f7791647b6376e54a8475d41e7485d4cd93d0ef7840bbee2152a3c1dc8f697",
-    "hash_resumo": "a3580712e23f16ef4ba705dfdb8e28cd3688f0ffd4b1a03ec7b3df663a094298"
+    "hash_jogos": "a5ada37f1935e4938a9addc48f60c87331848e7f84938159a8a7747d65b1b6e9",
+    "hash_resumo": "af2816a14263857a07bc658306b848462ff03a36f84812ebcecaf93ee64bdd27"
   }
 }

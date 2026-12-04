@@ -21,8 +21,8 @@ def snapshot(site):
     return {p.relative_to(site).as_posix():sha(p) for p in sorted(site.rglob("*")) if p.is_file()}
 def read(p):return p.read_text(encoding="utf-8")
 def write(p,s):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s,encoding="utf-8")
-CSS='<link rel="stylesheet" href="/sl02/shell.css?v=sl02-ux-r6-2">'
-JS='<script defer src="/sl02/shell.js?v=sl02-afp-r6-hf1"></script>'
+CSS='<link rel="stylesheet" href="/sl02/shell.css?v=sl02-ux-r6-2-r9r1">'
+JS='<script defer src="/sl02/shell.js?v=sl02-live-r2-ux-r9-r1"></script>'
 SHELL='<div data-fdg-release-shell></div>'
 NAV=re.compile(r'<nav\b(?P<attrs>[^>]*class=["\'][^"\']*["\'][^>]*)>.*?</nav\s*>',re.S|re.I)
 IMG=re.compile(r'<img\b[^>]*src=["\'][^"\']*header-formula-do-gol-v2\.png[^"\']*["\'][^>]*>',re.I)
@@ -199,9 +199,9 @@ def approved(original,site,afp_digest=None):
         if x.get("type")=="application/ld+json" or "googletagmanager.com/gtag/js" in src or ("gtag(" in txt and "dataLayer" in txt):continue
         x.decompose()
     for rel in ("/css/br-pwa.css","/css/br-data-pulse.css","/sl02/design.css","/sl02/shell.css"):
-        head.append(BeautifulSoup('<link rel="stylesheet" href="'+rel+'?v='+('sl02-ux-r6-2' if rel=='/sl02/shell.css' else 'sl02-afp-r6-hf1')+'">',"html.parser"))
+        head.append(BeautifulSoup('<link rel="stylesheet" href="'+rel+'?v='+('sl02-ux-r6-2-r9r1' if rel=='/sl02/shell.css' else 'sl02-sc-hf2-r1' if rel=='/sl02/design.css' else 'sl02-live-r2')+'">',"html.parser"))
     for rel in ("/js/br-config.js","/js/br-menu.js","/js/br-classificacao-live.js","/js/br-af-core-snapshot.js","/js/br-data-manifest.js","/js/br-data-refresh.js","/js/br-data-pulse.js","/sl02/shell.js","/sl02/app.js","/js/br-pwa.js","/js/br-push.js"):
-        head.append(BeautifulSoup('<script defer src="'+rel+'?v=sl02-afp-r6-hf1"></script>',"html.parser"))
+        head.append(BeautifulSoup('<script defer src="'+rel+'?v='+('sl02-live-r2-ux-r9-r1' if rel=='/sl02/shell.js' else 'sl02-int-r1' if rel=='/sl02/app.js' else 'sl02-sc-hf2-r1' if rel in ('/js/br-classificacao-live.js','/js/br-data-manifest.js') else 'sl02-live-r2')+'"></script>',"html.parser"))
     # Keep PWA version contract and a truthful, indexable initial content
     # snapshot. JS replaces this fallback on successful hydration.
     for tag in head.select('script[src],link[href]'):
@@ -249,7 +249,8 @@ def apply(site,backup):
     if afp is not None:
         (assets/"af-player.json").write_bytes(afp)
         write(assets/"af-player-meta.json",json.dumps({"schema":1,"sha256":afp_digest,"as_of":json.loads(afp)["as_of"]},separators=(",",":")))
-    for rel in ("app.js","design.css","shell.js","shell.css"):shutil.copy2(SRC/rel,assets/rel)
+    for rel in ("app.js","design.css","shell.js","shell.css","club-identity.json"):shutil.copy2(SRC/rel,assets/rel)
+    shutil.copytree(SRC/"crests",assets/"crests")
     write(assets/"match-summary.json",json.dumps(projection,ensure_ascii=False,separators=(",",":")))
     hist=site/"dados-br/historico-probabilidades.json"
     h=json.loads(read(hist));slim={"source_sha256":sha(hist),"source_path":"dados-br/historico-probabilidades.json","snapshots":[]}
@@ -280,7 +281,10 @@ def rollback(site,backup):
     for rel,digest in ledger["added"].items():assert sha(site/rel)==digest
     for rel in ledger["modified"]:shutil.copy2(backup/"original"/rel,site/rel)
     for rel in ledger["added"]:(site/rel).unlink()
-    if (site/"sl02").is_dir(): (site/"sl02").rmdir()
+    # Remove only empty directories introduced by the verified frontend ledger.
+    dirs={parent for rel in ledger["added"] if rel.startswith("sl02/") for parent in (site/rel).parents if parent==site/"sl02" or site/"sl02" in parent.parents}
+    for directory in sorted(dirs,key=lambda x:len(x.parts),reverse=True):
+        if directory.is_dir():directory.rmdir()
     print("Frontend-only rollback completed; no sports data restored.",flush=True)
 def main():
     mode,site,backup=sys.argv[1:];site=Path(site).resolve();backup=Path(backup).resolve()

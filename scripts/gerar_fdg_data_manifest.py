@@ -7,7 +7,7 @@ from pathlib import Path
 
 PATHS = (
     "tabela.json", "resultados.json", "jogos.json", "espn_eventos.json",
-    "dados-br/agenda-clubes-br.json", "dados-br/lideres-jogadores.json",
+    "dados-br/agenda-clubes-br.json", "dados-br/lideres-jogadores.json", "dados-br/disciplina-cbf-2026.json",
     "dados-br/estatisticas-competicao.json", "dados-br/jogos-detalhes.json",
     "dados-br/ranking-desempenho.json", "dados-br/historico-ranking-desempenho.json",
     "dados-br/auditoria-estatisticas.json", "dados-br/status-atualizacao.json",

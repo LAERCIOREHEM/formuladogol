@@ -1,0 +1,36 @@
+name: R37 official financial bulletin probe
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/r37-financial-bulletin-probe.yml'
+permissions:
+  contents: read
+jobs:
+  documentary:
+    if: github.head_ref == 'hotfix/r37-hunter-documentary-integrity' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Retrieve exact CBF document without paid search
+        run: |
+          set -euo pipefail
+          if ! curl -fL --max-time 45 --retry 1 --retry-max-time 90 'https://conteudo.cbf.com.br/sumulas/2026/142362b.pdf' -o "$RUNNER_TEMP/bulletin.pdf"; then
+            echo "::warning::CBF financial bulletin unavailable; no numeric publication authorized"
+            exit 0
+          fi
+          if ! head -c 5 "$RUNNER_TEMP/bulletin.pdf" | grep -q '%PDF-'; then
+            echo "::warning::CBF did not return PDF"
+            exit 0
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          pdftotext -layout "$RUNNER_TEMP/bulletin.pdf" "$RUNNER_TEMP/bulletin.txt"
+          sha256sum "$RUNNER_TEMP/bulletin.pdf"
+          grep -iE 'botafogo|bahia|28/11/2026|público|publico|pagante|renda|receita|arrecada' "$RUNNER_TEMP/bulletin.txt" | head -60 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cbf-362-official-document
+          path: |
+            ${{ runner.temp }}/bulletin.pdf
+            ${{ runner.temp }}/bulletin.txt
+          if-no-files-found: ignore
+          retention-days: 7
