@@ -224,19 +224,25 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
                 merge_team(season,fresh,tid) # validate before saving
                 progress["teams"][tid]=fresh;persist()
             season=merge_team(season,progress["teams"][tid],tid)
-        # Historical gaps are lower priority than new FINALs. One bounded
-        # batch per run; do not spend the entire budget chasing old lineups.
-        gaps=[fid for fid in sorted(cat) if not r3.assess(state["historical"].get(fid,{}),cat[fid])[1]]
-        if gaps and budget.ledger.available()>10 and not progress.get("gap_batch_attempted"):
-            wanted=gaps[:20]
+        # Final recovery: cover every unresolved detail in bounded groups, once
+        # per target revision. Persist attempted IDs across deferred runs.
+        # Never replace an already valid player record with a lesser response.
+        attempted=set(progress.get("gap_batch_ids",[]))
+        gaps=[fid for fid in sorted(cat) if fid not in attempted and not r3.assess(state["historical"].get(fid,{}),cat[fid])[1]]
+        for i in range(0,len(gaps),20):
+            if budget.ledger.available()<=10:break
+            wanted=gaps[i:i+20]
             d=budget.call("fixtures",{"ids":"-".join(wanted)})
             rows=a.b.arr(d.get("response"));returned=[r2.football_id(f) for f in rows]
             assert len(returned)==len(set(returned)) and set(returned)<=set(wanted)
             for f in rows:
                 fid=r2.football_id(f)
-                if r3.assess(f,cat[fid])[0]:
+                valid,detail=r3.assess(f,cat[fid])
+                old_valid,_=r3.assess(state["historical"].get(fid,{}),cat[fid])
+                if detail or (valid and not old_valid):
                     r3.store(state,f,cat[fid]);progress["fixtures"][fid]=state["historical"][fid]
-            progress["gap_batch_attempted"]=True;persist()
+            attempted.update(wanted)
+            progress["gap_batch_ids"]=sorted(attempted);persist()
     except Deferred as exc:
         return defer(str(exc))
     # Validate the delta against the exact old source, even on first bootstrap.
