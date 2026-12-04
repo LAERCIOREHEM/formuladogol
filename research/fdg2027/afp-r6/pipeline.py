@@ -8,6 +8,8 @@ import afp_r5_export as r5
 sys.path.insert(0,str(HERE.parent/"afp-r4-audit"))
 import reconcile as recon
 from quota import Budget,eligible,Deferred
+from rejection_diagnostics import diagnose,selective_plan,exceptional_scope
+from ledger import HF1_POINTER
 u=r5.u;a=u.a;study=u.study;r3=a.r3;r2=a.r2
 def encode(x):return (json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
 def save(p,x):p.write_bytes(encode(x))
@@ -173,6 +175,11 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
     oldcat=state["catalog"]["2026"]
     try:
         cat=progress.get("catalogue")
+        # HF1 is bound to the exact audited progress. If unavailable, do not
+        # bootstrap or make a replacement paid call while attempting HF1.
+        hf1_pr=(os.environ.get("GITHUB_EVENT_NAME")=="pull_request" and os.environ.get("GITHUB_HEAD_REF")=="fdg2027/afp-r6-continuous")
+        if hf1_pr and budget.ledger.progress()==HF1_POINTER and cat is None:
+            return defer("HF1 pinned catalogue missing; no calls")
         if cat is None:
             raw=budget.call("fixtures",{"league":71,"season":2026})
             cat=r2.complete_catalog(raw,2026)
@@ -202,17 +209,58 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
         def due(fid,kind):
             return now-float(attempts.get(fid,{}).get(kind,0))>=86400
         def record(fid,kind,raw):
-            attempts.setdefault(fid,{})[kind]=now
+            attempts.setdefault(fid,{})[kind]=dt.datetime.now(dt.timezone.utc).timestamp()
             groups=a.b.arr(raw.get("players"))
             # The get helper's list indexing behavior is not assumed: compute
             # positive minutes explicitly using the same R2 predicate.
             counts=[sum(1 for x in a.b.arr(g.get("players")) if any((u.count(a.b.get(s,"games","minutes")) or 0)>0 for s in a.b.arr(x.get("statistics")))) for g in groups]
-            diagnostics.setdefault(fid,{})[kind]={"groups":len(groups),"positive_minutes_counts":counts,"valid":bool(r3.assess(raw,cat[fid])[0])}
-            if r3.assess(raw,cat[fid])[0]:
+            evidence=diagnose(raw,cat[fid])
+            assert evidence["valid"]==bool(r3.assess(raw,cat[fid])[0])
+            diagnostics.setdefault(fid,{})[kind]={**evidence,"positive_minutes_counts":counts}
+            if evidence["valid"]:
                 r3.store(state,raw,cat[fid]);progress["fixtures"][fid]=state["historical"][fid]
             persist()
-        # Existing encrypted progress from two preceding attempts is retained.
-        # A third independent transport (single-fixture detail) is tried first.
+        normal,selective,blocked=selective_plan(pending,attempts,diagnostics,now)
+        # Preserve the provider's necessary participant evidence in the existing
+        # encrypted private progress only, never a public artifact or Git blob.
+        # Reassess cached evidence on later code revisions before paying again.
+        evidence_cache=progress.get("hf1_private_evidence",{})
+        for fid,raw in evidence_cache.items():
+            if fid in pending:
+                evidence=diagnose(raw,cat[fid])
+                diagnostics.setdefault(fid,{})["players"]={**evidence,"positive_minutes_counts":[g["strict_active"] for g in evidence["group_counts"]]}
+                if evidence["valid"]:
+                    r3.store(state,raw,cat[fid]);progress["fixtures"][fid]=state["historical"][fid]
+        if evidence_cache:persist()
+        pending=[fid for fid in pending if not r3.assess(state["historical"].get(fid,{}),cat[fid])[0]]
+        normal,selective,blocked=selective_plan(pending,attempts,diagnostics,now)
+        scope=exceptional_scope(pending,attempts,diagnostics)
+        if hf1_pr and budget.ledger.progress()==HF1_POINTER:
+            if not scope or not budget.ledger.claim_hf1():
+                return defer("HF1 pinned scope or single-use claim unavailable; no diagnostic retry")
+            progress["hf1_scope"]=scope;progress["hf1_private_evidence"]={};persist()
+            print("AFP-R6 HF1 CLAIMED: exactly 12 dedicated calls maximum; no automatic retry")
+            for fid in scope:
+                d=budget.call("fixtures/players",{"fixture":fid})
+                raw={**cat[fid],"players":a.b.arr(d.get("response"))}
+                # Save before validation so a failed assertion does not lose the evidence.
+                progress["hf1_private_evidence"][fid]=raw;persist()
+                record(fid,"players",raw)
+            normal=[];selective=[];blocked=[]
+        elif progress.get("hf1_scope"):
+            # The exceptional scope cannot be re-queried automatically.
+            frozen=set(progress["hf1_scope"])
+            normal=[fid for fid in normal if fid not in frozen]
+            selective=[fid for fid in selective if fid not in frozen]
+            blocked=sorted(set(blocked)| (set(pending)&frozen))
+        print("AFP-R6 SELECTIVE PLAN "+json.dumps({"normal":len(normal),"dedicated_only":len(selective),"cooldown_blocked":len(blocked)},sort_keys=True))
+        # Previous three-route rejections need only one dedicated refresh.
+        # No provider IDs or raw player data in public logs.
+        for fid in selective:
+            d=budget.call("fixtures/players",{"fixture":fid})
+            record(fid,"players",{**cat[fid],"players":a.b.arr(d.get("response"))})
+        pending=normal
+        # Existing new-fixture fallback remains intact for unattempted records.
         for fid in pending:
             if not due(fid,"single"):continue
             d=budget.call("fixtures",{"id":fid})
@@ -238,7 +286,8 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
             summary=C.Counter()
             for fid in unresolved:
                 for kind,row in diagnostics.get(fid,{}).items():
-                    summary[kind+(":no_groups" if not row["groups"] else ":incomplete_or_mismatch")]+=1
+                    for reason in row.get("reason_codes") or ["legacy_reason_not_retained"]:
+                        summary[kind+":"+reason]+=1
             print("AFP-R6 FINAL DETAIL DIAGNOSTIC "+json.dumps({"new_finals":len(changed),"valid":len(changed)-len(unresolved),"unresolved":len(unresolved),"endpoint_failures":dict(summary),"paid_calls":budget.used},sort_keys=True))
             return defer("new FINAL player statistics pending; bounded endpoint diagnostics saved; no season pagination attempted")
         teams={str(a.b.get(cat[fid],"teams",side,"id")) for fid in changed for side in ("home","away")}
@@ -257,7 +306,7 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
         # per target revision. Persist attempted IDs across deferred runs.
         # Never replace an already valid player record with a lesser response.
         attempted=set(progress.get("gap_batch_ids",[]))
-        gaps=[fid for fid in sorted(cat) if fid not in attempted and not r3.assess(state["historical"].get(fid,{}),cat[fid])[1]]
+        gaps=[fid for fid in sorted(cat) if fid not in attempted and fid not in set(progress.get("hf1_scope",[])) and not r3.assess(state["historical"].get(fid,{}),cat[fid])[1]]
         for i in range(0,len(gaps),20):
             if budget.ledger.available()<=10:break
             wanted=gaps[i:i+20]

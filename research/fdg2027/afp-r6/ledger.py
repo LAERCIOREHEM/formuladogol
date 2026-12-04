@@ -20,6 +20,14 @@ def transition(d,now,token):
     if sum(x["at"]>now-60 for x in rows)>=5:raise RuntimeError("R6 minute budget exhausted")
     if token in {x["id"] for x in rows}:raise RuntimeError("duplicate reservation")
     return {**d,"reservations":rows+[{"at":now,"id":token}]}
+HF1_POINTER={"artifact_id":15848136645,"digest":"sha256:3753f047fe302b18dde27371563fbdc6c25ffdc879a468d32d7749de25ec0de9","run_id":47347011663}
+def claim_hf1_transition(d,now,run_id):
+    rows=check(d,now)
+    if d.get("hf1_exception") is not None or d.get("progress")!=HF1_POINTER or d.get("checkpoint") is not None:
+        return None
+    if len(rows)>LIMIT-12:return None
+    if type(run_id) is not int or run_id<=0:raise ValueError("HF1 run identity")
+    return {**d,"hf1_exception":{"run_id":run_id,"at":now,"max_calls":12,"source_artifact":15848136645}}
 def gh(args,body=None):
     p=subprocess.run(["gh","api",*args],input=None if body is None else json.dumps(body),capture_output=True,text=True,timeout=30)
     if p.returncode:raise RuntimeError("durable GitHub ledger operation failed")
@@ -38,6 +46,12 @@ class Ledger:
         self.write(n,sha,"ops(afp): reserve one provider call before request")
     def available(self):
         d,_=self.read();return LIMIT-len(check(d,int(time.time())))
+    def claim_hf1(self):
+        d,sha=self.read()
+        n=claim_hf1_transition(d,int(time.time()),int(os.environ["GITHUB_RUN_ID"]))
+        if n is None:return False
+        self.write(n,sha,"ops(afp): consume single authorized HF1 diagnostic exception")
+        return True
     def progress(self):
         d,_=self.read();return d.get("progress")
     def set_progress(self,pointer):
@@ -53,5 +67,13 @@ def test():
     except RuntimeError:pass
     else:raise AssertionError("budget exceeded")
     assert len(check(d,200000))==0
-    print("AFP-R6 durable ledger transition PASS")
+    original={"schema":1,"reservations":[],"progress":HF1_POINTER,"checkpoint":None}
+    claimed=claim_hf1_transition(original,200000,1)
+    assert claimed and claimed["hf1_exception"]["max_calls"]==12
+    assert claim_hf1_transition(claimed,200001,2) is None
+    assert claim_hf1_transition({**original,"progress":{}},200000,1) is None
+    assert claim_hf1_transition({**original,"checkpoint":{}},200000,1) is None
+    busy={**original,"reservations":[{"at":199000+i,"id":str(i)} for i in range(69)]}
+    assert claim_hf1_transition(busy,200000,1) is None
+    print("AFP-R6 durable ledger transition PASS; HF1 single-use CAS claim PASS")
 if __name__=="__main__":test()
