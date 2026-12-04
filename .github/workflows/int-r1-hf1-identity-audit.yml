@@ -1,4 +1,4 @@
-name: INT-R1-HF1 — offline identity evidence
+name: INT-R1-HF1 — offline canonical identity reconciliation
 on:
   push:
     branches: [audit/int-r1-hf1-identity-15855476242]
@@ -9,9 +9,12 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Inspect pinned private identity evidence without provider calls
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover exact prior evidence and compare identity within same club
         env:
           GH_TOKEN: ${{ github.token }}
           ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
@@ -21,6 +24,10 @@ jobs:
           w="$(mktemp -d)"
           trap 'rm -rf "$w"' EXIT
           gh api repos/LAERCIOREHEM/formuladogol/actions/artifacts/15855476242/zip > "$w/archive.zip"
+          python research/fdg2027/afp-r6/pipeline.py download "$w"
+          for pair in "private.gpg:private.json" "recovered.tar.gpg:recovered.tar"; do
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/${pair#*:}" --decrypt "$w/${pair%%:*}" 2>"$w/gpg.log"
+          done
           python3 - "$w" <<'PY'
           import collections as C,hashlib,json,os,sys,zipfile,subprocess,math
           from pathlib import Path
@@ -31,42 +38,46 @@ jobs:
               (w/"progress.json.gpg").write_bytes(z.read("progress.json.gpg"))
           subprocess.run(["gpg","--batch","--yes","--pinentry-mode","loopback","--passphrase-fd","0","--output",str(w/"progress.json"),"--decrypt",str(w/"progress.json.gpg")],input=os.environ["ARCHIVE_KEY"].encode()+b"\n",check=True,capture_output=True)
           d=json.loads((w/"progress.json").read_text())
+          sys.path.insert(0,"research/fdg2027/afp-r6")
+          from pipeline import setup,r2
+          b=r2.base
+          state,season,private,keys=setup(w)
           cache=d["hf1_private_evidence"]
-          assert len(cache)==12 and set(cache)==set(d["hf1_scope"])
-          counts=C.Counter(); patterns=C.Counter()
-          def active(r):
-              return any(isinstance(s.get("games",{}).get("minutes"),(int,float)) and not isinstance(s["games"]["minutes"],bool) and s["games"]["minutes"]>0 for s in r.get("statistics",[]) if isinstance(s,dict))
-          def inert(r):
-              # Null/zero minutes alone are not enough; require no positive or nonzero performance metrics, no starter indication.
-              stats=r.get("statistics")
-              if not isinstance(stats,list) or not stats:return False
-              for s in stats:
-                  if not isinstance(s,dict):return False
-                  g=s.get("games") or {}
-                  if g.get("minutes") not in (None,0) or g.get("substitute") is False:return False
-                  for k,v in s.items():
-                      if k=="games":continue
-                      if isinstance(v,dict):
-                          if any(x is not None and x!=0 for x in v.values()):return False
-                      elif v is not None and v!=0:return False
-              return True
+          assert len(cache)==12
+          idx=C.defaultdict(lambda:C.defaultdict(set))
+          def add(tid,pid,name,src):
+              if tid and pid and name:idx[(str(tid),b.norm(name))][str(pid)].add(src)
+          for f in state["historical"].values():
+              for g in b.arr(f.get("players")):
+                  for r in b.arr(g.get("players")):
+                      add(b.get(g,"team","id"),b.get(r,"player","id"),b.get(r,"player","name"),"prior_fixture")
+          for r in season:
+              for s in b.arr(r.get("statistics")):
+                  add(b.get(s,"team","id"),b.get(r,"player","id"),b.get(r,"player","name"),"prior_season")
+          for f in list(d["fixtures"].values())+list(cache.values()):
+              for g in b.arr(f.get("players")):
+                  for r in b.arr(g.get("players")):
+                      add(b.get(g,"team","id"),b.get(r,"player","id"),b.get(r,"player","name"),"final_fixture")
+          counts=C.Counter(); statshape=C.Counter(); patterns=C.Counter()
           for f in cache.values():
-              signature=[]
               for g in f["players"]:
-                  rows=g["players"]; ids=C.defaultdict(list)
-                  for r in rows:ids[str(r.get("player",{}).get("id") or "")].append(r)
-                  missing=ids.pop("",[])
-                  duplicates=[rr for rr in ids.values() if len(rr)>1]
-                  counts["missing_rows"]+=len(missing)
-                  counts["missing_active"]+=sum(active(r) for r in missing)
-                  counts["missing_inert"]+=sum(inert(r) for r in missing)
-                  counts["missing_named"]+=sum(bool(r.get("player",{}).get("name")) for r in missing)
-                  counts["missing_unnamed"]+=sum(not r.get("player",{}).get("name") for r in missing)
-                  counts["nonempty_duplicate_groups"]+=len(duplicates)
-                  counts["duplicate_identical_groups"]+=sum(all(r==rr[0] for r in rr) for rr in duplicates)
-                  counts["duplicate_active_conflict_groups"]+=sum(sum(active(r) for r in rr)>1 and not all(r==rr[0] for r in rr) for rr in duplicates)
-                  counts["identified_active"]+=sum(active(r) for rr in ids.values() for r in rr)
-                  signature.append((len(missing),sum(active(r) for r in missing),sum(inert(r) for r in missing),len(duplicates),len(ids),sum(active(r) for rr in ids.values() for r in rr)))
-              patterns[tuple(sorted(signature))]+=1
-          print("INT-R1 HF1 IDENTITY AUDIT "+json.dumps({"fixtures":len(cache),"counts":dict(counts),"patterns":[{"fixtures":n,"groups":[list(g) for g in sig]} for sig,n in patterns.items()],"pattern_fields":["missing","missing_active","missing_inert","nonempty_duplicate_groups","identified_unique","identified_active"],"paid_calls":0},sort_keys=True))
+                  tid=str(b.get(g,"team","id")); existing={str(b.get(r,"player","id")) for r in g["players"] if b.get(r,"player","id")}
+                  for r in g["players"]:
+                      if b.get(r,"player","id"):continue
+                      name=b.get(r,"player","name"); ss=b.arr(r.get("statistics"))
+                      active=any(isinstance(b.get(s,"games","minutes"),(int,float)) and b.get(s,"games","minutes")>0 for s in ss)
+                      matches=idx.get((tid,b.norm(name)),{})
+                      status="active" if active else "inactive"
+                      category="ambiguous" if len(matches)>1 else "unmatched" if not matches else "collision" if next(iter(matches)) in existing else "unique"
+                      counts[status+":"+category]+=1
+                      if category=="unique":
+                          src=next(iter(matches.values()));patterns[(status,tuple(sorted(src)))]+=1
+                      if not active:
+                          for s in ss:
+                              for k,v in s.items():
+                                  if isinstance(v,dict):
+                                      for kk,vv in v.items():
+                                          if vv is not None and vv!=0:statshape[k+"."+kk]+=1
+                                  elif v is not None and v!=0:statshape[k]+=1
+          print("INT-R1 HF1 CANONICAL MATCH "+json.dumps({"counts":dict(counts),"unique_source_patterns":[{"kind":k,"sources":list(s),"count":n} for (k,s),n in patterns.items()],"inactive_nonzero_field_counts":dict(statshape),"paid_calls":0},sort_keys=True))
           PY
