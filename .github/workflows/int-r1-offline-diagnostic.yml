@@ -1,0 +1,52 @@
+name: INT-R1 — isolated offline rejection diagnostic
+on:
+  push:
+    branches: [audit/int-r1-offline-15848136645]
+    paths: ['.github/workflows/int-r1-offline-diagnostic.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect pinned encrypted progress (no provider requests)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          w="$(mktemp -d)"
+          trap 'rm -rf "$w"' EXIT
+          gh api repos/LAERCIOREHEM/formuladogol/actions/artifacts/15848136645/zip > "$w/archive.zip"
+          python3 - "$w" <<'PY'
+          import hashlib,json,os,sys,zipfile,subprocess,collections
+          from pathlib import Path
+          w=Path(sys.argv[1])
+          assert hashlib.sha256((w/"archive.zip").read_bytes()).hexdigest()=="3753f047fe302b18dde27371563fbdc6c25ffdc879a468d32d7749de25ec0de9"
+          with zipfile.ZipFile(w/"archive.zip") as z:
+              assert z.namelist()==["progress.json.gpg"]
+              (w/"progress.json.gpg").write_bytes(z.read("progress.json.gpg"))
+          subprocess.run(["gpg","--batch","--yes","--pinentry-mode","loopback","--passphrase-fd","0","--output",str(w/"progress.json"),"--decrypt",str(w/"progress.json.gpg")],input=os.environ["ARCHIVE_KEY"].encode()+b"\n",check=True,capture_output=True)
+          d=json.loads((w/"progress.json").read_text())
+          assert d["schema"]==1 and len(d["target"])==380
+          diag=d["final_detail_diagnostics"]
+          rejected={k:v for k,v in diag.items() if k not in d["fixtures"] and not any(r["valid"] for r in v.values())}
+          assert len(rejected)==12
+          patterns=collections.Counter()
+          per_endpoint=collections.defaultdict(collections.Counter)
+          for records in rejected.values():
+              signature=[]
+              for kind,r in sorted(records.items()):
+                  groups=r["groups"]; counts=r["positive_minutes_counts"]
+                  assert not r["valid"] and len(counts)==groups and all(type(n)==int and n>=0 for n in counts)
+                  if groups!=2: reason="group_count"
+                  elif min(counts)<11: reason="fewer_than_11_positive_minutes"
+                  else: reason="other_predicate_not_retained"
+                  per_endpoint[kind][reason]+=1
+                  signature.append((kind,groups,tuple(sorted(counts))))
+              patterns[tuple(signature)]+=1
+          print("INT-R1 OFFLINE EVIDENCE "+json.dumps({"artifact":15848136645,"rejected":len(rejected),"endpoint_categories":{k:dict(v) for k,v in per_endpoint.items()},"count_patterns":[{"fixtures":n,"endpoints":[{"kind":k,"groups":g,"positive_minutes_sorted":list(c)} for k,g,c in sig]} for sig,n in patterns.items()],"raw_rejected_responses_retained":False,"paid_calls":0},sort_keys=True))
+          PY
