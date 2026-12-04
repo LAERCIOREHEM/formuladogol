@@ -1,0 +1,21 @@
+name: INT-R1 — granular diagnostic offline tests
+on:
+  push:
+    branches: [audit/int-r1-granular-recovery]
+    paths: ['research/fdg2027/afp-r6/**', '.github/workflows/int-r1-granular-offline.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and exercise strict diagnostic equivalence
+        run: |
+          python3 -m py_compile research/fdg2027/afp-r6/*.py
+          python3 research/fdg2027/afp-r6/test_rejection_diagnostics.py
+          python3 research/fdg2027/afp-r6/ledger.py
+          python3 docs/tools/validate_pmdg.py
