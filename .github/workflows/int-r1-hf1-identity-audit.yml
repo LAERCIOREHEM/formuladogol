@@ -39,7 +39,7 @@ jobs:
           subprocess.run(["gpg","--batch","--yes","--pinentry-mode","loopback","--passphrase-fd","0","--output",str(w/"progress.json"),"--decrypt",str(w/"progress.json.gpg")],input=os.environ["ARCHIVE_KEY"].encode()+b"\n",check=True,capture_output=True)
           d=json.loads((w/"progress.json").read_text())
           sys.path.insert(0,"research/fdg2027/afp-r6")
-          from pipeline import setup,r2
+          from pipeline import setup,r2,a,recon
           b=r2.base
           state,season,private,keys=setup(w)
           cache=d["hf1_private_evidence"]
@@ -54,6 +54,8 @@ jobs:
           for r in season:
               for s in b.arr(r.get("statistics")):
                   add(b.get(s,"team","id"),b.get(r,"player","id"),b.get(r,"player","name"),"prior_season")
+                  full=" ".join(str(b.get(r,"player",k) or "") for k in ("firstname","lastname")).strip()
+                  add(b.get(s,"team","id"),b.get(r,"player","id"),full,"prior_season_full")
           for f in list(d["fixtures"].values())+list(cache.values()):
               for g in b.arr(f.get("players")):
                   for r in b.arr(g.get("players")):
@@ -79,5 +81,24 @@ jobs:
                                       for kk,vv in v.items():
                                           if vv is not None and vv!=0:statshape[k+"."+kk]+=1
                                   elif v is not None and v!=0:statshape[k]+=1
+          # Independent match archive: same fixture, score, club and exact name.
+          state["catalog"]["2026"]=d["catalogue"]
+          public,_=recon.public_details(state)
+          byfixture={str(x["provider_fixture"]):x["players"] for x in public}
+          cmap=a.canonical_clubs(a.load(a.ROOT/"dados-br/elencos.json")["elencos"])
+          independent=C.Counter(); roster=a.load(a.ROOT/"dados-br/elencos.json")["elencos"]
+          for fid,f in cache.items():
+              for g in f["players"]:
+                  club=cmap.get(b.club(b.get(g,"team","name")))
+                  for r in g["players"]:
+                      if b.get(r,"player","id"):continue
+                      name=b.norm(b.get(r,"player","name"))
+                      active=any(isinstance(b.get(s,"games","minutes"),(int,float)) and b.get(s,"games","minutes")>0 for s in b.arr(r.get("statistics")))
+                      matches={str(q["id"]) for q in byfixture.get(fid,[]) if q["club"]==club and b.norm(q["name"])==name}
+                      roster_matches={str(q["id"]) for k,rows in roster.items() for q in rows if cmap.get(b.club(k))==club and b.norm(q.get("nome"))==name and q.get("id")}
+                      key="active" if active else "inactive"
+                      independent[key+":same_fixture_exact_"+str(len(matches))]+=1
+                      independent[key+":same_club_roster_exact_"+str(len(roster_matches))]+=1
+          print("INT-R1 HF1 INDEPENDENT "+json.dumps({"matches":dict(independent),"paid_calls":0},sort_keys=True))
           print("INT-R1 HF1 CANONICAL MATCH "+json.dumps({"counts":dict(counts),"unique_source_patterns":[{"kind":k,"sources":list(s),"count":n} for (k,s),n in patterns.items()],"inactive_nonzero_field_counts":dict(statshape),"paid_calls":0},sort_keys=True))
           PY
