@@ -193,25 +193,54 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
         # New FINALs first. Player-stat completeness is distinct from the
         # optional historical lineup/event coverage measured by R3.
         pending=sorted(fid for fid in changed if not r3.assess(state["historical"].get(fid,{}),cat[fid])[0])
-        for i in range(0,len(pending),20):
-            wanted=pending[i:i+20]
-            d=budget.call("fixtures",{"ids":"-".join(wanted)})
-            rows=a.b.arr(d.get("response"));returned=[r2.football_id(f) for f in rows]
-            assert len(returned)==len(set(returned)) and set(returned)<=set(wanted)
-            for f in rows:
-                fid=r2.football_id(f)
-                if r3.assess(f,cat[fid])[0]:
-                    r3.store(state,f,cat[fid]);progress["fixtures"][fid]=state["historical"][fid]
+        # Durable endpoint-specific cooldown: avoid replaying known incomplete
+        # responses on every CI run. Never infer missing stats or publish a
+        # new FINAL without the existing validated participant evidence.
+        attempts=progress.setdefault("final_detail_attempts",{})
+        diagnostics=progress.setdefault("final_detail_diagnostics",{})
+        now=dt.datetime.now(dt.timezone.utc).timestamp()
+        def due(fid,kind):
+            return now-float(attempts.get(fid,{}).get(kind,0))>=86400
+        def record(fid,kind,raw):
+            attempts.setdefault(fid,{})[kind]=now
+            groups=a.b.arr(raw.get("players"))
+            # The get helper's list indexing behavior is not assumed: compute
+            # positive minutes explicitly using the same R2 predicate.
+            counts=[sum(1 for x in a.b.arr(g.get("players")) if any((u.count(a.b.get(s,"games","minutes")) or 0)>0 for s in a.b.arr(x.get("statistics")))) for g in groups]
+            diagnostics.setdefault(fid,{})[kind]={"groups":len(groups),"positive_minutes_counts":counts,"valid":bool(r3.assess(raw,cat[fid])[0])}
+            if r3.assess(raw,cat[fid])[0]:
+                r3.store(state,raw,cat[fid]);progress["fixtures"][fid]=state["historical"][fid]
             persist()
-        # Dedicated players endpoint handles delayed/missing embedded detail.
+        # Existing encrypted progress from two preceding attempts is retained.
+        # A third independent transport (single-fixture detail) is tried first.
         for fid in pending:
-            if r3.assess(state["historical"].get(fid,{}),cat[fid])[0]:continue
+            if not due(fid,"single"):continue
+            d=budget.call("fixtures",{"id":fid})
+            rows=a.b.arr(d.get("response"))
+            assert len(rows)<=1 and all(r2.football_id(f)==fid for f in rows)
+            record(fid,"single",rows[0] if rows else {})
+        pending=[fid for fid in pending if not r3.assess(state["historical"].get(fid,{}),cat[fid])[0]]
+        wanted=[fid for fid in pending if due(fid,"grouped")]
+        for i in range(0,len(wanted),20):
+            batch=wanted[i:i+20]
+            d=budget.call("fixtures",{"ids":"-".join(batch)})
+            rows=a.b.arr(d.get("response"));returned=[r2.football_id(f) for f in rows]
+            assert len(returned)==len(set(returned)) and set(returned)<=set(batch)
+            found=dict(zip(returned,rows))
+            for fid in batch:record(fid,"grouped",found.get(fid,{}))
+        for fid in pending:
+            if r3.assess(state["historical"].get(fid,{}),cat[fid])[0] or not due(fid,"players"):continue
             d=budget.call("fixtures/players",{"fixture":fid})
             f={**cat[fid],"players":a.b.arr(d.get("response"))}
-            if r3.assess(f,cat[fid])[0]:
-                r3.store(state,f,cat[fid]);progress["fixtures"][fid]=state["historical"][fid];persist()
-        if any(not r3.assess(state["historical"].get(fid,{}),cat[fid])[0] for fid in changed):
-            return defer("new FINAL player statistics pending; no season pagination attempted")
+            record(fid,"players",f)
+        unresolved=[fid for fid in changed if not r3.assess(state["historical"].get(fid,{}),cat[fid])[0]]
+        if unresolved:
+            summary=C.Counter()
+            for fid in unresolved:
+                for kind,row in diagnostics.get(fid,{}).items():
+                    summary[kind+(":no_groups" if not row["groups"] else ":incomplete_or_mismatch")]+=1
+            print("AFP-R6 FINAL DETAIL DIAGNOSTIC "+json.dumps({"new_finals":len(changed),"valid":len(changed)-len(unresolved),"unresolved":len(unresolved),"endpoint_failures":dict(summary),"paid_calls":budget.used},sort_keys=True))
+            return defer("new FINAL player statistics pending; bounded endpoint diagnostics saved; no season pagination attempted")
         teams={str(a.b.get(cat[fid],"teams",side,"id")) for fid in changed for side in ("home","away")}
         # The exact R3 season source was already used by R4/R5. Reuse it
         # instead of spending ~45 calls on a full league bootstrap.

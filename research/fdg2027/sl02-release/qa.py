@@ -252,6 +252,11 @@ async def match_cards(page,site,final,w):
     if final:ordered=sorted(all_games,key=lambda g:str(g.get("finalizado_em") or g.get("data_iso") or ""),reverse=True)
     else:ordered=sorted(all_games,key=lambda g:str(g.get("data_iso") or "9999"))
     cards=page.locator(".ux-match[data-match-id]")
+    if not ordered:
+        assert not final and len(matches)==380
+        assert await cards.count()==0
+        assert await page.locator(".ux-agenda-link").get_attribute("href")=="/agenda.html"
+        return {"final":False,"total":0,"cards":0,"closed_season":True}
     await cards.first.wait_for(timeout=15000)
     async def check(expected):
         assert await cards.count()==len(expected)
@@ -550,7 +555,18 @@ async def run_browser(site,out,origin):
             kind="pre" if g is None else "embed" if h and h.get("embeddable") is True else "external" if h else "pending"
             pages.setdefault(kind,"/"+candidate.relative_to(site).as_posix())
             if len(pages)==4:break
-        assert {"embed","external","pre"}<=set(pages),pages
+        assert {"embed","external"}<=set(pages),pages
+        if len(games)==380:
+            assert not readj(site,"jogos.json")["jogos"] and "pre" not in pages
+            # A historical pre-state fixture tests the absence of premature
+            # FINAL decorations without inventing a public upcoming fixture.
+            from overlay import enrich_native_match
+            sid=next(iter(games))
+            fixture='<html><body><section class="game-hero-card"><p class="game-answer">Pré-jogo</p><span data-fdg-game-alert-slot data-event-id="'+sid+'"></span></section></body></html>'
+            pre=BeautifulSoup(enrich_native_match(fixture,"jogo/fixture/index.html",{}, {}, {}),"html.parser")
+            assert not pre.select(".ux-native-video,.ux-native-facts")
+        else:
+            assert "pre" in pages,pages
         for w in WIDTHS:
             for theme in ("dark","light"):
                 await one(pages["embed"],w,theme,native=True)
