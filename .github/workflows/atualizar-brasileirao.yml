@@ -1089,6 +1089,14 @@ jobs:
           gh workflow run af-postgame-audit.yml --ref main
           echo "Deploy e certificação histórica E1–E4 disparados para o main recém-publicado."
 
+      - name: Enfileirar AF-Player e AF-Squad após resultado FINAL consolidado
+        if: >-
+          steps.publish_main.outputs.published == 'true' ||
+          steps.publish_independent.outputs.published == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run fdg-afp-r6.yml --ref main
       - name: Garantir publicação editorial de rodada fechada
         # R10R23: o resultado FINAL pode chegar via updater completo, mesmo
         # quando o orquestrador não despacha editorial_rodada. O gate editorial

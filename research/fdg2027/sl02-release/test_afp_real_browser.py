@@ -50,9 +50,9 @@ async def run(site):
     data=json.loads((site/"sl02/af-player.json").read_text())
     assert data["publication"]=="EXPERIMENTAL_DERIVED"
     rows=data["seasons"]["2026"]["rows"]
-    universal=data['version'] in ('AFP-R4.1','AFP-R5')
-    unified=data['version']=='AFP-R5'
-    assert rows and (len(rows)==740 if universal else len(rows)<=370)
+    universal=data['version'] in ('AFP-R4.1','AFP-R5','AFP-R6')
+    unified=data['version'] in ('AFP-R5','AFP-R6')
+    assert rows and (len(rows)>=740 if universal else len(rows)<=370)
     server=ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,directory=str(site)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     host=f"http://127.0.0.1:{server.server_port}"
@@ -79,6 +79,9 @@ async def run(site):
                     assert await page.locator(".afp-ranking .ux-player-scroll").evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
                     assert await page.locator("html").get_attribute("data-theme")==theme
                     assert await page.get_by_text("Experimental",exact=False).first.is_visible()
+                    if "identity_reconciliation" in data:
+                        assert await page.locator(".afp-identity-coverage").is_visible()
+                        assert len([r for r in rows if r["identity"]=="espn_observed"])==1
                     await page.locator("select[data-change=afpPosition]").select_option("F")
                     await page.locator("#fdg-main[aria-busy=false]").wait_for()
                     assert await page.locator(".afp-ranking tbody tr").count()==sum(r["position"]=="F" for r in rows)

@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -26,7 +27,30 @@ jobs:
         run: |
           python -m py_compile research/fdg2027/sl02-release/public_browser.py
           python research/fdg2027/sl02-release/public_browser.py self-test
-          python research/fdg2027/sl02-release/public_browser.py browser --output "$RUNNER_TEMP/sl02-public"
+          # A pre-merge read-only smoke must test the published revision, not
+          # expect the candidate's not-yet-deployed cache key. Pages keeps its
+          # strict default for the candidate after integration.
+          python - <<'PY' > "$RUNNER_TEMP/public-revision.txt"
+          import json,re,subprocess
+          from urllib.request import Request,urlopen
+          req=Request("https://formuladogol.com.br/dados-br/status-deploy.json",headers={"Cache-Control":"no-cache"})
+          with urlopen(req,timeout=20) as r: sha=json.load(r)["source_commit"]
+          assert re.fullmatch(r"[a-f0-9]{40}",sha)
+          subprocess.run(["git","merge-base","--is-ancestor",sha,"HEAD"],check=True)
+          src=subprocess.check_output(["git","show",sha+":research/fdg2027/sl02-release/overlay.py"],text=True)
+          matches=re.findall(r"'([a-z0-9-]+)' if rel=='/sl02/app.js'",src)
+          assert len(matches)==1,matches
+          print(sha,matches[0])
+          PY
+          read -r published expected < "$RUNNER_TEMP/public-revision.txt"
+          echo "Testing published revision $published / $expected"
+          python research/fdg2027/sl02-release/public_browser.py browser --output "$RUNNER_TEMP/sl02-public" --expected-app-version "$expected"
+          python - "$published" <<'PY'
+          import json,sys
+          from urllib.request import Request,urlopen
+          req=Request("https://formuladogol.com.br/dados-br/status-deploy.json",headers={"Cache-Control":"no-cache"})
+          with urlopen(req,timeout=20) as r: assert json.load(r)["source_commit"]==sys.argv[1],"deployment changed during smoke"
+          PY
           python docs/tools/validate_pmdg.py
       - uses: actions/upload-artifact@v4
         if: always()

@@ -29,7 +29,57 @@ async def run(site,out):
     prob=load("dados-br/probabilidades-brasileirao.json");leaders=load("dados-br/lideres-jogadores.json")
     manifest=load("dados-br/fdg-data-pulse.json");core=load("dados-br/af-core-manifest.json")
     eligible=[g for g in games["jogos"] if g["estado"]=="pre" and not g.get("adiado") and not g.get("data_definir")]
-    assert eligible
+    if not eligible:
+        # Closed-season regression uses the actual frozen archive, not a
+        # fabricated 381st fixture. The full original live lifecycle below
+        # remains mandatory whenever a genuine upcoming match exists.
+        assert len(results["resultados"])==380 and not games["jogos"]
+        assert core["forecast_state"]=="FROZEN" and core["forecast_concluded"]==370 and core["forecast_remaining"]==10
+        assert len(table["tabela"])==20 and all(x["jogos"]==38 for x in table["tabela"])
+        server=ThreadingHTTPServer(("127.0.0.1",0),partial(LiveFixtureHandler,directory=str(site)))
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        origin=f"http://127.0.0.1:{server.server_port}"
+        try:
+            async with async_playwright() as p:
+                browser=await p.chromium.launch()
+                for width,theme in [(390,"dark"),(1440,"light")]:
+                    ctx=await browser.new_context(viewport={"width":width,"height":900},service_workers="block")
+                    await ctx.add_init_script(f"localStorage.setItem('fdg-sl02:theme','{theme}')")
+                    requests=[];errors=[]
+                    async def local(r):
+                        if r.request.url.startswith(origin+"/"):await r.continue_()
+                        else:
+                            if "/v1/live/state" in r.request.url or "/v1/live/summary" in r.request.url:requests.append(r.request.url)
+                            await r.abort()
+                    await ctx.route("**/*",local)
+                    page=await ctx.new_page();page.on("pageerror",lambda e:errors.append(str(e)))
+                    await page.goto(origin+"/estatisticas.html#stats/table")
+                    await expect(page.locator("#fdg-main")).to_have_attribute("aria-busy","false",timeout=30000)
+                    expected={x["time"]:(x["pontos"],x["jogos"],x["gp"]) for x in table["tabela"]}
+                    async def check_table():
+                        actual=await page.locator(".hf-standings tr[data-club]").evaluate_all("""rows=>Object.fromEntries(rows.map(r=>[r.dataset.club,['pontos','jogos','gp'].map(k=>Number(r.querySelector('[data-field='+k+']').textContent))]))""")
+                        assert {k:tuple(v) for k,v in actual.items()}==expected
+                    await check_table()
+                    await expect(page.locator("#fdg-main")).to_have_attribute("data-live-window","idle",timeout=35000)
+                    await page.screenshot(path=str(out/f"{width}-{theme}-closed-table.png"))
+                    await page.get_by_role("tab",name="Jogadores",exact=True).click()
+                    await expect(page.locator("#fdg-main")).to_have_attribute("aria-busy","false")
+                    for mode,field in (("Artilharia","gols"),("Assistências","assistencias")):
+                        await page.get_by_role("button",name=mode,exact=True).click()
+                        await expect(page.locator("#fdg-main")).to_have_attribute("aria-busy","false")
+                        first=leaders["artilharia" if field=="gols" else "assistencias"][0]
+                        row=page.locator(".ux-player-table tbody tr").filter(has=page.get_by_text(first["nome"],exact=True))
+                        await expect(row.locator(".ux-player-primary").first).to_have_text(str(first[field]))
+                    await page.get_by_role("tab",name="Classificação",exact=True).click()
+                    await expect(page.locator("#fdg-main")).to_have_attribute("aria-busy","false")
+                    await check_table()
+                    assert not requests and not errors and not await page.locator('[data-live-phase="POST_PENDING"]').count(),(requests,errors)
+                    await ctx.close()
+                await browser.close()
+        finally:
+            server.shutdown();server.server_close()
+        print("LIVE-R2 CLOSED SEASON PASS: 380 real FINALs, no new live fixture, frozen forecast and ranking preserved")
+        return
     g=eligible[0];eid=str(g["event_id"]);home=g["mandante"]["nome"];away=g["visitante"]["nome"]
     kickoff=datetime.fromisoformat(g["data_iso"]);kickoff=kickoff.replace(tzinfo=TZ) if kickoff.tzinfo is None else kickoff.astimezone(TZ)
     original=next(x for x in table["tabela"] if x["time"]==home);basepts=original["pontos"];basej=original["jogos"];basegp=original["gp"]
