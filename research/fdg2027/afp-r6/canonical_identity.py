@@ -1,5 +1,5 @@
 """HF2 canonical research projection. Never modifies or certifies raw provider rows."""
-import collections as C,copy,hashlib,json
+import collections as C,copy,hashlib,json,datetime as dt
 from decimal import Decimal,InvalidOperation
 from rejection_diagnostics import diagnose,r2
 b=r2.base
@@ -35,7 +35,7 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
     historical=dict(state["historical"]);historical.update(progress["fixtures"]);historical.update(raw_cache)
     aliases=C.defaultdict(lambda:C.defaultdict(set))
     byclub=C.defaultdict(lambda:C.defaultdict(set))
-    global_ids=set()
+    global_ids=set();births=C.defaultdict(set);provider_ages=C.defaultdict(set);appearances=C.defaultdict(list)
     def add(tid,pid,name,source):
         n=b.norm(name)
         if not tid or not pid or not n:return
@@ -45,6 +45,12 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
     def index_season(rows,source):
         for row in rows:
             pid=b.get(row,"player","id")
+            if pid:
+                dob=b.get(row,"player","birth","date");age=b.get(row,"player","age")
+                if isinstance(dob,str):
+                    try:births[str(pid)].add(dt.date.fromisoformat(dob))
+                    except ValueError:pass
+                if type(age) is int:provider_ages[str(pid)].add(age)
             full=" ".join(str(b.get(row,"player",k) or "") for k in ("firstname","lastname")).strip()
             for s in b.arr(row.get("statistics")):
                 if b.get(s,"league","id")!=71 or b.get(s,"league","season")!=2026:continue
@@ -58,14 +64,19 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
         for group in b.arr(f.get("players")):
             for row in b.arr(group.get("players")):
                 add(b.get(group,"team","id"),b.get(row,"player","id"),b.get(row,"player","name"),"fixture")
+                if b.get(row,"player","id") and positive(row):
+                    appearances[str(b.get(row,"player","id"))].append((str(b.get(group,"team","id")),b.get(f,"fixture","date"),b.get(f,"fixture","venue","city")))
     # Public archive and roster must agree on a real ESPN athlete identifier.
-    roster_by_club=C.defaultdict(list);espn_aliases=C.defaultdict(set)
+    roster_by_club=C.defaultdict(list);espn_aliases=C.defaultdict(set);espn_ages=C.defaultdict(set)
     for club_name,rows in roster.items():
         club=cmap.get(b.club(club_name))
         for row in rows:
             sid=str(row.get("id") or "");name=b.norm(row.get("nome"))
             if club and sid.isdigit() and name:
                 roster_by_club[club].append((sid,name,row.get("numero")));espn_aliases[sid].add(name)
+                try:age=int(row.get("idade"))
+                except (TypeError,ValueError):age=None
+                if age is not None and 14<=age<=70:espn_ages[sid].add(age)
     observations=C.defaultdict(dict);public_by_fixture={}
     for source in list(public)+list(hunter):
         fid=str(source["provider_fixture"])
@@ -143,9 +154,28 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
                     if len(corroborated)==1:
                         other_sid=next(iter(corroborated))
                         reverse={pid for (s,pid),fs in link_support.items() if s==other_sid and len(fs)>=2}
-                        if reverse=={other}:distinct[other]=other_sid
+                        if reverse=={other}:distinct[other]={"kind":"independent_same_fixture_crosswalk","espn_id":other_sid}
+                    # Distinct age with consistent DOB/age is strong independent
+                    # identity evidence. Require a >=3-year gap to tolerate dates.
+                    dobset=births[other];ages=espn_ages[sid];pa=provider_ages[other]
+                    if other not in distinct and len(dobset)==1 and len(ages)==1 and len(pa)==1:
+                        dob=next(iter(dobset));target_age=next(iter(ages));p_age=next(iter(pa))
+                        date=dt.date(2026,12,5)
+                        age=date.year-dob.year-((date.month,date.day)<(dob.month,dob.day))
+                        if abs(age-p_age)<=1 and abs(age-target_age)>=3:
+                            distinct[other]={"kind":"independent_age_and_consistent_birth_date","age_difference":abs(age-target_age)}
+                    # Simultaneous documented positive minutes for distinct
+                    # clubs in distinct cities rule out a single athlete.
+                    target_date=b.get(raw,"fixture","date");target_city=b.norm(b.get(raw,"fixture","venue","city"))
+                    if other not in distinct and target_date and target_city:
+                        start=dt.datetime.fromisoformat(target_date.replace("Z","+00:00"))
+                        for other_tid,other_date,other_city in appearances[other]:
+                            if other_tid==tid or not other_date or not b.norm(other_city) or b.norm(other_city)==target_city:continue
+                            ost=dt.datetime.fromisoformat(other_date.replace("Z","+00:00"))
+                            if start==ost:
+                                distinct[other]={"kind":"simultaneous_positive_participation_distinct_clubs_and_cities"};break
                 if competing:
-                    print("AFP-R6 HF2 ALIAS AUDIT "+json.dumps({"candidate_count":len(competing),"same_club_candidates":sum(tid in provider_clubs[x] for x in competing),"independently_distinct":len(distinct),"same_fixture_collision":len(competing&existing),"espn_alias_count":len(espn_aliases[sid])},sort_keys=True))
+                    print("AFP-R6 HF2 ALIAS AUDIT "+json.dumps({"candidate_count":len(competing),"same_club_candidates":sum(tid in provider_clubs[x] for x in competing),"independently_distinct":len(distinct),"same_fixture_collision":len(competing&existing),"espn_alias_count":len(espn_aliases[sid]),"espn_age_available":bool(espn_ages[sid]),"provider_dob_available":sum(bool(births[x]) for x in competing),"provider_age_available":sum(bool(provider_ages[x]) for x in competing),"provider_appearance_records":sum(len(appearances[x]) for x in competing),"distinct_evidence_types":dict(C.Counter(x["kind"] for x in distinct.values()))},sort_keys=True))
                 assert competing==set(distinct),"existing provider alias candidate unresolved"
                 report["distinct_homonyms_excluded"]+=len(distinct)
                 # Shirt number is corroborating metadata, never an ID by itself.
