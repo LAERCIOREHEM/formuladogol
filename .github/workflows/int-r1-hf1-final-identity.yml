@@ -1,0 +1,120 @@
+name: INT-R1-HF1 — final retained evidence identity reconciliation
+on:
+  push:
+    branches: [audit/int-r1-hf1-final-identity-15855032877]
+    paths: ['.github/workflows/int-r1-hf1-final-identity.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover exact prior evidence and compare identity within same club
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          w="$(mktemp -d)"
+          trap 'rm -rf "$w"' EXIT
+          gh api repos/LAERCIOREHEM/formuladogol/actions/artifacts/15855032877/zip > "$w/archive.zip"
+          python research/fdg2027/afp-r6/pipeline.py download "$w"
+          for pair in "private.gpg:private.json" "recovered.tar.gpg:recovered.tar"; do
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/${pair#*:}" --decrypt "$w/${pair%%:*}" 2>"$w/gpg.log"
+          done
+          python3 - "$w" <<'PY'
+          import collections as C,hashlib,json,os,sys,zipfile,subprocess,math
+          from pathlib import Path
+          w=Path(sys.argv[1])
+          assert hashlib.sha256((w/"archive.zip").read_bytes()).hexdigest()=="f69a91741988ca273c5782658ea905e24a711dfb9fa320b97170cbedb7678083"
+          with zipfile.ZipFile(w/"archive.zip") as z:
+              assert z.namelist()==["progress.json.gpg"]
+              (w/"progress.json.gpg").write_bytes(z.read("progress.json.gpg"))
+          subprocess.run(["gpg","--batch","--yes","--pinentry-mode","loopback","--passphrase-fd","0","--output",str(w/"progress.json"),"--decrypt",str(w/"progress.json.gpg")],input=os.environ["ARCHIVE_KEY"].encode()+b"\n",check=True,capture_output=True)
+          d=json.loads((w/"progress.json").read_text())
+          sys.path.insert(0,"research/fdg2027/afp-r6")
+          from pipeline import setup,r2,a,recon
+          b=r2.base
+          state,season,private,keys=setup(w)
+          cache=d["hf1_private_evidence"]
+          assert len(cache)==12
+          # Combine complete and partial retained pages with prior independent
+          # exact-match evidence. No fuzzy matches, no invented identifiers.
+          from decimal import Decimal,InvalidOperation
+          idx=C.defaultdict(lambda:C.defaultdict(set))
+          def add(tid,pid,name,src):
+              n=b.norm(name)
+              if tid and pid and n:idx[(str(tid),n)][str(pid)].add(src)
+          def index_season(rows,src):
+              for r in rows:
+                  pid=b.get(r,"player","id")
+                  full=" ".join(str(b.get(r,"player",k) or "") for k in ("firstname","lastname")).strip()
+                  for s in b.arr(r.get("statistics")):
+                      if b.get(s,"league","id")!=71 or b.get(s,"league","season")!=2026:continue
+                      for name in (b.get(r,"player","name"),full):add(b.get(s,"team","id"),pid,name,src)
+          index_season(season,"prior_season")
+          for rows in d["teams"].values():index_season(rows,"fresh_complete")
+          for tid,pages in d.get("hf1_aggregate_pages",{}).items():
+              for page in pages.values():index_season(b.arr(page.get("response")),"fresh_page")
+          provider=dict(state["historical"]);provider.update(d["fixtures"]);provider.update(cache)
+          for f in provider.values():
+              for g in b.arr(f.get("players")):
+                  for r in b.arr(g.get("players")):
+                      add(b.get(g,"team","id"),b.get(r,"player","id"),b.get(r,"player","name"),"fixture")
+          state["catalog"]["2026"]=d["catalogue"]
+          public,_=recon.public_details(state)
+          cmap=a.canonical_clubs(a.load(a.ROOT/"dados-br/elencos.json")["elencos"])
+          votes=C.defaultdict(lambda:C.defaultdict(set))
+          byfixture={str(x["provider_fixture"]):x["players"] for x in public}
+          for fid,rows in byfixture.items():
+              f=provider.get(fid,{})
+              for g in b.arr(f.get("players")):
+                  club=cmap.get(b.club(b.get(g,"team","name")))
+                  for q in rows:
+                      if q["club"]!=club:continue
+                      ids={str(b.get(r,"player","id")) for r in b.arr(g.get("players")) if b.get(r,"player","id") and b.norm(b.get(r,"player","name"))==b.norm(q["name"])}
+                      if len(ids)==1:votes[str(q["id"])][next(iter(ids))].add(fid)
+          def nonzero(v):
+              if v is None or v is False:return False
+              try:return Decimal(str(v))!=0
+              except (InvalidOperation,ValueError):return True
+          result=C.Counter();metrics=C.Counter();sources=C.Counter()
+          for fid,f in cache.items():
+              for g in f["players"]:
+                  tid=str(b.get(g,"team","id"));club=cmap.get(b.club(b.get(g,"team","name")))
+                  existing={str(b.get(r,"player","id")) for r in g["players"] if b.get(r,"player","id")}
+                  for r in g["players"]:
+                      if b.get(r,"player","id"):continue
+                      name=b.norm(b.get(r,"player","name"));ss=b.arr(r.get("statistics"))
+                      active=any(isinstance(b.get(s,"games","minutes"),(int,float)) and b.get(s,"games","minutes")>0 for s in ss)
+                      kind="active" if active else "inactive";result[kind+":total"]+=1
+                      exact=idx.get((tid,name),{})
+                      ids=set(exact)
+                      sids={str(q["id"]) for q in byfixture.get(fid,[]) if q["club"]==club and b.norm(q["name"])==name}
+                      independent=set()
+                      if len(sids)==1:
+                          sid=next(iter(sids));v=votes.get(sid,{})
+                          if len(v)==1 and len(next(iter(v.values())))>=2:independent=set(v)
+                      candidate=ids|independent
+                      status="unique" if len(candidate)==1 and not (candidate & existing) else "collision" if candidate & existing else "ambiguous" if len(candidate)>1 else "unmatched"
+                      result[kind+":"+status]+=1
+                      if independent:result[kind+":cross_provider_two_fixture_support"]+=1
+                      if status=="unique":
+                          pid=next(iter(candidate));sources[(kind,tuple(sorted(exact.get(pid,set()))),pid in independent)]+=1
+                      if tid in d["teams"]:result[kind+":complete_aggregate_club"]+=1
+                      if not active:
+                          for s in ss:
+                              for k,v in s.items():
+                                  if isinstance(v,dict):
+                                      for kk,vv in v.items():
+                                          if kk in ("position","number","captain","substitute"):continue
+                                          if nonzero(vv):metrics[k+"."+kk]+=1
+                                  elif nonzero(v):metrics[k]+=1
+          print("INT-R1 FINAL RETAINED IDENTITY "+json.dumps({"counts":dict(result),"source_patterns":[{"kind":k,"sources":list(src),"cross_provider_supported":ind,"count":n} for (k,src,ind),n in sources.items()],"inactive_nonzero_numeric_or_other_fields":dict(metrics),"complete_clubs":len(d["teams"]),"partial_clubs":sum(tid not in d["teams"] for tid in d.get("hf1_aggregate_pages",{})),"paid_calls":0},sort_keys=True))
+          PY
