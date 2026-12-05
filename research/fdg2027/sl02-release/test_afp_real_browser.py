@@ -79,6 +79,9 @@ async def run(site):
                     assert await page.locator(".afp-ranking .ux-player-scroll").evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
                     assert await page.locator("html").get_attribute("data-theme")==theme
                     assert await page.get_by_text("Experimental",exact=False).first.is_visible()
+                    if "identity_reconciliation" in data:
+                        assert await page.locator(".afp-identity-coverage").is_visible()
+                        assert len([r for r in rows if r["identity"]=="espn_observed"])==1
                     await page.locator("select[data-change=afpPosition]").select_option("F")
                     await page.locator("#fdg-main[aria-busy=false]").wait_for()
                     assert await page.locator(".afp-ranking tbody tr").count()==sum(r["position"]=="F" for r in rows)

@@ -45,6 +45,7 @@ jobs:
           python research/fdg2027/afp-r6/ledger.py
           python research/fdg2027/afp-r6/test_hf1.py --offline
           python research/fdg2027/afp-r6/test_rejection_diagnostics.py
+          python research/fdg2027/afp-r6/test_canonical_identity.py
       - name: Recover exact encrypted R5 and historical checkpoints
         env:
           GH_TOKEN: ${{ github.token }}

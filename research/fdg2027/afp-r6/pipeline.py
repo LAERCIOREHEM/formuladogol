@@ -10,6 +10,7 @@ import reconcile as recon
 from quota import Budget,eligible,Deferred
 from rejection_diagnostics import diagnose,selective_plan,exceptional_scope
 from ledger import HF1_POINTER
+from canonical_identity import canonicalize,fingerprint
 u=r5.u;a=u.a;study=u.study;r3=a.r3;r2=a.r2
 def encode(x):return (json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
 def save(p,x):p.write_bytes(encode(x))
@@ -77,10 +78,15 @@ def changes(old,new):
         rank=None if not p or p["position"]!=r["position"] or p["position_rank"] is None or r["position_rank"] is None else p["position_rank"]-r["position_rank"]
         out.append({"key":k,"delta":d,"position_delta":rank,"new":p is None})
     return sorted(out,key=lambda x:x["key"])
-def fetch_pages(budget,params,max_pages):
+def fetch_pages(budget,params,max_pages,cached=None,on_page=None):
     season=[];seen=set();total=None
+    if cached is None:cached={}
     for page in range(1,max_pages+1):
-        d=budget.call("players",{**params,"page":page})
+        key=str(page)
+        if key not in cached:
+            cached[key]=budget.call("players",{**params,"page":page})
+            if on_page:on_page()
+        d=cached[key]
         paging=d.get("paging",{});rows=a.b.arr(d.get("response"));n=paging.get("total")
         assert paging.get("current")==page and type(n) is int and 1<=n<=max_pages and (total is None or total==n) and rows
         total=n;pid=[str(a.b.get(x,"player","id") or "") for x in rows]
@@ -152,7 +158,7 @@ def ensure_new_appearances(state,old,new,ids):
 def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
     budget=Budget(os.environ.get("API_FOOTBALL_KEY",""))
     initial=budget.status()
-    if not eligible(initial) or budget.ledger.available()==0:
+    if not eligible(initial):
         print("AFP-R6 COLLECTION DEFERRED: shared-account conservative gate; zero paid calls")
         return {"status":"DEFERRED","paid_calls":0}
     # Bind partial progress to the exact official result set AND the prior
@@ -173,6 +179,29 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
     bypair={a.key_public(g):g for g in finals}
     assert len(bypair)==len(finals)
     oldcat=state["catalog"]["2026"]
+    canonical_views={};canonical_evidence={};canonical_report={}
+    prior_canonical=state.get("canonical_identity")
+    def apply_canonical():
+        nonlocal canonical_views,canonical_evidence,canonical_report
+        raw_state={**state,"historical":{fid:f for fid,f in state["historical"].items() if fid not in canonical_views}}
+        if progress.get("hf1_private_evidence"):
+            roster=a.load(ROOT/"dados-br/elencos.json")["elencos"]
+            public,_=recon.public_details(raw_state)
+            canonical_views,canonical_evidence,canonical_report=canonicalize(raw_state,progress,baseline_season if prior is None else prior["season"],public,roster,a.canonical_clubs(roster),private["hunter_evidence"])
+        elif prior_canonical:
+            # Reuse only the certified encrypted derived view for the same
+            # official FINAL catalogue; never substitute a raw provider ID.
+            assert target==prior["snapshot"]["official_finals"],"HF2 requires new reconciliation for a changed official target"
+            canonical_views=prior_canonical["views"];canonical_evidence=prior_canonical["evidence"];canonical_report=prior_canonical["report"]
+            assert len(canonical_views)==12 and set(canonical_views)==set(canonical_evidence)
+            for fid,view in canonical_views.items():
+                ev=canonical_evidence[fid];raw=ev["raw"]
+                assert fingerprint(raw)==ev["source_sha256"] and not r2.validate_football(raw,cat[fid]) and r2.validate_football(view,cat[fid])
+        if canonical_views:
+            state["historical"]={**raw_state["historical"],**canonical_views}
+            progress["hf2_report"]=canonical_report
+            persist()
+            print("AFP-R6 HF2 CANONICAL "+json.dumps(canonical_report,sort_keys=True))
     try:
         cat=progress.get("catalogue")
         # HF1 is bound to the exact audited progress. If unavailable, do not
@@ -197,6 +226,9 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
         changed={fid for fid in cat if fid not in oldcat or same(cat[fid])!=same(oldcat[fid])}
         for fid,f in progress["fixtures"].items():
             if fid in cat:r3.store(state,f,cat[fid])
+        # Canonical views are a separate, evidence-checked input; raw provider
+        # rows remain rejected under R2 and are kept private and immutable.
+        apply_canonical()
         # New FINALs first. Player-stat completeness is distinct from the
         # optional historical lineup/event coverage measured by R3.
         pending=sorted(fid for fid in changed if not r3.assess(state["historical"].get(fid,{}),cat[fid])[0])
@@ -298,15 +330,20 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
         # Cache each completed, validated team response for this FINAL set.
         for tid in sorted(teams):
             if tid not in progress["teams"]:
-                fresh=fetch_pages(budget,{"league":71,"season":2026,"team":tid},10)
+                pages=progress.setdefault("hf1_aggregate_pages",{}).setdefault(tid,{})
+                fresh=fetch_pages(budget,{"league":71,"season":2026,"team":tid},10,pages,persist)
                 merge_team(season,fresh,tid) # validate before saving
                 progress["teams"][tid]=fresh;persist()
             season=merge_team(season,progress["teams"][tid],tid)
+        # Recheck canonical aliases against all newly refreshed aggregates before
+        # scoring. No earlier proof can authorize a conflicting new identity.
+        if canonical_views and progress.get("hf1_private_evidence"):
+            apply_canonical()
         # Final recovery: cover every unresolved detail in bounded groups, once
         # per target revision. Persist attempted IDs across deferred runs.
         # Never replace an already valid player record with a lesser response.
         attempted=set(progress.get("gap_batch_ids",[]))
-        gaps=[fid for fid in sorted(cat) if fid not in attempted and fid not in set(progress.get("hf1_scope",[])) and not r3.assess(state["historical"].get(fid,{}),cat[fid])[1]]
+        gaps=[fid for fid in sorted(cat) if fid not in attempted and fid not in (set(progress.get("hf1_scope",[]))|set(canonical_views)) and not r3.assess(state["historical"].get(fid,{}),cat[fid])[1]]
         for i in range(0,len(gaps),20):
             if budget.ledger.available()<=10:break
             wanted=gaps[i:i+20]
@@ -338,6 +375,14 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
     rows=[u.combine(pid,ss) for pid,ss in groups.items()];u.rank_all(rows)
     evidence,_=recon.public_details(state)
     rows,_,identity=recon.crosswalk(state,season,rows,evidence,private["hunter_evidence"])
+    if canonical_views:
+        ids={r["canonical_id"] for e in canonical_evidence.values() for r in e["records"] if r["kind"]=="espn_observed_identity"}
+        assert len(ids)==canonical_report["espn_unique_active_athletes"]==1
+        assert ids<={str(r["id"]) for r in rows}
+        for cid in ids:
+            sid=cid.removeprefix("espn:")
+            assert identity["crosswalk_corroborated"].get(sid)==cid,"canonical identity lost independent two-fixture corroboration"
+            assert not any(str(a.b.get(x,"player","id"))==cid for x in season),"ESPN identity in provider aggregates"
     assert set(keys)<=set(str(x["id"]) for x in rows),"participant regression"
     asof=dt.datetime.now(dt.timezone.utc).isoformat()
     candidate,keys=project(rows,keys,asof,len(cat),len(cat)-len(gaps),identity)
@@ -346,7 +391,15 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
     candidate["official_finals"]={str(g["event_id"]):[g["placar_mandante"],g["placar_visitante"]] for g in finals}
     candidate["identity_unresolved"]=len(identity["crosswalk_unresolved"])
     candidate["changes"]=delta
-    save(w/"candidate-private.json",{"snapshot":candidate,"keys":keys,"changes":delta,"state":state,"season":season,"identity":identity,"history":(prior.get("history",[]) if prior else [])+[{"as_of":asof,"coverage":candidate["seasons"]["2026"]["coverage"],"changes":delta,"squad":candidate["squad"]["rows"]}]})
+    checkpoint_state=state
+    if canonical_views:
+        candidate["identity_reconciliation"]={"canonical_fixtures":len(canonical_views),"quarantined_records":canonical_report["inactive_quarantined"],"unique_name_candidates":canonical_report["inactive_unique_candidates"],"espn_observed_athletes":canonical_report["espn_unique_active_athletes"],"espn_observed_appearances":canonical_report["espn_active_reconciled"]}
+        # Preserve private IDs/observations in the checkpoint only. Public keys
+        # remain opaque pN values, and the observed-only identity is disclosed.
+        for row in candidate["seasons"]["2026"]["rows"]:
+            if row["key"] in {keys[cid] for cid in ids}:row["identity"]="espn_observed"
+        checkpoint_state={**state,"historical":{fid:f for fid,f in state["historical"].items() if fid not in canonical_views},"canonical_identity":{"views":canonical_views,"evidence":canonical_evidence,"report":canonical_report}}
+    save(w/"candidate-private.json",{"snapshot":candidate,"keys":keys,"changes":delta,"state":checkpoint_state,"season":season,"identity":identity,"history":(prior.get("history",[]) if prior else [])+[{"as_of":asof,"coverage":candidate["seasons"]["2026"]["coverage"],"changes":delta,"squad":candidate["squad"]["rows"]}]})
     return {"status":"CANDIDATE_PRIVATE","paid_calls":budget.used,"players":len(rows),"detailed":len(cat)-len(gaps),"catalogued":len(cat),"candidate_sha256":sha(candidate),"publication":"BLOCKED"}
 def selftest():
     keys={"1":"p1","2":"p2"}

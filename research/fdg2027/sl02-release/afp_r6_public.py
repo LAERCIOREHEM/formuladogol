@@ -10,7 +10,13 @@ SQUAD={"club","rating","participants","rated","known_minutes_coverage","unknown_
 def number(v):return type(v) in (int,float) and math.isfinite(v) and 0<=v<=100
 def encode(x):return (json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
 def validate(d):
-    assert set(d)=={"schema","version","publication","as_of","seasons","squad","official_finals","identity_unresolved","changes"}
+    required={"schema","version","publication","as_of","seasons","squad","official_finals","identity_unresolved","changes"}
+    assert set(d) in (required,required|{"identity_reconciliation"})
+    if "identity_reconciliation" in d:
+        q=d["identity_reconciliation"]
+        assert set(q)=={"canonical_fixtures","quarantined_records","unique_name_candidates","espn_observed_athletes","espn_observed_appearances"}
+        assert all(type(v) is int for v in q.values())
+        assert q["canonical_fixtures"]==12 and q["quarantined_records"]==19 and 0<=q["unique_name_candidates"]<=19 and q["espn_observed_athletes"]==1 and q["espn_observed_appearances"]==2
     assert d["schema"]==1 and d["version"]=="AFP-R6" and d["publication"]=="EXPERIMENTAL_DERIVED" and set(d["seasons"])=={"2026"}
     assert datetime.fromisoformat(d["as_of"]).tzinfo is not None
     s=d["seasons"]["2026"];assert set(s)=={"as_of","coverage","rows"} and s["as_of"]==d["as_of"]
@@ -20,9 +26,10 @@ def validate(d):
     for r in rows:
         assert set(r)==PLAYER and re.fullmatch(r"p[1-9]\d*",r["key"]) and isinstance(r["name"],str) and 0<len(r["name"])<=128
         assert r["position"] in ("G","D","M","F","U") and r["club"] in r["clubs"] and len(r["clubs"])==len(set(r["clubs"]))
-        assert r["identity"] in ("corroborated","candidate","provider_only") and r["minute_band"] in (None,1,180,450,900,1350,1800)
+        assert r["identity"] in ("corroborated","candidate","provider_only","espn_observed") and r["minute_band"] in (None,1,180,450,900,1350,1800)
         assert all(number(r[k]) for k in ("confidence","coverage")) and (r["rating"] is None or number(r["rating"]))
         assert r["position_rank"]==(None if r["rating"] is None else 1+sum(x["position"]==r["position"] and x["rating"] is not None and x["rating"]>r["rating"] for x in rows))
+    assert sum(r["identity"]=="espn_observed" for r in rows)==d.get("identity_reconciliation",{}).get("espn_observed_athletes",0)
     squad=d["squad"];assert set(squad)=={"schema","as_of","rows"} and squad["schema"]==1 and squad["as_of"]==d["as_of"]
     assert len(squad["rows"])==20 and {r["club"] for r in squad["rows"]}=={club for r in rows for club in r["clubs"]}
     for r in squad["rows"]:
