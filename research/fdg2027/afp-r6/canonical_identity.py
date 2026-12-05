@@ -99,7 +99,7 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
                     pid=b.get(p,"player","id")
                     if pid and b.norm(b.get(p,"player","name"))==b.norm(row["name"]):
                         linked[sid].add(str(pid));link_support[(sid,str(pid))].add(fid)
-    report=C.Counter();views={};evidence={};seen_espn=set()
+    report=C.Counter();views={};evidence={};seen_espn={};seen_appearances=set()
     for fid,raw in sorted(raw_cache.items()):
         assert fid in catalogue
         expected=catalogue[fid]
@@ -142,7 +142,10 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
                 roster_matches={(sid,n,num) for sid,n,num in roster_by_club[club] if n==name}
                 assert len(sidset)==1 and {sid for sid,_,_ in roster_matches}==sidset,"ESPN same match/roster mismatch"
                 sid=next(iter(sidset));assert sid.isdigit()
-                assert sid not in seen_espn,"duplicate canonical athlete in exceptional scope"
+                # A player may have positive minutes in several fixtures. Only
+                # duplicate athlete-fixture observations are invalid.
+                assert (fid,sid) not in seen_appearances,"duplicate canonical athlete-fixture"
+                assert sid not in seen_espn or seen_espn[sid]==(club,name),"canonical identity changed across exceptional appearances"
                 assert not linked[sid],"existing cross-provider identity candidate"
                 # A global short-name homonym is not proof of identity. Resolve
                 # every competing provider candidate with independently corroborated
@@ -187,7 +190,7 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
                 canonical="espn:"+sid
                 assert canonical not in global_ids and canonical not in existing
                 item=copy.deepcopy(row);item["player"]["id"]=canonical
-                kept.append(item);seen_espn.add(sid)
+                kept.append(item);seen_espn[sid]=(club,name);seen_appearances.add((fid,sid))
                 register.append({"kind":"espn_observed_identity","canonical_id":canonical,"source_row":copy.deepcopy(row),"club":club,"team_id":tid,"espn_event_id":str(match["event_id"]),"espn_athlete_id":sid,"identity_sources":["ESPN same fixture with score reconciliation","ESPN same club roster"],"aggregate_scope":"observed_match_only","provider_id":None,"independently_distinct_homonyms":distinct})
                 report["espn_active_reconciled"]+=1
             derived["players"]=kept
@@ -200,4 +203,5 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
         views[fid]=view;evidence[fid]={"source_sha256":before,"raw":copy.deepcopy(raw),"records":register}
     assert report["inactive_quarantined"]==19 and report["inactive_unique_candidates"]==4 and report["espn_active_reconciled"]==2
     report["canonical_fixtures"]=len(views);report["raw_provider_rejections"]=len(views)
+    report["espn_unique_active_athletes"]=len(seen_espn)
     return views,evidence,dict(report)
