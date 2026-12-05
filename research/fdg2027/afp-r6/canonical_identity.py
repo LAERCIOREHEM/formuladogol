@@ -14,8 +14,8 @@ def inactive(row):
     if not ss:return False
     for s in ss:
         if not isinstance(s,dict) or not isinstance(s.get("games"),dict):return False
-        # Explicit starter evidence is not silently discarded.
-        if s["games"].get("substitute") is False:return False
+        # A starter flag is metadata, not positive minutes or a scoring metric.
+        # Preserve any contradiction in the private quarantine register.
         for key,block in s.items():
             if isinstance(block,dict):
                 if any(not zero(v) for k,v in block.items() if not (key=="games" and k in META)):return False
@@ -107,11 +107,20 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
                     # Inactive rows have no scoring exposure or nonzero metrics.
                     # Unique name matches are recorded as candidates, not certified IDs.
                     candidate=next(iter(candidates)) if len(candidates)==1 and not (set(candidates)&existing) else None
-                    entry={"kind":"inactive_quarantine","source_row":copy.deepcopy(row),"club":club,"team_id":tid,"candidate_provider_id":candidate,"candidate_sources":sorted(candidates.get(candidate,set())) if candidate else []}
+                    starter_conflict=any(b.get(s,"games","substitute") is False for s in b.arr(row.get("statistics")))
+                    entry={"kind":"inactive_quarantine","source_row":copy.deepcopy(row),"club":club,"team_id":tid,"candidate_provider_id":candidate,"candidate_sources":sorted(candidates.get(candidate,set())) if candidate else [],"starter_flag_conflict":starter_conflict,"participation":"unverified_no_positive_scoring_evidence"}
+                    if starter_conflict:report["inactive_starter_flag_conflicts"]+=1
                     register.append(entry);report["inactive_quarantined"]+=1
                     if candidate:report["inactive_unique_candidates"]+=1
                     continue
-                assert positive(row),"unidentified nonzero or contradictory inactive evidence"
+                if not positive(row):
+                    fields=[]
+                    for ss in b.arr(row.get("statistics")):
+                        for k,block in ss.items():
+                            if isinstance(block,dict):
+                                fields.extend(k+"."+kk for kk,v in block.items() if not (k=="games" and kk in META) and not zero(v))
+                            elif not zero(block):fields.append(k)
+                    raise AssertionError("unidentified nonzero scoring evidence fields: "+str(sorted(set(fields))))
                 assert tid in progress["teams"],"active club aggregate incomplete"
                 match=public_by_fixture.get(fid)
                 assert match,"missing independent same-fixture evidence"
