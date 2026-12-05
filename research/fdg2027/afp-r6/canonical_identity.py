@@ -1,0 +1,147 @@
+"""HF2 canonical research projection. Never modifies or certifies raw provider rows."""
+import collections as C,copy,hashlib,json
+from decimal import Decimal,InvalidOperation
+from rejection_diagnostics import diagnose,r2
+b=r2.base
+META={"position","number","captain","substitute"}
+def zero(v):
+    if v is None or v is False:return True
+    if v is True:return False
+    try:return Decimal(str(v)).is_finite() and Decimal(str(v))==0
+    except (InvalidOperation,ValueError):return False
+def inactive(row):
+    ss=b.arr(row.get("statistics"))
+    if not ss:return False
+    for s in ss:
+        if not isinstance(s,dict) or not isinstance(s.get("games"),dict):return False
+        # Explicit starter evidence is not silently discarded.
+        if s["games"].get("substitute") is False:return False
+        for key,block in s.items():
+            if isinstance(block,dict):
+                if any(not zero(v) for k,v in block.items() if not (key=="games" and k in META)):return False
+            elif not zero(block):return False
+    return True
+def positive(row):
+    ss=b.arr(row.get("statistics"))
+    if not ss:return False
+    v=b.get(ss[0],"games","minutes")
+    return type(v) in (int,float) and v>0
+def fingerprint(raw):
+    return hashlib.sha256(json.dumps(raw,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
+    """Return separate derived fixtures and private evidence, fail closed on collision."""
+    raw_cache=progress["hf1_private_evidence"];catalogue=progress["catalogue"]
+    assert len(raw_cache)==12 and set(raw_cache)==set(progress["hf1_scope"])
+    historical=dict(state["historical"]);historical.update(progress["fixtures"]);historical.update(raw_cache)
+    aliases=C.defaultdict(lambda:C.defaultdict(set))
+    byclub=C.defaultdict(lambda:C.defaultdict(set))
+    global_ids=set()
+    def add(tid,pid,name,source):
+        n=b.norm(name)
+        if not tid or not pid or not n:return
+        pid=str(pid);tid=str(tid)
+        assert pid.isdigit(),"unexpected raw provider namespace"
+        global_ids.add(pid);aliases[n][pid].add(source);byclub[(tid,n)][pid].add(source)
+    def index_season(rows,source):
+        for row in rows:
+            pid=b.get(row,"player","id")
+            full=" ".join(str(b.get(row,"player",k) or "") for k in ("firstname","lastname")).strip()
+            for s in b.arr(row.get("statistics")):
+                if b.get(s,"league","id")!=71 or b.get(s,"league","season")!=2026:continue
+                for name in (b.get(row,"player","name"),full):
+                    add(b.get(s,"team","id"),pid,name,source)
+    index_season(season,"prior_season")
+    for rows in progress["teams"].values():index_season(rows,"fresh_complete")
+    for pages in progress.get("hf1_aggregate_pages",{}).values():
+        for p in pages.values():index_season(b.arr(p.get("response")),"fresh_page")
+    for f in historical.values():
+        for group in b.arr(f.get("players")):
+            for row in b.arr(group.get("players")):
+                add(b.get(group,"team","id"),b.get(row,"player","id"),b.get(row,"player","name"),"fixture")
+    # Public archive and roster must agree on a real ESPN athlete identifier.
+    roster_by_club=C.defaultdict(list);espn_aliases=C.defaultdict(set)
+    for club_name,rows in roster.items():
+        club=cmap.get(b.club(club_name))
+        for row in rows:
+            sid=str(row.get("id") or "");name=b.norm(row.get("nome"))
+            if club and sid.isdigit() and name:
+                roster_by_club[club].append((sid,name,row.get("numero")));espn_aliases[sid].add(name)
+    observations=C.defaultdict(dict);public_by_fixture={}
+    for source in list(public)+list(hunter):
+        fid=str(source["provider_fixture"])
+        if source in public:public_by_fixture[fid]=source
+        for row in source["players"]:
+            sid=str(row["id"]);name=b.norm(row["name"])
+            if sid.isdigit() and name:
+                espn_aliases[sid].add(name)
+                observations[sid][(fid,row["club"])]=row
+    # Any same-fixture independent identity link to an existing API player is
+    # a collision candidate, even if not sufficiently repeated for a merge.
+    linked=C.defaultdict(set)
+    for sid,obs in observations.items():
+        for (fid,club),row in obs.items():
+            for group in b.arr(historical.get(fid,{}).get("players")):
+                if cmap.get(b.club(b.get(group,"team","name")))!=club:continue
+                for p in b.arr(group.get("players")):
+                    pid=b.get(p,"player","id")
+                    if pid and b.norm(b.get(p,"player","name"))==b.norm(row["name"]):linked[sid].add(str(pid))
+    report=C.Counter();views={};evidence={};seen_espn=set()
+    for fid,raw in sorted(raw_cache.items()):
+        assert fid in catalogue
+        expected=catalogue[fid]
+        initial=diagnose(raw,expected)
+        assert not initial["valid"] and set(initial["reason_codes"])<={"missing_player_id","duplicate_player_id"}
+        before=fingerprint(raw);view=copy.deepcopy(raw);register=[]
+        for group,derived in zip(raw["players"],view["players"]):
+            tid=str(b.get(group,"team","id"));club=cmap.get(b.club(b.get(group,"team","name")))
+            assert club
+            rows=group["players"];existing={str(b.get(r,"player","id")) for r in rows if b.get(r,"player","id")}
+            assert len(existing)==sum(bool(b.get(r,"player","id")) for r in rows),"nonempty duplicate provider ID"
+            kept=[]
+            for row in rows:
+                pid=b.get(row,"player","id")
+                if pid:kept.append(copy.deepcopy(row));continue
+                name=b.norm(b.get(row,"player","name"));assert name
+                candidates=byclub.get((tid,name),{})
+                if inactive(row):
+                    # Inactive rows have no scoring exposure or nonzero metrics.
+                    # Unique name matches are recorded as candidates, not certified IDs.
+                    candidate=next(iter(candidates)) if len(candidates)==1 and not (set(candidates)&existing) else None
+                    entry={"kind":"inactive_quarantine","source_row":copy.deepcopy(row),"club":club,"team_id":tid,"candidate_provider_id":candidate,"candidate_sources":sorted(candidates.get(candidate,set())) if candidate else []}
+                    register.append(entry);report["inactive_quarantined"]+=1
+                    if candidate:report["inactive_unique_candidates"]+=1
+                    continue
+                assert positive(row),"unidentified nonzero or contradictory inactive evidence"
+                assert tid in progress["teams"],"active club aggregate incomplete"
+                match=public_by_fixture.get(fid)
+                assert match,"missing independent same-fixture evidence"
+                sidset={str(q["id"]) for q in match["players"] if q["club"]==club and b.norm(q["name"])==name}
+                roster_matches={(sid,n,num) for sid,n,num in roster_by_club[club] if n==name}
+                assert len(sidset)==1 and {sid for sid,_,_ in roster_matches}==sidset,"ESPN same match/roster mismatch"
+                sid=next(iter(sidset));assert sid.isdigit()
+                assert sid not in seen_espn,"duplicate canonical athlete in exceptional scope"
+                assert not linked[sid],"existing cross-provider identity candidate"
+                assert not any(aliases[n] for n in espn_aliases[sid]),"existing provider alias candidate"
+                # Shirt number is corroborating metadata, never an ID by itself.
+                number=str(b.get(row,"statistics")[0].get("games",{}).get("number") or "")
+                if number:
+                    assert not any(str(b.get(p,"statistics")[0].get("games",{}).get("number") or "")==number for p in rows if b.get(p,"player","id") and b.arr(p.get("statistics"))),"same-fixture shirt collision"
+                    known={str(num) for _,_,num in roster_matches if num not in (None,"",0)}
+                    assert not known or number in known,"independent roster shirt mismatch"
+                canonical="espn:"+sid
+                assert canonical not in global_ids and canonical not in existing
+                item=copy.deepcopy(row);item["player"]["id"]=canonical
+                kept.append(item);seen_espn.add(sid)
+                register.append({"kind":"espn_observed_identity","canonical_id":canonical,"source_row":copy.deepcopy(row),"club":club,"team_id":tid,"espn_event_id":str(match["event_id"]),"espn_athlete_id":sid,"identity_sources":["ESPN same fixture with score reconciliation","ESPN same club roster"],"aggregate_scope":"observed_match_only","provider_id":None})
+                report["espn_active_reconciled"]+=1
+            derived["players"]=kept
+        assert fingerprint(raw)==before and not r2.validate_football(raw,expected)
+        assert r2.validate_football(view,expected),"canonical view failed original shape/integrity validator"
+        # Source metrics and positive minutes must remain exactly conserved.
+        raw_active=[fingerprint(r.get("statistics")) for g in raw["players"] for r in g["players"] if positive(r)]
+        new_active=[fingerprint(r.get("statistics")) for g in view["players"] for r in g["players"] if positive(r)]
+        assert C.Counter(raw_active)==C.Counter(new_active),"active statistical evidence changed"
+        views[fid]=view;evidence[fid]={"source_sha256":before,"raw":copy.deepcopy(raw),"records":register}
+    assert report["inactive_quarantined"]==19 and report["inactive_unique_candidates"]==4 and report["espn_active_reconciled"]==2
+    report["canonical_fixtures"]=len(views);report["raw_provider_rejections"]=len(views)
+    return views,evidence,dict(report)

@@ -1,0 +1,50 @@
+name: INT-R1-HF2 — real encrypted canonical identity gate
+on:
+  push:
+    branches: [audit/int-r1-hf2-canonical]
+    paths: ['research/fdg2027/afp-r6/canonical_identity.py','research/fdg2027/afp-r6/test_canonical_identity.py','.github/workflows/int-r1-hf2-canonical.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test immutable raw evidence and quarantine
+        run: |
+          python -m py_compile research/fdg2027/afp-r6/canonical_identity.py
+          python research/fdg2027/afp-r6/test_canonical_identity.py
+      - name: Verify real 21-row canonical reconciliation offline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          w="$(mktemp -d)"
+          trap 'rm -rf "$w"' EXIT
+          python research/fdg2027/afp-r6/pipeline.py download "$w"
+          for pair in "private.gpg:private.json" "recovered.tar.gpg:recovered.tar"; do
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/${pair#*:}" --decrypt "$w/${pair%%:*}" 2>"$w/gpg.log"
+          done
+          PYTHONPATH=research/fdg2027/afp-r6 python - "$w" <<'PY'
+          import sys,json
+          from pathlib import Path
+          from pipeline import setup,a,recon,ROOT
+          from runtime import recover
+          from ledger import Ledger
+          from canonical_identity import canonicalize
+          w=Path(sys.argv[1]);state,season,private,keys=setup(w)
+          assert Ledger().progress()=={"artifact_id":15855032877,"digest":"sha256:f69a91741988ca273c5782658ea905e24a711dfb9fa320b97170cbedb7678083","run_id":47363120134}
+          assert recover(w,partial=True)
+          p=a.load(w/"progress.json");state["catalog"]["2026"]=p["catalogue"]
+          public,_=recon.public_details(state)
+          roster=a.load(ROOT/"dados-br/elencos.json")["elencos"]
+          views,evidence,report=canonicalize(state,p,season,public,roster,a.canonical_clubs(roster),private["hunter_evidence"])
+          print("AFP-R6 HF2 REAL CANONICAL "+json.dumps({**report,"paid_calls":0},sort_keys=True))
+          PY
+          python docs/tools/validate_pmdg.py
