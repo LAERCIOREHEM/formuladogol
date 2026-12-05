@@ -77,14 +77,17 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
                 observations[sid][(fid,row["club"])]=row
     # Any same-fixture independent identity link to an existing API player is
     # a collision candidate, even if not sufficiently repeated for a merge.
-    linked=C.defaultdict(set)
+    linked=C.defaultdict(set);link_support=C.defaultdict(set);provider_clubs=C.defaultdict(set)
+    for (tid,n),ids in byclub.items():
+        for pid in ids:provider_clubs[pid].add(tid)
     for sid,obs in observations.items():
         for (fid,club),row in obs.items():
             for group in b.arr(historical.get(fid,{}).get("players")):
                 if cmap.get(b.club(b.get(group,"team","name")))!=club:continue
                 for p in b.arr(group.get("players")):
                     pid=b.get(p,"player","id")
-                    if pid and b.norm(b.get(p,"player","name"))==b.norm(row["name"]):linked[sid].add(str(pid))
+                    if pid and b.norm(b.get(p,"player","name"))==b.norm(row["name"]):
+                        linked[sid].add(str(pid));link_support[(sid,str(pid))].add(fid)
     report=C.Counter();views={};evidence={};seen_espn=set()
     for fid,raw in sorted(raw_cache.items()):
         assert fid in catalogue
@@ -130,7 +133,21 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
                 sid=next(iter(sidset));assert sid.isdigit()
                 assert sid not in seen_espn,"duplicate canonical athlete in exceptional scope"
                 assert not linked[sid],"existing cross-provider identity candidate"
-                assert not any(aliases[n] for n in espn_aliases[sid]),"existing provider alias candidate"
+                # A global short-name homonym is not proof of identity. Resolve
+                # every competing provider candidate with independently corroborated
+                # different ESPN athlete IDs, never merely by different club.
+                competing=set().union(*(set(aliases[n]) for n in espn_aliases[sid]))
+                distinct={}
+                for other in sorted(competing):
+                    corroborated={other_sid for other_sid,pid in link_support if pid==other and other_sid!=sid and len(link_support[(other_sid,pid)])>=2 and linked[other_sid]=={other}}
+                    if len(corroborated)==1:
+                        other_sid=next(iter(corroborated))
+                        reverse={pid for (s,pid),fs in link_support.items() if s==other_sid and len(fs)>=2}
+                        if reverse=={other}:distinct[other]=other_sid
+                if competing:
+                    print("AFP-R6 HF2 ALIAS AUDIT "+json.dumps({"candidate_count":len(competing),"same_club_candidates":sum(tid in provider_clubs[x] for x in competing),"independently_distinct":len(distinct),"same_fixture_collision":len(competing&existing),"espn_alias_count":len(espn_aliases[sid])},sort_keys=True))
+                assert competing==set(distinct),"existing provider alias candidate unresolved"
+                report["distinct_homonyms_excluded"]+=len(distinct)
                 # Shirt number is corroborating metadata, never an ID by itself.
                 number=str(b.get(row,"statistics")[0].get("games",{}).get("number") or "")
                 if number:
@@ -141,7 +158,7 @@ def canonicalize(state,progress,season,public,roster,cmap,hunter=()):
                 assert canonical not in global_ids and canonical not in existing
                 item=copy.deepcopy(row);item["player"]["id"]=canonical
                 kept.append(item);seen_espn.add(sid)
-                register.append({"kind":"espn_observed_identity","canonical_id":canonical,"source_row":copy.deepcopy(row),"club":club,"team_id":tid,"espn_event_id":str(match["event_id"]),"espn_athlete_id":sid,"identity_sources":["ESPN same fixture with score reconciliation","ESPN same club roster"],"aggregate_scope":"observed_match_only","provider_id":None})
+                register.append({"kind":"espn_observed_identity","canonical_id":canonical,"source_row":copy.deepcopy(row),"club":club,"team_id":tid,"espn_event_id":str(match["event_id"]),"espn_athlete_id":sid,"identity_sources":["ESPN same fixture with score reconciliation","ESPN same club roster"],"aggregate_scope":"observed_match_only","provider_id":None,"independently_distinct_homonyms":distinct})
                 report["espn_active_reconciled"]+=1
             derived["players"]=kept
         assert fingerprint(raw)==before and not r2.validate_football(raw,expected)
