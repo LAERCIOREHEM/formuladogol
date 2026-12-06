@@ -17,176 +17,46 @@
     "acessos": "canais de direitos e plataformas de acesso são campos distintos; Claro tv+/Globoplay são opções para canais contratados, não novos detentores de direitos"
   },
   "jogos": {
-    "401841338": {
-      "event_id": "401841338",
-      "rodada": 38,
-      "mandante": "Athletico-PR",
-      "visitante": "São Paulo",
-      "data_iso": "2026-12-02T21:30:00-03:00",
+    "401913106": {
+      "event_id": "401913106",
+      "rodada": 0,
+      "mandante": "Grêmio",
+      "visitante": "Palmeiras",
+      "data_iso": "2026-12-06T16:00:00-03:00",
       "tipo": "tv_ou_streaming_oficial",
       "canais": [
-        "CazéTV",
+        "GE TV",
         "Premiere",
-        "Record"
+        "SporTV",
+        "Globo",
+        "Prime Video"
       ],
-      "origem": "override editorial — transmissoes.json + YouTube oficial validado",
-      "confianca": "manual",
+      "origem": "Guardião IA verificado",
+      "confianca": "confirmado",
       "estavel": true,
       "exclusivo": false,
       "fontes": [
         {
-          "fonte": "override editorial — transmissoes.json",
+          "fonte": "Guardião IA verificado",
           "canais": [
-            "CazéTV",
+            "GE TV",
+            "Globo",
             "Premiere",
-            "Record"
-          ],
-          "referencia": "https://www.gazetaesportiva.com/campeonatos/brasileiro-serie-a/athletico-pr-sao-paulo-onde-assistir-brasileirao/",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada"
-        },
-        {
-          "fonte": "YouTube oficial validado",
-          "canais": [
-            "CazéTV"
-          ],
-          "referencia": "https://www.youtube.com/watch?v=djYK6lMheNs",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 120,
-          "detalhe": "vídeo oficial público validado por channelId; embed conforme status.embeddable"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Assistir na CazéTV",
-          "url": "https://www.youtube.com/watch?v=djYK6lMheNs",
-          "tipo": "player_oficial"
-        },
-        {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Record ao vivo",
-          "url": "https://record.r7.com/ao-vivo/",
-          "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841339": {
-      "event_id": "401841339",
-      "rodada": 38,
-      "mandante": "Bahia",
-      "visitante": "Atlético-MG",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "Premiere"
-      ],
-      "origem": "override editorial — transmissoes.json",
-      "confianca": "manual",
-      "estavel": true,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "override editorial — transmissoes.json",
-          "canais": [
-            "Premiere"
-          ],
-          "referencia": "https://maquinadoesporte.com.br/onde-assistir/bahia-x-atletico-mg-onde-assistir-ao-jogo-da-38a-rodada-do-brasileirao/",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841344": {
-      "event_id": "401841344",
-      "rodada": 38,
-      "mandante": "Bragantino",
-      "visitante": "Fluminense",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "Premiere"
-      ],
-      "origem": "override editorial — transmissoes.json",
-      "confianca": "manual",
-      "estavel": true,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "override editorial — transmissoes.json",
-          "canais": [
-            "Premiere"
-          ],
-          "referencia": "https://www.lance.com.br/futebol-nacional/qual-sera-o-jogo-da-globo-veja-onde-assistir-a-ultima-rodada-do-brasileirao.html",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841340": {
-      "event_id": "401841340",
-      "rodada": 38,
-      "mandante": "Cruzeiro",
-      "visitante": "Internacional",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "Premiere",
-        "SporTV"
-      ],
-      "origem": "override editorial — transmissoes.json",
-      "confianca": "manual",
-      "estavel": true,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "override editorial — transmissoes.json",
-          "canais": [
-            "Premiere",
+            "Prime Video",
             "SporTV"
           ],
-          "referencia": "https://www.lance.com.br/futebol-nacional/qual-sera-o-jogo-da-globo-veja-onde-assistir-a-ultima-rodada-do-brasileirao.html",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada"
+          "referencia": "https://www.cbf.com.br/futebol-brasileiro/jogos/copa-do-brasil/masculino/2026/gremio-x-palmeiras/835476 | https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/gremio-e-palmeiras-decidem-copa-do-brasil-2026-neste-domingo | https://ge.globo.com/google/amp/rs/futebol/copa-do-brasil/noticia/2026/12/06/final-da-copa-do-brasil-gremio-x-palmeiras-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml | https://www.youtube.com/watch?v=QE3W-jo8a5E",
+          "capturado_em": "2026-12-06T14:37:57-03:00",
+          "autoridade": 900,
+          "detalhe": "grade completa reconciliada por web_search; confiança=0.99; checkpoint=-90"
         }
       ],
       "acessos": [
+        {
+          "nome": "Assistir na GE TV",
+          "url": "https://www.youtube.com/watch?v=QE3W-jo8a5E",
+          "tipo": "player_oficial"
+        },
         {
           "nome": "Premiere no Globoplay",
           "url": "https://globoplay.globo.com/canais/premiere/",
@@ -206,296 +76,19 @@
           "nome": "SporTV na Claro tv+",
           "url": "https://www.clarotvmais.com.br/",
           "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841341": {
-      "event_id": "401841341",
-      "rodada": 38,
-      "mandante": "Flamengo",
-      "visitante": "Chapecoense",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "Premiere"
-      ],
-      "origem": "override editorial — transmissoes.json",
-      "confianca": "manual",
-      "estavel": true,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "override editorial — transmissoes.json",
-          "canais": [
-            "Premiere"
-          ],
-          "referencia": "https://www.estadiodomaracana.com.br/flamengo-e-chapecoense-se-enfrentam-na-38a-rodada-do-brasileirao/",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841347": {
-      "event_id": "401841347",
-      "rodada": 38,
-      "mandante": "Grêmio",
-      "visitante": "Mirassol",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "Premiere"
-      ],
-      "origem": "override editorial — transmissoes.json",
-      "confianca": "manual",
-      "estavel": true,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "override editorial — transmissoes.json",
-          "canais": [
-            "Premiere"
-          ],
-          "referencia": "https://www.cnnbrasil.com.br/esportes/brasileirao/gremio-x-mirassol-horario-e-onde-assistir-a-ultima-rodada-do-brasileiro/",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841343": {
-      "event_id": "401841343",
-      "rodada": 38,
-      "mandante": "Palmeiras",
-      "visitante": "Coritiba",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "Premiere"
-      ],
-      "origem": "override editorial — transmissoes.json",
-      "confianca": "manual",
-      "estavel": true,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "override editorial — transmissoes.json",
-          "canais": [
-            "Premiere"
-          ],
-          "referencia": "https://palmeiras.com.br/jogo/?idjogo=4700",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841345": {
-      "event_id": "401841345",
-      "rodada": 38,
-      "mandante": "Remo",
-      "visitante": "Corinthians",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "Premiere"
-      ],
-      "origem": "override editorial — transmissoes.json",
-      "confianca": "manual",
-      "estavel": true,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "override editorial — transmissoes.json",
-          "canais": [
-            "Premiere"
-          ],
-          "referencia": "https://maquinadoesporte.com.br/onde-assistir/remo-x-corinthians-onde-assistir-ao-jogo-da-38a-rodada-do-brasileirao/",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841346": {
-      "event_id": "401841346",
-      "rodada": 38,
-      "mandante": "Santos",
-      "visitante": "Botafogo",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "GE TV",
-        "Premiere",
-        "Globo"
-      ],
-      "origem": "override editorial — transmissoes.json + YouTube oficial validado",
-      "confianca": "manual",
-      "estavel": true,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "override editorial — transmissoes.json",
-          "canais": [
-            "GE TV",
-            "Premiere",
-            "Globo"
-          ],
-          "referencia": "https://www.fogaonet.com/noticias-do-botafogo/globo-escolhe-santos-botafogo-ultima-rodada-brasileirao/",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada"
-        },
-        {
-          "fonte": "YouTube oficial validado",
-          "canais": [
-            "GE TV"
-          ],
-          "referencia": "https://www.youtube.com/watch?v=02_dR_Gcyik",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 120,
-          "detalhe": "vídeo oficial público validado por channelId; embed conforme status.embeddable"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Assistir na GE TV",
-          "url": "https://www.youtube.com/watch?v=02_dR_Gcyik",
-          "tipo": "player_oficial"
-        },
-        {
-          "nome": "Premiere no Globoplay",
-          "url": "https://globoplay.globo.com/canais/premiere/",
-          "tipo": "acesso_oficial"
-        },
-        {
-          "nome": "Premiere na Claro tv+",
-          "url": "https://www.clarotvmais.com.br/",
-          "tipo": "acesso_oficial"
         },
         {
           "nome": "TV Globo no Globoplay",
           "url": "https://globoplay.globo.com/",
           "tipo": "acesso_oficial"
-        }
-      ]
-    },
-    "401841342": {
-      "event_id": "401841342",
-      "rodada": 38,
-      "mandante": "Vasco da Gama",
-      "visitante": "Vitória",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "Prime Video"
-      ],
-      "origem": "override editorial — transmissoes.json",
-      "confianca": "manual",
-      "estavel": true,
-      "exclusivo": true,
-      "fontes": [
-        {
-          "fonte": "override editorial — transmissoes.json",
-          "canais": [
-            "Prime Video"
-          ],
-          "referencia": "https://www.primevideo.com/-/pt/detail/0ML6TW8BHXTXKOKL8Q2FT75LHS",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 1000,
-          "detalhe": "grade editorial verificada; exclusiva"
-        }
-      ],
-      "acessos": [
+        },
         {
           "nome": "Prime Video",
           "url": "https://www.primevideo.com/",
           "tipo": "acesso_oficial"
         }
       ]
-    },
-    "401913106": {
-      "event_id": "401913106",
-      "rodada": 0,
-      "mandante": "Grêmio",
-      "visitante": "Palmeiras",
-      "data_iso": "2026-12-06T16:00:00-03:00",
-      "tipo": "tv_ou_streaming_oficial",
-      "canais": [
-        "GE TV"
-      ],
-      "origem": "YouTube oficial validado",
-      "confianca": "confirmado",
-      "estavel": false,
-      "exclusivo": false,
-      "fontes": [
-        {
-          "fonte": "YouTube oficial validado",
-          "canais": [
-            "GE TV"
-          ],
-          "referencia": "https://www.youtube.com/watch?v=QE3W-jo8a5E",
-          "capturado_em": "2026-12-02T21:21:49-03:00",
-          "autoridade": 120,
-          "detalhe": "vídeo oficial público validado por channelId; embed conforme status.embeddable"
-        }
-      ],
-      "acessos": [
-        {
-          "nome": "Assistir na GE TV",
-          "url": "https://www.youtube.com/watch?v=QE3W-jo8a5E",
-          "tipo": "player_oficial"
-        }
-      ]
     }
   },
-  "atualizado_em": "2026-12-02T21:21:49-03:00"
+  "atualizado_em": "2026-12-06T14:38:07-03:00"
 }
