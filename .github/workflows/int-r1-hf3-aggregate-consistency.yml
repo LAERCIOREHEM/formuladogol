@@ -1,0 +1,103 @@
+name: INT-R1-HF3 — retained season aggregate consistency audit
+on:
+  push:
+    branches: [audit/int-r1-hf3-aggregate-consistency]
+    paths: ['.github/workflows/int-r1-hf3-aggregate-consistency.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit retained pages and exact appearance lower bounds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          w="$(mktemp -d)"
+          trap 'rm -rf "$w"' EXIT
+          python research/fdg2027/afp-r6/pipeline.py download "$w"
+          for pair in "private.gpg:private.json" "recovered.tar.gpg:recovered.tar"; do
+            printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/${pair#*:}" --decrypt "$w/${pair%%:*}" 2>"$w/gpg.log"
+          done
+          PYTHONPATH=research/fdg2027/afp-r6 python - "$w" <<'PY'
+          import sys,json,collections as C,copy
+          from pathlib import Path
+          from pipeline import setup,a,u,r2,r3,recon,ROOT,merge_team
+          from runtime import recover
+          from ledger import Ledger
+          from canonical_identity import canonicalize
+          w=Path(sys.argv[1]);state,baseline,private,keys=setup(w)
+          assert Ledger().progress()=={"artifact_id":15937888505,"digest":"sha256:f08454853c4760ceb510d700e7bfeede3c3fae9673a41c5adb13c5a9c76107fc","run_id":47512167940}
+          assert recover(w,partial=True)
+          p=a.load(w/"progress.json");oldcat=state["catalog"]["2026"];cat=p["catalogue"]
+          oldstate=copy.deepcopy(state);state["catalog"]["2026"]=cat
+          for fid,f in p["fixtures"].items():
+              if fid in cat:r3.store(state,f,cat[fid])
+          roster=a.load(ROOT/"dados-br/elencos.json")["elencos"];public,_=recon.public_details(state)
+          views,ev,rep=canonicalize(state,p,baseline,public,roster,a.canonical_clubs(roster),private["hunter_evidence"])
+          state["historical"].update(views)
+          def observed(st,ids):
+              out=C.Counter()
+              for fid in ids:
+                  raw=st["historical"].get(fid,{})
+                  if not r3.assess(raw,cat[fid])[0]:continue
+                  for g in a.b.arr(raw.get("players")):
+                      tid=str(a.b.get(g,"team","id"))
+                      for r in a.b.arr(g.get("players")):
+                          ss=a.b.arr(r.get("statistics"));m=u.count(a.b.get(ss[0],"games","minutes")) if ss else None
+                          if m and m>0:out[str(a.b.get(r,"player","id")),tid]+=1
+              return out
+          def index(rows):
+              out={}
+              for x in rows:
+                  for s in a.b.arr(x.get("statistics")):
+                      if a.b.get(s,"league","id")==71 and a.b.get(s,"league","season")==2026:
+                          out[str(a.b.get(x,"player","id")),str(a.b.get(s,"team","id"))]=u.count(a.b.get(s,"games","appearences"))
+              return out
+          season=copy.deepcopy(baseline);complete={};invalid=0
+          targets={str(a.b.get(cat[fid],"teams",side,"id")) for fid in set(cat)-set(oldcat) for side in ("home","away")}
+          for tid in sorted(targets):
+              pages=p.get("hf1_aggregate_pages",{}).get(tid,{})
+              if not pages:continue
+              try:
+                  total=pages["1"]["paging"]["total"]
+                  assert type(total) is int and 1<=total<=10 and set(pages)=={str(i) for i in range(1,total+1)}
+                  rows=[];seen=set()
+                  for i in range(1,total+1):
+                      d=pages[str(i)];assert d["paging"]=={"current":i,"total":total}
+                      rr=a.b.arr(d.get("response"));ids={str(a.b.get(x,"player","id") or "") for x in rr}
+                      assert rr and "" not in ids and len(ids)==len(rr) and not seen&ids
+                      seen|=ids;rows.extend(rr)
+                  season=merge_team(season,rows,tid);complete[tid]=rows
+              except (AssertionError,KeyError,TypeError):invalid+=1
+          before=index(baseline);after=index(season);oldobs=observed(oldstate,oldcat);newobs=observed(state,set(cat)-set(oldcat));allobs=observed(state,cat)
+          counts=C.Counter();clubs=C.defaultdict(C.Counter)
+          for k,n in newobs.items():
+              if k[0].startswith("espn:"):counts["canonical_observed_only"]+=1;continue
+              prev=before.get(k);now=after.get(k)
+              if k[1] not in complete:kind="aggregate_not_complete"
+              elif now is None:kind="missing_or_null_aggregate"
+              elif now<allobs[k]:kind="below_observed_appearances"
+              elif prev is not None and now<prev:kind="aggregate_regression"
+              elif prev is not None and now<prev+n:kind="delta_only_failure_above_observed_floor"
+              else:kind="pass"
+              counts[kind]+=1;clubs[k[1]][kind]+=1
+              if kind=="delta_only_failure_above_observed_floor":
+                  counts["baseline_exceeds_old_observed"]+=int(prev>oldobs[k])
+                  counts["old_observed_plus_new_le_latest"]+=int(oldobs[k]+n<=now)
+          floor=C.Counter()
+          for k,n in allobs.items():
+              if k[0].startswith("espn:"):continue
+              if k[1] in complete:
+                  val=after.get(k)
+                  if val is not None and val<n:floor["below_observed"]+=1
+          print("INT-R1 HF3 AGGREGATE AUDIT "+json.dumps({"new_final_count":len(set(cat)-set(oldcat)),"target_clubs":len(targets),"complete_cached_clubs":len(complete),"incomplete_or_invalid_clubs":invalid,"missing_clubs":len(targets)-len(complete)-invalid,"retained_pages":sum(len(x) for x in p.get("hf1_aggregate_pages",{}).values()),"counts":dict(counts),"observed_floor":dict(floor),"affected_clubs_by_category":dict(C.Counter(k for c in clubs.values() for k,v in c.items() if v)),"paid_calls":0},sort_keys=True))
+          PY
