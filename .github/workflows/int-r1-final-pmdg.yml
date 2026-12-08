@@ -1,0 +1,20 @@
+name: INT-R1 final documentation certification
+on:
+  push:
+    branches: [audit/int-r1-final-pmdg-884b9d2]
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 884b9d26e35984d9363f1300ed66a614fed4e93f
+          persist-credentials: false
+      - name: Run canonical PMDG validator on exact final main checkpoint
+        run: |
+          test "$(git rev-parse HEAD)" = "884b9d26e35984d9363f1300ed66a614fed4e93f"
+          python3 docs/tools/validate_pmdg.py
+          git diff --exit-code
