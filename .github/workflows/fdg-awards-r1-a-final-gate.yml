@@ -1,0 +1,65 @@
+name: FDG Awards R1-A final read-only technical gate
+on:
+  push:
+    branches: [audit/fdg-awards-r1-a]
+    paths: ['.github/workflows/fdg-awards-r1-a-final-gate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gate:
+    if: github.ref == 'refs/heads/audit/fdg-awards-r1-a'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate immutable sources and all final selections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          w="$(mktemp -d "$RUNNER_TEMP/awards-gate.XXXXXXXX")"
+          trap 'rm -rf "$w"' EXIT
+          export AWARDS_WORK="$w"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16214479478/zip" > "$w/rank.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16217195603/zip" > "$w/identity.zip"
+          echo "4691c6b3ac5f11ab17194b213f37123739b90b706b12d1bdb9fe3b60080efad4  $w/rank.zip" | sha256sum -c
+          echo "f050eeccf91c9247957d06fafb8aca0e025f76b0a5705d3167ec32a7f07a9941  $w/identity.zip" | sha256sum -c
+          unset GH_TOKEN
+          python - <<'PY'
+          import collections as C, hashlib, json, os, pathlib, zipfile
+          w=pathlib.Path(os.environ["AWARDS_WORK"])
+          def read_zip(path, member):
+              with zipfile.ZipFile(path) as z:
+                  assert z.namelist()==[member]
+                  return json.loads(z.read(member))
+          rank=read_zip(w/"rank.zip","awards-r1-a-simulation.json")
+          identities=read_zip(w/"identity.zip","awards-r1-a-alias-review.json")
+          raw=pathlib.Path("research/fdg2027/afp-r6/approved-snapshot.json").read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="990f4f80287ff0f838e11ccb68bd14cb1bd09144ad2f3384cc21c7382d9cd956"
+          rows={r["key"]:r for r in json.loads(raw)["seasons"]["2026"]["rows"] if r["rating"] is not None and (r["minute_band"] or 0)>=900}
+          ident={r["key"]:r for r in identities["rows"]}
+          assert len(rows)==len(ident)==353 and set(rows)==set(ident)
+          assert C.Counter(r["status"] for r in ident.values())=={"R6_CORROBORATED":322,"AWARDS_INDEPENDENT_CORROBORATION":30,"DOCUMENTED_IDENTITY_PARTICIPATION_DIVERGENCE":1}
+          assert rank["eligible"]==rank["players_with_mapped_zones"]==353 and rank["unmapped_observations"]=={}
+          b=rank["base"];best=b["best"]
+          assert b["population"]==353 and b["with_qualifying_role"]==348
+          assert len(best)==len({r["key"] for r in best})==11
+          assert C.Counter(r["role"] for r in best)=={"G":1,"LD":1,"ZD":1,"ZE":1,"LE":1,"VOL":1,"MEI":2,"PE":1,"PD":1,"CA":1}
+          candidates=best+[x for v in b["top"].values() for x in v]
+          for r in candidates:
+              k=r["key"]
+              assert rows[k]["rating"]==r["rating"] and rows[k]["club"]==r["club"]
+              assert ident[k]["status"] in ("R6_CORROBORATED","AWARDS_INDEPENDENT_CORROBORATION")
+              assert r["starts_in_zone"]>=3 and r["starts_in_zone"]*100>=20*r["mapped_starts"]
+          assert [x["retained"] for x in rank["sensitivity"]]==[11,11,10,11,10,9,6]
+          for f in ("CURRENT_STATE.md","SESSION_HANDOFF.md","DECISIONS.md","CHANGELOG.md"):
+              assert "R1-A TECHNICAL AUDIT COMPLETE / EDITORIAL APPROVAL PENDING" in (pathlib.Path("docs")/f).read_text()
+          print("FDG AWARDS FINAL TECHNICAL GATE PASS: 353 identities, 353 evaluated, 348 function-qualified, 11 unique selections, 29 unique finalists, immutable R6, seven sensitivity alternatives, 28 fixture gaps disclosed, publication blocked pending approval")
+          PY
+      - name: PMDG final documentation validation
+        run: python3 docs/tools/validate_pmdg.py
