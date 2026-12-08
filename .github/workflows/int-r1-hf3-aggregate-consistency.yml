@@ -100,5 +100,39 @@ jobs:
               if k[1] in complete:
                   val=after.get(k)
                   if val is not None and val<n:floor["below_observed"]+=1
+          # Distinguish genuine aggregate deficits from cross-source match evidence.
+          affected={k for k,n in allobs.items() if not k[0].startswith("espn:") and k[1] in complete and after.get(k) is not None and after[k]<n}
+          def appearances_for(k):
+              pid,tid=k;out=[]
+              for fid in cat:
+                  f=state["historical"].get(fid,{})
+                  if not r3.assess(f,cat[fid])[0]:continue
+                  for g in a.b.arr(f.get("players")):
+                      if str(a.b.get(g,"team","id"))!=tid:continue
+                      for row in a.b.arr(g.get("players")):
+                          if str(a.b.get(row,"player","id"))!=pid:continue
+                          ss=a.b.arr(row.get("statistics"));m=u.count(a.b.get(ss[0],"games","minutes")) if ss else None
+                          if m and m>0:out.append((fid,m,a.b.norm(a.b.get(row,"player","name"))))
+              return out
+          public_by={str(x["provider_fixture"]):x["players"] for x in public}
+          cmap=a.canonical_clubs(roster)
+          result=[];affected_clubs=set()
+          for k in sorted(affected):
+              pid,tid=k;affected_clubs.add(tid)
+              rows=appearances_for(k);assert len(rows)==allobs[k] and len({f for f,_,_ in rows})==len(rows)
+              corroborated=0;unavailable=0;contradiction=0
+              for fid,m,name in rows:
+                  raw=state["historical"][fid]
+                  club=next(cmap.get(a.b.club(a.b.get(g,"team","name"))) for g in raw["players"] if str(a.b.get(g,"team","id"))==tid)
+                  if fid not in public_by:unavailable+=1;continue
+                  hits=[q for q in public_by[fid] if q["club"]==club and a.b.norm(q["name"])==name]
+                  if len(hits)==1:corroborated+=1
+                  elif not hits:contradiction+=1
+                  else:unavailable+=1
+              ag=[st for x in complete[tid] if str(a.b.get(x,"player","id"))==pid for st in a.b.arr(x.get("statistics")) if str(a.b.get(st,"team","id"))==tid and a.b.get(st,"league","id")==71 and a.b.get(st,"league","season")==2026]
+              assert len(ag)==1
+              minutes=u.count(a.b.get(ag[0],"games","minutes"))
+              result.append({"baseline_appearances":before.get(k),"old_observed":oldobs[k],"new_observed":newobs[k],"current_observed":allobs[k],"aggregate_appearances":after[k],"appearance_deficit":allobs[k]-after[k],"observed_minutes":sum(m for _,m,_ in rows),"aggregate_minutes":minutes,"espn_exact_name_same_club":corroborated,"espn_evidence_unavailable":unavailable,"espn_no_exact_name":contradiction})
+          print("INT-R1 HF3 DEFICIT DETAIL "+json.dumps({"affected_stints":len(affected),"affected_clubs":len(affected_clubs),"stints":result,"paid_calls":0},sort_keys=True))
           print("INT-R1 HF3 AGGREGATE AUDIT "+json.dumps({"new_final_count":len(set(cat)-set(oldcat)),"target_clubs":len(targets),"complete_cached_clubs":len(complete),"incomplete_or_invalid_clubs":invalid,"missing_clubs":len(targets)-len(complete)-invalid,"retained_pages":sum(len(x) for x in p.get("hf1_aggregate_pages",{}).values()),"counts":dict(counts),"observed_floor":dict(floor),"affected_clubs_by_category":dict(C.Counter(k for c in clubs.values() for k,v in c.items() if v)),"paid_calls":0},sort_keys=True))
           PY
