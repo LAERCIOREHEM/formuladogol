@@ -41,7 +41,7 @@ jobs:
       - name: Assemble same public staging pipeline
         run: |
           python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/awards-site"
-          python research/fdg2027/sl02-release/release.py stage --site-root "$RUNNER_TEMP/awards-site" --backup "$RUNNER_TEMP/awards-backup" --mode sl02
+          python research/fdg2027/sl02-release/release.py stage --site-root "$RUNNER_TEMP/awards-site" --backup "$RUNNER_TEMP/awards-backup"
           python scripts/sc_r2_publish.py stage --site-root "$RUNNER_TEMP/awards-site"
           python scripts/sc_r2_publish.py verify --site-root "$RUNNER_TEMP/awards-site"
           python scripts/sc_r3_archive.py stage --site-root "$RUNNER_TEMP/awards-site"
@@ -53,7 +53,7 @@ jobs:
           python scripts/sc_final_native.py --site-root "$RUNNER_TEMP/awards-site"
           python scripts/sc_final_native.py --site-root "$RUNNER_TEMP/awards-site"
           python research/fdg2027/sl02-release/release.py verify --site-root "$RUNNER_TEMP/awards-site"
-          python tests/sc_r5_public_browser.py preupload --site-root "$RUNNER_TEMP/awards-site"
+          python -c 'import sys;from pathlib import Path;sys.path.insert(0,"tests");from sc_r5_public_browser import surface;site=Path(sys.argv[1]);surface(lambda rel:(site/rel).read_bytes(),True)' "$RUNNER_TEMP/awards-site"
       - name: Browser certification and native regression
         run: |
           python tests/fdg_awards_r1b_browser.py --site-root "$RUNNER_TEMP/awards-site" --output "$RUNNER_TEMP/awards-proof"
