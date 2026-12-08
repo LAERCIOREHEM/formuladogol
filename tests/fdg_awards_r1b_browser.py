@@ -34,7 +34,14 @@ def verify(site):
     assert matches[0]["sha256"]==hashlib.sha256((site/"analises"/SLUG).read_bytes()).hexdigest()
     for p in ("analises/index.html","acervo/2026/serie-a/index.html","sitemap.xml"):
         assert URL in (site/p).read_text(encoding="utf-8"),p
-    assert (site/"analises"/SLUG).read_bytes()==(ROOT/"analises"/SLUG).read_bytes()
+    # The production SL02 overlay installs the common masthead. Compare the exact
+    # deterministic transformation, not unmodified source HTML.
+    import sys
+    sys.path.insert(0,str(ROOT/"research/fdg2027/sl02-release"))
+    from overlay import native
+    expected=native((ROOT/"analises"/SLUG).read_text(encoding="utf-8"),"analises/"+SLUG)
+    assert (site/"analises"/SLUG).read_bytes()==expected.encode("utf-8")
+    assert expected.count("data-fdg-release-shell")==1
     return data
 def run(site,out):
     data=verify(site)
@@ -57,6 +64,13 @@ def run(site,out):
                         assert res.status==200
                         assert page.locator("main[data-fdg-awards='2026']").count()==1
                         assert page.locator("h1").count()==1
+                        page.locator(".fdg-release-shell .theme-toggle").wait_for()
+                        assert page.locator(".fdg-release-shell").count()==1
+                        assert page.evaluate("document.documentElement.dataset.fdgReleaseTheme")==theme
+                        page.locator(".fdg-release-shell .theme-toggle").click()
+                        assert page.evaluate("document.documentElement.dataset.fdgReleaseTheme")==("dark" if theme=="light" else "light")
+                        page.locator(".fdg-release-shell .theme-toggle").click()
+                        assert page.evaluate("document.documentElement.dataset.fdgReleaseTheme")==theme
                         assert page.locator(".pitch .player").count()==11
                         assert page.locator(".rankcard").count()==10 and page.locator(".rankcard li").count()==30
                         assert page.locator(".squad li").count()==5 and page.locator(".evidence tbody tr").count()==11

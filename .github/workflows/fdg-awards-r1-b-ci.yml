@@ -38,6 +38,26 @@ jobs:
           python scripts/af_season_freeze.py --verify-only
           python docs/tools/validate_pmdg.py
           test "$(git hash-object research/fdg2027/afp-r6/approved-snapshot.json)" = 6029e33459f1380c82aaeb854834abc61bcca085
+      - name: Rebuild existing documented pregame audit exactly as Pages
+        run: |
+          python scripts/gerar_acuracia_af_previsao.py --self-test
+          python scripts/gerar_acuracia_af_previsao.py --atualizar
+          python scripts/auditar_historico_placares_af.py --self-test
+          python scripts/auditar_historico_placares_af.py
+          python scripts/gerar_resultados_af_e3.py --self-test
+          python scripts/gerar_resultados_af_e3.py
+          python scripts/gerar_acuracia_placares_e4.py --self-test
+          python scripts/gerar_acuracia_placares_e4.py
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          e3=Path('dados-br/resultados-af-placares-2026.json')
+          e4=json.loads(Path('dados-br/acuracia-placares-af-2026.json').read_bytes())
+          assert e4['origem']['e3_sha256']==hashlib.sha256(e3.read_bytes()).hexdigest()
+          assert e4['escopo']['resultados_finais_auditados']==380
+          assert e4['metricas']['jogos']==e4['escopo']['jogos_com_previsao_certificada']
+          assert e4['escopo']['sem_prova_historica']+e4['escopo']['em_quarentena']+e4['metricas']['jogos']==380
+          PY
       - name: Assemble same public staging pipeline
         run: |
           python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/awards-site"
