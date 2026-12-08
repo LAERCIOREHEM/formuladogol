@@ -1,0 +1,93 @@
+"""FDG Awards offline release contract and real browser test. Never calls providers."""
+import argparse, collections, functools, hashlib, http.server, json, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT=Path(__file__).resolve().parents[1]
+SLUG="fdg-best-xi-2026.html"
+URL="/analises/"+SLUG
+WIDTHS=(320,360,390,414,768,820,1024,1280,1440,1920)
+def verify(site):
+    data=json.loads((site/"analises/fdg-best-xi-2026.json").read_bytes())
+    raw=(ROOT/"research/fdg2027/afp-r6/approved-snapshot.json").read_bytes()
+    assert hashlib.sha256(raw).hexdigest()==data["source"]["snapshot_sha256"]
+    snap=json.loads(raw)
+    rows={r["key"]:r for r in snap["seasons"]["2026"]["rows"] if r["rating"] is not None and (r["minute_band"] or 0)>=900}
+    assert len(rows)==353 and data["coverage"]["eligible"]==353
+    assert len(data["best"])==len({r["key"] for r in data["best"]})==11
+    assert collections.Counter(r["role"] for r in data["best"])=={"G":1,"LD":1,"ZD":1,"ZE":1,"LE":1,"VOL":1,"MEI":2,"PE":1,"PD":1,"CA":1}
+    assert len(data["roles"])==10
+    for role,group in data["roles"].items():
+        assert len(group["top"])==3 and group["eligible"]>=3
+        assert [r["rating"] for r in group["top"]]==sorted((r["rating"] for r in group["top"]),reverse=True)
+    for r in data["best"]+[x for g in data["roles"].values() for x in g["top"]]:
+        s=rows[r["key"]]
+        assert all(s[k]==r[k] for k in ("club","rating","confidence","minute_band"))
+        assert r["source_name"]==s["name"]
+        assert r["starts_in_zone"]>=3 and r["starts_in_zone"]*100>=20*r["mapped_starts"]
+        assert r["identity"] in ("R6_CORROBORATED","AWARDS_INDEPENDENT_CORROBORATION")
+    assert [(r["club"],r["rating"]) for r in data["squad"]]==[(r["club"],r["rating"]) for r in sorted(snap["squad"]["rows"],key=lambda r:-r["rating"])]
+    assert [r["retained"] for r in data["sensitivity"]]==[11,11,10,11,10,9,6]
+    index=json.loads((site/"dados-br/analises.json").read_bytes())
+    matches=[r for r in index["artigos"] if r["slug"]==SLUG]
+    assert len(matches)==1 and index["total_artigos"]==len(index["artigos"])
+    assert matches[0]["sha256"]==hashlib.sha256((site/"analises"/SLUG).read_bytes()).hexdigest()
+    for p in ("analises/index.html","acervo/2026/serie-a/index.html","sitemap.xml"):
+        assert URL in (site/p).read_text(encoding="utf-8"),p
+    assert (site/"analises"/SLUG).read_bytes()==(ROOT/"analises"/SLUG).read_bytes()
+    return data
+def run(site,out):
+    data=verify(site)
+    out.mkdir(parents=True,exist_ok=True)
+    handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(site))
+    server=http.server.ThreadingHTTPServer(("127.0.0.1",0),handler)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    origin="http://127.0.0.1:"+str(server.server_port)
+    try:
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch()
+            try:
+                for width in WIDTHS:
+                    for theme in ("light","dark"):
+                        page=browser.new_page(viewport={"width":width,"height":900},color_scheme=theme,service_workers="block")
+                        page.add_init_script("localStorage.setItem('fdg-sl02:theme',"+json.dumps(theme)+")")
+                        page.route("**/*",lambda route:route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
+                        errors=[]; page.on("pageerror",lambda e:errors.append(str(e)))
+                        res=page.goto(origin+URL,wait_until="domcontentloaded")
+                        assert res.status==200
+                        assert page.locator("main[data-fdg-awards='2026']").count()==1
+                        assert page.locator("h1").count()==1
+                        assert page.locator(".pitch .player").count()==11
+                        assert page.locator(".rankcard").count()==10 and page.locator(".rankcard li").count()==30
+                        assert page.locator(".squad li").count()==5 and page.locator(".evidence tbody tr").count()==11
+                        assert page.locator(".pitch .player").evaluate_all("es=>new Set(es.map(e=>e.dataset.key)).size")==11
+                        for r in data["best"]:
+                            player=page.locator('.pitch [data-key="'+r["key"]+'"]')
+                            assert r["name"] in player.inner_text()
+                            assert f'{r["rating"]:.2f}'.replace(".",",") in player.inner_text()
+                        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,theme)
+                        assert page.evaluate("()=>[...document.querySelectorAll('.player,.rankcard,.surface,.hero')].every(e=>e.scrollWidth<=e.clientWidth+2)"),(width,theme)
+                        page.locator("a[href='#finalistas']").click()
+                        assert page.evaluate("location.hash")=="#finalistas"
+                        page.locator(".evidence").focus()
+                        assert page.locator(".evidence").evaluate("e=>e===document.activeElement")
+                        page.screenshot(path=str(out/f"awards-{width}-{theme}.png"),full_page=True)
+                        page.goto(origin+"/estatisticas.html#articles",wait_until="domcontentloaded")
+                        link=page.locator('a[href="analises/'+SLUG+'"]')
+                        link.wait_for(timeout=45000)
+                        assert link.count()==1
+                        for slug in ("r38","retrospectiva","auditoria"):
+                            assert page.locator('a[href="analises/sc-r2-2026-'+slug+'.html"]').count()==1
+                        page.screenshot(path=str(out/f"native-{width}-{theme}.png"))
+                        link.click()
+                        page.wait_for_url(origin+URL)
+                        assert page.locator("main[data-fdg-awards='2026']").count()==1
+                        page.goto(origin+"/acervo/2026/serie-a/",wait_until="domcontentloaded")
+                        assert page.locator('a[href="'+URL+'"]').count()==1
+                        assert not errors,(width,theme,errors)
+                        page.close()
+            finally: browser.close()
+    finally: server.shutdown()
+    print("FDG AWARDS R1-B PASS: 20 viewport/theme combinations, 40 screenshots, 11 winners, 30 role entries, archive and native route; existing three editorials preserved")
+if __name__=="__main__":
+    p=argparse.ArgumentParser();p.add_argument("--site-root",type=Path,required=True);p.add_argument("--output",type=Path,required=True);a=p.parse_args();run(a.site_root,a.output)

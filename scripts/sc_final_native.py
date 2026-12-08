@@ -91,7 +91,7 @@ def integrate_awards(site):
     stamp="2026-12-08T18:08:00-03:00"
     records.append({"id_editorial":"fdg-best-xi-2026","tipo":"fdg-awards","categoria":"FDG BEST XI · 2026","rotulo_menu":"BEST XI","slug":slug,"url":"https://formuladogol.com.br/analises/"+slug,"titulo":"FDG Best XI 2026: os onze eleitos pela matemática","linha_fina":"Seleção 4-3-3, 900 minutos, TOP 3 por função e melhores elencos, com as notas originais do AF-Player.","publicado_em":stamp,"modificado_em":stamp,"jogos_concluidos":380,"jogos_pendentes":0,"sha256":digest(page),"origem_editorial":"FDG-AWARDS-R1-B"})
     index.update(artigos=records,total_artigos=len(records),atualizado_em=max(index.get("atualizado_em",""),stamp))
-    path.write_text(json.dumps(index,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    path.write_text(json.dumps(index,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     archive=folder/"index.html"; raw=archive.read_text(encoding="utf-8")
     import re
     raw=re.sub(r'<section id="fdg-awards-2026-link">.*?</section>',"",raw,flags=re.S)

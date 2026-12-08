@@ -1,0 +1,71 @@
+name: FDG Awards R1-B — offline staged release and browser
+on:
+  push:
+    branches: [release/fdg-awards-r1-b]
+    paths:
+      - '.github/workflows/fdg-awards-r1-b-ci.yml'
+      - 'analises/fdg-best-xi-2026.*'
+      - 'scripts/sc_final_native.py'
+      - 'scripts/sc_r3_archive.py'
+      - 'tests/fdg_awards_r1b_browser.py'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'analises/fdg-best-xi-2026.*'
+      - 'scripts/sc_final_native.py'
+      - '.github/workflows/fdg-awards-r1-b-ci.yml'
+      - 'tests/fdg_awards_r1b_browser.py'
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.event_name == 'push' || github.head_ref == 'release/fdg-awards-r1-b'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check -r requirements-af-previsao.txt pillow==11.3.0 beautifulsoup4==4.13.4 playwright==1.52.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Preserve frozen sources and validate PMDG
+        run: |
+          python -m py_compile scripts/sc_final_native.py scripts/sc_r3_archive.py tests/fdg_awards_r1b_browser.py
+          python scripts/af_season_freeze.py --verify-only
+          python docs/tools/validate_pmdg.py
+          test "$(git hash-object research/fdg2027/afp-r6/approved-snapshot.json)" = 6029e33459f1380c82aaeb854834abc61bcca085
+      - name: Assemble same public staging pipeline
+        run: |
+          python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/awards-site"
+          python research/fdg2027/sl02-release/release.py stage --site-root "$RUNNER_TEMP/awards-site" --backup "$RUNNER_TEMP/awards-backup" --mode sl02
+          python scripts/sc_r2_publish.py stage --site-root "$RUNNER_TEMP/awards-site"
+          python scripts/sc_r2_publish.py verify --site-root "$RUNNER_TEMP/awards-site"
+          python scripts/sc_r3_archive.py stage --site-root "$RUNNER_TEMP/awards-site"
+          python scripts/sc_r3_archive.py verify --site-root "$RUNNER_TEMP/awards-site"
+          python scripts/sc_r4_preseason.py stage --site-root "$RUNNER_TEMP/awards-site"
+          python scripts/sc_r4_preseason.py verify --site-root "$RUNNER_TEMP/awards-site"
+          python scripts/sc_r5_lifecycle.py stage --site-root "$RUNNER_TEMP/awards-site"
+          python scripts/sc_r5_lifecycle.py verify --site-root "$RUNNER_TEMP/awards-site"
+          python scripts/sc_final_native.py --site-root "$RUNNER_TEMP/awards-site"
+          python scripts/sc_final_native.py --site-root "$RUNNER_TEMP/awards-site"
+          python research/fdg2027/sl02-release/release.py verify --site-root "$RUNNER_TEMP/awards-site"
+          python tests/sc_r5_public_browser.py preupload --site-root "$RUNNER_TEMP/awards-site"
+      - name: Browser certification and native regression
+        run: |
+          python tests/fdg_awards_r1b_browser.py --site-root "$RUNNER_TEMP/awards-site" --output "$RUNNER_TEMP/awards-proof"
+          python tests/sc_final_native_browser.py --site-root "$RUNNER_TEMP/awards-site" --output "$RUNNER_TEMP/awards-regression"
+          python scripts/af_season_freeze.py --verify-only
+          python docs/tools/validate_pmdg.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fdg-awards-r1-b-proof
+          path: |
+            ${{ runner.temp }}/awards-proof
+            ${{ runner.temp }}/awards-regression
+          if-no-files-found: warn
+          retention-days: 30
