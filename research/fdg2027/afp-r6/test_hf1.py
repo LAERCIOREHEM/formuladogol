@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
-from pipeline import merge_team,changes
+from pipeline import merge_team,changes,restore_complete_aggregate_cache,reconcile_appearance_counts,a,r3
 from ledger import transition,check,WINDOW
 from runtime import validate,FILE
 def stat(team,games):
@@ -19,6 +19,32 @@ try:merge_team(old,[player(3,stat(1,1))],"1")
 except AssertionError:pass
 else:raise AssertionError("dropped transferred player")
 assert merge_team(out,fresh,"1")==out
+# Complete retained pages are reused without a network Budget instance.
+page={"paging":{"current":1,"total":1},"response":fresh}
+cache={"teams":{},"hf1_aggregate_pages":{"1":{"1":page}}}
+assert restore_complete_aggregate_cache(cache,old)==1 and cache["teams"]["1"]==fresh
+assert restore_complete_aggregate_cache(cache,old)==0
+incomplete={"teams":{},"hf1_aggregate_pages":{"1":{"1":{**page,"paging":{"current":1,"total":2}}}}}
+assert restore_complete_aggregate_cache(incomplete,old)==0 and not incomplete["teams"]
+# Exact-minute proof is mandatory; raw provider rows must be immutable.
+import copy
+def fixture(i,mins):
+    return {"fixture":{"id":i},"players":[{"team":{"id":1},"players":[{"player":{"id":1},"statistics":[{"games":{"minutes":mins}}]}]}]}
+fixtures={"1":fixture(1,40),"2":fixture(2,20)}
+state={"catalog":{"2026":fixtures},"historical":fixtures}
+assess=r3.assess
+try:
+    r3.assess=lambda raw,expected:(True,False)  # isolate reconciliation from R2 integration
+    raw=[player(1,{"team":{"id":1},"league":{"id":71,"season":2026},"games":{"appearences":0,"minutes":60},"goals":{"total":1}})]
+    snapshot=copy.deepcopy(raw)
+    derived,evidence=reconcile_appearance_counts(state,raw)
+    assert raw==snapshot and derived[0]["statistics"][0]["games"]["appearences"]==2
+    assert derived[0]["statistics"][0]["goals"]==raw[0]["statistics"][0]["goals"] and len(evidence)==1
+    assert evidence[0]["source_aggregate"]==raw[0]["statistics"][0]
+    raw[0]["statistics"][0]["games"]["minutes"]=61
+    derived,evidence=reconcile_appearance_counts(state,raw)
+    assert not evidence and derived==raw
+finally:r3.assess=assess
 # No reset or refund when an interrupted run already reserved 80 calls.
 d={"schema":1,"reservations":[]}
 for i in range(80):d=transition(d,100000+i*13,str(i))

@@ -108,6 +108,63 @@ def merge_team(old,fresh,tid):
         if matched:
             y=index.setdefault(pid,{"player":x["player"],"statistics":[]});y["statistics"]+=matched
     return list(index.values())
+def restore_complete_aggregate_cache(progress,baseline):
+    """Recover full page sets without touching the provider or changing raw rows."""
+    restored=0
+    for tid,pages in sorted(progress.get("hf1_aggregate_pages",{}).items()):
+        if not pages:continue
+        total=pages.get("1",{}).get("paging",{}).get("total")
+        if type(total) is not int or not 1<=total<=10:continue
+        if set(pages)!={str(i) for i in range(1,total+1)}:continue
+        # All keys are present: fetch_pages cannot use its network fallback.
+        rows=fetch_pages(None,{},10,pages)
+        merge_team(baseline,rows,tid)
+        if tid in progress["teams"]:
+            assert progress["teams"][tid]==rows,"complete aggregate cache conflict"
+        else:
+            progress["teams"][tid]=rows;restored+=1
+    return restored
+def reconcile_appearance_counts(state,season):
+    """Derived-only reconciliation of a proven count-field inconsistency.
+
+    Positive participation is deduplicated by real player, team and FINAL.
+    An aggregate count below that ledger may be reconciled ONLY when its
+    complete minute total exactly equals the sum of the validated observations.
+    Preserve source count and full raw stint, and never add or scale metrics.
+    Other contradictions remain fail-closed under the original validators.
+    """
+    observed=C.defaultdict(dict)
+    for fid,expected in state["catalog"]["2026"].items():
+        raw=state["historical"].get(fid,{})
+        if not r3.assess(raw,expected)[0]:continue
+        for g in a.b.arr(raw.get("players")):
+            tid=str(a.b.get(g,"team","id"))
+            for row in a.b.arr(g.get("players")):
+                pid=str(a.b.get(row,"player","id") or "")
+                ss=a.b.arr(row.get("statistics"))
+                mins=u.count(a.b.get(ss[0],"games","minutes")) if ss else None
+                if pid and mins and mins>0:
+                    key=(pid,tid)
+                    assert fid not in observed[key],"duplicate observed player-club-fixture"
+                    observed[key][fid]=mins
+    derived=copy.deepcopy(season);evidence=[]
+    seen=set()
+    for x in derived:
+        pid=str(a.b.get(x,"player","id") or "")
+        for s in a.b.arr(x.get("statistics")):
+            if a.b.get(s,"league","id")!=71 or a.b.get(s,"league","season")!=2026:continue
+            tid=str(a.b.get(s,"team","id"));key=(pid,tid)
+            assert key not in seen,"duplicate aggregate player-club-season";seen.add(key)
+            obs=observed.get(key,{})
+            g=u.count(a.b.get(s,"games","appearences"));m=u.count(a.b.get(s,"games","minutes"))
+            if g is None or g>=len(obs):continue
+            if m is None or m<=0 or m!=sum(obs.values()):continue
+            original=copy.deepcopy(s)
+            s["games"]["appearences"]=len(obs)
+            check=copy.deepcopy(s);check["games"]["appearences"]=original["games"]["appearences"]
+            assert check==original
+            evidence.append({"provider_player_id":pid,"provider_team_id":tid,"source_aggregate":original,"observed_positive_minutes_by_fixture":dict(sorted(obs.items())),"derived_appearances":len(obs),"reason":"exact_minutes_positive_match_ledger"})
+    return derived,evidence
 def ensure_current_aggregates(state,season):
     # Season totals must at least contain all observed detailed appearances and
     # minutes per player/team. Historical incomplete fixtures cannot be filled with zero.
@@ -226,6 +283,10 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
         changed={fid for fid in cat if fid not in oldcat or same(cat[fid])!=same(oldcat[fid])}
         for fid,f in progress["fixtures"].items():
             if fid in cat:r3.store(state,f,cat[fid])
+        restored=restore_complete_aggregate_cache(progress,prior["season"] if prior else baseline_season)
+        if restored:
+            persist()
+            print("AFP-R6 HF3 CACHE "+json.dumps({"restored_complete_clubs":restored,"cached_clubs":len(progress["teams"]),"paid_calls":budget.used},sort_keys=True))
         # Canonical views are a separate, evidence-checked input; raw provider
         # rows remain rejected under R2 and are kept private and immutable.
         apply_canonical()
@@ -360,13 +421,23 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
             progress["gap_batch_ids"]=sorted(attempted);persist()
     except Deferred as exc:
         return defer(str(exc))
-    # Validate the delta against the exact old source, even on first bootstrap.
+    # HF3: use a derived copy of count fields, backed by exact minute
+    # conservation and unique positive appearances. Original R2 and both
+    # aggregate validators remain unchanged.
+    raw_season=season
+    season,aggregate_evidence=reconcile_appearance_counts(state,raw_season)
+    if aggregate_evidence:
+        print("AFP-R6 HF3 AGGREGATE RECONCILIATION "+json.dumps({"reconciled_stints":len(aggregate_evidence),"affected_clubs":len({x["provider_team_id"] for x in aggregate_evidence}),"exact_minutes":True},sort_keys=True))
     try:
         ensure_new_appearances(state,prior["season"] if prior else baseline_season,season,set(cat)-set(oldcat))
-    except AssertionError:
-        # Stale team aggregates must be fetched again, but keep fixture work.
-        progress["teams"]={};return defer("season aggregates have not incorporated new FINALs")
-    ensure_current_aggregates(state,season)
+        ensure_current_aggregates(state,season)
+    except AssertionError as exc:
+        # Keep validated pages and complete team cache. Unknown conflicts
+        # require targeted diagnostics rather than a full-provider replay.
+        return defer("unresolved season aggregate consistency: "+str(exc))
+    if not aggregate_evidence and prior and prior["snapshot"].get("official_finals")==target:
+        aggregate_evidence=prior.get("aggregate_reconciliation",[])
+    
     roster=a.load(ROOT/"dados-br/elencos.json")["elencos"]
     players,clubs,audit,gaps=u.collect(state,season,roster)
     stints=[u.stint(pid,c,v) for pid,cs in players.items() for c,v in cs.items()]
@@ -391,6 +462,8 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
     candidate["official_finals"]={str(g["event_id"]):[g["placar_mandante"],g["placar_visitante"]] for g in finals}
     candidate["identity_unresolved"]=len(identity["crosswalk_unresolved"])
     candidate["changes"]=delta
+    if aggregate_evidence:
+        candidate["aggregate_reconciliation"]={"reconciled_stints":len(aggregate_evidence),"affected_clubs":len({x["provider_team_id"] for x in aggregate_evidence}),"method":"exact_minutes_positive_match_ledger"}
     checkpoint_state=state
     if canonical_views:
         candidate["identity_reconciliation"]={"canonical_fixtures":len(canonical_views),"quarantined_records":canonical_report["inactive_quarantined"],"unique_name_candidates":canonical_report["inactive_unique_candidates"],"espn_observed_athletes":canonical_report["espn_unique_active_athletes"],"espn_observed_appearances":canonical_report["espn_active_reconciled"]}
@@ -399,7 +472,7 @@ def collect_candidate(w,state,private,keys,prior=None,baseline_season=None):
         for row in candidate["seasons"]["2026"]["rows"]:
             if row["key"] in {keys[cid] for cid in ids}:row["identity"]="espn_observed"
         checkpoint_state={**state,"historical":{fid:f for fid,f in state["historical"].items() if fid not in canonical_views},"canonical_identity":{"views":canonical_views,"evidence":canonical_evidence,"report":canonical_report}}
-    save(w/"candidate-private.json",{"snapshot":candidate,"keys":keys,"changes":delta,"state":checkpoint_state,"season":season,"identity":identity,"history":(prior.get("history",[]) if prior else [])+[{"as_of":asof,"coverage":candidate["seasons"]["2026"]["coverage"],"changes":delta,"squad":candidate["squad"]["rows"]}]})
+    save(w/"candidate-private.json",{"snapshot":candidate,"keys":keys,"changes":delta,"state":checkpoint_state,"season":season,"aggregate_reconciliation":aggregate_evidence,"identity":identity,"history":(prior.get("history",[]) if prior else [])+[{"as_of":asof,"coverage":candidate["seasons"]["2026"]["coverage"],"changes":delta,"squad":candidate["squad"]["rows"]}]})
     return {"status":"CANDIDATE_PRIVATE","paid_calls":budget.used,"players":len(rows),"detailed":len(cat)-len(gaps),"catalogued":len(cat),"candidate_sha256":sha(candidate),"publication":"BLOCKED"}
 def selftest():
     keys={"1":"p1","2":"p2"}

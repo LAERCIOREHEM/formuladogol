@@ -11,7 +11,13 @@ def number(v):return type(v) in (int,float) and math.isfinite(v) and 0<=v<=100
 def encode(x):return (json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
 def validate(d):
     required={"schema","version","publication","as_of","seasons","squad","official_finals","identity_unresolved","changes"}
-    assert set(d) in (required,required|{"identity_reconciliation"})
+    assert required<=set(d)<=required|{"identity_reconciliation","aggregate_reconciliation"}
+    if "aggregate_reconciliation" in d:
+        q=d["aggregate_reconciliation"]
+        assert set(q)=={"reconciled_stints","affected_clubs","method"}
+        assert type(q["reconciled_stints"]) is int and type(q["affected_clubs"]) is int
+        assert 1<=q["affected_clubs"]<=min(20,q["reconciled_stints"])
+        assert q["method"]=="exact_minutes_positive_match_ledger"
     if "identity_reconciliation" in d:
         q=d["identity_reconciliation"]
         assert set(q)=={"canonical_fixtures","quarantined_records","unique_name_candidates","espn_observed_athletes","espn_observed_appearances"}

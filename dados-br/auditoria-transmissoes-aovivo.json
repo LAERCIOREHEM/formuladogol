@@ -13,16 +13,16 @@
     "descoberta_antecipada": "Cada execução reaproveita /streams + uploads para publicar também players exatos de outros jogos futuros já identificados; search.list continua restrito ao jogo-foco."
   },
   "resumo": {
-    "jogos_na_janela": 11,
+    "jogos_na_janela": 1,
     "jogos_foco": 1,
-    "descobertas_antecipadas": 3,
+    "descobertas_antecipadas": 0,
     "busca_streams_executada": true,
-    "candidatos_oficiais_encontrados": 15,
+    "candidatos_oficiais_encontrados": 18,
     "search_api_fallback_chamadas": 0,
-    "search_api_jogos_elegiveis": 0,
-    "search_api_jogos_pulados_grade_estavel": 1,
-    "transmissoes_publicadas": 3,
-    "sem_transmissao": 1,
+    "search_api_jogos_elegiveis": 1,
+    "search_api_jogos_pulados_grade_estavel": 0,
+    "transmissoes_publicadas": 1,
+    "sem_transmissao": 0,
     "erros": 0
   },
   "canais_resolvidos": {
@@ -69,46 +69,6 @@
   },
   "jogos_analisados": [
     {
-      "event_id": "401841338",
-      "rodada": 38,
-      "competicao_chave": "brasileirao",
-      "competicao_nome": "Brasileirão",
-      "jogo": "Athletico-PR x São Paulo",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "principal": "CazéTV",
-      "fontes_encontradas": [
-        "CazéTV"
-      ],
-      "manual": false,
-      "descoberta_antecipada": true
-    },
-    {
-      "event_id": "401841347",
-      "rodada": 38,
-      "competicao_chave": "brasileirao",
-      "competicao_nome": "Brasileirão",
-      "jogo": "Grêmio x Mirassol",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "principal": "",
-      "fontes_encontradas": [],
-      "manual": false,
-      "descoberta_antecipada": false
-    },
-    {
-      "event_id": "401841346",
-      "rodada": 38,
-      "competicao_chave": "brasileirao",
-      "competicao_nome": "Brasileirão",
-      "jogo": "Santos x Botafogo",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "principal": "GE TV",
-      "fontes_encontradas": [
-        "GE TV"
-      ],
-      "manual": false,
-      "descoberta_antecipada": true
-    },
-    {
       "event_id": "401913106",
       "rodada": 0,
       "competicao_chave": "copa_do_brasil",
@@ -120,44 +80,10 @@
         "GE TV"
       ],
       "manual": false,
-      "descoberta_antecipada": true
+      "descoberta_antecipada": false
     }
   ],
   "aceitos": [
-    {
-      "event_id": "401841346",
-      "jogo": "Santos x Botafogo",
-      "fonte": "getv",
-      "video_id": "02_dR_Gcyik",
-      "url": "https://www.youtube.com/watch?v=02_dR_Gcyik",
-      "titulo": "SANTOS X BOTAFOGO | AO VIVO E COM IMAGENS | BRASILEIRÃO 2026 | ge tv",
-      "status": "live",
-      "confianca": 0.925,
-      "motivos": [
-        "os dois clubes aparecem no título",
-        "identifica Brasileirão/competição",
-        "identifica transmissão ao vivo",
-        "transmissão já está ao vivo",
-        "horário compatível (90 min de diferença)"
-      ]
-    },
-    {
-      "event_id": "401841338",
-      "jogo": "Athletico-PR x São Paulo",
-      "fonte": "cazetv",
-      "video_id": "djYK6lMheNs",
-      "url": "https://www.youtube.com/watch?v=djYK6lMheNs",
-      "titulo": "AO VIVO: ATHLETICO-PR X SÃO PAULO | BRASILEIRÃO 2026 | 38ª RODADA",
-      "status": "live",
-      "confianca": 0.8917,
-      "motivos": [
-        "os dois clubes aparecem no título",
-        "identifica Brasileirão/competição",
-        "identifica transmissão ao vivo",
-        "transmissão já está ao vivo",
-        "horário compatível (130 min de diferença)"
-      ]
-    },
     {
       "event_id": "401913106",
       "jogo": "Grêmio x Palmeiras",
@@ -165,13 +91,14 @@
       "video_id": "QE3W-jo8a5E",
       "url": "https://www.youtube.com/watch?v=QE3W-jo8a5E",
       "titulo": "AO VIVO: GRÊMIO X PALMEIRAS | FINAL | COPA DO BRASIL 2026 | ge tv",
-      "status": "upcoming",
-      "confianca": 0.875,
+      "status": "live",
+      "confianca": 0.9,
       "motivos": [
         "os dois clubes aparecem no título",
         "identifica Brasileirão/competição",
         "identifica transmissão ao vivo",
-        "horário compatível (90 min de diferença)"
+        "transmissão já está ao vivo",
+        "horário compatível (120 min de diferença)"
       ]
     }
   ],
@@ -187,6 +114,26 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
+      "video_id": "330HdDtcCLg",
+      "url": "https://www.youtube.com/watch?v=330HdDtcCLg",
+      "fonte": "getv",
+      "canal": "ge tv",
+      "titulo": "HOUSTON TEXANS X PITTSBURGH STEELERS | AQUECIMENTO AO VIVO | NFL | #live | sportv",
+      "status": "upcoming",
+      "inicio_programado": "2026-12-06T21:25:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
+      "video_id": "7rxMG7rI_cY",
+      "url": "https://www.youtube.com/watch?v=7rxMG7rI_cY",
+      "fonte": "getv",
+      "canal": "ge tv",
+      "titulo": "TODOS OS GOLS DE KAIO JORGE NO BRASILEIRÃO 2026 | LISTAS | ge.globo",
+      "status": "upcoming",
+      "inicio_programado": "2026-12-06T18:00:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
       "video_id": "Af_VvBE0rxk",
       "url": "https://www.youtube.com/watch?v=Af_VvBE0rxk",
       "fonte": "getv",
@@ -197,33 +144,43 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "CsXeNe5kzsg",
-      "url": "https://www.youtube.com/watch?v=CsXeNe5kzsg",
+      "video_id": "PzSgEyZX5QU",
+      "url": "https://www.youtube.com/watch?v=PzSgEyZX5QU",
       "fonte": "getv",
       "canal": "ge tv",
-      "titulo": "AO VIVO: PRÊMIO DO CAMPEONATO BRASILEIRO 2026 | ge tv",
+      "titulo": "AO VIVO: BRASIL X POLÔNIA |  FUTSAL | LEGENDS GAME | ge tv",
       "status": "upcoming",
-      "inicio_programado": "2026-12-03T20:00:00-03:00",
+      "inicio_programado": "2026-12-07T20:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "GAbj5A8wUgQ",
-      "url": "https://www.youtube.com/watch?v=GAbj5A8wUgQ",
+      "video_id": "Uo36STN8lw8",
+      "url": "https://www.youtube.com/watch?v=Uo36STN8lw8",
       "fonte": "getv",
       "canal": "ge tv",
-      "titulo": "AO VIVO: KANSAS CITY CHIEFS X LOS ANGELES RAMS | NFL 2026/27 | SEMANA 13 | ge tv",
+      "titulo": "AO VIVO: BUFFALO BILLS X NEW ENGLAND PATRIOTS | NFL 2026/27 | SEMANA 13 | ge tv",
       "status": "upcoming",
-      "inicio_programado": "2026-12-03T22:00:00-03:00",
+      "inicio_programado": "2026-12-06T17:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "toDDE8tAq9A",
-      "url": "https://www.youtube.com/watch?v=toDDE8tAq9A",
+      "video_id": "jc-mlJDj0NE",
+      "url": "https://www.youtube.com/watch?v=jc-mlJDj0NE",
       "fonte": "getv",
       "canal": "ge tv",
-      "titulo": "O CAMPEÃO MAIS SURPREENDENTE DA LIBERTADORES NO SÉCULO! | POLÊMICAS FORÇADAS #8 | Tropa ge tv",
+      "titulo": "AO VIVO: MINNESOTA VIKINGS X NEW ENGLAND PATRIOTS | NFL 2026/27 | SEMANA 14 | ge tv",
       "status": "upcoming",
-      "inicio_programado": "2026-12-03T01:00:00-03:00",
+      "inicio_programado": "2026-12-10T21:30:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
+      "video_id": "tODbu7bnd8o",
+      "url": "https://www.youtube.com/watch?v=tODbu7bnd8o",
+      "fonte": "getv",
+      "canal": "ge tv",
+      "titulo": "TODOS OS GOLS DO ATHLETICO-PR NO BRASILEIRÃO 2026 | LISTAS | ge.globo",
+      "status": "upcoming",
+      "inicio_programado": "2026-12-06T16:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
@@ -237,26 +194,6 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "1g93CYwhVWc",
-      "url": "https://www.youtube.com/watch?v=1g93CYwhVWc",
-      "fonte": "cazetv",
-      "canal": "CazéTV",
-      "titulo": "TÊNIS DE MESA  (SOM AMBIENTE): BRASIL X SINGAPURA | COPA DO MUNDO POR EQUIPES MISTAS",
-      "status": "upcoming",
-      "inicio_programado": "2026-12-03T01:00:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
-      "video_id": "1kqSn8sE6MY",
-      "url": "https://www.youtube.com/watch?v=1kqSn8sE6MY",
-      "fonte": "cazetv",
-      "canal": "CazéTV",
-      "titulo": "AO VIVO: ITÁLIA X BÉLGICA | COPA DO MUNDO SUB-17 MASCULINA FIFA 2026 | OITAVAS DE FINAL",
-      "status": "upcoming",
-      "inicio_programado": "2026-12-03T09:30:00-03:00",
-      "motivo": "não identifica com segurança os dois clubes"
-    },
-    {
       "video_id": "3pKPaEwqb1Y",
       "url": "https://www.youtube.com/watch?v=3pKPaEwqb1Y",
       "fonte": "cazetv",
@@ -267,54 +204,78 @@
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "5ysObgS6_kg",
-      "url": "https://www.youtube.com/watch?v=5ysObgS6_kg",
+      "video_id": "FgGZ1HOydsY",
+      "url": "https://www.youtube.com/watch?v=FgGZ1HOydsY",
       "fonte": "cazetv",
       "canal": "CazéTV",
-      "titulo": "AO VIVO: BRASIL X MARROCOS | COPA DO MUNDO SUB-17 MASCULINA FIFA 2026 | OITAVAS DE FINAL",
-      "status": "upcoming",
-      "inicio_programado": "2026-12-03T11:15:00-03:00",
+      "titulo": "AO VIVO: COPA DO MUNDO DE ESQUI ALPINO | LUCAS PINHEIRO | 1ª DESCIDA | BEAVER CREEK",
+      "status": "live",
+      "inicio_programado": "2026-12-06T14:00:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "VH2a_A6iBvU",
-      "url": "https://www.youtube.com/watch?v=VH2a_A6iBvU",
+      "video_id": "P0d18ewyL34",
+      "url": "https://www.youtube.com/watch?v=P0d18ewyL34",
       "fonte": "cazetv",
       "canal": "CazéTV",
-      "titulo": "AO VIVO: TÊNIS DE MESA | BRASIL X COREIA DO SUL | COPA DO MUNDO POR EQUIPES MISTAS",
+      "titulo": "AO VIVO: SEVILLA X MÁLAGA | LALIGA 26/27 | 15ª RODADA",
       "status": "upcoming",
-      "inicio_programado": "2026-12-03T08:25:00-03:00",
+      "inicio_programado": "2026-12-07T16:20:00-03:00",
       "motivo": "não identifica com segurança os dois clubes"
     },
     {
-      "video_id": "keQ7YUPgt_Y",
-      "url": "https://www.youtube.com/watch?v=keQ7YUPgt_Y",
+      "video_id": "TY5OHvrb2Hk",
+      "url": "https://www.youtube.com/watch?v=TY5OHvrb2Hk",
       "fonte": "cazetv",
       "canal": "CazéTV",
-      "titulo": "AO VIVO: TUDO SOBRE A ÚLTIMA RODADA DO CAMPEONATO BRASILEIRO | RODA DE BOBO",
+      "titulo": "AO VIVO: LOGO APÓS A FINAL DA COPA DO BRASIL | GERAL CAZÉTV",
       "status": "upcoming",
-      "inicio_programado": "2026-12-02T23:30:00-03:00",
-      "motivo": "confiança insuficiente (43.00%)"
-    }
-  ],
-  "search_api_pulados": [
+      "inicio_programado": "2026-12-06T19:00:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
     {
-      "event_id": "401841347",
-      "jogo": "Grêmio x Mirassol",
-      "motivo": "grade estável confirmada sem indício de GE TV/SBT/CazéTV"
-    }
-  ],
-  "sem_transmissao": [
+      "video_id": "crfZCHoDY3g",
+      "url": "https://www.youtube.com/watch?v=crfZCHoDY3g",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "AO VIVO: GETAFE X VALENCIA | LALIGA 26/27 | 15ª RODADA",
+      "status": "live",
+      "inicio_programado": "2026-12-06T14:10:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
     {
-      "event_id": "401841347",
-      "rodada": 38,
-      "competicao_chave": "brasileirao",
-      "competicao_nome": "Brasileirão",
-      "jogo": "Grêmio x Mirassol",
-      "data_iso": "2026-12-02T21:30:00-03:00",
-      "motivo": "nenhuma transmissão oficial validada em GE TV, SBT ou CazéTV"
+      "video_id": "d4R0P2LL9-0",
+      "url": "https://www.youtube.com/watch?v=d4R0P2LL9-0",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "AO VIVO: ATLÉTICO DE MADRID X REAL BETIS | LALIGA 26/27 | 15ª RODADA",
+      "status": "upcoming",
+      "inicio_programado": "2026-12-06T16:20:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
+      "video_id": "kUJhkHONIH0",
+      "url": "https://www.youtube.com/watch?v=kUJhkHONIH0",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "AO VIVO (SOM AMBIENTE): RENNES X STADE BRESTOIS | LIGUE 1 26/27 | 13ª RODADA",
+      "status": "live",
+      "inicio_programado": "2026-12-06T13:00:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
+    },
+    {
+      "video_id": "nGoLtf_cRRE",
+      "url": "https://www.youtube.com/watch?v=nGoLtf_cRRE",
+      "fonte": "cazetv",
+      "canal": "CazéTV",
+      "titulo": "REPRISE: INTER MIAMI X PALMEIRAS | COPA DO MUNDO DE CLUBES FIFA 2025 | FASE DE GRUPOS",
+      "status": "upcoming",
+      "inicio_programado": "2026-12-06T20:20:00-03:00",
+      "motivo": "não identifica com segurança os dois clubes"
     }
   ],
+  "search_api_pulados": [],
+  "sem_transmissao": [],
   "erros": [],
   "quota_estimada_youtube": {
     "unidades": 88,
@@ -325,5 +286,5 @@
     },
     "observacao": "A descoberta usa /streams + uploads em todos os jogos. search.list fica restrito aos canais oficiais de GE TV/SBT/CazéTV, à janela crítica e a jogos cuja grade ainda torna esses canais plausíveis."
   },
-  "atualizado_em": "2026-12-02T21:44:03-03:00"
+  "atualizado_em": "2026-12-06T14:36:56-03:00"
 }

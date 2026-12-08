@@ -8787,20 +8787,119 @@
         "Premiere"
       ],
       "status": "sem_chamada"
+    },
+    {
+      "event_id": "401913106",
+      "jogo": "Grêmio x Palmeiras",
+      "data_iso": "2026-12-06T16:00:00-03:00",
+      "checkpoint": -90,
+      "executado_em": "2026-12-06T14:37:57-03:00",
+      "chamada_openai": true,
+      "motivo_chamada": "checkpoint de auditoria completa",
+      "canais_antes": [
+        "GE TV"
+      ],
+      "status": "corrigido",
+      "modelo": "gpt-5.6-terra",
+      "fontes_web": [
+        "https://ge.globo.com/futebol/copa-do-brasil/jogo/06-12-2026/gremio-palmeiras.ghtml",
+        "https://ge.globo.com/futebol/copa-do-brasil/noticia/2026/09/10/final-unica-da-copa-do-brasil-veja-data-e-local-do-jogo.ghtml",
+        "https://ge.globo.com/google/amp/rs/futebol/copa-do-brasil/noticia/2026/12/06/final-da-copa-do-brasil-gremio-x-palmeiras-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
+        "https://www.cbf.com.br/futebol-brasileiro/jogos/copa-do-brasil/masculino/2026/gremio-x-palmeiras/835476",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/gremio-e-palmeiras-decidem-copa-do-brasil-2026-neste-domingo",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/gremio-e-palmeiras-decidem-copa-do-brasil-2026-no-dia-6-de-dezembro-as-16-h",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/palmeiras-bate-vasco-nos-penaltis-e-enfrenta-gremio-na-final-da-copa-do-brasil",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil/a/abel-ferreira-e-renato-gaucho-reencontro-na-copa-do-brasil-reune-rivalidade-e-cordialidade",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil/a/gigantes-da-copa-do-brasil-a-historia-de-gremio-e-palmeiras-na-competicao",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil/copa-brasil-masculino/guia-do-torcedor-e-da-imprensa-informacoes-de-acesso-a-arena-elo-mane-garrincha",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/selecao-masculina/dia-de-convocacao-da-selecao/cbf-divulga-tabela-basica-plano-geral-de-acoes-e-regulamento-especifico-da-copa-do-brasil-2026",
+        "https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/2002",
+        "https://www.youtube.com/watch?v=QE3W-jo8a5E",
+        "https://www.youtube.com/watch?v=VaAl3GqUkgs"
+      ],
+      "canais_depois": [
+        "GE TV",
+        "Globo",
+        "Premiere",
+        "Prime Video",
+        "SporTV"
+      ],
+      "exclusivo": false,
+      "confianca": 0.99,
+      "fontes_aceitas": [
+        "https://www.cbf.com.br/futebol-brasileiro/jogos/copa-do-brasil/masculino/2026/gremio-x-palmeiras/835476",
+        "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/gremio-e-palmeiras-decidem-copa-do-brasil-2026-neste-domingo",
+        "https://ge.globo.com/google/amp/rs/futebol/copa-do-brasil/noticia/2026/12/06/final-da-copa-do-brasil-gremio-x-palmeiras-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
+        "https://www.youtube.com/watch?v=QE3W-jo8a5E"
+      ],
+      "youtube": [
+        {
+          "url": "https://www.youtube.com/watch?v=QE3W-jo8a5E",
+          "scope": "match",
+          "valid_for_match": true,
+          "reason": "Vídeo oficial da ge tv identificado como ao vivo; título corresponde a Grêmio x Palmeiras pela final da Copa do Brasil 2026 e a descrição informa explicitamente transmissão 'AO VIVO e COM IMAGENS'. O conteúdo de repercussão pós-jogo é posterior à transmissão integral da partida."
+        }
+      ],
+      "youtube_removidos": [],
+      "overlay_alterado": true,
+      "resumo": "Confirmado para o Brasil: Grêmio x Palmeiras, final em jogo único da Copa do Brasil 2026, domingo, 6 de dezembro de 2026, às 16h (horário de Brasília), no Mané Garrincha. A grade completa oficial é GE TV, Globo, SporTV, Premiere e Prime Video. Não é exclusiva. O link da GE TV no YouTube transmite a partida integral, com imagens; o pós-jogo vem na sequência."
     }
   ],
   "ultima_execucao": {
-    "event_id": "401841347",
-    "jogo": "Grêmio x Mirassol",
-    "data_iso": "2026-12-02T21:30:00-03:00",
-    "checkpoint": -15,
-    "executado_em": "2026-12-02T21:45:31-03:00",
-    "chamada_openai": false,
-    "motivo_chamada": "grade forte já confirmada; checkpoint intermediário não exige nova chamada",
+    "event_id": "401913106",
+    "jogo": "Grêmio x Palmeiras",
+    "data_iso": "2026-12-06T16:00:00-03:00",
+    "checkpoint": -90,
+    "executado_em": "2026-12-06T14:37:57-03:00",
+    "chamada_openai": true,
+    "motivo_chamada": "checkpoint de auditoria completa",
     "canais_antes": [
-      "Premiere"
+      "GE TV"
     ],
-    "status": "sem_chamada"
+    "status": "corrigido",
+    "modelo": "gpt-5.6-terra",
+    "fontes_web": [
+      "https://ge.globo.com/futebol/copa-do-brasil/jogo/06-12-2026/gremio-palmeiras.ghtml",
+      "https://ge.globo.com/futebol/copa-do-brasil/noticia/2026/09/10/final-unica-da-copa-do-brasil-veja-data-e-local-do-jogo.ghtml",
+      "https://ge.globo.com/google/amp/rs/futebol/copa-do-brasil/noticia/2026/12/06/final-da-copa-do-brasil-gremio-x-palmeiras-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
+      "https://www.cbf.com.br/futebol-brasileiro/jogos/copa-do-brasil/masculino/2026/gremio-x-palmeiras/835476",
+      "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/gremio-e-palmeiras-decidem-copa-do-brasil-2026-neste-domingo",
+      "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/gremio-e-palmeiras-decidem-copa-do-brasil-2026-no-dia-6-de-dezembro-as-16-h",
+      "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/palmeiras-bate-vasco-nos-penaltis-e-enfrenta-gremio-na-final-da-copa-do-brasil",
+      "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil/a/abel-ferreira-e-renato-gaucho-reencontro-na-copa-do-brasil-reune-rivalidade-e-cordialidade",
+      "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil/a/gigantes-da-copa-do-brasil-a-historia-de-gremio-e-palmeiras-na-competicao",
+      "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil/copa-brasil-masculino/guia-do-torcedor-e-da-imprensa-informacoes-de-acesso-a-arena-elo-mane-garrincha",
+      "https://www.cbf.com.br/futebol-brasileiro/noticias/selecao-masculina/dia-de-convocacao-da-selecao/cbf-divulga-tabela-basica-plano-geral-de-acoes-e-regulamento-especifico-da-copa-do-brasil-2026",
+      "https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/masculino/2026/2002",
+      "https://www.youtube.com/watch?v=QE3W-jo8a5E",
+      "https://www.youtube.com/watch?v=VaAl3GqUkgs"
+    ],
+    "canais_depois": [
+      "GE TV",
+      "Globo",
+      "Premiere",
+      "Prime Video",
+      "SporTV"
+    ],
+    "exclusivo": false,
+    "confianca": 0.99,
+    "fontes_aceitas": [
+      "https://www.cbf.com.br/futebol-brasileiro/jogos/copa-do-brasil/masculino/2026/gremio-x-palmeiras/835476",
+      "https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/gremio-e-palmeiras-decidem-copa-do-brasil-2026-neste-domingo",
+      "https://ge.globo.com/google/amp/rs/futebol/copa-do-brasil/noticia/2026/12/06/final-da-copa-do-brasil-gremio-x-palmeiras-onde-assistir-ao-vivo-horario-e-escalacoes.ghtml",
+      "https://www.youtube.com/watch?v=QE3W-jo8a5E"
+    ],
+    "youtube": [
+      {
+        "url": "https://www.youtube.com/watch?v=QE3W-jo8a5E",
+        "scope": "match",
+        "valid_for_match": true,
+        "reason": "Vídeo oficial da ge tv identificado como ao vivo; título corresponde a Grêmio x Palmeiras pela final da Copa do Brasil 2026 e a descrição informa explicitamente transmissão 'AO VIVO e COM IMAGENS'. O conteúdo de repercussão pós-jogo é posterior à transmissão integral da partida."
+      }
+    ],
+    "youtube_removidos": [],
+    "overlay_alterado": true,
+    "resumo": "Confirmado para o Brasil: Grêmio x Palmeiras, final em jogo único da Copa do Brasil 2026, domingo, 6 de dezembro de 2026, às 16h (horário de Brasília), no Mané Garrincha. A grade completa oficial é GE TV, Globo, SporTV, Premiere e Prime Video. Não é exclusiva. O link da GE TV no YouTube transmite a partida integral, com imagens; o pós-jogo vem na sequência."
   },
-  "atualizado_em": "2026-12-02T21:45:31-03:00"
+  "atualizado_em": "2026-12-06T14:37:57-03:00"
 }
