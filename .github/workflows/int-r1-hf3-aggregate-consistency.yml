@@ -2,7 +2,7 @@ name: INT-R1-HF3 — retained season aggregate consistency audit
 on:
   push:
     branches: [audit/int-r1-hf3-aggregate-consistency]
-    paths: ['.github/workflows/int-r1-hf3-aggregate-consistency.yml']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
