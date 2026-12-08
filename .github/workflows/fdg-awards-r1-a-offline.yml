@@ -1,0 +1,94 @@
+name: FDG Awards R1-A offline evidence inventory
+on:
+  push:
+    branches: [audit/fdg-awards-r1-a]
+    paths: ['.github/workflows/fdg-awards-r1-a-offline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fdg-awards-r1-a-offline
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/audit/fdg-awards-r1-a'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover pinned encrypted checkpoint and inventory positional evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${#ARCHIVE_KEY}" -ge 32
+          w="$(mktemp -d "$RUNNER_TEMP/awards.XXXXXXXX")"
+          trap 'rm -rf "$w"' EXIT
+          export AWARDS_WORK="$w"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16169963546/zip" > "$w/checkpoint.zip"
+          echo "a994fd0103a743638309974bec53bb3aa0ad4fd58dc7a31dd9c882c3a59027ad  $w/checkpoint.zip" | sha256sum -c
+          python - <<'PY'
+          import os, pathlib, zipfile
+          w=pathlib.Path(os.environ["AWARDS_WORK"])
+          with zipfile.ZipFile(w/"checkpoint.zip") as z:
+              assert z.namelist()==["checkpoint.json.gpg"]
+              (w/"checkpoint.json.gpg").write_bytes(z.read("checkpoint.json.gpg"))
+          PY
+          printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/checkpoint.json" --decrypt "$w/checkpoint.json.gpg" 2>"$w/gpg.log"
+          unset ARCHIVE_KEY GH_TOKEN
+          python - <<'PY'
+          import collections as C, hashlib, json, os, pathlib, re
+          w=pathlib.Path(os.environ["AWARDS_WORK"])
+          raw=pathlib.Path("research/fdg2027/afp-r6/approved-snapshot.json").read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="990f4f80287ff0f838e11ccb68bd14cb1bd09144ad2f3384cc21c7382d9cd956"
+          d=json.loads(raw); p=json.loads((w/"checkpoint.json").read_bytes())
+          rows={r["key"]:r for r in d["seasons"]["2026"]["rows"] if r["rating"] is not None and (r["minute_band"] or 0)>=900}
+          assert len(rows)==353
+          q={r["key"]:r for r in p["snapshot"]["seasons"]["2026"]["rows"]}
+          assert all(q.get(k)==r for k,r in rows.items()),"checkpoint differs from approved ranking"
+          keymap={str(k):v for k,v in p["keys"].items()}
+          state=p["state"]; cat=state["catalog"]["2026"]; assert len(cat)==380
+          hist={**state["historical"],**state.get("canonical_identity",{}).get("views",{})}
+          evidence={k:C.Counter() for k in rows}; matches=C.Counter(); formations=C.Counter()
+          counts=C.Counter()
+          for fid in cat:
+              f=hist.get(fid) or {}; teams=f.get("lineups") or []
+              if not isinstance(teams,list): continue
+              if len(teams)==2: counts["fixtures_two_lineups"]+=1
+              for team in teams:
+                  if not isinstance(team,dict):continue
+                  xi=team.get("startXI") or []
+                  if len(xi)!=11: continue
+                  ids=[str((v.get("player") or {}).get("id") or "") for v in xi]
+                  if "" in ids or len(set(ids))!=11:continue
+                  counts["complete_starting_elevens"]+=1
+                  form=str(team.get("formation") or "")
+                  validform=bool(re.fullmatch(r"[1-9](?:-[1-9]){1,4}",form)) and sum(map(int,form.split("-")))==10
+                  if validform: formations[form]+=1
+                  for v,pid in zip(xi,ids):
+                      x=v.get("player") or {}; k=keymap.get(pid)
+                      grid=str(x.get("grid") or "")
+                      validgrid=bool(re.fullmatch(r"[1-9]:[1-9]",grid))
+                      if validgrid:counts["starting_slots_with_grid"]+=1
+                      if k not in rows:continue
+                      matches[k]+=1
+                      if validgrid and validform:evidence[k][form+"|"+grid+"|"+str(x.get("pos") or "?")]+=1
+          report={"schema":1,"status":"INVENTORY_ONLY_NOT_AWARDS_CERTIFICATION","snapshot_sha256":hashlib.sha256(raw).hexdigest(),"eligible":len(rows),"fixture_catalogue":len(cat),"eligible_keys_in_private_crosswalk":sum(k in set(keymap.values()) for k in rows),"counts":dict(counts),"formation_counts":dict(formations),"eligible_with_starting_evidence":sum(bool(matches[k]) for k in rows),"eligible_with_formation_and_grid":sum(bool(evidence[k]) for k in rows),"zero_sports_api_calls":True,"rows":[{"key":k,"starting_observations":matches[k],"formation_grid_counts":dict(evidence[k])} for k in sorted(rows)]}
+          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"awards-r1-a-inventory.json"
+          out.write_text(json.dumps(report,sort_keys=True,ensure_ascii=False)+"\n")
+          print(json.dumps({k:v for k,v in report.items() if k!="rows"},sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fdg-awards-r1-a-derived-inventory
+          path: ${{ runner.temp }}/awards-r1-a-inventory.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: PMDG validation
+        run: python3 docs/tools/validate_pmdg.py
