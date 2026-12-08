@@ -1,0 +1,150 @@
+name: FDG Awards R1-A independent identity reconciliation
+on:
+  push:
+    branches: [audit/fdg-awards-r1-a]
+    paths: ['.github/workflows/fdg-awards-r1-a-identity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fdg-awards-r1-a-identity
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/audit/fdg-awards-r1-a'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover pinned encrypted checkpoint and inventory positional evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_KEY: ${{ secrets.FDG_RESEARCH_ARCHIVE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${#ARCHIVE_KEY}" -ge 32
+          w="$(mktemp -d "$RUNNER_TEMP/awards.XXXXXXXX")"
+          trap 'rm -rf "$w"' EXIT
+          export AWARDS_WORK="$w"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16169963546/zip" > "$w/checkpoint.zip"
+          echo "a994fd0103a743638309974bec53bb3aa0ad4fd58dc7a31dd9c882c3a59027ad  $w/checkpoint.zip" | sha256sum -c
+          python - <<'PY'
+          import os, pathlib, zipfile
+          w=pathlib.Path(os.environ["AWARDS_WORK"])
+          with zipfile.ZipFile(w/"checkpoint.zip") as z:
+              assert z.namelist()==["checkpoint.json.gpg"]
+              (w/"checkpoint.json.gpg").write_bytes(z.read("checkpoint.json.gpg"))
+          PY
+          printf '%s\n' "$ARCHIVE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --output "$w/checkpoint.json" --decrypt "$w/checkpoint.json.gpg" 2>"$w/gpg.log"
+          unset ARCHIVE_KEY GH_TOKEN
+          python - <<'PY'
+          import collections as C, difflib, hashlib, html, json, os, pathlib, re, sys, unicodedata
+          sys.path.insert(0,"research/fdg2027/afp-r4-audit")
+          import reconcile as recon
+          a=recon.a;b=recon.b
+          w=pathlib.Path(os.environ["AWARDS_WORK"])
+          raw=pathlib.Path("research/fdg2027/afp-r6/approved-snapshot.json").read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="990f4f80287ff0f838e11ccb68bd14cb1bd09144ad2f3384cc21c7382d9cd956"
+          d=json.loads(raw);p=json.loads((w/"checkpoint.json").read_bytes())
+          rows={r["key"]:r for r in d["seasons"]["2026"]["rows"] if r["rating"] is not None and (r["minute_band"] or 0)>=900}
+          assert len(rows)==353
+          keymap={str(k):v for k,v in p["keys"].items()}
+          assert len(keymap)==len(set(keymap.values()))
+          reverse={v:k for k,v in keymap.items()}
+          assert set(rows)<=set(reverse)
+          state=p["state"];hist={**state["historical"],**state.get("canonical_identity",{}).get("views",{})}
+          roster=a.load(pathlib.Path("dados-br/elencos.json"))["elencos"]
+          cmap=a.canonical_clubs(roster)
+          public,summary=recon.public_details(state)
+          assert summary["score_identity_valid"]==380
+          def norm(s):
+              return " ".join(re.sub(r"[^a-z0-9 ]+"," ",unicodedata.normalize("NFKD",html.unescape(str(s or ""))).encode("ascii","ignore").decode().lower()).split())
+          def club(s):return cmap.get(b.club(s))
+          provider=C.defaultdict(lambda:{"names":set(),"clubs":set(),"starts":set(),"apps":set()})
+          espn=C.defaultdict(lambda:{"names":set(),"clubs":set(),"starts":set(),"apps":set()})
+          for k,r in rows.items():
+              provider[reverse[k]]["names"].add(norm(r["name"]))
+              provider[reverse[k]]["clubs"].update(r["clubs"])
+          for q in p["season"]:
+              x=q.get("player") or {};pid=str(x.get("id") or "")
+              if pid not in provider:continue
+              provider[pid]["names"].update(filter(None,[norm(x.get("name")),norm(" ".join(str(x.get(z) or "") for z in ("firstname","lastname")))]))
+          # Only compare fixtures for which two complete lineups and a score-validated ESPN record exist.
+          available=set()
+          for g in public:
+              fid=g["provider_fixture"];f=hist.get(fid) or {};lineups=f.get("lineups") or []
+              if len(lineups)!=2 or any(len(t.get("startXI") or [])!=11 for t in lineups):continue
+              available.add(fid)
+              for r in g["players"]:
+                  sid=str(r["id"]);c=r["club"];e=espn[sid];e["names"].add(norm(r["name"]));e["clubs"].add(c);e["apps"].add((fid,c))
+                  if r["starter"]:e["starts"].add((fid,c))
+              for team in lineups:
+                  c=club(b.get(team,"team","name"))
+                  if not c:continue
+                  for v in team.get("startXI") or []:
+                      x=v.get("player") or {};pid=str(x.get("id") or "")
+                      if pid not in provider:continue
+                      q=provider[pid];q["names"].add(norm(x.get("name")));q["starts"].add((fid,c));q["apps"].add((fid,c))
+              for team in f.get("players") or []:
+                  c=club(b.get(team,"team","name"))
+                  if not c:continue
+                  for v in team.get("players") or []:
+                      x=v.get("player") or {};pid=str(x.get("id") or "")
+                      if pid not in provider:continue
+                      if any((recon.u.num(b.get(s,"games","minutes")) or 0)>0 for s in v.get("statistics") or []):
+                          provider[pid]["apps"].add((fid,c));provider[pid]["names"].add(norm(x.get("name")))
+          def similarity(a,b):
+              if not a or not b:return 0
+              if a==b:return 1
+              x=a.split();y=b.split()
+              if len(x)>1 and len(y)>1 and x[-1]==y[-1] and x[0][0]==y[0][0]:return .95
+              if (len(x)==1 and len(a)>=5 and a in y) or (len(y)==1 and len(b)>=5 and b in x):return .93
+              return difflib.SequenceMatcher(None,a,b).ratio()
+          def jaccard(a,b):return len(a&b)/len(a|b) if a|b else 0
+          established={str(s):str(v) for s,v in p["identity"]["crosswalk_corroborated"].items()}
+          oldrev=C.defaultdict(list)
+          for sid,pid in established.items():oldrev[pid].append(sid)
+          proposed={};audit={};occupied=set(established)
+          for k,r in rows.items():
+              pid=reverse[k];q=provider[pid]
+              if len(oldrev[pid])==1:
+                  sid=oldrev[pid][0];e=espn.get(sid)
+                  audit[k]={"status":"R6_CORROBORATED","shared_starts":len(q["starts"]&e["starts"]) if e else 0,"shared_apps":len(q["apps"]&e["apps"]) if e else 0}
+                  continue
+              candidates=[]
+              for sid,e in espn.items():
+                  if sid in occupied or not q["clubs"]&e["clubs"]:continue
+                  shared=len(q["starts"]&e["starts"]);sharedapps=len(q["apps"]&e["apps"])
+                  js=jaccard(q["starts"],e["starts"]);ja=jaccard(q["apps"],e["apps"])
+                  alias=max((similarity(x,y) for x in q["names"] for y in e["names"]),default=0)
+                  # Alias alone never qualifies; require independent same-fixture
+                  # corroboration, high overlap, and no competing qualifying ID.
+                  if (shared>=3 and js>=.80 and alias>=.84) or (sharedapps>=6 and ja>=.85 and alias>=.90):
+                      candidates.append((sid,shared,sharedapps,js,ja,alias))
+              if len(candidates)==1:
+                  v=candidates[0];proposed[k]=v
+              else:audit[k]={"status":"AMBIGUOUS" if candidates else "UNRESOLVED","qualifying_candidates":len(candidates)}
+          collisions=C.Counter(v[0] for v in proposed.values())
+          for k,(sid,shared,apps,js,ja,alias) in proposed.items():
+              if collisions[sid]>1:
+                  audit[k]={"status":"AMBIGUOUS_COLLISION"};continue
+              audit[k]={"status":"AWARDS_INDEPENDENT_CORROBORATION","shared_starts":shared,"shared_apps":apps,"start_jaccard":round(js,4),"appearance_jaccard":round(ja,4),"alias_similarity":round(alias,4)}
+          assert len(audit)==353
+          report={"status":"EDITORIAL_IDENTITY_AUDIT","eligible":len(rows),"mapped_fixtures":len(available),"counts":dict(C.Counter(v["status"] for v in audit.values())),"zero_sports_api_calls":True,"rows":[{"key":k,"name":rows[k]["name"],"club":rows[k]["club"],**v} for k,v in sorted(audit.items())]}
+          pathlib.Path(os.environ["RUNNER_TEMP"],"awards-r1-a-identities.json").write_text(json.dumps(report,ensure_ascii=False,sort_keys=True)+"\n")
+          print("AWARDS_IDENTITY "+json.dumps({k:v for k,v in report.items() if k!="rows"},sort_keys=True))
+          print("AWARDS_NEW_IDENTITIES "+json.dumps([r for r in report["rows"] if r["status"]!="R6_CORROBORATED"],ensure_ascii=False,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fdg-awards-r1-a-identity-audit
+          path: ${{ runner.temp }}/awards-r1-a-identities.json
+          retention-days: 14
+          if-no-files-found: error
+      - name: PMDG validation
+        run: python3 docs/tools/validate_pmdg.py
