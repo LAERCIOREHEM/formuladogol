@@ -44,6 +44,44 @@ def r4_recovery(before,after):
         from afp_r4_public import r4_payload
         return r4_payload() is not None
     except (ValueError,AssertionError,OSError,ImportError,subprocess.CalledProcessError):return False
+# Exact INT-R1 release already certified in PR95 (18/18, including browser).
+# Only its first public publication may use the established visual-only path.
+# No change to the general schedule guard or permission to ignore other fixtures.
+R6_PUBLIC_BASE="72cfd3ae91eeb121581846cfa2fb6d6149b4a0bb"
+R6_MERGE="448813063eb1c6f5bd8168164717361a5a7a8f11"
+R6_SNAPSHOT="research/fdg2027/afp-r6/approved-snapshot.json"
+R6_BLOB="6029e33459f1380c82aaeb854834abc61bcca085"
+R6_REPAIR={R6_SNAPSHOT,PREFIX+"visual_guard.py",".github/workflows/deploy.yml","docs/CURRENT_STATE.md","docs/SESSION_HANDOFF.md","docs/CHANGELOG.md","docs/DECISIONS.md","dados-br/auditoria-publicos-identidade.json","dados-br/auditoria-publicos.json","dados-br/estado-publicos-ia.json"}
+def r6_path_contract(paths,before,after):
+    return R6_SNAPSHOT in paths and paths<=R6_REPAIR and before==after=={"schema":1,"mode":"sl02","season":2026}
+def r6_recovery(after):
+    try:
+        # Use actually deployed source, not event.before (which can be an
+        # unpublished data commit). The reviewed release is pinned exactly.
+        before=read_public("/dados-br/status-deploy.json")["source_commit"]
+        if before!=R6_PUBLIC_BASE:return False
+        if git("rev-parse",after)!=git("rev-parse","HEAD"):return False
+        if git("rev-parse",R6_MERGE+"^1")!=before:return False
+        subprocess.run(["git","merge-base","--is-ancestor",R6_MERGE,after],check=True)
+        old=json.loads(git("show",before+":"+MODE));new=json.loads(git("show",after+":"+MODE))
+        paths=set(git("diff","--name-only",R6_MERGE,after).splitlines())
+        if not r6_path_contract(paths,old,new):return False
+        if git("rev-parse",after+":"+R6_SNAPSHOT)!=R6_BLOB:return False
+        from afp_r6_public import payload
+        raw=payload()
+        if not raw:return False
+        d=json.loads(raw);local=json.loads(Path("resultados.json").read_text())
+        assert d["official_finals"]=={k:list(v) for k,v in final_scores(local).items()}
+        assert len(d["official_finals"])==380
+        assert d["seasons"]["2026"]["coverage"]=={"catalogued":380,"detailed":352}
+        assert len(d["seasons"]["2026"]["rows"])==752 and len(d["squad"]["rows"])==20
+        af=json.loads(Path("dados-br/af-core-manifest.json").read_text())
+        assert af["forecast_state"]=="FROZEN" and (af["forecast_concluded"],af["forecast_remaining"])==(370,10)
+        assert af["forecast_revision"]=="220baab945c65b13c18d68dfa91a3d2ffddee1ee57acff4eb94cf02842cc158f"
+        # Exact approved candidate, not a new sporting release. The mandatory
+        # existing preupload anti-regression and public browser checks follow.
+        return True
+    except (AssertionError,ValueError,KeyError,TypeError,OSError,ImportError,subprocess.CalledProcessError):return False
 def classify(before,after):
     if not before or not after:return False
     try:
@@ -85,6 +123,11 @@ def selftest():
     assert not r4_path_contract(R4_FILES,R4_REPAIR,mode,dict(mode,season=2027))
     assert not r4_path_contract(R4_FILES,set(),mode,mode)
     assert not r4_recovery("unapproved","unapproved")
+    assert r6_path_contract({R6_SNAPSHOT,PREFIX+"visual_guard.py"},mode,mode)
+    assert not r6_path_contract({R6_SNAPSHOT,"resultados.json"},mode,mode)
+    assert not r6_path_contract({R6_SNAPSHOT,PREFIX+"app.js"},mode,mode)
+    assert not r6_path_contract({R6_SNAPSHOT},mode,dict(mode,season=2027))
+    assert not r6_path_contract({PREFIX+"visual_guard.py"},mode,mode)
     paths={PREFIX+"app.js",PREFIX+"visual_guard.py",".github/workflows/deploy.yml"}
     assert is_visual(paths,mode,mode)
     assert is_visual(paths|{PREFIX+"afp-r5-squad.json",PREFIX+"afp_r5_public.py"},mode,mode)
@@ -103,9 +146,10 @@ def selftest():
         else:raise AssertionError("Sporting regression was accepted")
     print("HF1 VISUAL GUARD FIXTURES PASS: allowlist, mixed changes, season, activation, missing/altered FINAL")
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("action",choices=("classify","r4-recovery","preupload","self-test"));p.add_argument("--before",default="");p.add_argument("--after",default="");p.add_argument("--site-root",type=Path)
+    p=argparse.ArgumentParser();p.add_argument("action",choices=("classify","r4-recovery","r6-recovery","preupload","self-test"));p.add_argument("--before",default="");p.add_argument("--after",default="");p.add_argument("--site-root",type=Path)
     a=p.parse_args()
     if a.action=="classify":print("true" if classify(a.before,a.after) else "false")
     elif a.action=="r4-recovery":print("true" if r4_recovery(a.before,a.after) else "false")
+    elif a.action=="r6-recovery":print("true" if r6_recovery(a.after) else "false")
     elif a.action=="self-test":selftest()
     else:preupload(a.site_root)

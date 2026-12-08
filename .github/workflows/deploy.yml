@@ -232,6 +232,17 @@ jobs:
               echo 'AFP-R4: exact approved release plus guard repair certified; public anti-regression required.'
             fi
           fi
+          # First publication of the exact independently approved R6 ranking.
+          # The existing visual-only preupload gate and all downstream gates
+          # remain mandatory; no live service is paused.
+          if [ "$current" = sl02 ] && [ "$previous" = sl02 ] && git merge-base --is-ancestor 448813063eb1c6f5bd8168164717361a5a7a8f11 HEAD; then
+            if [ "$(python research/fdg2027/sl02-release/visual_guard.py r6-recovery --after "$EVENT_SHA")" = true ]; then
+              python research/fdg2027/sl02-release/visual_guard.py self-test
+              visual_change=true
+              visual_only=true
+              echo 'INT-R1: exact certified R6 recovery; mandatory preupload and public certification.'
+            fi
+          fi
           # Exact recovery of the already-homologated mixed CF-R2 release.
           # The schedule guard still checks every other public and candidate fixture.
           cf_recovery=false
@@ -2184,6 +2195,30 @@ jobs:
         if: success()
         shell: bash
         run: python research/fdg2027/sl02-release/release.py smoke --site-root _site
+
+      - name: INT-R1 — certify exact public AF-Player and AF-Squad revision
+        if: success()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,subprocess,time
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          p=Path("research/fdg2027/afp-r6/approved-snapshot.json")
+          if not p.exists():raise SystemExit(0)
+          raw=p.read_bytes()
+          def read(path):
+              with urlopen(Request("https://formuladogol.com.br/"+path+"?int_r1="+str(time.time_ns()),headers={"Cache-Control":"no-cache"}),timeout=20) as r:
+                  assert r.status==200
+                  return r.read()
+          assert read("sl02/af-player.json")==raw,"public candidate bytes mismatch"
+          meta=json.loads(read("sl02/af-player-meta.json"));d=json.loads(raw)
+          assert meta["sha256"]==hashlib.sha256(raw).hexdigest()
+          assert meta["as_of"]==d["as_of"]
+          status=json.loads(read("dados-br/status-deploy.json"))
+          assert status["source_commit"]==subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+          print("INT-R1 PUBLIC RANKINGS PASS",json.dumps({"sha256":meta["sha256"],"source_commit":status["source_commit"],"players":len(d["seasons"]["2026"]["rows"]),"clubs":len(d["squad"]["rows"]),"coverage":d["seasons"]["2026"]["coverage"]},sort_keys=True))
+          PY
 
       - name: R37-R1 — validar entrega pública do núcleo AF
         if: success()
