@@ -1,0 +1,141 @@
+name: FDG Awards R1-A whole-population tactical simulation
+on:
+  push:
+    branches: [audit/fdg-awards-r1-a]
+    paths: ['.github/workflows/fdg-awards-r1-a-rank.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fdg-awards-r1-a-rank
+  cancel-in-progress: false
+jobs:
+  simulate:
+    if: github.ref == 'refs/heads/audit/fdg-awards-r1-a'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate derived positional inventory and optimize all eligible players
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          w="$(mktemp -d "$RUNNER_TEMP/awards-rank.XXXXXXXX")"
+          trap 'rm -rf "$w"' EXIT
+          export AWARDS_WORK="$w"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16213552897/zip" > "$w/inventory.zip"
+          echo "222fe8d85b666650fa2669b4a21d52bd8985abeb67f95ffaa9cc38f847d62dd1  $w/inventory.zip" | sha256sum -c
+          unset GH_TOKEN
+          python - <<'PY'
+          import collections as C, hashlib, json, os, pathlib, zipfile
+          w=pathlib.Path(os.environ["AWARDS_WORK"])
+          with zipfile.ZipFile(w/"inventory.zip") as z:
+              assert z.namelist()==["awards-r1-a-inventory.json"]
+              inv=json.loads(z.read("awards-r1-a-inventory.json"))
+          raw=pathlib.Path("research/fdg2027/afp-r6/approved-snapshot.json").read_bytes()
+          assert hashlib.sha256(raw).hexdigest()==inv["snapshot_sha256"]=="990f4f80287ff0f838e11ccb68bd14cb1bd09144ad2f3384cc21c7382d9cd956"
+          rows={r["key"]:r for r in json.loads(raw)["seasons"]["2026"]["rows"] if r["rating"] is not None and (r["minute_band"] or 0)>=900}
+          assert len(rows)==353 and set(rows)=={r["key"] for r in inv["rows"]}
+          # Columns go from team-left to team-right (API documentation example:
+          # Walker right-back at 2:4). Nominal starting zones, not tracking data.
+          b4="LE ZE ZD LD"; b3="ZE ZC ZD"; b5="LE ZE ZC ZD LD"
+          templates={
+              "3-1-4-2":[b3,"VOL","MEW MEI MEI MDW","CA CA"],
+              "3-4-1-2":[b3,"LE VOL VOL LD","MEI","CA CA"],
+              "3-4-2-1":[b3,"LE VOL VOL LD","MEI MEI","CA"],
+              "3-4-3":[b3,"LE VOL VOL LD","PE CA PD"],
+              "3-5-1-1":[b3,"LE MEI VOL MEI LD","MEI","CA"],
+              "3-5-2":[b3,"LE MEI VOL MEI LD","CA CA"],
+              "4-1-3-2":[b4,"VOL","MEW MEI MDW","CA CA"],
+              "4-1-4-1":[b4,"VOL","MEW MEI MEI MDW","CA"],
+              "4-2-2-2":[b4,"VOL VOL","MEI MEI","CA CA"],
+              "4-2-3-1":[b4,"VOL VOL","PE MEI PD","CA"],
+              "4-3-1-2":[b4,"MEI VOL MEI","MEI","CA CA"],
+              "4-3-2-1":[b4,"MEI VOL MEI","MEI MEI","CA"],
+              "4-3-3":[b4,"MEI VOL MEI","PE CA PD"],
+              "4-4-1-1":[b4,"MEW MEI MEI MDW","MEI","CA"],
+              "4-4-2":[b4,"MEW MEI MEI MDW","CA CA"],
+              "4-5-1":[b4,"MEW MEI VOL MEI MDW","CA"],
+              "5-3-2":[b5,"MEI VOL MEI","CA CA"],
+              "5-4-1":[b5,"MEW MEI MEI MDW","CA"]}
+          maps={}
+          for f,lines in templates.items():
+              assert [len(x.split()) for x in lines]==list(map(int,f.split("-")))
+              maps[f]={"1:1":"G",**{f"{i}:{j}":role for i,line in enumerate(lines,2) for j,role in enumerate(line.split(),1)}}
+          assert set(inv["formation_counts"])==set(maps)
+          assert maps["4-2-3-1"]["2:1"]=="LE" and maps["4-2-3-1"]["2:4"]=="LD"
+          assert maps["4-2-3-1"]["4:2"]=="MEI" and maps["4-3-3"]["4:3"]=="PD"
+          slots=["G","LD","ZD","ZE","LE","VOL","MEI","MEI","PE","PD","CA"]
+          roles=list(dict.fromkeys(slots))
+          evidence={}; unmatched=C.Counter()
+          for r in inv["rows"]:
+              ev=C.Counter()
+              for code,n in r["formation_grid_counts"].items():
+                  form,grid,pos=code.split("|")
+                  role=maps.get(form,{}).get(grid)
+                  if role is None: unmatched["invalid_grid"]+=n;continue
+                  if (role=="G")!=(pos=="G"):unmatched["goalkeeper_conflict"]+=n;continue
+                  ev[role]+=n
+              evidence[r["key"]]=ev
+              assert sum(ev.values())<=r["starting_observations"]
+          def evaluate(minutes=900,minimum=3,share=20,metric="rating",wide=False,corroborated=False):
+              eligible={k:r for k,r in rows.items() if r["minute_band"]>=minutes}
+              groups=C.defaultdict(list)
+              for r in eligible.values():groups[r["position"]].append(r["rating"])
+              scores={}
+              for k,r in eligible.items():
+                  g=groups[r["position"]];rating=r["rating"]
+                  val=rating if metric=="rating" else 100*(sum(x<rating for x in g)+0.5*sum(x==rating for x in g))/len(g)
+                  scores[k]=round(val*1e6)
+              counts={}
+              for k,r in eligible.items():
+                  ev=evidence[k].copy()
+                  if wide:
+                      ev["PE"]+=ev["MEW"];ev["PD"]+=ev["MDW"]
+                  den=sum(evidence[k].values())
+                  counts[k]={role:n for role,n in ev.items() if role in roles and n>=minimum and n*100>=share*den and (not corroborated or r["identity"]=="corroborated")}
+              def row(k,role):
+                  r=eligible[k];n=counts[k][role];den=sum(evidence[k].values())
+                  return {"name":r["name"],"club":r["club"],"key":k,"rating":r["rating"],"confidence":r["confidence"],"minute_band":r["minute_band"],"origin_position":r["position"],"identity":r["identity"],"starts_in_zone":n,"mapped_starts":den,"zone_share_pct":round(100*n/den,2),"selection_score":scores[k]/1e6}
+              lists={role:sorted((k for k in eligible if role in counts[k]),key=lambda k:(-scores[k],-eligible[k]["rating"],-eligible[k]["confidence"],-counts[k][role],k)) for role in roles}
+              # Exact assignment DP over 11 labelled slots, with each athlete processed once.
+              dp={0:((0,0,0),())}
+              for k in sorted(eligible):
+                  if not counts[k]:continue
+                  nxt=dp.copy()
+                  for mask,(obj,chosen) in dp.items():
+                      for i,role in enumerate(slots):
+                          if mask&(1<<i) or role not in counts[k]:continue
+                          # Skip symmetric duplicate midfielder slot until first filled.
+                          if i==7 and not mask&(1<<6):continue
+                          nm=mask|(1<<i)
+                          no=(obj[0]+scores[k],obj[1]+round(eligible[k]["confidence"]*1000),obj[2]+counts[k][role])
+                          nc=chosen+((i,k),)
+                          if nm not in nxt or no>nxt[nm][0]:nxt[nm]=(no,nc)
+                  dp=nxt
+              result=dp.get((1<<11)-1)
+              best=[{"role":slots[i],**row(k,slots[i])} for i,k in sorted(result[1])] if result else []
+              assert not best or len({r["key"] for r in best})==11
+              return {"minutes":minutes,"min_starts":minimum,"min_share_pct":share,"metric":metric,"wide_midfield_equivalence":wide,"corroborated_only":corroborated,"population":len(eligible),"with_qualifying_role":sum(bool(v) for v in counts.values()),"role_counts":{p:len(v) for p,v in lists.items()},"top":{p:[row(k,p) for k in v[:4 if p=="MEI" else 3]] for p,v in lists.items()},"best":best}
+          base=evaluate()
+          scenarios=[evaluate(minimum=2,share=10),evaluate(minimum=4,share=25),evaluate(metric="percentile"),evaluate(wide=True),evaluate(corroborated=True),evaluate(minutes=1350),evaluate(minutes=1800)]
+          report={"status":"WHOLE_POPULATION_SIMULATION_NOT_PUBLICATION","source_inventory":16213552897,"eligible":len(rows),"unmapped_observations":dict(unmatched),"players_with_mapped_zones":sum(bool(v) for v in evidence.values()),"base":base,"sensitivity":[{k:v for k,v in s.items() if k!="top"}|{"retained":len({r["key"] for r in s["best"]}&{r["key"] for r in base["best"]})} for s in scenarios],"zero_sports_api_calls":True}
+          pathlib.Path(os.environ["RUNNER_TEMP"],"awards-r1-a-simulation.json").write_text(json.dumps(report,ensure_ascii=False,sort_keys=True)+"\n")
+          print("AWARDS_BASE "+json.dumps(base,ensure_ascii=False,sort_keys=True))
+          print("AWARDS_SENSITIVITY "+json.dumps([{k:v for k,v in s.items() if k!="best"}|{"best":[[r["role"],r["name"],r["rating"]] for r in s["best"]]} for s in report["sensitivity"]],ensure_ascii=False,sort_keys=True))
+          print("AWARDS_COVERAGE "+json.dumps({k:v for k,v in report.items() if k not in ("base","sensitivity")},sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fdg-awards-r1-a-whole-population-simulation
+          path: ${{ runner.temp }}/awards-r1-a-simulation.json
+          retention-days: 14
+          if-no-files-found: error
+      - name: PMDG validation
+        run: python3 docs/tools/validate_pmdg.py
