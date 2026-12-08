@@ -42,3 +42,7 @@ O futebol além do placar. Conheça o FDG Best XI 2026: onze atletas em uma sele
 11 atletas. 353 elegíveis. 900 minutos. Conheça o FDG Best XI 2026, seleção editorial independente baseada no AF-Player, com TOP 3 por função e AF-Squad: https://formuladogol.com.br/analises/fdg-best-xi-2026.html
 
 Publicar divulgação somente após certificação pública da URL. Nenhuma imagem de atleta ou vídeo foi gerado nesta entrega; plano para a produção audiovisual.
+
+
+### Direção individual complementar
+Ronaldo: fotografia real enviada pelo proprietário como referência facial, luvas e rede; Matheuzinho: projeção pela direita; Ferraresi: interceptação; Jonathan Jesus: proteção da área; Angileri: preparação de cruzamento pela esquerda; Lucas Paquetá: controle, transição e visão do campo; Neymar: criatividade; Éverton Ribeiro: organização e controle; Samuel Lino: aceleração pela esquerda; Savarino: drible e criação pela direita; Gabriel Barbosa: finalização. Todas as cenas são representações editoriais, não reconstituição de lances específicos. Conferir nome/clube/nota e feições antes de aprovar cada peça; não usar imagem sintética como foto documental. Na composição coletiva, recortar as imagens individuais já aprovadas, preservar feições e uniformes. A imagem de referência fornecida pelo proprietário deve ser recuperada da conversa ou arquivo original; não presumir que está no repositório.
