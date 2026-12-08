@@ -71,8 +71,38 @@ def verify_final(site):
     e4=json.loads((site/"dados-br/acuracia-placares-af-2026.json").read_bytes())
     if metrics["coverage"]["factual_finals"]!=380 or e4["escopo"]["resultados_finais_auditados"]!=380 or metrics["coverage"]["documented_predictions"]!=e4["metricas"]["jogos"]:raise ValueError("Scientific cohort mismatch")
 
+
+
+def integrate_awards(site):
+    """Register the frozen editorial edition after original closing gates, without sending mail."""
+    slug="fdg-best-xi-2026.html"
+    folder=site/"analises"
+    page=folder/slug; data=folder/"fdg-best-xi-2026.json"
+    if not page.exists() and not data.exists():return 0
+    if not page.is_file() or not data.is_file():raise ValueError("Incomplete awards edition")
+    edition=json.loads(data.read_bytes())
+    if edition["schema"]!=1 or edition["season"]!=2026 or edition["coverage"]["eligible"]!=353 or len(edition["best"])!=11 or len({r["key"] for r in edition["best"]})!=11:raise ValueError("Invalid awards edition")
+    if edition["source"]["snapshot_sha256"]!="990f4f80287ff0f838e11ccb68bd14cb1bd09144ad2f3384cc21c7382d9cd956":raise ValueError("Unexpected awards source")
+    if 'data-fdg-awards="2026"' not in page.read_text(encoding="utf-8"):raise ValueError("Awards page missing marker")
+    life=json.loads((site/"dados-br/season-lifecycle.json").read_bytes())
+    if life["finals"]!=380:raise ValueError("Awards require final season")
+    path=site/"dados-br/analises.json"; index=json.loads(path.read_bytes())
+    records=[a for a in index["artigos"] if a.get("slug")!=slug and a.get("id_editorial")!="fdg-best-xi-2026"]
+    stamp="2026-12-08T18:08:00-03:00"
+    records.append({"id_editorial":"fdg-best-xi-2026","tipo":"fdg-awards","categoria":"FDG BEST XI · 2026","rotulo_menu":"BEST XI","slug":slug,"url":"https://formuladogol.com.br/analises/"+slug,"titulo":"FDG Best XI 2026: os onze eleitos pela matemática","linha_fina":"Seleção 4-3-3, 900 minutos, TOP 3 por função e melhores elencos, com as notas originais do AF-Player.","publicado_em":stamp,"modificado_em":stamp,"jogos_concluidos":380,"jogos_pendentes":0,"sha256":digest(page),"origem_editorial":"FDG-AWARDS-R1-B"})
+    index.update(artigos=records,total_artigos=len(records),atualizado_em=max(index.get("atualizado_em",""),stamp))
+    path.write_text(json.dumps(index,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    archive=folder/"index.html"; raw=archive.read_text(encoding="utf-8")
+    import re
+    raw=re.sub(r'<section id="fdg-awards-2026-link">.*?</section>',"",raw,flags=re.S)
+    if "</main>" not in raw:raise ValueError("Awards archive insertion point missing")
+    block='<section id="fdg-awards-2026-link" class="analysis-card"><h2>FDG Best XI 2026</h2><p>Os onze eleitos pela matemática. Seleção 4-3-3 e TOP 3 por função.</p><a href="/analises/fdg-best-xi-2026.html">Conhecer a seleção da temporada</a></section>'
+    archive.write_text(raw.replace("</main>",block+"</main>",1),encoding="utf-8")
+    return 1
+
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--site-root",type=Path,required=True)
     site=p.parse_args().site_root
     print("FDG-SC-FINAL-R1 native closing articles:",integrate(site))
     verify_final(site)
+    print("FDG-AWARDS-R1-B native edition:",integrate_awards(site))

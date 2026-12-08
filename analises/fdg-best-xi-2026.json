@@ -1,0 +1,893 @@
+{
+  "schema": 1,
+  "edition": "FDG Best XI 2026",
+  "season": 2026,
+  "formation": "4-3-3",
+  "approved_on": "2026-12-08",
+  "source": {
+    "snapshot_git_blob": "6029e33459f1380c82aaeb854834abc61bcca085",
+    "snapshot_sha256": "990f4f80287ff0f838e11ccb68bd14cb1bd09144ad2f3384cc21c7382d9cd956",
+    "inventory_run": 48159379162,
+    "simulation_run": 48159801252,
+    "identity_run": 48160966564,
+    "final_gate_run": 48161440085
+  },
+  "coverage": {
+    "catalogued": 752,
+    "rated": 751,
+    "eligible": 353,
+    "qualified": 348,
+    "identified": 353,
+    "clubs": 20,
+    "fixtures": 380,
+    "detailed": 352,
+    "gaps": 28,
+    "lineups": 704,
+    "grid_slots": 7744
+  },
+  "rules": {
+    "minutes": 900,
+    "starts": 3,
+    "share_pct": 20,
+    "metric": "rating",
+    "no_duplicates": true,
+    "confidence_is_not_probability": true
+  },
+  "roles": {
+    "G": {
+      "label": "Goleiro",
+      "eligible": 27,
+      "top": [
+        {
+          "key": "p628",
+          "name": "Ronaldo",
+          "source_name": "Ronaldo",
+          "club": "Bahia",
+          "rating": 82.727273,
+          "confidence": 84.156,
+          "minute_band": 1800,
+          "origin_position": "G",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 26,
+          "mapped_starts": 26,
+          "zone_share_pct": 100
+        },
+        {
+          "key": "p573",
+          "name": "Pedro Luccas",
+          "source_name": "Pedro Luccas",
+          "club": "Coritiba",
+          "rating": 80.100575,
+          "confidence": 81.272,
+          "minute_band": 1350,
+          "origin_position": "G",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 15,
+          "mapped_starts": 15,
+          "zone_share_pct": 100
+        },
+        {
+          "key": "p109",
+          "name": "Carlos Miguel",
+          "source_name": "Carlos Miguel",
+          "club": "Palmeiras",
+          "rating": 68.218891,
+          "confidence": 85.213,
+          "minute_band": 1800,
+          "origin_position": "G",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 34,
+          "mapped_starts": 34,
+          "zone_share_pct": 100
+        }
+      ]
+    },
+    "LD": {
+      "label": "Lateral direito",
+      "eligible": 39,
+      "top": [
+        {
+          "key": "p517",
+          "name": "Matheuzinho",
+          "source_name": "Matheuzinho",
+          "club": "Corinthians",
+          "rating": 67.903945,
+          "confidence": 86.362,
+          "minute_band": 1800,
+          "origin_position": "M",
+          "identity": "AWARDS_INDEPENDENT_CORROBORATION",
+          "starts_in_zone": 28,
+          "mapped_starts": 29,
+          "zone_share_pct": 96.55
+        },
+        {
+          "key": "p301",
+          "name": "Igor Formiga",
+          "source_name": "Igor Formiga",
+          "club": "Mirassol",
+          "rating": 66.340021,
+          "confidence": 94.075,
+          "minute_band": 1800,
+          "origin_position": "D",
+          "identity": "AWARDS_INDEPENDENT_CORROBORATION",
+          "starts_in_zone": 31,
+          "mapped_starts": 31,
+          "zone_share_pct": 100
+        },
+        {
+          "key": "p503",
+          "name": "Mateusinho",
+          "source_name": "Mateusinho",
+          "club": "Vitória",
+          "rating": 65.551921,
+          "confidence": 84.615,
+          "minute_band": 900,
+          "origin_position": "D",
+          "identity": "AWARDS_INDEPENDENT_CORROBORATION",
+          "starts_in_zone": 9,
+          "mapped_starts": 9,
+          "zone_share_pct": 100
+        }
+      ]
+    },
+    "ZD": {
+      "label": "Zagueiro direito",
+      "eligible": 45,
+      "top": [
+        {
+          "key": "p532",
+          "name": "Nahuel Ferraresi",
+          "source_name": "N. Ferraresi",
+          "club": "Botafogo",
+          "rating": 71.776597,
+          "confidence": 74.627,
+          "minute_band": 1800,
+          "origin_position": "D",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 20,
+          "mapped_starts": 23,
+          "zone_share_pct": 86.96
+        },
+        {
+          "key": "p17",
+          "name": "Alan Saldivia",
+          "source_name": "A. Saldivia",
+          "club": "Vasco da Gama",
+          "rating": 69.1097,
+          "confidence": 90.006,
+          "minute_band": 1350,
+          "origin_position": "D",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 16,
+          "mapped_starts": 17,
+          "zone_share_pct": 94.12
+        },
+        {
+          "key": "p702",
+          "name": "Wallace",
+          "source_name": "Wallace",
+          "club": "Grêmio",
+          "rating": 65.628203,
+          "confidence": 87.944,
+          "minute_band": 900,
+          "origin_position": "D",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 4,
+          "mapped_starts": 14,
+          "zone_share_pct": 28.57
+        }
+      ]
+    },
+    "ZE": {
+      "label": "Zagueiro esquerdo",
+      "eligible": 42,
+      "top": [
+        {
+          "key": "p346",
+          "name": "Jonathan Jesus",
+          "source_name": "Jonathan",
+          "club": "Cruzeiro",
+          "rating": 69.999861,
+          "confidence": 92.268,
+          "minute_band": 1800,
+          "origin_position": "D",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 20,
+          "mapped_starts": 22,
+          "zone_share_pct": 90.91
+        },
+        {
+          "key": "p1",
+          "name": "Alexander Barboza",
+          "source_name": "A. Barboza",
+          "club": "Palmeiras",
+          "rating": 68.546777,
+          "confidence": 92.039,
+          "minute_band": 1800,
+          "origin_position": "D",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 23,
+          "mapped_starts": 23,
+          "zone_share_pct": 100
+        },
+        {
+          "key": "p411",
+          "name": "Lucas Esquivel",
+          "source_name": "L. Esquivel",
+          "club": "Athletico-PR",
+          "rating": 67.662019,
+          "confidence": 92.742,
+          "minute_band": 1800,
+          "origin_position": "D",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 19,
+          "mapped_starts": 25,
+          "zone_share_pct": 76
+        }
+      ]
+    },
+    "LE": {
+      "label": "Lateral esquerdo",
+      "eligible": 35,
+      "top": [
+        {
+          "key": "p197",
+          "name": "Fabrizio Angileri",
+          "source_name": "F. Angileri",
+          "club": "Corinthians",
+          "rating": 71.807978,
+          "confidence": 86.88,
+          "minute_band": 900,
+          "origin_position": "D",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 13,
+          "mapped_starts": 13,
+          "zone_share_pct": 100
+        },
+        {
+          "key": "p607",
+          "name": "Renê",
+          "source_name": "Renê",
+          "club": "Fluminense",
+          "rating": 70.440132,
+          "confidence": 92.366,
+          "minute_band": 1800,
+          "origin_position": "D",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 22,
+          "mapped_starts": 22,
+          "zone_share_pct": 100
+        },
+        {
+          "key": "p124",
+          "name": "Cuiabano",
+          "source_name": "Cuiabano",
+          "club": "Vasco da Gama",
+          "rating": 68.463856,
+          "confidence": 91.982,
+          "minute_band": 1800,
+          "origin_position": "D",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 21,
+          "mapped_starts": 21,
+          "zone_share_pct": 100
+        }
+      ]
+    },
+    "VOL": {
+      "label": "Volante",
+      "eligible": 74,
+      "top": [
+        {
+          "key": "p440",
+          "name": "Lucas Paquetá",
+          "source_name": "Lucas Paquetá",
+          "club": "Flamengo",
+          "rating": 67.244848,
+          "confidence": 83.163,
+          "minute_band": 1350,
+          "origin_position": "M",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 7,
+          "mapped_starts": 18,
+          "zone_share_pct": 38.89
+        },
+        {
+          "key": "p550",
+          "name": "Nonato",
+          "source_name": "Nonato",
+          "club": "Fluminense",
+          "rating": 66.361485,
+          "confidence": 83.044,
+          "minute_band": 1350,
+          "origin_position": "M",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 17,
+          "mapped_starts": 18,
+          "zone_share_pct": 94.44
+        },
+        {
+          "key": "p417",
+          "name": "Lucas Romero",
+          "source_name": "L. Romero",
+          "club": "Cruzeiro",
+          "rating": 66.013105,
+          "confidence": 84.038,
+          "minute_band": 1800,
+          "origin_position": "M",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 21,
+          "mapped_starts": 23,
+          "zone_share_pct": 91.3
+        }
+      ]
+    },
+    "MEI": {
+      "label": "Meia",
+      "eligible": 73,
+      "top": [
+        {
+          "key": "p547",
+          "name": "Neymar",
+          "source_name": "Neymar",
+          "club": "Santos",
+          "rating": 81.271448,
+          "confidence": 89.91,
+          "minute_band": 1350,
+          "origin_position": "F",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 12,
+          "mapped_starts": 17,
+          "zone_share_pct": 70.59
+        },
+        {
+          "key": "p739",
+          "name": "Éverton Ribeiro",
+          "source_name": "Éverton Ribeiro",
+          "club": "Bahia",
+          "rating": 74.491958,
+          "confidence": 81.098,
+          "minute_band": 900,
+          "origin_position": "M",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 12,
+          "mapped_starts": 12,
+          "zone_share_pct": 100
+        },
+        {
+          "key": "p315",
+          "name": "Jorge Carrascal",
+          "source_name": "J. Carrascal",
+          "club": "Flamengo",
+          "rating": 71.676936,
+          "confidence": 83.257,
+          "minute_band": 1350,
+          "origin_position": "M",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 4,
+          "mapped_starts": 18,
+          "zone_share_pct": 22.22
+        }
+      ],
+      "reserve": {
+        "key": "p66",
+        "name": "Benjamín Rollheiser",
+        "source_name": "B. Rollheiser",
+        "club": "Santos",
+        "rating": 69.915874,
+        "confidence": 85.554,
+        "minute_band": 900,
+        "origin_position": "F",
+        "identity": "R6_CORROBORATED",
+        "starts_in_zone": 6,
+        "mapped_starts": 7,
+        "zone_share_pct": 85.71
+      }
+    },
+    "PE": {
+      "label": "Ponta esquerda",
+      "eligible": 32,
+      "top": [
+        {
+          "key": "p646",
+          "name": "Samuel Lino",
+          "source_name": "Samuel Lino",
+          "club": "Flamengo",
+          "rating": 72.848586,
+          "confidence": 86.037,
+          "minute_band": 1800,
+          "origin_position": "M",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 27,
+          "mapped_starts": 30,
+          "zone_share_pct": 90
+        },
+        {
+          "key": "p332",
+          "name": "Jefferson Savarino",
+          "source_name": "J. Savarino",
+          "club": "Fluminense",
+          "rating": 72.713447,
+          "confidence": 90.212,
+          "minute_band": 1350,
+          "origin_position": "F",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 7,
+          "mapped_starts": 17,
+          "zone_share_pct": 41.18
+        },
+        {
+          "key": "p221",
+          "name": "Ferreira",
+          "source_name": "Ferreira",
+          "club": "São Paulo",
+          "rating": 67.565173,
+          "confidence": 83.798,
+          "minute_band": 900,
+          "origin_position": "F",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 5,
+          "mapped_starts": 8,
+          "zone_share_pct": 62.5
+        }
+      ]
+    },
+    "PD": {
+      "label": "Ponta direita",
+      "eligible": 31,
+      "top": [
+        {
+          "key": "p332",
+          "name": "Jefferson Savarino",
+          "source_name": "J. Savarino",
+          "club": "Fluminense",
+          "rating": 72.713447,
+          "confidence": 90.212,
+          "minute_band": 1350,
+          "origin_position": "F",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 7,
+          "mapped_starts": 17,
+          "zone_share_pct": 41.18
+        },
+        {
+          "key": "p315",
+          "name": "Jorge Carrascal",
+          "source_name": "J. Carrascal",
+          "club": "Flamengo",
+          "rating": 71.676936,
+          "confidence": 83.257,
+          "minute_band": 1350,
+          "origin_position": "M",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 13,
+          "mapped_starts": 18,
+          "zone_share_pct": 72.22
+        },
+        {
+          "key": "p382",
+          "name": "Keny Arroyo",
+          "source_name": "K. Arroyo",
+          "club": "Cruzeiro",
+          "rating": 68.423111,
+          "confidence": 90.964,
+          "minute_band": 1800,
+          "origin_position": "F",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 20,
+          "mapped_starts": 22,
+          "zone_share_pct": 90.91
+        }
+      ]
+    },
+    "CA": {
+      "label": "Centroavante",
+      "eligible": 43,
+      "top": [
+        {
+          "key": "p244",
+          "name": "Gabriel Barbosa",
+          "source_name": "Gabriel Barbosa",
+          "club": "Santos",
+          "rating": 78.385041,
+          "confidence": 92.933,
+          "minute_band": 1800,
+          "origin_position": "F",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 26,
+          "mapped_starts": 26,
+          "zone_share_pct": 100
+        },
+        {
+          "key": "p567",
+          "name": "Pedro",
+          "source_name": "Pedro",
+          "club": "Flamengo",
+          "rating": 77.930572,
+          "confidence": 94.429,
+          "minute_band": 1800,
+          "origin_position": "F",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 35,
+          "mapped_starts": 35,
+          "zone_share_pct": 100
+        },
+        {
+          "key": "p392",
+          "name": "Kaio Jorge",
+          "source_name": "Kaio Jorge",
+          "club": "Cruzeiro",
+          "rating": 73.946435,
+          "confidence": 93.05,
+          "minute_band": 1800,
+          "origin_position": "F",
+          "identity": "R6_CORROBORATED",
+          "starts_in_zone": 25,
+          "mapped_starts": 25,
+          "zone_share_pct": 100
+        }
+      ]
+    }
+  },
+  "best": [
+    {
+      "role": "G",
+      "key": "p628",
+      "name": "Ronaldo",
+      "source_name": "Ronaldo",
+      "club": "Bahia",
+      "rating": 82.727273,
+      "confidence": 84.156,
+      "minute_band": 1800,
+      "origin_position": "G",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 26,
+      "mapped_starts": 26,
+      "zone_share_pct": 100
+    },
+    {
+      "role": "LD",
+      "key": "p517",
+      "name": "Matheuzinho",
+      "source_name": "Matheuzinho",
+      "club": "Corinthians",
+      "rating": 67.903945,
+      "confidence": 86.362,
+      "minute_band": 1800,
+      "origin_position": "M",
+      "identity": "AWARDS_INDEPENDENT_CORROBORATION",
+      "starts_in_zone": 28,
+      "mapped_starts": 29,
+      "zone_share_pct": 96.55
+    },
+    {
+      "role": "ZD",
+      "key": "p532",
+      "name": "Nahuel Ferraresi",
+      "source_name": "N. Ferraresi",
+      "club": "Botafogo",
+      "rating": 71.776597,
+      "confidence": 74.627,
+      "minute_band": 1800,
+      "origin_position": "D",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 20,
+      "mapped_starts": 23,
+      "zone_share_pct": 86.96
+    },
+    {
+      "role": "ZE",
+      "key": "p346",
+      "name": "Jonathan Jesus",
+      "source_name": "Jonathan",
+      "club": "Cruzeiro",
+      "rating": 69.999861,
+      "confidence": 92.268,
+      "minute_band": 1800,
+      "origin_position": "D",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 20,
+      "mapped_starts": 22,
+      "zone_share_pct": 90.91
+    },
+    {
+      "role": "LE",
+      "key": "p197",
+      "name": "Fabrizio Angileri",
+      "source_name": "F. Angileri",
+      "club": "Corinthians",
+      "rating": 71.807978,
+      "confidence": 86.88,
+      "minute_band": 900,
+      "origin_position": "D",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 13,
+      "mapped_starts": 13,
+      "zone_share_pct": 100
+    },
+    {
+      "role": "VOL",
+      "key": "p440",
+      "name": "Lucas Paquetá",
+      "source_name": "Lucas Paquetá",
+      "club": "Flamengo",
+      "rating": 67.244848,
+      "confidence": 83.163,
+      "minute_band": 1350,
+      "origin_position": "M",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 7,
+      "mapped_starts": 18,
+      "zone_share_pct": 38.89
+    },
+    {
+      "role": "MEI",
+      "key": "p547",
+      "name": "Neymar",
+      "source_name": "Neymar",
+      "club": "Santos",
+      "rating": 81.271448,
+      "confidence": 89.91,
+      "minute_band": 1350,
+      "origin_position": "F",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 12,
+      "mapped_starts": 17,
+      "zone_share_pct": 70.59
+    },
+    {
+      "role": "MEI",
+      "key": "p739",
+      "name": "Éverton Ribeiro",
+      "source_name": "Éverton Ribeiro",
+      "club": "Bahia",
+      "rating": 74.491958,
+      "confidence": 81.098,
+      "minute_band": 900,
+      "origin_position": "M",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 12,
+      "mapped_starts": 12,
+      "zone_share_pct": 100
+    },
+    {
+      "role": "PE",
+      "key": "p646",
+      "name": "Samuel Lino",
+      "source_name": "Samuel Lino",
+      "club": "Flamengo",
+      "rating": 72.848586,
+      "confidence": 86.037,
+      "minute_band": 1800,
+      "origin_position": "M",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 27,
+      "mapped_starts": 30,
+      "zone_share_pct": 90
+    },
+    {
+      "role": "PD",
+      "key": "p332",
+      "name": "Jefferson Savarino",
+      "source_name": "J. Savarino",
+      "club": "Fluminense",
+      "rating": 72.713447,
+      "confidence": 90.212,
+      "minute_band": 1350,
+      "origin_position": "F",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 7,
+      "mapped_starts": 17,
+      "zone_share_pct": 41.18
+    },
+    {
+      "role": "CA",
+      "key": "p244",
+      "name": "Gabriel Barbosa",
+      "source_name": "Gabriel Barbosa",
+      "club": "Santos",
+      "rating": 78.385041,
+      "confidence": 92.933,
+      "minute_band": 1800,
+      "origin_position": "F",
+      "identity": "R6_CORROBORATED",
+      "starts_in_zone": 26,
+      "mapped_starts": 26,
+      "zone_share_pct": 100
+    }
+  ],
+  "squad": [
+    {
+      "club": "Flamengo",
+      "rating": 57.59464,
+      "participants": 32,
+      "rated": 32
+    },
+    {
+      "club": "Fluminense",
+      "rating": 55.98578,
+      "participants": 35,
+      "rated": 35
+    },
+    {
+      "club": "Cruzeiro",
+      "rating": 55.50601,
+      "participants": 38,
+      "rated": 38
+    },
+    {
+      "club": "Palmeiras",
+      "rating": 54.65356,
+      "participants": 38,
+      "rated": 38
+    },
+    {
+      "club": "Santos",
+      "rating": 54.27979,
+      "participants": 43,
+      "rated": 43
+    },
+    {
+      "club": "Bahia",
+      "rating": 53.78195,
+      "participants": 36,
+      "rated": 36
+    },
+    {
+      "club": "Corinthians",
+      "rating": 52.61686,
+      "participants": 31,
+      "rated": 31
+    },
+    {
+      "club": "São Paulo",
+      "rating": 51.46819,
+      "participants": 44,
+      "rated": 44
+    },
+    {
+      "club": "Botafogo",
+      "rating": 51.33554,
+      "participants": 46,
+      "rated": 46
+    },
+    {
+      "club": "Bragantino",
+      "rating": 50.82274,
+      "participants": 35,
+      "rated": 35
+    },
+    {
+      "club": "Vasco da Gama",
+      "rating": 50.64086,
+      "participants": 39,
+      "rated": 39
+    },
+    {
+      "club": "Atlético-MG",
+      "rating": 50.48863,
+      "participants": 34,
+      "rated": 34
+    },
+    {
+      "club": "Athletico-PR",
+      "rating": 50.31878,
+      "participants": 36,
+      "rated": 36
+    },
+    {
+      "club": "Internacional",
+      "rating": 49.89924,
+      "participants": 35,
+      "rated": 35
+    },
+    {
+      "club": "Vitória",
+      "rating": 48.74378,
+      "participants": 43,
+      "rated": 43
+    },
+    {
+      "club": "Grêmio",
+      "rating": 47.92764,
+      "participants": 44,
+      "rated": 43
+    },
+    {
+      "club": "Remo",
+      "rating": 47.25597,
+      "participants": 40,
+      "rated": 40
+    },
+    {
+      "club": "Mirassol",
+      "rating": 46.76634,
+      "participants": 40,
+      "rated": 40
+    },
+    {
+      "club": "Chapecoense",
+      "rating": 46.21368,
+      "participants": 50,
+      "rated": 50
+    },
+    {
+      "club": "Coritiba",
+      "rating": 45.636,
+      "participants": 37,
+      "rated": 37
+    }
+  ],
+  "sensitivity": [
+    {
+      "minutes": 900,
+      "starts": 2,
+      "share_pct": 10,
+      "metric": "rating",
+      "wide": false,
+      "original_identity_only": false,
+      "retained": 11
+    },
+    {
+      "minutes": 900,
+      "starts": 4,
+      "share_pct": 25,
+      "metric": "rating",
+      "wide": false,
+      "original_identity_only": false,
+      "retained": 11
+    },
+    {
+      "minutes": 900,
+      "starts": 3,
+      "share_pct": 20,
+      "metric": "percentile",
+      "wide": false,
+      "original_identity_only": false,
+      "retained": 10
+    },
+    {
+      "minutes": 900,
+      "starts": 3,
+      "share_pct": 20,
+      "metric": "rating",
+      "wide": true,
+      "original_identity_only": false,
+      "retained": 11
+    },
+    {
+      "minutes": 900,
+      "starts": 3,
+      "share_pct": 20,
+      "metric": "rating",
+      "wide": false,
+      "original_identity_only": true,
+      "retained": 10
+    },
+    {
+      "minutes": 1350,
+      "starts": 3,
+      "share_pct": 20,
+      "metric": "rating",
+      "wide": false,
+      "original_identity_only": false,
+      "retained": 9
+    },
+    {
+      "minutes": 1800,
+      "starts": 3,
+      "share_pct": 20,
+      "metric": "rating",
+      "wide": false,
+      "original_identity_only": false,
+      "retained": 6
+    }
+  ],
+  "limitations": [
+    "28 de 380 partidas não têm detalhamento integral no AFP-R6.",
+    "Posições iniciais mapeadas são aproximações táticas; não medem os minutos reais em cada função.",
+    "As notas AF-Player foram calculadas nas categorias de origem; comparabilidade entre categorias não é absoluta.",
+    "Cinco elegíveis não atingiram o requisito mínimo de evidência em uma das funções-alvo.",
+    "Lucas Villalba: identidade documental resolvida, divergência de participação preservada; não figura entre os finalistas."
+  ]
+}
