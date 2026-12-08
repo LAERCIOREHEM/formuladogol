@@ -149,8 +149,20 @@ jobs:
               if collisions[sid]>1:
                   audit[k]={"status":"AMBIGUOUS_COLLISION"};continue
               audit[k]={"status":"AWARDS_INDEPENDENT_CORROBORATION","shared_starts":shared,"shared_apps":apps,"start_jaccard":round(js,4),"appearance_jaccard":round(ja,4),"alias_similarity":round(alias,4)}
+          # Distinguish identity from participation-count agreement. One
+          # documented homonym has independent full-name/date-of-birth proof,
+          # plus repeated same-fixture evidence; retain source discrepancy.
+          key="p420";pid=reverse[key]
+          profiles=[s.get("player") or {} for s in p["season"] if str((s.get("player") or {}).get("id"))==pid]
+          full_match=any(norm(" ".join(str(x.get(z) or "") for z in ("firstname","lastname")))=="lucas hernan villalba" for x in profiles)
+          birth_match=any((x.get("birth") or {}).get("date")=="1994-08-19" for x in profiles)
+          obs=target_diagnostics.get(key,{}).get("observations",[])
+          documented_identity=full_match and birth_match and len(obs)==1 and not obs[0]["already_mapped"] and obs[0]["shared_apps"]>=10 and obs[0]["shared_starts"]>=5 and audit[key]["status"]=="UNRESOLVED"
+          if documented_identity:
+              audit[key]={"status":"DOCUMENTED_IDENTITY_PARTICIPATION_DIVERGENCE","official_full_name_match":True,"official_birth_match":True,"shared_apps":obs[0]["shared_apps"],"shared_starts":obs[0]["shared_starts"],"start_jaccard":obs[0]["start_jaccard"],"appearance_jaccard":obs[0]["appearance_jaccard"],"documents":["https://www.cbf.com.br/futebol-brasileiro/atletas/campeonato-brasileiro/serie-a/2026/837958","https://www.cruzeiro.com.br/categoria/masculino?player=a0xSG0000072eN7YAI&tab=elenco"]}
+          print("AWARDS_DOCUMENTED_IDENTITY "+json.dumps({"key":key,"full_name_match":full_match,"birth_match":birth_match,"identity_documented":documented_identity,"participation_divergence_retained":True},sort_keys=True))
           assert len(audit)==353
-          report={"status":"EDITORIAL_IDENTITY_AUDIT","eligible":len(rows),"mapped_fixtures":len(available),"counts":dict(C.Counter(v["status"] for v in audit.values())),"zero_sports_api_calls":True,"rows":[{"key":k,"name":rows[k]["name"],"club":rows[k]["club"],**v} for k,v in sorted(audit.items())]}
+          report={"status":"EDITORIAL_IDENTITY_AUDIT","eligible":len(rows),"mapped_fixtures":len(available),"counts":dict(C.Counter(v["status"] for v in audit.values())),"zero_sports_api_calls":True,"documented_alias_diagnostics":target_diagnostics,"rows":[{"key":k,"name":rows[k]["name"],"club":rows[k]["club"],**v} for k,v in sorted(audit.items())]}
           pathlib.Path(os.environ["RUNNER_TEMP"],"awards-r1-a-alias-review.json").write_text(json.dumps(report,ensure_ascii=False,sort_keys=True)+"\n")
           print("AWARDS_TARGET_DIAGNOSTICS "+json.dumps(target_diagnostics,ensure_ascii=False,sort_keys=True))
           print("AWARDS_IDENTITY "+json.dumps({k:v for k,v in report.items() if k!="rows"},sort_keys=True))
@@ -159,7 +171,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: fdg-awards-r1-a-alias-review-audit
-          path: ${{ runner.temp }}/awards-r1-a-identities.json
+          path: ${{ runner.temp }}/awards-r1-a-alias-review.json
           retention-days: 14
           if-no-files-found: error
       - name: PMDG validation
