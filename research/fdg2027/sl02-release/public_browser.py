@@ -313,7 +313,7 @@ async def assert_r9_team_needs(page,source,h,out,width):
     await page.screenshot(path=str(out/f"r9-{width}-objetivos.png"))
     return {"levels":11,"threshold_cells":44,"clubs_tested":3,"goals_tested":12}
 
-async def browser(out):
+async def browser(out,expected_app_version='sl02-int-r1'):
     from playwright.async_api import async_playwright
     from qa import MEASURE,live_layout,display_probability,player_totals,player_key,match_header,normalize_space,desktop_probability_density,single_masthead,footer_journey
     from overlay import fact_value,valid_highlight
@@ -369,7 +369,7 @@ async def browser(out):
             assert all(x["inside"] and x["above"] for x in m["labels"])
             await assert_r8_season_link(page)
             # R1: confirm the actual public revision, responsive default and original AF values.
-            assert await page.locator('script[src*="/sl02/app.js?v=sl02-sc-final-r1"]').count()==1
+            assert await page.locator('script[src="/sl02/app.js?v='+expected_app_version+'"]').count()==1
             assert await page.locator("#sl02-pulse-details").count()==1
             assert not await page.locator("#sl02-pulse-details").evaluate("(e)=>e.open")
             assert not await page.locator("#sl02-freshness").is_visible()
@@ -452,7 +452,7 @@ async def browser(out):
                 from test_afp_real_browser import assert_index
                 await assert_index(page,ranking["seasons"]["2026"]["rows"])
                 await page.screenshot(path=str(out/f"producao-{width}-af-player.png"))
-                if ranking["version"]=="AFP-R5":
+                if ranking["version"] in ("AFP-R5","AFP-R6"):
                     assert not await page.locator("select[data-change=afpMetric]").count()
                     await page.get_by_role("tab",name="Desempenho",exact=True).click()
                     await page.locator(".afp-club-switch").wait_for()
@@ -568,7 +568,9 @@ async def browser(out):
     print("SL02 REAL PUBLIC BROWSER PASS",json.dumps(evidence,ensure_ascii=False),flush=True)
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("action",choices=("self-test","preflight","browser"));p.add_argument("--output",type=Path);p.add_argument("--certified-recovery-root",type=Path)
+    p.add_argument("--expected-app-version",default="sl02-int-r1")
     a=p.parse_args()
+    assert __import__("re").fullmatch(r"[a-z0-9-]+",a.expected_app_version)
     if a.action=="self-test":selftest()
     elif a.action=="preflight":preflight(a.certified_recovery_root)
-    else:asyncio.run(browser(a.output))
+    else:asyncio.run(browser(a.output,a.expected_app_version))

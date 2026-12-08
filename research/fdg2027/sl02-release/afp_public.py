@@ -70,6 +70,9 @@ def validate_experimental(payload,certificate):
     return d
 def approved_payload(root=AFP):
     if root==AFP:
+        from afp_r6_public import payload as r6_payload
+        dynamic=r6_payload()
+        if dynamic is not None:return dynamic
         from afp_r4_public import r4_payload
         universal=r4_payload()
         if universal is not None:

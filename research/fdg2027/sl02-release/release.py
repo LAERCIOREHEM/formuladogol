@@ -68,7 +68,10 @@ def stage(site,backup,selected):
         from afp_public import approved_payload
         approved=approved_payload()
         if approved is None:assert not (site/"sl02/af-player.json").exists()
-        else:assert (site/"sl02/af-player.json").read_bytes()==approved
+        else:
+            assert (site/"sl02/af-player.json").read_bytes()==approved
+            meta=json.loads((site/"sl02/af-player-meta.json").read_text())
+            assert meta=={"schema":1,"sha256":__import__("hashlib").sha256(approved).hexdigest(),"as_of":json.loads(approved)["as_of"]}
     else:
         assert not backup.exists()
     verify(site,selected=="sl02")
@@ -76,7 +79,7 @@ def smoke(site):
     active=(site/"sl02/app.js").is_file()
     verify(site,active)
     paths=FRONTEND if active else ("estatisticas.html","index.html","aovivo.html","manifest.webmanifest","sw.js")
-    if active and (site/"sl02/af-player.json").is_file():paths=(*paths,"sl02/af-player.json")
+    if active and (site/"sl02/af-player.json").is_file():paths=(*paths,"sl02/af-player.json","sl02/af-player-meta.json")
     if active:paths=(*paths,"clube/fluminense/index.html","sobre.html","alertas.html","privacidade.html")
     for path in paths:
         expected=sha(site/path)
