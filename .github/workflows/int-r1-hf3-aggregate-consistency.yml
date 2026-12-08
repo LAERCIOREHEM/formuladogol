@@ -41,9 +41,6 @@ jobs:
           oldstate=copy.deepcopy(state);state["catalog"]["2026"]=cat
           for fid,f in p["fixtures"].items():
               if fid in cat:r3.store(state,f,cat[fid])
-          roster=a.load(ROOT/"dados-br/elencos.json")["elencos"];public,_=recon.public_details(state)
-          views,ev,rep=canonicalize(state,p,baseline,public,roster,a.canonical_clubs(roster),private["hunter_evidence"])
-          state["historical"].update(views)
           def observed(st,ids):
               out=C.Counter()
               for fid in ids:
@@ -72,12 +69,16 @@ jobs:
                   assert type(total) is int and 1<=total<=10 and set(pages)=={str(i) for i in range(1,total+1)}
                   rows=[];seen=set()
                   for i in range(1,total+1):
-                      d=pages[str(i)];assert d["paging"]=={"current":i,"total":total}
+                      d=pages[str(i)];assert d["paging"].get("current")==i and d["paging"].get("total")==total
                       rr=a.b.arr(d.get("response"));ids={str(a.b.get(x,"player","id") or "") for x in rr}
                       assert rr and "" not in ids and len(ids)==len(rr) and not seen&ids
                       seen|=ids;rows.extend(rr)
                   season=merge_team(season,rows,tid);complete[tid]=rows
               except (AssertionError,KeyError,TypeError):invalid+=1
+          p["teams"]=complete
+          roster=a.load(ROOT/"dados-br/elencos.json")["elencos"];public,_=recon.public_details(state)
+          views,ev,rep=canonicalize(state,p,baseline,public,roster,a.canonical_clubs(roster),private["hunter_evidence"])
+          state["historical"].update(views)
           before=index(baseline);after=index(season);oldobs=observed(oldstate,oldcat);newobs=observed(state,set(cat)-set(oldcat));allobs=observed(state,cat)
           counts=C.Counter();clubs=C.defaultdict(C.Counter)
           for k,n in newobs.items():
