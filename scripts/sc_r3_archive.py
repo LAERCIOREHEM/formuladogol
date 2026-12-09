@@ -149,7 +149,7 @@ def index_page(doc,versions,awards=False):
             body+='<li><a href="/'+esc(rel)+'">'+esc(rel.split("/")[-1].replace("sc-r2-2026-",""))+'</a></li>'
         body+='</ul></section>'
     if awards:
-        body+='<section><h2>FDG Best XI 2026</h2><p><a href="/analises/fdg-best-xi-2026.html">Os onze eleitos pela matemática — seleção editorial e metodologia</a></p></section>'
+        body+='<section><h2>Os melhores do Brasileirão 2026</h2><p><a href="/analises/fdg-best-xi-2026.html">Troféu Fórmula do GOL — reportagem, seleção e metodologia</a></p></section>'
     body+='<section><h2>Revisões factuais preservadas</h2>'
     if not versions:body+='<p>Nenhuma revisão final publicada.</p>'
     else:

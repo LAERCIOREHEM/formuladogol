@@ -42,6 +42,16 @@ def verify(site):
     expected=native((ROOT/"analises"/SLUG).read_text(encoding="utf-8"),"analises/"+SLUG)
     assert (site/"analises"/SLUG).read_bytes()==expected.encode("utf-8")
     assert expected.count("data-fdg-release-shell")==1
+    assert 'name="robots" content="index,follow,max-image-preview:large"' in expected
+    from bs4 import BeautifulSoup
+    article=BeautifulSoup(expected,"html.parser")
+    assert article.h1.get_text()=="Os melhores do Brasileirão 2026"
+    profiles=article.select("#reportagem [data-profile-key]")
+    assert len(profiles)==11 and {p["data-profile-key"] for p in profiles}=={r["key"] for r in data["best"]}
+    for r in data["best"]:
+        p=article.select_one('[data-profile-key="'+r["key"]+'"]')
+        assert f'{r["rating"]:.2f}'.replace(".",",") in p.h3.get_text()
+        assert len(p.p.get_text())>150
     return data
 def run(site,out):
     data=verify(site)
@@ -72,6 +82,8 @@ def run(site,out):
                         page.locator(".fdg-release-shell .theme-toggle").click()
                         assert page.evaluate("document.documentElement.dataset.fdgReleaseTheme")==theme
                         assert page.locator(".pitch .player").count()==11
+                        assert page.locator("#reportagem .profile-story").count()==11
+                        assert page.locator('.fdg-release-shell img[src="/img/header-formula-do-gol-v2.png"]').count()==1
                         assert page.locator(".rankcard").count()==10 and page.locator(".rankcard li").count()==30
                         assert page.locator(".squad li").count()==5 and page.locator(".evidence tbody tr").count()==11
                         assert page.locator(".pitch .player").evaluate_all("es=>new Set(es.map(e=>e.dataset.key)).size")==11
