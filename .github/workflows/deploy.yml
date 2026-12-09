@@ -23,6 +23,9 @@ on:
       - 'scripts/sc_r2_publish.py'
       - 'scripts/editorial-assets/**'
       - 'scripts/sc_final_native.py'
+      - 'scripts/sc_r3_archive.py'
+      - 'scripts/verify_fdg_awards_public.py'
+      - 'analises/fdg-best-xi-2026.*'
       - 'scripts/sc_r5_lifecycle.py'
       - 'dados-br/season-presentation-policy.json'
       - 'tests/sc_r5_public_browser.py'
@@ -2248,6 +2251,10 @@ jobs:
       - name: SC-HF2 — verify official discipline and frontend public bytes
         if: success()
         run: python scripts/sc_hf2_discipline.py --public-site _site
+
+      - name: FDG Best XI — certify deployed editorial and archive bytes
+        if: success()
+        run: python scripts/verify_fdg_awards_public.py --site-root _site
 
       - name: SC-R2 — deliver only public certified articles via existing ledger
         if: success()

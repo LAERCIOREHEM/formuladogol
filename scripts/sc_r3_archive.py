@@ -135,7 +135,7 @@ def version_page(v):
     body+='<h2>Resultados e agenda histórica · 380 partidas</h2>'+scores(v["results_and_calendar"])
     body+='<h2>Proveniência</h2><p>Revisão factual SC-R1: <code>'+esc(v["factual_revision"])+'</code><br>Commit de origem: <code>'+esc(v["source_commit"])+'</code></p>'
     return page("Brasileirão 2026 — revisão histórica",body,ROUTE+"/revisoes/"+rev+"/",True)
-def index_page(doc,versions):
+def index_page(doc,versions,awards=False):
     body='<p class="notice" data-sc-r3-state="'+doc["state"]+'">'+("Encerramento oficial reconciliado." if doc["current_revision"] else "Acervo em preparação — campanha final aguarda os 380 resultados FINAL e a confirmação da CBF.")+'</p>'
     body+='<section><h2>Integridade da temporada</h2><p>'+str(doc["concluded"])+'/380 resultados FINAL. Previsão AF-Previsão 1.3 preservada na base 370/10; nenhum recálculo.</p><p><a href="manifest.json">Manifesto verificável SHA-256</a> · <a href="/dados-br/season-lifecycle.json">Ciclo da temporada</a> · <a href="/temporadas/2027/">Composição documental 2027</a></p></section>'
     if doc["current_revision"]:
@@ -148,6 +148,8 @@ def index_page(doc,versions):
         for rel in doc["sc_r2"]["files"]:
             body+='<li><a href="/'+esc(rel)+'">'+esc(rel.split("/")[-1].replace("sc-r2-2026-",""))+'</a></li>'
         body+='</ul></section>'
+    if awards:
+        body+='<section><h2>Os melhores do Brasileirão 2026</h2><p><a href="/analises/fdg-best-xi-2026.html">Troféu Fórmula do GOL — reportagem, seleção e metodologia</a></p></section>'
     body+='<section><h2>Revisões factuais preservadas</h2>'
     if not versions:body+='<p>Nenhuma revisão final publicada.</p>'
     else:
@@ -176,6 +178,12 @@ def sitemap(site):
         loc=node.find("{"+NS+"}loc")
         if loc is not None and loc.text==url:root.remove(node)
     node=ET.SubElement(root,"{"+NS+"}url");ET.SubElement(node,"{"+NS+"}loc").text=url
+    awards_url=SITE+"/analises/fdg-best-xi-2026.html"
+    if (site/"analises/fdg-best-xi-2026.html").is_file():
+        for item in list(root):
+            loc=item.find("{"+NS+"}loc")
+            if loc is not None and loc.text==awards_url:root.remove(item)
+        item=ET.SubElement(root,"{"+NS+"}url");ET.SubElement(item,"{"+NS+"}loc").text=awards_url
     tree.write(p,encoding="utf-8",xml_declaration=True)
 def stage(site,root=ROOT):
     state=inspect(root);freeze=read(root,MARKER);head=git(root,"rev-parse","HEAD").decode().strip()
@@ -203,7 +211,7 @@ def stage(site,root=ROOT):
          "revision_files":archive,"source_references":{p:git_ref(root,head,p) for p in SOURCES},
          "sc_r2":r2_links(site,current,state["forecast_revision"]),"artilharia":scorer(root,current["results_and_calendar"]) if current else {"state":"WAITING_FINAL","leaders":[]},
          "rights":"Derived factual projections only. Raw protected forecasts and third-party detail datasets remain in the authorized Git repository; no private export. SC-R2 linked artifacts keep their own coverage and provenance."}
-    (folder/"manifest.json").write_bytes(encoded(doc));(folder/"index.html").write_bytes(index_page(doc,versions));museum(site,doc,current);sitemap(site)
+    (folder/"manifest.json").write_bytes(encoded(doc));(folder/"index.html").write_bytes(index_page(doc,versions,(site/"analises/fdg-best-xi-2026.html").is_file()));museum(site,doc,current);sitemap(site)
     verify_local(site,root)
     print("SC-R3 staged:",doc["state"],"certified historical revisions",len(versions),"current",doc["current_revision"])
     return doc
@@ -222,7 +230,7 @@ def verify_local(site,root=ROOT):
     if d["current_revision"]:
         v=versions.get(d["current_revision"])
         if v is None or v["factual_revision"]!=factual_revision(read(root,"resultados.json"),read(root,"tabela.json")) or v["official"]["proof_sha256"]!=sha((root/OFFICIAL_PROOF).read_bytes()):raise ValueError("SC-R3 current revision mismatch")
-    if (site/ROUTE/"index.html").read_bytes()!=index_page(d,versions):raise ValueError("SC-R3 index mismatch")
+    if (site/ROUTE/"index.html").read_bytes()!=index_page(d,versions,(site/"analises/fdg-best-xi-2026.html").is_file()):raise ValueError("SC-R3 index mismatch")
     if d["sc_r2"]!=r2_links(site,versions.get(d["current_revision"]),f["forecast_revision"]):raise ValueError("SC-R3 SC-R2 reference mismatch")
     m=(site/"museu.html").read_text(encoding="utf-8")
     if m.count('id="sc-r3-2026"')!=1 or 'data-sc-r3-state="'+d["state"]+'"' not in m or 'href="/'+ROUTE+'/"' not in m:raise ValueError("SC-R3 museum link missing")
