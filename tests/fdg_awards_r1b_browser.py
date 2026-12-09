@@ -1,5 +1,5 @@
 """FDG Awards offline release contract and real browser test. Never calls providers."""
-import argparse, collections, functools, hashlib, http.server, json, threading
+import argparse, collections, functools, hashlib, http.server, json, threading, subprocess
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -9,9 +9,20 @@ URL="/analises/"+SLUG
 WIDTHS=(320,360,390,414,768,820,1024,1280,1440,1920)
 def verify(site):
     data=json.loads((site/"analises/fdg-best-xi-2026.json").read_bytes())
-    raw=(ROOT/"research/fdg2027/afp-r6/approved-snapshot.json").read_bytes()
-    assert hashlib.sha256(raw).hexdigest()==data["source"]["snapshot_sha256"]
+    # The award is an immutable historical edition. Do not roll back a newer
+    # certified operational snapshot just to satisfy its historical source pin.
+    pin="6029e33459f1380c82aaeb854834abc61bcca085"
+    assert data["source"]["snapshot_git_blob"]==pin
+    raw=subprocess.check_output(["git","cat-file","blob",pin],cwd=ROOT)
+    assert hashlib.sha256(raw).hexdigest()==data["source"]["snapshot_sha256"]=="990f4f80287ff0f838e11ccb68bd14cb1bd09144ad2f3384cc21c7382d9cd956"
     snap=json.loads(raw)
+    current_raw=(ROOT/"research/fdg2027/afp-r6/approved-snapshot.json").read_bytes()
+    current=json.loads(current_raw)
+    # Only metadata drift is accepted in this release. Any sporting divergence
+    # is a real blocker for review, not permission to revise the awards.
+    assert current["seasons"]["2026"]["rows"]==snap["seasons"]["2026"]["rows"],"AF-Player 2026 sporting data changed"
+    assert current["squad"]["rows"]==snap["squad"]["rows"],"AF-Squad sporting data changed"
+    assert (site/"sl02/af-player.json").read_bytes()==current_raw,"Staging did not preserve latest operational snapshot"
     rows={r["key"]:r for r in snap["seasons"]["2026"]["rows"] if r["rating"] is not None and (r["minute_band"] or 0)>=900}
     assert len(rows)==353 and data["coverage"]["eligible"]==353
     assert len(data["best"])==len({r["key"] for r in data["best"]})==11

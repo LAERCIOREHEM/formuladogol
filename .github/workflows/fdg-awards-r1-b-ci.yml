@@ -37,7 +37,7 @@ jobs:
           python -m py_compile scripts/sc_final_native.py scripts/sc_r3_archive.py tests/fdg_awards_r1b_browser.py
           python scripts/af_season_freeze.py --verify-only
           python docs/tools/validate_pmdg.py
-          test "$(git hash-object research/fdg2027/afp-r6/approved-snapshot.json)" = 6029e33459f1380c82aaeb854834abc61bcca085
+          git cat-file blob 6029e33459f1380c82aaeb854834abc61bcca085 | sha256sum | grep '^990f4f80287ff0f838e11ccb68bd14cb1bd09144ad2f3384cc21c7382d9cd956 '
       - name: Rebuild existing documented pregame audit exactly as Pages
         run: |
           python scripts/gerar_acuracia_af_previsao.py --self-test
