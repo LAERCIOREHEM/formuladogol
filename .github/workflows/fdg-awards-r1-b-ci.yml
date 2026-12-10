@@ -19,7 +19,7 @@ permissions:
   contents: read
 jobs:
   offline:
-    if: github.event_name == 'push' || github.head_ref == 'release/fdg-awards-r1-b'
+    if: github.event_name == 'push' || (github.head_ref == 'release/fdg-awards-r1-b' || github.head_ref == 'hotfix/fdg-awards-r1-b-hf4')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
