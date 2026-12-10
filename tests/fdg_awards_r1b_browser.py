@@ -63,6 +63,17 @@ def verify(site):
         p=article.select_one('[data-profile-key="'+r["key"]+'"]')
         assert f'{r["rating"]:.2f}'.replace(".",",") in p.h3.get_text()
         assert len(p.p.get_text())>150
+    # Compare the explanatory coefficients with the actual frozen model definition.
+    import ast
+    model=ast.parse((ROOT/"research/fdg2027/afp-r4/universal.py").read_text(encoding="utf-8"))
+    features=next(ast.literal_eval(n.value) for n in model.body if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id=="FEATURES" for x in n.targets))
+    section=article.select_one("#como-nota[data-afp-method='R6']")
+    assert section and section.find_next_sibling("section")["id"]=="reportagem"
+    actual={g["data-afp-category"]:{i["data-afp-metric"]:int(i["data-weight"]) for i in g.select("[data-afp-metric]")} for g in section.select("[data-afp-category]")}
+    assert actual==features
+    assert len(section.select(".unavailable[data-afp-metric='pass_eff']"))==2
+    assert "m + 180" in section.select_one(".afp-equation").get_text()
+    assert section.select_one("details#formula-af-player")
     return data
 def run(site,out):
     data=verify(site)
@@ -92,6 +103,16 @@ def run(site,out):
                         assert page.evaluate("document.documentElement.dataset.fdgReleaseTheme")==("dark" if theme=="light" else "light")
                         page.locator(".fdg-release-shell .theme-toggle").click()
                         assert page.evaluate("document.documentElement.dataset.fdgReleaseTheme")==theme
+                        assert page.locator("#como-nota .afp-weight-card").count()==4
+                        assert page.locator("#como-nota [data-afp-metric]").count()==29
+                        page.locator("a[href='#como-nota']").click()
+                        assert page.evaluate("location.hash")=="#como-nota"
+                        page.locator("#formula-af-player summary").click()
+                        assert page.locator("#formula-af-player").evaluate("e=>e.open")
+                        assert page.locator(".afp-equation").is_visible()
+                        assert page.evaluate("()=>[...document.querySelectorAll('.afp-weight-card,.afp-formula,.afp-equation')].every(e=>e.scrollWidth<=e.clientWidth+2)"),(width,theme)
+                        page.locator("#formula-af-player summary").click()
+                        assert not page.locator("#formula-af-player").evaluate("e=>e.open")
                         assert page.locator(".pitch .player").count()==11
                         assert page.locator("#reportagem .profile-story").count()==11
                         assert page.locator('.fdg-release-shell img[src="/img/header-formula-do-gol-v2.png"]').count()==1
