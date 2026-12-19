@@ -296,7 +296,7 @@ export function continentalAgendaHealth(agenda = {}, now = Date.now()) {
 
 export async function collectHealthSnapshot(env, monitor = null, now = Date.now(), force = false) {
   const previous = safeJson(await metaGet(env,'snapshot'),null);
-  if (!force && previous?.billingTransitionVersion===BILLING_TRANSITION_VERSION &&
+  if (!force && previous?.dailyDigestVersion===DAILY_DIGEST_VERSION && previous.billingTransitionVersion===BILLING_TRANSITION_VERSION &&
       (!previous.cloudflareBilling?.workers || reusableBilling(previous.cloudflareBilling,now)) &&
       Number(previous.policyVersion) === HEALTH_POLICY_VERSION && now-(Date.parse(previous.at)||0)<SNAPSHOT_TTL_MS) return previous;
   const [site, publicAudit, factualAuditResponse, ragManifestResponse, reliabilitySnapshotResponse, continentalAgendaResponse, orchHealth, orchStatus, ai, providers, post, postRowsRaw, postCost, cfBilling, opsIntelligence] = await Promise.all([
@@ -501,6 +501,7 @@ export async function collectHealthSnapshot(env, monitor = null, now = Date.now(
   snapshot.providerUnrecoveredFailures=providerUnrecoveredFailures;
   snapshot.providerFailureSummary=providerFailureSummary;
   snapshot.actionCenter=buildActionCenter(snapshot,now);
+  snapshot.dailyDigestVersion=DAILY_DIGEST_VERSION;
   snapshot.healthActionCenterVersion=HEALTH_ACTION_CENTER_VERSION;
   await metaPut(env,'snapshot',JSON.stringify(snapshot));
   return snapshot;
@@ -617,29 +618,43 @@ export function aiCostHealthSeverity({dayUsd=0,activePending=0,providerFailures=
   return 'green';
 }
 
-function digestMessage(snapshot, now=Date.now()) {
-  const waiting=snapshot.indicators.some(i=>i.severity==='info');
-  const title=waiting && snapshot.state==='green'?'🔵 Saúde diária — aguardando faturamento':snapshot.state==='green'?'✅ Saúde diária — tudo normal':snapshot.state==='yellow'?'⚠️ Saúde diária — atenção':'🚨 Saúde diária — problema detectado';
-  const total=snapshot.indicators.length; const green=snapshot.indicators.filter(x=>x.severity==='green').length;
-  const lines=[
-    'FÓRMULA DO GOL — HEALTH REPORT', `${brParts(now).date} · relatório diário 08:00 BRT`, '',
-    `ESTADO GERAL: ${icon(snapshot.state)} ${snapshot.state.toUpperCase()} — ${green}/${total} verdes`, '',
-    ...snapshot.indicators.map(x=>`${icon(x.severity)} ${x.label}: ${x.detail}`), '',
-    ...healthActionDigestLines(snapshot), '',
-    'CONFIABILIDADE / INTELIGÊNCIA OPERACIONAL',
-    `RAG Knowledge Base: ${snapshot.reliabilityIntelligence?.ragKnowledgeBaseReady?'READY':'INDISPONÍVEL'}`,
-    `RAG Runtime: ${snapshot.reliabilityIntelligence?.ragRuntimeEnabled?`ATIVO · v${snapshot.reliabilityIntelligence?.ragRuntimeVersion||1} · ${snapshot.reliabilityIntelligence?.ragSourceCount||0} fontes / ${snapshot.reliabilityIntelligence?.ragChunkCount||0} chunks · zero IA por retrieval`:'INDISPONÍVEL'}`,
-    `MCP Ops: ${snapshot.reliabilityIntelligence?.mcpOpsEnabled?'ATIVO':'INDISPONÍVEL'} · ${snapshot.reliabilityIntelligence?.mcpOpsReadOnly?'somente leitura':'contrato não comprovado'} · protocolo ${snapshot.reliabilityIntelligence?.mcpProtocolVersion||'—'} · ${snapshot.reliabilityIntelligence?.mcpTools||0} tools`,
-    'Fine Tuning: não utilizado por desenho', '',
-    'ORQUESTRADOR', `Modo: ${snapshot.orchestrator.workloadMode||'—'}`, `Próximo jogo relevante: ${fmtDate(snapshot.orchestrator.nextRelevantMatchAt)}`,
-    `Dispatches GitHub 24h: ${snapshot.orchestrator.githubDispatchesLast24h}`, '',
-    ...postgameDigestLines(snapshot.postgame,now), '',
-    'IA / AI GATEWAY — últimas 24h', `Gateway: ${snapshot.aiStack?.gateway||'default'}`, `Chamadas registradas: ${snapshot.providers?.calls||0}`, `Buscas web registradas: ${snapshot.providers?.searches||0}`, `Tokens registrados: ${snapshot.providers?.totalTokens||0}`, `Falhas: ${snapshot.providers?.failures||0}`,
-    ...(snapshot.providers?.byProvider||[]).map(r=>`- ${r.provider}: ${r.calls} chamada(s), ${r.searches} busca(s), ${r.total_tokens||0} tokens, ${r.failures||0} falha(s)`), '',
-    ...cloudflareDigestLines(snapshot.cloudflareBilling), '',
-    snapshot.state==='green'?'Nenhuma ação manual necessária.':'As providências específicas constam da CENTRAL DE AÇÕES acima; verifique quem é responsável antes de agir.'
-  ];
-  return {subject:`[Fórmula do GOL] ${title}`,body:lines.join('\n')};
+// FDG-CF-HF1. Diagnostics stay complete in /status. The scheduled email
+// contains actionable indicators and confirmed figures only.
+export const DAILY_DIGEST_VERSION = 2;
+function dailyView(snapshot,now){
+  const plan=snapshot.actionCenter || buildActionCenter(snapshot,now);
+  const alerts=(plan.requiresAttention||[]).filter(a=>a.severity==='yellow'||a.severity==='red');
+  const cf=snapshot.cloudflareBilling;
+  const showUsage=cf?.ok===true && cf.workers?.status==='verified' && !cf.transition && !alerts.some(a=>a.id==='cloudflare');
+  return {alerts,showUsage};
+}
+
+export function digestMessage(snapshot, now=Date.now()) {
+  const {alerts,showUsage}=dailyView(snapshot,now);
+  const healthy=snapshot.state==='green' && !alerts.length;
+  const critical=snapshot.state==='red' || alerts.some(a=>a.severity==='red');
+  const title=healthy?'✅ Tudo normal':critical?'🔴 Problema crítico':'🟡 Atenção';
+  const lines=['Fórmula do GOL · '+fmtDateOnly(brParts(now).date)+' · 08h BRT',''];
+  if(healthy){
+    lines.push('🟢 Operação normal. Nenhuma ação necessária.');
+  } else {
+    // Do not copy operational notes from the cached action center into mail.
+    lines.push(...healthActionDigestLines({actionCenter:{requiresAttention:alerts,informational:[]}}));
+  }
+  const cov=snapshot.postgame?.seasonCoverage;
+  if(cov?.finalizados>0 && cov.comPublico!=null && cov.comRenda!=null){
+    lines.push('Brasileirão · Público '+cov.comPublico+'/'+cov.finalizados+' · Renda '+cov.comRenda+'/'+cov.finalizados);
+  }
+  const cost=snapshot.postgame?.cost;
+  if(cost?.month?.estimatedUsd!=null){
+    const budget=cost.budget?.monthlyBudgetUsd;
+    lines.push('IA pós-jogo · '+fmtUsd(cost.month.estimatedUsd)+' estimados no mês'+(budget>0?' · limite de '+fmtUsd(budget):''));
+  }
+  if(showUsage){
+    lines.push('Cloudflare · '+cloudflareDetail(snapshot.cloudflareBilling));
+  }
+  lines.push('', 'Diagnóstico técnico em https://push.formuladogol.com.br/v1/health-monitor/status');
+  return {subject:'[Fórmula do GOL] '+title,body:lines.join('\n')};
 }
 
 function incidentMessage(indicator,snapshot,recovered=false){
@@ -736,8 +751,9 @@ export const HEALTH_RECOVERY_MAX_GAP_MS = 7 * 60_000;
 export async function syncIncidents(env,snapshot,now=Date.now(),{dailySentThisRun=false}={}){
   const activeActions=snapshot?.actionCenter?.requiresAttention||buildActionCenter(snapshot,now).requiresAttention;
   const active=new Set();
-  // Keep any prior incident open until new-period readings really recover.
-  if(snapshot.indicators?.some(i=>i.id==='cloudflare' && i.severity==='info')) active.add('health:cloudflare');
+  // Do not send recovery for the legacy false alarm or let it suppress
+  // a real 24-hour warning. Keep unrelated incidents open until verified.
+  const waiting=snapshot.indicators?.some(i=>i.id==='cloudflare' && i.severity==='info');
   let recoveredSent=0;
   let alertsSent=0;
   let silentRecovery=0;
@@ -825,6 +841,19 @@ export async function syncIncidents(env,snapshot,now=Date.now(),{dailySentThisRu
   for(const row of rows?.results||[]){
     if(active.has(text(row.incident_key))) continue;
     const id=text(row.incident_key).replace(/^health:/,'');
+    if(id==='cloudflare'){
+      const cf=snapshot.cloudflareBilling;
+      const start=Date.parse(waiting?cf?.transition?.since:cf?.workers?.periodStart);
+      const elapsed=Date.parse(row.opened_at)-start;
+      if(row.severity==='yellow' && text(row.detail)==='faturamento sem validação (no_current_billing_cycle)' &&
+         elapsed>=0 && elapsed<24*3_600_000 && (waiting || cf?.workers?.status==='verified')){
+        await env.DB.prepare("UPDATE health_incidents SET status='resolved',resolved_at=?,email_status='resolved_silent' WHERE incident_key=? AND detail=? AND opened_at=?")
+          .bind(iso(now),row.incident_key,row.detail,row.opened_at).run();
+        silentRecovery++;
+        continue;
+      }
+      if(waiting) continue;
+    }
     // Não anunciar recuperação de pós-jogo se qualquer público/renda segue pendente,
     // mesmo quando a severidade baixou de RED para YELLOW/GREEN.
     if(id==='postgame' && Number(snapshot.postgame?.pending||0)>0) {
@@ -966,11 +995,15 @@ export async function healthMonitorStatus(env,now=Date.now()){
   ]);
   const decision=dailyDigestDecision(br,digestDate,{lastAttemptAt:attemptDate===br.date?lastAttemptAt:'',now});
   const completedMs=Date.parse(completedAt); const stale=!Number.isFinite(completedMs)||now-completedMs>15*60_000;
+  const observed=safeJson(snapshot,null);
+  const preview=observed?.dailyDigestVersion===DAILY_DIGEST_VERSION ? dailyView(observed,now) : null;
   const deliveryState=digestDate===br.date?'SENT':decision.state==='missed'?'MISSED':decision.state==='waiting'?'WAITING':decision.state==='retry_wait'||decision.state==='retrying'?'RETRYING':'PENDING';
   return {
     ok:true,
     lastRun:safeJson(lastRun,null),
-    snapshot:safeJson(snapshot,null),
+    snapshot:observed,
+    dailyDigestPolicy:preview?{version:DAILY_DIGEST_VERSION,alertCount:preview.alerts.length,
+      includesBillingUsage:preview.showUsage,includesRoutineNotices:false}:null,
     dailyDigestDate:digestDate,
     dailyDelivery:{targetDate:targetDate||br.date,state:deliveryState,attemptsToday:attemptDate===br.date?n(attemptsRaw):0,lastAttemptAt,lastAttemptStatus,lastAttemptError,lastSentAt,nextAttemptAt:decision.nextAttemptAt||null,recoveryWindowBrt:'08:00-11:59'},
     overallRecovery:{lastSentAt:lastOverallRecoveryAt,lastStatus:lastOverallRecoveryStatus,pending:Boolean(safeJson(overallRecoveryPending,null)),preservesDailySchedule:true},

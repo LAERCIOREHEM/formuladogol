@@ -118,7 +118,7 @@ jobs:
       - name: R10R17.7 - Elegibilidade BR Série A (público/renda e melhores momentos)
         run: node tests/test-postgame-competition-eligibility.mjs
 
-      - name: FDG-CF-HF1 — transição mensal, incidentes e continuidade
+      - name: FDG-CF-HF1 — transição mensal, relatório das 8h e incidentes
         run: node tests/test-billing-transition.mjs
 
       - name: R10R17.3 - integridade de gols, rollback e recuperação de push
@@ -780,7 +780,8 @@ jobs:
           const fs=require('node:fs');
           const h=JSON.parse(fs.readFileSync('/tmp/fdg-health-monitor-status.json','utf8'));
           process.exit(h.ok===true && h.scheduler?.stale===false &&
-            h.workerAvailability?.responding===true && h.snapshot?.billingTransitionVersion===1 ? 0 : 1);
+            h.workerAvailability?.responding===true && h.snapshot?.billingTransitionVersion===1 &&
+            h.dailyDigestPolicy?.version===2 ? 0 : 1);
           NODE
             then
               echo 'Health Monitor R2: cron de cinco minutos confirmado.'
@@ -810,6 +811,13 @@ jobs:
               h.snapshot?.billingTransitionVersion!==1 || !metric || !cf) {
             throw new Error('FDG-CF-HF1 ausente ou sem execução do monitor atualizado');
           }
+          const policy=h.dailyDigestPolicy;
+          if (policy?.version!==2 || policy.includesRoutineNotices!==false ||
+              policy.alertCount!==h.snapshot.actionCenter?.requiresAttention?.length ||
+              (cf.transition && policy.includesBillingUsage!==false)) {
+            throw new Error('Relatório diário v2 ausente ou divergente do diagnóstico');
+          }
+          console.log('Relatório diário v2 confirmado', policy.alertCount, 'alertas');
           if (cf.transition) {
             const expected={pending:'info',delayed:'yellow',overdue:'red'}[cf.transition.phase];
             if (!expected || metric.severity!==expected || cf.ok!==false ||
