@@ -21,11 +21,11 @@ function asMoney(row) {
   const v=row.BilledCost ?? row.ContractedCost;
   return v == null ? null : n(v);
 }
-function nextMonthUtc(start) {
+export function nextMonthUtc(start) {
   const d = new Date(start);
   const y=d.getUTCFullYear(),m=d.getUTCMonth()+1,day=d.getUTCDate();
   const lastDay=new Date(Date.UTC(y,m+1,0)).getUTCDate();
-  return Date.UTC(y,m,Math.min(day,lastDay),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds());
+  return Date.UTC(y,m,Math.min(day,lastDay),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds(),d.getUTCMilliseconds());
 }
 // Billable Usage V1 identifica algumas métricas pelo nome comercial de cobrança,
 // sem ServiceName='Workers Standard' ou x_BillableMetricId. Aceitar apenas
@@ -324,6 +324,40 @@ export function auditCloudflareBilling(rows=[],now=Date.now()) {
   };
   base.workers=workers;
   return base;
+}
+
+// HF1. Only a validated Workers period can establish a rollover. The clock
+// starts at its exclusive UTC end, never at the first failed observation.
+export function verifiedPeriod(audit) {
+  const w=audit?.workers;
+  if(!audit?.ok || w?.status!=='verified' || audit.billedCost==null) return null;
+  return {periodStart:w.periodStart,periodEnd:w.periodEnd,cpuMs:w.cpuMs,
+    requests:w.requests,dataAsOf:w.dataAsOf,billedCost:audit.billedCost,currency:audit.currency};
+}
+
+export function billingTransition(rows, audit, previous, now) {
+  if(audit?.reason!=='no_current_billing_cycle' || !Array.isArray(rows)) return null;
+  // Do not hide malformed payloads or future dates behind a grace period.
+  let latest=null;
+  for(const r of rows){
+    const start=validDate(r?.BillingPeriodStart);
+    if(start==null || start>now) return null;
+    if(isWorkersBillingRow(r) && (latest==null || start>latest)) latest=start;
+  }
+  let history=previous;
+  if(latest!=null){
+    const end=nextMonthUtc(latest);
+    if(end>now) return null;
+    // A cold deploy can land during rollover. Recheck both historical metrics
+    // with the normal parser, without promoting the result to current usage.
+    history=verifiedPeriod(auditCloudflareBilling(rows,end-1));
+    if(!history || validDate(history.periodStart)!==latest) return null;
+  } else if(rows.length) return null;
+  const boundary=validDate(history?.periodEnd);
+  if(boundary==null || boundary>now) return null;
+  const elapsed=now-boundary;
+  return {since:iso(boundary),phase:elapsed<DAY?'pending':elapsed<2*DAY?'delayed':'overdue',
+    warningAt:iso(boundary+DAY),criticalAt:iso(boundary+2*DAY),history};
 }
 
 /** Compatibilidade com teste existente; novos consumidores devem ler audit. */

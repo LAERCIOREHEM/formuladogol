@@ -2,7 +2,7 @@
 // Financial data are delayed observations, NOT a reliable per-request billing cap.
 // Sports monitoring, scores, web push, factual FINAL and health remain independent.
 // Paid AI has a separate atomic call quota, including during billing outages.
-import { auditCloudflareBilling } from './cloudflare-billing-audit.js';
+import { auditCloudflareBilling, nextMonthUtc } from './cloudflare-billing-audit.js';
 import { sendMail, mailConfig } from './mailer.js';
 
 export const COST_SHIELD_VERSION = 2;
@@ -99,8 +99,14 @@ export function evaluateD1Rows(rows,policy=COST_SHIELD_POLICY) {
 }
 
 export function governanceDecision(state={}, now=Date.now(), policy=COST_SHIELD_POLICY) {
-  const valid=number(state.lastSuccessAt)>0 && now-Number(state.lastSuccessAt)<=policy.staleAfterMs;
-  const observed=valid?String(state.lastVerifiedMode||'normal'):'unverified';
+  // A fresh observation from yesterday may already belong to a closed cycle.
+  const start=Date.parse(state.cycleStart);
+  const expired=Number.isFinite(start) && now>=nextMonthUtc(start);
+  const fresh=number(state.lastSuccessAt)>0 && now-Number(state.lastSuccessAt)<=policy.staleAfterMs;
+  const valid=!expired && fresh;
+  // Preserve an existing protective pause for its original TTL across midnight.
+  const keepPause=fresh && severity(state.lastVerifiedMode)>=2;
+  const observed=valid||keepPause?String(state.lastVerifiedMode||'normal'):'unverified';
   const d1Fresh=number(state.d1LastSuccessAt)>0 && now-Number(state.d1LastSuccessAt)<=policy.staleAfterMs;
   const d1Excess=d1Fresh&&(number(state.d1Read)>=policy.dailyRowsReadWarning ||
     number(state.d1Written)>=policy.dailyRowsWrittenWarning);
@@ -110,14 +116,17 @@ export function governanceDecision(state={}, now=Date.now(), policy=COST_SHIELD_
     reason:d1Excess?'d1_anomaly':mode==='unverified'?(state.billingError||'billing_unavailable'):
       mode==='normal'?'within_budget':mode,
     billingVerified,costUnverified:!billingVerified,
+    historicalOnly:expired,
+    lastVerifiedCycle:expired?{start:state.cycleStart,end:iso(nextMonthUtc(start)),
+      dataAsOf:state.lastSuccessAt?iso(state.lastSuccessAt):null,costUsd:state.cycleUsd??null}:null,
     optionalAllowed:mode!=='optional_paused'&&mode!=='secondary_paused',
     secondaryAllowed:mode!=='secondary_paused',
     essentialSportsAllowed:true,
     dataAsOf:state.lastSuccessAt?iso(state.lastSuccessAt):null,
     lastCheckedAt:state.lastCheckedAt?iso(state.lastCheckedAt):null,
     lastSuccessAt:state.lastSuccessAt?iso(state.lastSuccessAt):null,
-    hourlyUsd:state.hourlyUsd??null,dailyUsd:state.dailyUsd??null,
-    cycleUsd:state.cycleUsd??null,monthlyProjectedUsd:state.monthlyProjectedUsd??null,
+    hourlyUsd:expired?null:state.hourlyUsd??null,dailyUsd:expired?null:state.dailyUsd??null,
+    cycleUsd:expired?null:state.cycleUsd??null,monthlyProjectedUsd:expired?null:state.monthlyProjectedUsd??null,
     d1Read:state.d1Read??null,d1Written:state.d1Written??null,
     cycleStart:state.cycleStart||null,billingError:state.billingError||'',
     dailyCostBasis:state.dailyCostBasis||null,

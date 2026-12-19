@@ -26,6 +26,10 @@ export function buildActionCenter(snapshot = {}, now = Date.now()) {
   for (const ind of indicators) {
     const severity = str(ind.severity);
     if (severity === 'green') continue;
+    if(ind.id==='cloudflare' && severity==='info'){
+      result.informational.push(clean(ind.detail,320));
+      continue;
+    }
     const action = {
       id: str(ind.id), label: str(ind.label), severity,
       problem: clean(ind.detail, 320),
@@ -36,6 +40,25 @@ export function buildActionCenter(snapshot = {}, now = Date.now()) {
       link: 'https://push.formuladogol.com.br/v1/health-monitor/status',
     };
     switch (action.id) {
+      case 'cloudflare': {
+        const cf=snapshot.cloudflareBilling || {};
+        const denied=['http_401','http_403'].includes(cf.reason);
+        action.responsibility='MANUAL';
+        action.impact='A medição de custo é independente da disponibilidade do site e dos serviços esportivos.';
+        action.evidence=['Registros recebidos '+(cf.rowCount??'indisponível'),
+          'Registros no ciclo '+(cf.inCycleRows??'indisponível')];
+        if(cf.transition){
+          action.evidence.push('Início do ciclo em UTC '+cf.transition.since);
+          action.nextCheck='Nova consulta de faturamento em 15 minutos.';
+          action.recommendation='Verificar a publicação do ciclo em Billing → Billable Usage e a data de início do Workers Standard.';
+        } else if(denied){
+          action.recommendation='Verificar a validade e a permissão Billing Read do token da conta Cloudflare.';
+        } else {
+          action.recommendation='Conferir os dados e o consumo por produto em Billing → Billable Usage.';
+          if(cf.workers?.periodEnd) action.nextCheck='Relatório financeiro atualizado em até uma hora.';
+        }
+        break;
+      }
       case 'github':
         action.impact = 'Despachos anômalos podem consumir recursos ou indicar orquestração indevida.';
         action.responsibility = 'MANUAL';

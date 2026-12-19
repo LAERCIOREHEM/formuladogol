@@ -118,6 +118,9 @@ jobs:
       - name: R10R17.7 - Elegibilidade BR Série A (público/renda e melhores momentos)
         run: node tests/test-postgame-competition-eligibility.mjs
 
+      - name: FDG-CF-HF1 — transição mensal, incidentes e continuidade
+        run: node tests/test-billing-transition.mjs
+
       - name: R10R17.3 - integridade de gols, rollback e recuperação de push
         run: npm run test:sports
 
@@ -776,7 +779,8 @@ jobs:
             if node - <<'NODE'
           const fs=require('node:fs');
           const h=JSON.parse(fs.readFileSync('/tmp/fdg-health-monitor-status.json','utf8'));
-          process.exit(h.ok===true && h.scheduler?.stale===false ? 0 : 1);
+          process.exit(h.ok===true && h.scheduler?.stale===false &&
+            h.workerAvailability?.responding===true && h.snapshot?.billingTransitionVersion===1 ? 0 : 1);
           NODE
             then
               echo 'Health Monitor R2: cron de cinco minutos confirmado.'
@@ -800,6 +804,21 @@ jobs:
           if (h.snapshot?.mail?.transport && h.snapshot.mail.transport !== 'cloudflare-email') {
             console.log(`Snapshot do Health Monitor ainda em cache (${h.snapshot.mail.transport}); o próximo cron */5 fará a renovação.`);
           }
+          const cf=h.snapshot?.cloudflareBilling;
+          const metric=h.snapshot?.indicators?.find(item=>item.id==='cloudflare');
+          if (h.workerAvailability?.responding!==true || h.workerAvailability?.schedulerFresh!==true ||
+              h.snapshot?.billingTransitionVersion!==1 || !metric || !cf) {
+            throw new Error('FDG-CF-HF1 ausente ou sem execução do monitor atualizado');
+          }
+          if (cf.transition) {
+            const expected={pending:'info',delayed:'yellow',overdue:'red'}[cf.transition.phase];
+            if (!expected || metric.severity!==expected || cf.ok!==false ||
+                cf.workers?.cpuMs!==null || cf.workers?.requests!==null ||
+                (expected==='info' && h.snapshot.actionCenter?.requiresAttention?.some(a=>a.id==='cloudflare'))) {
+              throw new Error('FDG-CF-HF1 transição inconsistente');
+            }
+          }
+          console.log('FDG-CF-HF1 ativo',metric.severity,cf.transition?.phase||cf.workers?.status||cf.reason);
           if (h.scheduler?.stale === true) {
             console.error('Scheduler do Health Monitor está stale:', h.scheduler);
             process.exit(1);

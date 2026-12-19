@@ -1,6 +1,6 @@
 import { sendMail, mailConfig, maskAddress } from './mailer.js';
 import { aiUsageSummary, providerUsageSummary, postgamePublicCostSummary } from './ai-usage.js';
-import { auditCloudflareBilling, CF_BILLING_AUDIT_VERSION } from './cloudflare-billing-audit.js';
+import { auditCloudflareBilling, CF_BILLING_AUDIT_VERSION, billingTransition, verifiedPeriod } from './cloudflare-billing-audit.js';
 import { fetchWorkersAnalyticsGraphQL, reconcileWorkersAnalytics } from './workers-graphql-reconciliation.js';
 export { summarizeCloudflareWorkersUsage } from './cloudflare-billing-audit.js';
 import { OPS_INTELLIGENCE_CONSTANTS, opsIntelligenceStatus } from './ops-intelligence.js';
@@ -12,6 +12,8 @@ const SNAPSHOT_TTL_MS = 5 * 60_000;
 const DAILY_HOUR_BRT = 8;
 const DAILY_RECOVERY_END_HOUR_BRT = 12; // exclusivo: recupera até 11:59 BRT
 const DAILY_RETRY_MS = 15 * 60_000;
+export const BILLING_TRANSITION_VERSION = 1;
+const CF_WAIT_MS = 15 * 60_000;
 const CF_BILLING_CACHE_MS = 60 * 60_000;
 const CF_BILLING_COST_WARNING_USD = 50; // apenas alerta de observação, não limite de cobrança
 export const HEALTH_POLICY_VERSION = 15;
@@ -108,22 +110,44 @@ export function classifyPagesAvailability(probe, previous=null, now=Date.now()) 
   };
 }
 
-async function cloudflareBillingSummary(env, now=Date.now()) {
+// The health cron runs every five minutes. Never keep a cache entry across
+// a UTC cycle boundary or a severity deadline, even with a fresh snapshot.
+function reusableBilling(cf,now){
+  if(cf?.transitionVersion!==BILLING_TRANSITION_VERSION || cf.auditVersion!==CF_BILLING_AUDIT_VERSION ||
+    cf.reconciliationVersion!==2 || !cf.workers) return false;
+  const age=now-Date.parse(cf.at);
+  const t=cf.transition;
+  if(t){
+    const deadline=t.phase==='pending'?Date.parse(t.warningAt):t.phase==='delayed'?Date.parse(t.criticalAt):Infinity;
+    return age>=0 && age<CF_WAIT_MS && now<deadline;
+  }
+  return age>=0 && age<(cf.ok?CF_BILLING_CACHE_MS:CF_WAIT_MS) &&
+    (!cf.workers.periodEnd || now<Date.parse(cf.workers.periodEnd));
+}
+
+export async function cloudflareBillingSummary(env, now=Date.now()) {
   const token=text(env.CLOUDFLARE_BILLING_READ_TOKEN);
   const account=text(env.AI_GATEWAY_ACCOUNT_ID);
   if(!token||!account) return {configured:false,ok:false,reason:'not_configured'};
   const cache=safeJson(await metaGet(env,'cloudflare_billing_cache'),null);
-  if(cache?.auditVersion===CF_BILLING_AUDIT_VERSION && cache?.reconciliationVersion===2 && cache?.workers &&
-     now-(Date.parse(cache.at)||0)<CF_BILLING_CACHE_MS) return cache;
+  if(reusableBilling(cache,now)) return cache;
+  const prior=verifiedPeriod(cache) || cache?.lastVerified || null;
+  const save=async out=>{
+    out.transitionVersion=BILLING_TRANSITION_VERSION;
+    out.lastVerified=verifiedPeriod(out) || out.transition?.history || prior;
+    await metaPut(env,'cloudflare_billing_cache',JSON.stringify(out));
+    return out;
+  };
   try {
-    const r=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/billable-usage`,{headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},cache:'no-store'});
+    const r=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/billable-usage`,{headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(8000)});
     const raw=await r.json().catch(()=>null);
     const rows=Array.isArray(raw?.result)?raw.result:null;
     if(!r.ok||raw?.success!==true||!rows){
       const out={configured:true,ok:false,at:iso(now),reason:`http_${r.status}`};
-      await metaPut(env,'cloudflare_billing_cache',JSON.stringify(out)); return out;
+      return save(out);
     }
     const out=auditCloudflareBilling(rows,now);
+    out.transition=billingTransition(rows,out,prior,now);
     const start=out.workers?.periodStart,end=out.workers?.periodEnd;
     let analytics={status:'unavailable',reason:'billing_cycle_unavailable'};
     if(start&&end) {
@@ -136,10 +160,9 @@ async function cloudflareBillingSummary(env, now=Date.now()) {
     out.analytics=analytics;
     out.reconciliation=reconcileWorkersAnalytics(out,analytics);
     out.reconciliationVersion=2;
-    await metaPut(env,'cloudflare_billing_cache',JSON.stringify(out)); return out;
-  } catch(e){
-    const out={configured:true,ok:false,at:iso(now),reason:text(e?.message||e).slice(0,160)};
-    await metaPut(env,'cloudflare_billing_cache',JSON.stringify(out)); return out;
+    return save(out);
+  } catch {
+    return save({configured:true,ok:false,at:iso(now),reason:'billing_read_failed'});
   }
 }
 
@@ -185,21 +208,33 @@ export function reliabilityIntelligenceIndicators({orchestratorHealth={},orchest
     mcpReady?`ATIVO · MCP ${text(opsIntelligence?.mcp?.protocolVersion)} · ${n(opsIntelligence?.mcp?.tools)} tools / ${n(opsIntelligence?.mcp?.resources)} resources · somente leitura`:'gateway MCP indisponível ou contrato read-only não comprovado');
   return [sporting,factual,rag,control,mcp];
 }
-function icon(s){ return s==='red'?'🔴':s==='yellow'?'🟡':'🟢'; }
+function icon(s){ return s==='info'?'🔵':s==='red'?'🔴':s==='yellow'?'🟡':'🟢'; }
 export function cloudflareSeverity(cf){
+  if(['http_401','http_403'].includes(cf?.reason)) return 'red';
+  if(cf?.transition) {
+    const t=cf.transition;
+    if(t.phase==='overdue') return 'red';
+    return t.phase==='pending'?'info':'yellow';
+  }
   if(!cf?.configured||!cf?.ok||!cf?.workers) return 'yellow';
   const w=cf.workers;
-  if(w.status!=='verified'||cf.billedCost==null) return 'yellow'; // CPU ou custo incompletos nunca ficam GREEN
+  if(w.status!=='verified') return 'yellow';
   const actual=Math.max(w.cpuUsedPct??0,w.requestUsedPct??0);
   const projected=Math.max(w.projectedCpuPct??0,w.projectedRequestPct??0);
   if(w.currentOverageUsd>0||actual>=100) return 'red';
-  if(projected>=100||actual>=80||projected>=80) return 'yellow';
+  if(cf.billedCost==null||actual>=80||projected>=80) return 'yellow';
   if(cf.currency==='USD'&&cf.billedCost!=null&&cf.billedCost>=CF_BILLING_COST_WARNING_USD)
     return 'yellow'; // custo variável da conta, não consumo CPU
   return 'green';
 }
 function cloudflareDetail(cf){
   if(!cf?.configured) return 'Billing Read não configurado';
+  if(cf.transition) {
+    const t=cf.transition;
+    const message=t.phase==='pending'?'Aguardando os primeiros dados do ciclo':
+      t.phase==='delayed'?'Sem medição há pelo menos 24h':'Sem medição há pelo menos 48h';
+    return message+' iniciado em '+fmtDate(t.since)+' BRT. Consumo atual ainda não verificado.';
+  }
   if(!cf?.ok) return `faturamento sem validação (${text(cf?.reason)||'ciclo indisponível'})`;
   const w=cf.workers||{};
   if(w.status!=='verified')
@@ -261,7 +296,9 @@ export function continentalAgendaHealth(agenda = {}, now = Date.now()) {
 
 export async function collectHealthSnapshot(env, monitor = null, now = Date.now(), force = false) {
   const previous = safeJson(await metaGet(env,'snapshot'),null);
-  if (!force && previous && Number(previous.policyVersion) === HEALTH_POLICY_VERSION && now-(Date.parse(previous.at)||0)<SNAPSHOT_TTL_MS) return previous;
+  if (!force && previous?.billingTransitionVersion===BILLING_TRANSITION_VERSION &&
+      (!previous.cloudflareBilling?.workers || reusableBilling(previous.cloudflareBilling,now)) &&
+      Number(previous.policyVersion) === HEALTH_POLICY_VERSION && now-(Date.parse(previous.at)||0)<SNAPSHOT_TTL_MS) return previous;
   const [site, publicAudit, factualAuditResponse, ragManifestResponse, reliabilitySnapshotResponse, continentalAgendaResponse, orchHealth, orchStatus, ai, providers, post, postRowsRaw, postCost, cfBilling, opsIntelligence] = await Promise.all([
     probePagesAvailability(text(env.SITE_BASE)||SITE),
     fetchJson(`${text(env.SITE_BASE)||SITE}/dados-br/auditoria-publicos.json`),
@@ -450,7 +487,7 @@ export async function collectHealthSnapshot(env, monitor = null, now = Date.now(
     indicator('openai','IA / Custos',aiCostHealthSeverity({dayUsd:hunterDayUsd,activePending:postPending,providerFailures,unrecovered:activeProviderFailure?1:0,providersReady:geminiReady&&workersAiReady&&gatewayAuthReady,perEventAnomaly:activeSearchAnomaly}),`${providers.calls} chamada(s) multi-provider · ${providers.searches} busca(s) web · Hunter 24h ${fmtUsd(hunterDayUsd)} (alerta ${fmtUsd(HUNTER_DAILY_WARNING_USD)}) · mês ${fmtUsd(hunterMonthUsd)}/${fmtUsd(monthlyBudgetUsd)} · ${providerFailures} falha(s) históricas/24h${providerFailureSummary?` (${providerFailureSummary.recovered} recuperada(s), ${providerFailureSummary.unresolved} sem sucesso posterior, ${providerFailureSummary.activeUnresolved} em partidas pendentes)`:``}`),
     indicator('cloudflare','Cloudflare / CPU & Requests',cloudflareSeverity(cfBilling),cloudflareDetail(cfBilling)),
   ];
-  const snapshot={policyVersion:HEALTH_POLICY_VERSION,at:iso(now),state:worst(indicators),indicators,pagesAvailability,ai,providers,aiStack:{gateway:text(env.AI_GATEWAY_ID)||'default',gatewayAuthConfigured:gatewayAuthReady,geminiConfigured:geminiReady,workersAiConfigured:workersAiReady,openaiConfigured:Boolean(text(env.OPENAI_API_KEY)),fineTuning:'not_used_by_design'},orchestrator:{workloadMode:text(os.workloadMode),nextRelevantMatchAt:text(os.nextRelevantMatchAt),pendingPostgameTasks:pendingOrchestrator,githubDispatchesLast24h:dispatches,errors:Array.isArray(os.errors)?os.errors.slice(0,6).map(x=>text(x).slice(0,300)):[]},reliabilityIntelligence:{sportingState:text(os.reliabilityState)||text(reliabilitySnapshot.state),factualAuditSchema:n(factualAudit.schema_version),factualCritical:n(factualAudit.total_criticos),factualWarnings:n(factualAudit.total_avisos),ragKnowledgeBaseReady:Number(ragManifest.schema_version||0)>=2&&Array.isArray(ragManifest.collections)&&ragManifest.collections.length>0,ragRuntimeEnabled:opsIntelligence?.rag?.ready===true,ragRuntimeVersion:n(opsIntelligence?.rag?.version),ragSourceCount:n(opsIntelligence?.rag?.sourceCount),ragChunkCount:n(opsIntelligence?.rag?.chunkCount),ragSourceSha256:text(opsIntelligence?.rag?.sourceSha256),mcpOpsEnabled:opsIntelligence?.mcp?.enabled===true,mcpOpsReadOnly:opsIntelligence?.mcp?.readOnly===true,mcpProtocolVersion:text(opsIntelligence?.mcp?.protocolVersion),mcpTools:n(opsIntelligence?.mcp?.tools),mcpResources:n(opsIntelligence?.mcp?.resources),fineTuning:'not_used_by_design'},postgame:{pending:postPending,searching:postSearching,overdue:postOverdue,budgetGuard:postBudget,resolved:postResolved,notApplicable:postExempt,eligibilityPending:postUnclassified,requiredLeague:'bra.1',seasonCoverage,highlightPending:highlight,persistentUntilResolved:true,pendingRows,cost:{...postCost,budget:{monthlyBudgetUsd,eventBudgetUsd,warningPct,monthPct:hunterBudgetPct}}},mail:{transport:cfg.transport,configured:cfg.configured,destino:maskAddress(cfg.to),remetente:cfg.from,fallbacks:cfg.fallbacks||[]},cloudflareBilling:cfBilling};
+  const snapshot={billingTransitionVersion:BILLING_TRANSITION_VERSION,policyVersion:HEALTH_POLICY_VERSION,at:iso(now),state:worst(indicators),indicators,pagesAvailability,ai,providers,aiStack:{gateway:text(env.AI_GATEWAY_ID)||'default',gatewayAuthConfigured:gatewayAuthReady,geminiConfigured:geminiReady,workersAiConfigured:workersAiReady,openaiConfigured:Boolean(text(env.OPENAI_API_KEY)),fineTuning:'not_used_by_design'},orchestrator:{workloadMode:text(os.workloadMode),nextRelevantMatchAt:text(os.nextRelevantMatchAt),pendingPostgameTasks:pendingOrchestrator,githubDispatchesLast24h:dispatches,errors:Array.isArray(os.errors)?os.errors.slice(0,6).map(x=>text(x).slice(0,300)):[]},reliabilityIntelligence:{sportingState:text(os.reliabilityState)||text(reliabilitySnapshot.state),factualAuditSchema:n(factualAudit.schema_version),factualCritical:n(factualAudit.total_criticos),factualWarnings:n(factualAudit.total_avisos),ragKnowledgeBaseReady:Number(ragManifest.schema_version||0)>=2&&Array.isArray(ragManifest.collections)&&ragManifest.collections.length>0,ragRuntimeEnabled:opsIntelligence?.rag?.ready===true,ragRuntimeVersion:n(opsIntelligence?.rag?.version),ragSourceCount:n(opsIntelligence?.rag?.sourceCount),ragChunkCount:n(opsIntelligence?.rag?.chunkCount),ragSourceSha256:text(opsIntelligence?.rag?.sourceSha256),mcpOpsEnabled:opsIntelligence?.mcp?.enabled===true,mcpOpsReadOnly:opsIntelligence?.mcp?.readOnly===true,mcpProtocolVersion:text(opsIntelligence?.mcp?.protocolVersion),mcpTools:n(opsIntelligence?.mcp?.tools),mcpResources:n(opsIntelligence?.mcp?.resources),fineTuning:'not_used_by_design'},postgame:{pending:postPending,searching:postSearching,overdue:postOverdue,budgetGuard:postBudget,resolved:postResolved,notApplicable:postExempt,eligibilityPending:postUnclassified,requiredLeague:'bra.1',seasonCoverage,highlightPending:highlight,persistentUntilResolved:true,pendingRows,cost:{...postCost,budget:{monthlyBudgetUsd,eventBudgetUsd,warningPct,monthPct:hunterBudgetPct}}},mail:{transport:cfg.transport,configured:cfg.configured,destino:maskAddress(cfg.to),remetente:cfg.from,fallbacks:cfg.fallbacks||[]},cloudflareBilling:cfBilling};
   snapshot.continentalAgenda={integrityOk:text(continentalAgenda?.integridade_continental?.status)==='ok' && !(continentalAgenda?.integridade_continental?.faltantes||[]).length,
     fallbacks:n(continentalAgenda?.integridade_continental?.fallbacks_documentais_ativos)};
   snapshot.liveStatistics={observations:observedStats,red:redStats.length,yellow:yellowStats.length,coverage:'gateway observations only'};
@@ -471,6 +508,13 @@ export async function collectHealthSnapshot(env, monitor = null, now = Date.now(
 
 export function cloudflareDigestLines(cf){
   if(!cf?.configured) return ['CLOUDFLARE — AUDITORIA DE FATURAMENTO','Billing Read não configurado.'];
+  if(cf.transition){
+    const h=cf.transition.history;
+    return ['CLOUDFLARE — TRANSIÇÃO MENSAL',cloudflareDetail(cf),
+      'Histórico de '+fmtDateOnly(h.periodStart)+' a '+fmtDateOnly(h.periodEnd)+' (fim exclusivo, UTC)',
+      'Última medição histórica em '+fmtDate(h.dataAsOf)+' BRT · CPU '+fmtNum(h.cpuMs)+' ms · '+fmtNum(h.requests)+' requisições.',
+      'Nova consulta em 15 minutos. Os valores históricos não entram no ciclo atual.'];
+  }
   if(!cf?.ok) return [
     'CLOUDFLARE — AUDITORIA DE FATURAMENTO',
     `Sem dado mensal verificável: ${text(cf?.reason)||'API indisponível'}.`,
@@ -574,7 +618,8 @@ export function aiCostHealthSeverity({dayUsd=0,activePending=0,providerFailures=
 }
 
 function digestMessage(snapshot, now=Date.now()) {
-  const title=snapshot.state==='green'?'✅ Saúde diária — tudo normal':snapshot.state==='yellow'?'⚠️ Saúde diária — atenção':'🚨 Saúde diária — problema detectado';
+  const waiting=snapshot.indicators.some(i=>i.severity==='info');
+  const title=waiting && snapshot.state==='green'?'🔵 Saúde diária — aguardando faturamento':snapshot.state==='green'?'✅ Saúde diária — tudo normal':snapshot.state==='yellow'?'⚠️ Saúde diária — atenção':'🚨 Saúde diária — problema detectado';
   const total=snapshot.indicators.length; const green=snapshot.indicators.filter(x=>x.severity==='green').length;
   const lines=[
     'FÓRMULA DO GOL — HEALTH REPORT', `${brParts(now).date} · relatório diário 08:00 BRT`, '',
@@ -606,6 +651,7 @@ function incidentMessage(indicator,snapshot,recovered=false){
 
 export function overallRecoveryDecision(previousSnapshot, currentSnapshot, { dailySentThisRun = false, pending = false } = {}) {
   if (dailySentThisRun) return false;
+  if (currentSnapshot?.indicators?.some(i=>i.severity==='info')) return false;
   if (text(currentSnapshot?.state) !== 'green') return false;
   if (pending) return true;
   const previousState = text(previousSnapshot?.state);
@@ -690,6 +736,8 @@ export const HEALTH_RECOVERY_MAX_GAP_MS = 7 * 60_000;
 export async function syncIncidents(env,snapshot,now=Date.now(),{dailySentThisRun=false}={}){
   const activeActions=snapshot?.actionCenter?.requiresAttention||buildActionCenter(snapshot,now).requiresAttention;
   const active=new Set();
+  // Keep any prior incident open until new-period readings really recover.
+  if(snapshot.indicators?.some(i=>i.id==='cloudflare' && i.severity==='info')) active.add('health:cloudflare');
   let recoveredSent=0;
   let alertsSent=0;
   let silentRecovery=0;
@@ -927,6 +975,7 @@ export async function healthMonitorStatus(env,now=Date.now()){
     dailyDelivery:{targetDate:targetDate||br.date,state:deliveryState,attemptsToday:attemptDate===br.date?n(attemptsRaw):0,lastAttemptAt,lastAttemptStatus,lastAttemptError,lastSentAt,nextAttemptAt:decision.nextAttemptAt||null,recoveryWindowBrt:'08:00-11:59'},
     overallRecovery:{lastSentAt:lastOverallRecoveryAt,lastStatus:lastOverallRecoveryStatus,pending:Boolean(safeJson(overallRecoveryPending,null)),preservesDailySchedule:true},
     correctedReport:{date:ONE_SHOT_REPORT_DATE,status:(await metaGet(env,ONE_SHOT_REPORT_KEY))==='sent'?'SENT':'PENDING',extraOnly:true,dailySchedulePreserved:true},
+    workerAvailability:{responding:true,schedulerFresh:!stale,lastCompletedAt:completedAt},
     scheduler:{healthCron:'*/5 * * * *',lastStartedAt:startedAt,lastCompletedAt:completedAt,stale,lastError:lastHealthError}
   };
 }
