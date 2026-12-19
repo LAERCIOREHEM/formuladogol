@@ -333,3 +333,7 @@ PR #124 integrada em 76d601fe84ae53754edb810696ae7086bc4c3064; CI Awards 4845169
 ## 18/12/2026 BRT — FDG-CF-HF1 · Transição mensal do Workers Standard
 
 A ausência de ciclo só recebe tolerância se houver histórico Workers validado, com limite calculado pelo fim exclusivo UTC, inclusive em meses curtos. Enquanto o consumo atual for desconhecido, mantê-lo nulo. Antes de 24h, situação informativa sem incidente ou recuperação prematura. De 24h até antes de 48h, amarelo sujeito à confirmação de 15 minutos. A partir de 48h, vermelho. Reconsultar em 15 minutos durante a transição, sem atravessar prazos em cache. HTTP 401/403 e excesso verificado mantêm alerta crítico imediato. O [Cost Shield](../cloudflare/push-worker/src/cost-shield.js) preserva pausas até o vencimento original, guarda D1 e cotas atômicas. A franquia [Workers Standard](https://developers.cloudflare.com/workers/platform/pricing/) é mensal por conta.
+
+## 19/12/2026 BRT — FDG-CF-HF1 · Relatório das 8h
+
+Preservar a cadência das 08h BRT. Resumir dias normais com cobertura e custos conhecidos. Omitir notas rotineiras, frações de verdes e sinalizações com zero ocorrências. Manter avisos amarelos e vermelhos e as regras de 24h/48h. Encerrar silenciosamente apenas o incidente amarelo legado de ausência de ciclo aberto nas primeiras 24h da transição identificada, sem ocultar erros de acesso ou falhas reais.

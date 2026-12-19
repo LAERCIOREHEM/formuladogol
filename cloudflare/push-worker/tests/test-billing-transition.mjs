@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { nextMonthUtc, auditCloudflareBilling, billingTransition } from '../src/cloudflare-billing-audit.js';
 import { cloudflareBillingSummary, cloudflareSeverity, cloudflareDigestLines,
-  overallRecoveryDecision, syncIncidents, healthMonitorStatus } from '../src/health-monitor.js';
+  digestMessage, runHealthMonitor, DAILY_DIGEST_VERSION, BILLING_TRANSITION_VERSION, HEALTH_POLICY_VERSION, overallRecoveryDecision, syncIncidents, healthMonitorStatus } from '../src/health-monitor.js';
 import { governanceDecision } from '../src/cost-shield.js';
 import { buildActionCenter } from '../src/health-action-center.js';
 
@@ -76,6 +76,47 @@ try{
   assert.equal(info.actionCenter.requiresAttention.length,0);
   assert.equal(info.actionCenter.informational.length,1);
   assert.equal(overallRecoveryDecision({state:'red'},info),false);
+  // Reproduce the 08h report. Diagnostic notes must remain in the JSON only.
+  const morning=boundary+11*60*min;
+  const normal={...info,postgame:{seasonCoverage:{finalizados:380,comPublico:380,comRenda:380},
+    cost:{month:{estimatedUsd:1.9489},budget:{monthlyBudgetUsd:50}}},
+    indicators:[...Array.from({length:17},(_,i)=>({id:'ok'+i,severity:'green'})),
+      {id:'cloudflare',label:'Cloudflare',severity:'info',detail:'Aguardando os primeiros dados do ciclo'}]};
+  normal.actionCenter=buildActionCenter(normal,morning);
+  const report=digestMessage(normal,morning);
+  assert.match(report.subject,/Tudo normal/);
+  assert.match(report.body,/380\/380/);
+  assert.match(report.body,/1\.95/);
+  assert.doesNotMatch(report.subject+report.body,/aguardando|faturamento|17\/18|18\/18|transição|Cloudflare|históric|🟡|🔵|🛑|15 minutos/i);
+  assert.equal(normal.indicators.length,18);
+  assert.match(normal.actionCenter.informational[0],/Aguardando/);
+  const mixed={...normal,state:'red',indicators:[...normal.indicators,
+    {id:'site',severity:'red',detail:'HTTP 503',label:'Site'}]};
+  mixed.actionCenter=buildActionCenter(mixed,morning);
+  const red=digestMessage(mixed,morning);
+  assert.match(red.subject,/crítico/);
+  assert.match(red.body,/HTTP 503/);
+  assert.doesNotMatch(red.body,/aguardando|transição|17\/18/i);
+  const legacy='faturamento sem validação (no_current_billing_cycle)';
+  sql.prepare("INSERT INTO health_incidents(incident_key,indicator,severity,status,detail,opened_at,email_status) VALUES('health:cloudflare','Cloudflare','yellow','open',?,?,'sent')").run(legacy,iso(boundary+35*min));
+  // Exercise the actual cron with a fresh cached snapshot and a fake transport.
+  const cached={...normal,at:iso(morning),dailyDigestVersion:DAILY_DIGEST_VERSION,
+    policyVersion:HEALTH_POLICY_VERSION,billingTransitionVersion:BILLING_TRANSITION_VERSION,
+    cloudflareBilling:{...pending,at:iso(morning)}};
+  sql.prepare("INSERT INTO health_monitor_meta(key,value) VALUES('snapshot',?)").run(JSON.stringify(cached));
+  const inbox=[];
+  const mockEnv={...env,EMAIL:{async send(message){inbox.push(message);}}};
+  assert.equal((await runHealthMonitor(mockEnv,null,morning)).daily,'sent');
+  await runHealthMonitor(mockEnv,null,morning+min);
+  assert.equal(inbox.length,1);
+  assert.equal(inbox[0].subject,report.subject);
+  assert.equal(inbox[0].text,report.body);
+  const live=await healthMonitorStatus(mockEnv,morning+min);
+  assert.deepEqual(live.dailyDigestPolicy,{version:2,alertCount:0,includesBillingUsage:false,includesRoutineNotices:false});
+  assert.equal(live.workerAvailability.schedulerFresh,true);
+  assert.equal(live.snapshot.cloudflareBilling.transition.phase,'pending');
+  assert.equal(sql.prepare("SELECT email_status FROM health_incidents").get().email_status,'resolved_silent');
+  assert.equal(sent.length,0);
   await syncIncidents(env,info,boundary);
   await read(boundary+14*min);
   assert.equal(calls,2);
@@ -86,6 +127,7 @@ try{
   await read(boundary+day-1);
   const warning=shot(await read(boundary+day));
   assert.equal(warning.state,'yellow');
+  assert.match(digestMessage(warning).body,/Cloudflare/);
   await syncIncidents(env,warning,boundary+day);
   assert.equal(sent.length,0);
   await syncIncidents(env,warning,boundary+day+15*min);
@@ -95,6 +137,7 @@ try{
   await read(boundary+2*day-1);
   const overdue=shot(await read(boundary+2*day));
   assert.equal(overdue.state,'red');
+  assert.match(digestMessage(overdue).subject,/crítico/);
   await syncIncidents(env,overdue,boundary+2*day);
   assert.equal(sent.length,2);
   assert.match(sent[1],/CRÍTICO/);
@@ -103,6 +146,7 @@ try{
   rows=pair(boundary,boundary+2*day,200);
   const resumed=await read(boundary+2*day+15*min);
   assert.equal(resumed.transition,null);
+  assert.match(digestMessage(shot(resumed)).body,/Cloudflare · CPU/);
   assert.equal(resumed.workers.cpuMs,200);
   assert.equal(cloudflareSeverity(resumed),'green');
   for(const i of [15,20,25]) await syncIncidents(env,shot(resumed),boundary+2*day+i*min);
@@ -113,6 +157,7 @@ try{
     assert.equal(cloudflareSeverity(failed),status===500?'yellow':'red');
     assert.equal(failed.lastVerified.cpuMs,200);
     assert.ok(!failed.transition);
+    if(status!==500) assert.match(digestMessage(shot(failed)).body,/Billing Read/);
   }
   assert.equal(cloudflareSeverity(auditCloudflareBilling(pair(boundary,boundary+day,31e6),boundary+day)),'red');
   const state={cycleStart:iso(period),lastSuccessAt:boundary-min,cycleUsd:11.49};
@@ -124,7 +169,7 @@ try{
   assert.equal(governanceDecision({...state,lastVerifiedMode:'optional_paused'},boundary).optionalAllowed,false);
   assert.equal(governanceDecision({...state,lastVerifiedMode:'optional_paused'},boundary+60*min).optionalAllowed,true);
   assert.equal(governanceDecision({...state,d1LastSuccessAt:boundary,d1Read:5e9},boundary).optionalAllowed,false);
-  const health=await healthMonitorStatus(env,boundary);
+  const health=await healthMonitorStatus(env,morning+17*min);
   assert.equal(health.workerAvailability.responding,true);
   assert.equal(health.workerAvailability.schedulerFresh,false);
   console.log('FDG-CF-HF1 PASS · UTC, cache, history, 24/48h, HTTP, alerts, recovery, D1, cost shield');
