@@ -17,6 +17,9 @@ on:
       - '.github/workflows/cloudflare-billing-audit-ci.yml'
   pull_request:
     paths:
+      - 'cloudflare/push-worker/src/health-action-center.js'
+      - 'cloudflare/push-worker/src/cost-shield.js'
+      - 'cloudflare/push-worker/tests/test-billing-transition.mjs'
       - 'cloudflare/push-worker/src/cloudflare-billing-audit.js'
       - 'cloudflare/push-worker/src/workers-graphql-reconciliation.js'
       - 'cloudflare/push-worker/tests/test-workers-graphql-reconciliation.mjs'
@@ -58,6 +61,7 @@ jobs:
       - name: Conciliar histórico e custos por produto
         run: |
           set -euo pipefail
+          node tests/test-billing-transition.mjs
           node tests/test-cloudflare-billing-audit.mjs
           node tests/test-workers-graphql-reconciliation.mjs
           node tests/test-health-monitor.mjs
