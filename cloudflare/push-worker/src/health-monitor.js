@@ -12,7 +12,7 @@ const SNAPSHOT_TTL_MS = 5 * 60_000;
 const DAILY_HOUR_BRT = 8;
 const DAILY_RECOVERY_END_HOUR_BRT = 12; // exclusivo: recupera até 11:59 BRT
 const DAILY_RETRY_MS = 15 * 60_000;
-export const BILLING_TRANSITION_VERSION = 2;
+export const BILLING_TRANSITION_VERSION = 3;
 const CF_WAIT_MS = 15 * 60_000;
 const CF_BILLING_CACHE_MS = 60 * 60_000;
 const CF_BILLING_COST_WARNING_USD = 50; // apenas alerta de observação, não limite de cobrança
@@ -118,8 +118,12 @@ function reusableBilling(cf,now,observation){
      observation.audit?.workers?.periodStart!==cf?.workers?.periodStart ||
      observation.audit?.workers?.cpuMs!==cf?.workers?.cpuMs ||
      observation.audit?.workers?.requests!==cf?.workers?.requests ||
-     observation.audit?.billedCost!==cf?.billedCost ||
-     (!cf?.ok && observation.audit?.rowCount!==cf?.rowCount))) return false;
+     observation.audit?.billedCost!==(cf?.reportedSubtotal??cf?.billedCost) ||
+     (cf?.workers?.status!=='verified' &&
+       (observation.audit?.rowCount!==cf?.rowCount ||
+        observation.audit?.inCycleRows!==cf?.inCycleRows ||
+        observation.audit?.metricDiagnostics?.unrecognizedRows!==cf?.metricDiagnostics?.unrecognizedRows ||
+        JSON.stringify(observation.audit?.excluded)!==JSON.stringify(cf?.excluded))))) return false;
   if(cf?.transitionVersion!==BILLING_TRANSITION_VERSION || cf.auditVersion!==CF_BILLING_AUDIT_VERSION ||
     cf.reconciliationVersion!==2 || !cf.workers) return false;
   const age=now-Date.parse(cf.at);
@@ -146,10 +150,20 @@ export async function cloudflareBillingSummary(env, now=Date.now(),observation=n
     return out;
   };
   try {
-    const {error,rows,audit,range}=observation || await readBillingUsage(env,now,fetch,prior);
+    const {error,rows,audit,range,history}=observation || await readBillingUsage(env,now,fetch,prior);
     if(error) return save({configured:true,ok:false,at:iso(now),reason:error,range});
     const out={...audit,range};
-    out.transition=billingTransition(rows,out,prior,now);
+    out.transition=billingTransition(rows,out,prior || history,now);
+    if(out.transition?.partial){
+      // Keep published spend and individual readings visible without certifying a total.
+      out.reportedSubtotal=out.billedCost;
+      out.billedCost=null;
+      out.workersBilledCost=null;
+      out.workers={...out.workers,billedCost:null};
+      const w=out.workers;
+      out.transition.knownUsagePct=Math.max(w.cpuUsedPct??0,w.requestUsedPct??0);
+      out.transition.costWarning=out.currency==='USD' && out.reportedSubtotal>=CF_BILLING_COST_WARNING_USD;
+    }
     const start=out.workers?.periodStart || out.transition?.since;
     const end=out.workers?.periodEnd || (start && iso(nextMonthUtc(start)));
     let analytics={status:'unavailable',reason:'billing_cycle_unavailable'};
@@ -220,7 +234,8 @@ export function cloudflareSeverity(cf){
   if(['http_401','http_403'].includes(cf?.reason)) return 'red';
   if(cf?.transition) {
     const t=cf.transition;
-    if(t.usageWarning || t.phase==='overdue') return 'yellow';
+    if(t.knownUsagePct>=100) return 'red';
+    if(t.knownUsagePct>=80 || t.costWarning || t.usageWarning || t.phase==='overdue') return 'yellow';
     return ['pending','delayed'].includes(t.phase)?'info':'yellow';
   }
   if(!cf?.configured||!cf?.ok||!cf?.workers) return 'yellow';
@@ -238,15 +253,21 @@ function cloudflareDetail(cf){
   if(!cf?.configured) return 'Billing Read não configurado';
   if(cf.transition) {
     const t=cf.transition;
-    const message=t.phase==='overdue'?'Há pelo menos 72h sem dados de faturamento para o ciclo de ':
-      'Primeira consolidação pendente para o ciclo de ';
+    const missing=(t.missing||[]).map(k=>k==='cpuMs'?'CPU':'requisições').join(' e ');
+    const message=t.phase==='overdue'?'Há pelo menos 72h sem confirmação de '+missing+' no ciclo de ':
+      'A Cloudflare ainda está consolidando '+missing+' do ciclo de ';
+    const risk=t.knownUsagePct>=80?'Consumo já publicado · '+fmtPct(t.knownUsagePct)+' da franquia de '+
+      (cf.workers.cpuMs!=null?'CPU':'requisições')+'. ':
+      t.costWarning?'Custo já publicado na conta · USD '+cf.reportedSubtotal.toFixed(2)+'. ':
+      t.usageWarning?'Uso estimado atingiu pelo menos 80% da franquia. ':'';
     const usage=cf.analytics?.status==='estimated'?
       ' Estimativa operacional da conta · CPU '+fmtNum(cf.analytics.cpuMs)+' ms · '+fmtNum(cf.analytics.requests)+' requisições.':'';
-    return (t.usageWarning?'Uso estimado atingiu pelo menos 80% da franquia. ':'')+
-      message+fmtDate(t.since)+' BRT.'+usage;
+    return risk+message+fmtDate(t.since)+' BRT.'+usage;
   }
   if(!cf?.ok) return `faturamento sem validação (${text(cf?.reason)||'ciclo indisponível'})`;
   const w=cf.workers||{};
+  if(w.reason==='missing_workers_standard_metrics')
+    return 'A leitura de CPU e requisições não pôde ser validada. Verificar a integridade dos dados de Workers Standard.';
   if(w.status!=='verified')
     return `CPU/requests sem confirmação · ${text(w.reason)||'dados incompletos'} · conferir detalhamento`;
   const extra=cf.billedCost==null?' · custo agregado inconclusivo':'';
@@ -761,6 +782,9 @@ function obsoleteBillingWarning(row,cf){
   const since=cf?.transition?.since || cf?.workers?.periodStart || cf?.lastVerified?.periodEnd;
   const elapsed=Date.parse(row.opened_at)-Date.parse(since);
   const day=24*3_600_000;
+  // Exact v2 label only. A different issue in the same window must survive.
+  if(elapsed>=0 && elapsed<3*day && text(row.detail)==='CPU/requests sem confirmação · missing_workers_standard_metrics · conferir detalhamento')
+    return Boolean(cf?.transition || cf?.workers?.status==='verified');
   if(elapsed>=0 && elapsed<day) return text(row.detail)==='faturamento sem validação (no_current_billing_cycle)';
   return elapsed>=day && elapsed<2*day &&
     text(row.detail)==='Sem medição há pelo menos 24h iniciado em '+fmtDate(since)+' BRT. Consumo atual ainda não verificado.';

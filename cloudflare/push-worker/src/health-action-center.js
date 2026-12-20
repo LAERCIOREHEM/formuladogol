@@ -50,7 +50,9 @@ export function buildActionCenter(snapshot = {}, now = Date.now()) {
         if(cf.transition){
           action.evidence.push('Início do ciclo em UTC '+cf.transition.since);
           action.nextCheck='Nova verificação automática em até 15 minutos.';
-          action.recommendation=cf.transition.usageWarning?
+          action.recommendation=cf.transition.costWarning?
+            'Conferir os produtos com maior custo em Billing → Billable Usage.':
+            cf.transition.knownUsagePct>=80 || cf.transition.usageWarning?
             'Conferir em Workers & Pages → Usage qual recurso se aproxima da franquia e revisar o tráfego dos Workers.':
             'Comparar Workers & Pages → Usage com Billing → Billable Usage. Se apenas o faturamento estiver desatualizado, consultar o suporte da Cloudflare.';
         } else if(denied){

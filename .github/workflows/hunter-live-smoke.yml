@@ -6,6 +6,11 @@ on:
       - '.github/workflows/hunter-live-smoke.yml'
       - 'cloudflare/push-worker/tests/test-hunter-live-sources.mjs'
   workflow_dispatch:
+    inputs:
+      paid_search:
+        description: 'Executar também a busca faturável de diagnóstico no Gemini'
+        type: boolean
+        default: false
   workflow_run:
     workflows: ['Deploy Push Worker']
     types: [completed]
@@ -20,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERIFY_INTEGRATION_REV: '1'
+      VERIFY_PAID_SEARCH: ${{ github.event_name == 'workflow_dispatch' && inputs.paid_search && '1' || '0' }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +39,7 @@ jobs:
         if: github.event_name == 'pull_request'
         working-directory: cloudflare/push-worker
         run: node tests/test-hunter-live-sources.mjs
-      - name: Hot test — Worker, D1, site and Gemini Google Search
+      - name: Verify Worker, D1, site and provider integration
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
@@ -65,7 +71,7 @@ jobs:
           st_status,st=inspect('hunter_status',BASE+'/v1/postgame/status',lambda s,d:s==200 and d.get('ok') is True)
           print('hunter_summary='+json.dumps({k:st.get(k) for k in ('version','publicPending','publicOverdue','publicResolved','publicBudgetGuard','searchProfileVersion','geminiCircuit')},ensure_ascii=False),flush=True)
           if os.getenv('VERIFY_INTEGRATION_REV')=='1':
-              integrated=(st_status==200 and st.get('hunterIntegrationRevision')=='R37-HF2' and st.get('version')==17 and h.get('postgameFastlaneVersion')==17 and st.get('attendanceTargetMinutes')==10 and st.get('attendanceOperationalSlaMinutes')==60)
+              integrated=(st_status==200 and st.get('hunterIntegrationRevision')=='R37-HF2' and st.get('version')==18 and h.get('postgameFastlaneVersion')==18 and st.get('attendanceTargetMinutes')==10 and st.get('attendanceOperationalSlaMinutes')==60)
               outcomes.append(('hunter_integrated_revision',integrated))
               print(('PASS' if integrated else 'FAIL')+' hunter_integrated_revision='+str(st.get('hunterIntegrationRevision')),flush=True)
           events={'401841296':(21492,21379,628385.5),'401841297':(13458,9760,378700)}
@@ -91,11 +97,15 @@ jobs:
           passed=r37page.get('publico')==35155 and r37page.get('renda')==1561842
           outcomes.append(('R37_Pages_event',passed))
           print(('PASS' if passed else 'FAIL')+' R37_Pages_event',flush=True)
-          # Uma chamada real de descoberta, sem modificar público/renda oficiais.
-          # O endpoint possui cache de 15 minutos e circuit breaker.
-          probe_status,probe=inspect('gemini_google_search_live',BASE+'/v1/postgame/search-probe',
-              lambda s,d:s==200 and d.get('ok') is True and d.get('searchObserved') is True and d.get('sourcesFound',0)>0,timeout=90)
-          print('gemini_probe='+json.dumps({k:probe.get(k) for k in ('ok','cached','searchObserved','searchCalls','sourcesFound','model','route','httpStatus','result','error')},ensure_ascii=False),flush=True)
+          # Read-only deployment checks. Live billed search requires explicit dispatch.
+          contract=st.get('geminiInteractionsApi') is True and st.get('geminiDiscoveryOnly') is True and st.get('geminiSearchObservedFromSteps') is True
+          outcomes.append(('gemini_contract',contract))
+          if os.getenv('VERIFY_PAID_SEARCH')=='1':
+              probe_status,probe=inspect('gemini_google_search_live',BASE+'/v1/postgame/search-probe',
+                  lambda s,d:s==200 and d.get('ok') is True and d.get('searchObserved') is True and d.get('sourcesFound',0)>0,timeout=90)
+              print('gemini_probe='+json.dumps({k:probe.get(k) for k in ('ok','cached','searchObserved','searchCalls','sourcesFound','model','route','httpStatus','result','error')},ensure_ascii=False),flush=True)
+          else:
+              print('Paid search disabled. Verified provider contract only.',flush=True)
           diagnostics_status,diags=inspect('documentary_diagnostics',BASE+'/v1/postgame/diagnostics?event_ids=401841296,401841297',
               lambda s,d:s==200 and d.get('ok') is True,timeout=35)
           print('summary='+json.dumps([{'test':name,'passed':passed} for name,passed in outcomes],ensure_ascii=False),flush=True)

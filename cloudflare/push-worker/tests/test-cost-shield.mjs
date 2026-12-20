@@ -6,6 +6,19 @@ import {
 } from '../src/cost-shield.js';
 
 const t=Date.parse('2026-11-19T21:00:00Z');
+const partial={cycleStart:'2026-11-19T00:00:00.000Z',lastSuccessAt:t,cycleUsd:0.04,
+  monthlyProjectedUsd:1.20,partialBilling:true,lastVerifiedMode:'normal'};
+const firstD1=governanceDecision(partial,t);
+assert.equal(firstD1.billingVerified,false);
+assert.equal(firstD1.mode,'unverified');
+assert.equal(firstD1.reportedSubtotalUsd,0.04);
+assert.equal(firstD1.cycleUsd,null);
+assert.equal(firstD1.monthlyProjectedUsd,null);
+assert.equal(firstD1.essentialSportsAllowed,true);
+assert.equal(governanceDecision({...partial,lastVerifiedMode:'optional_paused'},t).optionalAllowed,false);
+assert.equal(governanceDecision({...partial,partialBilling:false},t).billingVerified,true);
+assert.equal(billingCalendarDayUsd([{BillingPeriodStart:'2026-11-19T00:00:00Z',
+  BillingCurrency:'USD',ChargePeriodStart:'2026-11-19T15:00:00Z',BilledCost:6}],t,partial.cycleStart),6);
 const cycle='2026-11-01T00:00:00.000Z';
 const samples=[
   {ts:t-25*3_600_000,cycleStart:cycle,costUsd:0.5},
