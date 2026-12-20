@@ -2,7 +2,7 @@
 // Financial data are delayed observations, NOT a reliable per-request billing cap.
 // Sports monitoring, scores, web push, factual FINAL and health remain independent.
 // Paid AI has a separate atomic call quota, including during billing outages.
-import { auditCloudflareBilling, nextMonthUtc } from './cloudflare-billing-audit.js';
+import { readBillingUsage, nextMonthUtc } from './cloudflare-billing-audit.js';
 import { sendMail, mailConfig } from './mailer.js';
 
 export const COST_SHIELD_VERSION = 2;
@@ -140,24 +140,20 @@ export function getShieldStub(env) {
   return env.COST_SHIELD.get(env.COST_SHIELD.idFromName(SHIELD_NAME));
 }
 
-export async function pollCostShield(env, now=Date.now(), fetcher=fetch) {
+export async function pollCostShield(env, now=Date.now(), fetcher=fetch, observation=null) {
   let report={ok:false,reason:'missing_credentials',at:iso(now)};
   const account=String(env.AI_GATEWAY_ACCOUNT_ID||'').trim();
   const token=String(env.CLOUDFLARE_BILLING_READ_TOKEN||'').trim();
   if(account&&token){
     try{
-      const r=await fetcher('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account)+'/billable-usage',{
-        headers:{authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});
-      const body=await r.json();
-      if(!r.ok||body?.success!==true||!Array.isArray(body?.result))
-        throw new Error('billing_http_'+r.status);
-      const audit=auditCloudflareBilling(body.result,now);
+      const {error,audit,rows}=observation || await readBillingUsage(env,now,fetcher);
+      if(error) throw new Error('billing_'+error);
       if(!audit.ok||!positive(audit.billedCost)||!audit.workers?.periodStart)
         throw new Error('billing_cycle_unavailable');
       if(String(audit.currency).toUpperCase()!=='USD')
         throw new Error('billing_currency_not_usd');
       report={ok:true,cycleStart:audit.workers.periodStart,costUsd:audit.billedCost,
-        dailyUsd:billingCalendarDayUsd(body.result,now,audit.workers.periodStart),
+        dailyUsd:billingCalendarDayUsd(rows,now,audit.workers.periodStart),
         at:iso(now),source:'cloudflare_billable_usage'};
     }catch(error){report={ok:false,reason:String(error?.message||error).slice(0,90),at:iso(now)};}
   }

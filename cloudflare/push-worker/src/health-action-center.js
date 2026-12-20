@@ -49,8 +49,10 @@ export function buildActionCenter(snapshot = {}, now = Date.now()) {
           'Registros no ciclo '+(cf.inCycleRows??'indisponível')];
         if(cf.transition){
           action.evidence.push('Início do ciclo em UTC '+cf.transition.since);
-          action.nextCheck='Nova consulta de faturamento em 15 minutos.';
-          action.recommendation='Verificar a publicação do ciclo em Billing → Billable Usage e a data de início do Workers Standard.';
+          action.nextCheck='Nova verificação automática em até 15 minutos.';
+          action.recommendation=cf.transition.usageWarning?
+            'Conferir em Workers & Pages → Usage qual recurso se aproxima da franquia e revisar o tráfego dos Workers.':
+            'Comparar Workers & Pages → Usage com Billing → Billable Usage. Se apenas o faturamento estiver desatualizado, consultar o suporte da Cloudflare.';
         } else if(denied){
           action.recommendation='Verificar a validade e a permissão Billing Read do token da conta Cloudflare.';
         } else {

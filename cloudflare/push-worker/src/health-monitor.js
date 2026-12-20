@@ -1,6 +1,6 @@
 import { sendMail, mailConfig, maskAddress } from './mailer.js';
 import { aiUsageSummary, providerUsageSummary, postgamePublicCostSummary } from './ai-usage.js';
-import { auditCloudflareBilling, CF_BILLING_AUDIT_VERSION, billingTransition, verifiedPeriod } from './cloudflare-billing-audit.js';
+import { readBillingUsage, nextMonthUtc, CF_BILLING_AUDIT_VERSION, billingTransition, verifiedPeriod } from './cloudflare-billing-audit.js';
 import { fetchWorkersAnalyticsGraphQL, reconcileWorkersAnalytics } from './workers-graphql-reconciliation.js';
 export { summarizeCloudflareWorkersUsage } from './cloudflare-billing-audit.js';
 import { OPS_INTELLIGENCE_CONSTANTS, opsIntelligenceStatus } from './ops-intelligence.js';
@@ -12,7 +12,7 @@ const SNAPSHOT_TTL_MS = 5 * 60_000;
 const DAILY_HOUR_BRT = 8;
 const DAILY_RECOVERY_END_HOUR_BRT = 12; // exclusivo: recupera até 11:59 BRT
 const DAILY_RETRY_MS = 15 * 60_000;
-export const BILLING_TRANSITION_VERSION = 1;
+export const BILLING_TRANSITION_VERSION = 2;
 const CF_WAIT_MS = 15 * 60_000;
 const CF_BILLING_CACHE_MS = 60 * 60_000;
 const CF_BILLING_COST_WARNING_USD = 50; // apenas alerta de observação, não limite de cobrança
@@ -112,25 +112,32 @@ export function classifyPagesAvailability(probe, previous=null, now=Date.now()) 
 
 // The health cron runs every five minutes. Never keep a cache entry across
 // a UTC cycle boundary or a severity deadline, even with a fresh snapshot.
-function reusableBilling(cf,now){
+function reusableBilling(cf,now,observation){
+  if(observation && (observation.error || observation.audit?.ok!==cf?.ok ||
+     observation.audit?.workers?.status!==cf?.workers?.status ||
+     observation.audit?.workers?.periodStart!==cf?.workers?.periodStart ||
+     observation.audit?.workers?.cpuMs!==cf?.workers?.cpuMs ||
+     observation.audit?.workers?.requests!==cf?.workers?.requests ||
+     observation.audit?.billedCost!==cf?.billedCost ||
+     (!cf?.ok && observation.audit?.rowCount!==cf?.rowCount))) return false;
   if(cf?.transitionVersion!==BILLING_TRANSITION_VERSION || cf.auditVersion!==CF_BILLING_AUDIT_VERSION ||
     cf.reconciliationVersion!==2 || !cf.workers) return false;
   const age=now-Date.parse(cf.at);
   const t=cf.transition;
   if(t){
-    const deadline=t.phase==='pending'?Date.parse(t.warningAt):t.phase==='delayed'?Date.parse(t.criticalAt):Infinity;
+    const deadline=t.phase==='pending'?Date.parse(t.firstDayClosedAt):t.phase==='delayed'?Date.parse(t.warningAt):Infinity;
     return age>=0 && age<CF_WAIT_MS && now<deadline;
   }
   return age>=0 && age<(cf.ok?CF_BILLING_CACHE_MS:CF_WAIT_MS) &&
     (!cf.workers.periodEnd || now<Date.parse(cf.workers.periodEnd));
 }
 
-export async function cloudflareBillingSummary(env, now=Date.now()) {
+export async function cloudflareBillingSummary(env, now=Date.now(),observation=null) {
   const token=text(env.CLOUDFLARE_BILLING_READ_TOKEN);
   const account=text(env.AI_GATEWAY_ACCOUNT_ID);
   if(!token||!account) return {configured:false,ok:false,reason:'not_configured'};
   const cache=safeJson(await metaGet(env,'cloudflare_billing_cache'),null);
-  if(reusableBilling(cache,now)) return cache;
+  if(reusableBilling(cache,now,observation)) return cache;
   const prior=verifiedPeriod(cache) || cache?.lastVerified || null;
   const save=async out=>{
     out.transitionVersion=BILLING_TRANSITION_VERSION;
@@ -139,18 +146,14 @@ export async function cloudflareBillingSummary(env, now=Date.now()) {
     return out;
   };
   try {
-    const r=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/billable-usage`,{headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(8000)});
-    const raw=await r.json().catch(()=>null);
-    const rows=Array.isArray(raw?.result)?raw.result:null;
-    if(!r.ok||raw?.success!==true||!rows){
-      const out={configured:true,ok:false,at:iso(now),reason:`http_${r.status}`};
-      return save(out);
-    }
-    const out=auditCloudflareBilling(rows,now);
+    const {error,rows,audit,range}=observation || await readBillingUsage(env,now,fetch,prior);
+    if(error) return save({configured:true,ok:false,at:iso(now),reason:error,range});
+    const out={...audit,range};
     out.transition=billingTransition(rows,out,prior,now);
-    const start=out.workers?.periodStart,end=out.workers?.periodEnd;
+    const start=out.workers?.periodStart || out.transition?.since;
+    const end=out.workers?.periodEnd || (start && iso(nextMonthUtc(start)));
     let analytics={status:'unavailable',reason:'billing_cycle_unavailable'};
-    if(start&&end) {
+    if(start && end && Date.parse(start)<now && now<Date.parse(end)) {
       const through=new Date(Math.min(now,Date.parse(end)-1)).toISOString();
       analytics=await fetchWorkersAnalyticsGraphQL({
         token:text(env.CLOUDFLARE_ANALYTICS_READ_TOKEN),
@@ -158,6 +161,10 @@ export async function cloudflareBillingSummary(env, now=Date.now()) {
       });
     }
     out.analytics=analytics;
+    if(out.transition && analytics.status==='estimated'){
+      const peak=100*Math.max(analytics.cpuMs/out.workers.cpuIncludedMs,analytics.requests/out.workers.requestsIncluded);
+      out.transition.usageWarning=peak>=80;
+    }
     out.reconciliation=reconcileWorkersAnalytics(out,analytics);
     out.reconciliationVersion=2;
     return save(out);
@@ -213,8 +220,8 @@ export function cloudflareSeverity(cf){
   if(['http_401','http_403'].includes(cf?.reason)) return 'red';
   if(cf?.transition) {
     const t=cf.transition;
-    if(t.phase==='overdue') return 'red';
-    return t.phase==='pending'?'info':'yellow';
+    if(t.usageWarning || t.phase==='overdue') return 'yellow';
+    return ['pending','delayed'].includes(t.phase)?'info':'yellow';
   }
   if(!cf?.configured||!cf?.ok||!cf?.workers) return 'yellow';
   const w=cf.workers;
@@ -231,9 +238,12 @@ function cloudflareDetail(cf){
   if(!cf?.configured) return 'Billing Read não configurado';
   if(cf.transition) {
     const t=cf.transition;
-    const message=t.phase==='pending'?'Aguardando os primeiros dados do ciclo':
-      t.phase==='delayed'?'Sem medição há pelo menos 24h':'Sem medição há pelo menos 48h';
-    return message+' iniciado em '+fmtDate(t.since)+' BRT. Consumo atual ainda não verificado.';
+    const message=t.phase==='overdue'?'Há pelo menos 72h sem dados de faturamento para o ciclo de ':
+      'Primeira consolidação pendente para o ciclo de ';
+    const usage=cf.analytics?.status==='estimated'?
+      ' Estimativa operacional da conta · CPU '+fmtNum(cf.analytics.cpuMs)+' ms · '+fmtNum(cf.analytics.requests)+' requisições.':'';
+    return (t.usageWarning?'Uso estimado atingiu pelo menos 80% da franquia. ':'')+
+      message+fmtDate(t.since)+' BRT.'+usage;
   }
   if(!cf?.ok) return `faturamento sem validação (${text(cf?.reason)||'ciclo indisponível'})`;
   const w=cf.workers||{};
@@ -294,10 +304,10 @@ export function continentalAgendaHealth(agenda = {}, now = Date.now()) {
   return { severity: 'green', detail:`${nextText}${fallback>0?` · ${fallback} fallback(s) CONMEBOL válido(s) (informativo)`:''}` };
 }
 
-export async function collectHealthSnapshot(env, monitor = null, now = Date.now(), force = false) {
+export async function collectHealthSnapshot(env, monitor = null, now = Date.now(), force = false, billing=null) {
   const previous = safeJson(await metaGet(env,'snapshot'),null);
   if (!force && previous?.dailyDigestVersion===DAILY_DIGEST_VERSION && previous.billingTransitionVersion===BILLING_TRANSITION_VERSION &&
-      (!previous.cloudflareBilling?.workers || reusableBilling(previous.cloudflareBilling,now)) &&
+      ((!billing && !previous.cloudflareBilling?.workers) || reusableBilling(previous.cloudflareBilling,now,billing)) &&
       Number(previous.policyVersion) === HEALTH_POLICY_VERSION && now-(Date.parse(previous.at)||0)<SNAPSHOT_TTL_MS) return previous;
   const [site, publicAudit, factualAuditResponse, ragManifestResponse, reliabilitySnapshotResponse, continentalAgendaResponse, orchHealth, orchStatus, ai, providers, post, postRowsRaw, postCost, cfBilling, opsIntelligence] = await Promise.all([
     probePagesAvailability(text(env.SITE_BASE)||SITE),
@@ -327,7 +337,7 @@ export async function collectHealthSnapshot(env, monitor = null, now = Date.now(
       LEFT JOIN postgame_match_context c ON c.event_id=p.event_id
       WHERE p.league='bra.1' AND p.public_status NOT IN ('resolved','not_applicable','eligibility_pending') ORDER BY p.final_at ASC LIMIT 20`).all(),
     postgamePublicCostSummary(env,now),
-    cloudflareBillingSummary(env,now),
+    cloudflareBillingSummary(env,now,billing),
     opsIntelligenceStatus(env)
   ]);
   // Observabilidade factual: identificamos partidas pendentes e falhas por provedor.
@@ -746,13 +756,22 @@ export async function syncOverallRecovery(env, previousSnapshot, snapshot, { dai
 export const HEALTH_RECOVERY_STABLE_MS = 10 * 60_000;
 export const HEALTH_RECOVERY_MAX_GAP_MS = 7 * 60_000;
 
+function obsoleteBillingWarning(row,cf){
+  if(row?.severity!=='yellow') return false;
+  const since=cf?.transition?.since || cf?.workers?.periodStart || cf?.lastVerified?.periodEnd;
+  const elapsed=Date.parse(row.opened_at)-Date.parse(since);
+  const day=24*3_600_000;
+  if(elapsed>=0 && elapsed<day) return text(row.detail)==='faturamento sem validação (no_current_billing_cycle)';
+  return elapsed>=day && elapsed<2*day &&
+    text(row.detail)==='Sem medição há pelo menos 24h iniciado em '+fmtDate(since)+' BRT. Consumo atual ainda não verificado.';
+}
+
 // R10R17.6: amarelo confirmado após 15 minutos; vermelho imediato.
 // Usa o D1 health_incidents já existente, sem migração, para deduplicar por indicador.
 export async function syncIncidents(env,snapshot,now=Date.now(),{dailySentThisRun=false}={}){
   const activeActions=snapshot?.actionCenter?.requiresAttention||buildActionCenter(snapshot,now).requiresAttention;
   const active=new Set();
-  // Do not send recovery for the legacy false alarm or let it suppress
-  // a real 24-hour warning. Keep unrelated incidents open until verified.
+  // The absence of the first daily batch is not a recovery from a real incident.
   const waiting=snapshot.indicators?.some(i=>i.id==='cloudflare' && i.severity==='info');
   let recoveredSent=0;
   let alertsSent=0;
@@ -780,6 +799,8 @@ export async function syncIncidents(env,snapshot,now=Date.now(),{dailySentThisRu
     if(recoveredProvider)continue;
     active.add(key);
     let row=await env.DB.prepare('SELECT * FROM health_incidents WHERE incident_key=?').bind(key).first();
+    // A genuine new yellow must not inherit "sent" from the old 24h warning.
+    if(action.id==='cloudflare' && obsoleteBillingWarning(row,snapshot.cloudflareBilling)) row=null;
     if(row?.status==='recovering'){
       // Uma nova falha cancela a contagem verde sem recriar o incidente nem spam.
       await env.DB.prepare("UPDATE health_incidents SET status='open',resolved_at=NULL WHERE incident_key=?")
@@ -843,10 +864,7 @@ export async function syncIncidents(env,snapshot,now=Date.now(),{dailySentThisRu
     const id=text(row.incident_key).replace(/^health:/,'');
     if(id==='cloudflare'){
       const cf=snapshot.cloudflareBilling;
-      const start=Date.parse(waiting?cf?.transition?.since:cf?.workers?.periodStart);
-      const elapsed=Date.parse(row.opened_at)-start;
-      if(row.severity==='yellow' && text(row.detail)==='faturamento sem validação (no_current_billing_cycle)' &&
-         elapsed>=0 && elapsed<24*3_600_000 && (waiting || cf?.workers?.status==='verified')){
+      if(obsoleteBillingWarning(row,cf) && (waiting || cf?.workers?.status==='verified')){
         await env.DB.prepare("UPDATE health_incidents SET status='resolved',resolved_at=?,email_status='resolved_silent' WHERE incident_key=? AND detail=? AND opened_at=?")
           .bind(iso(now),row.incident_key,row.detail,row.opened_at).run();
         silentRecovery++;
@@ -920,7 +938,7 @@ async function markDailyAttempt(env,br,attempts,status,error='',now=Date.now()){
   ]);
 }
 
-export async function runHealthMonitor(env, monitor=null, now=Date.now()){
+export async function runHealthMonitor(env, monitor=null, now=Date.now(),billing=null){
   const br=brParts(now);
   await Promise.all([metaPut(env,'last_health_started_at',iso(now)),metaPut(env,'daily_target_date',br.date)]);
   const [lastDigest,lastAttemptAt,attemptDate,attemptsRaw,lastAttemptStatus]=await Promise.all([
@@ -930,7 +948,7 @@ export async function runHealthMonitor(env, monitor=null, now=Date.now()){
   let snapshot=null; let daily=decision.state; let dailySentThisRun=false; let correctedSentThisRun=false;
   try {
     const previousSnapshot=safeJson(await metaGet(env,'snapshot'),null);
-    snapshot=await collectHealthSnapshot(env,monitor,now,false);
+    snapshot=await collectHealthSnapshot(env,monitor,now,false,billing);
 
     // O relatório diário tem prioridade sobre a sincronização de incidentes. Assim,
     // mesmo uma execução pressionada por CPU/I/O tenta entregar o digest primeiro.
@@ -979,7 +997,7 @@ export async function runHealthMonitor(env, monitor=null, now=Date.now()){
     const incidentSync=await syncIncidents(env,snapshot,now,{dailySentThisRun:dailySentThisRun||correctedSentThisRun});
     const overallRecovery=await syncOverallRecovery(env,previousSnapshot,snapshot,
       {dailySentThisRun:dailySentThisRun||correctedSentThisRun,coveredByActionRecovery:incidentSync.recoveredSent>0||incidentSync.silentRecovery>0,now});
-    const completed={at:iso(now),state:snapshot.state,daily,overallRecovery:overallRecovery.status};
+    const completed={at:iso(now),state:snapshot.state,daily,overallRecovery:overallRecovery.status,incidentSync};
     await Promise.all([metaPut(env,'last_health_completed_at',iso(now)),metaPut(env,'last_health_run',JSON.stringify(completed)),metaPut(env,'last_health_error','')]);
     return {ok:true,state:snapshot.state,daily,snapshot};
   } catch(error){

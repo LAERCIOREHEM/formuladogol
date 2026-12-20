@@ -1,6 +1,7 @@
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 import { getConsent, changeConsent, runEditorial, editorialStatus } from './editorial-2026.js';
 import { PushState } from './push-state.js';
+import { readBillingUsage } from './cloudflare-billing-audit.js';
 import { CostShieldState, pollCostShield, readCostShield, getShieldStub, COST_SHIELD_VERSION } from './cost-shield.js';
 import { SportsMonitor } from './sports-monitor.js';
 import { enrichSportsMonitorLiveFacts, SPORTS_MONITOR_FACTS_VERSION } from './monitor-live-facts.js';
@@ -570,12 +571,14 @@ export default {
     // diário independente do caminho esportivo de 1 minuto.
     if (cron === '*/5 * * * *') {
       // R2: financial observations never interrupt health or the 08h digest.
-      const shield = await pollCostShield(env);
+      const now=Date.now();
+      const billing=await readBillingUsage(env,now);
+      const shield = await pollCostShield(env,now,fetch,billing);
       if (!shield.billingVerified) console.warn('COST_SHIELD_R2_UNVERIFIED:'+shield.reason);
       ctx.waitUntil((async()=>{
         let status=null;
         try { const r=await monitor.fetch('https://internal/status'); if(r.ok) status=await r.json(); } catch(_) {}
-        return runHealthMonitor(env,status);
+        return runHealthMonitor(env,status,now,billing);
       })().catch((error)=>{ console.error(`health monitor failed: ${String(error?.message||error).slice(0,500)}`); }));
       ctx.waitUntil(runEditorial(env).catch(()=>console.error('SC-R2 editorial cycle failed')));
       return;

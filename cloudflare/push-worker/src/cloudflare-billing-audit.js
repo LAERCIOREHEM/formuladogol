@@ -9,6 +9,7 @@ const REQUEST_OVERAGE_PER_MILLION_USD = 0.30;
 export const CF_BILLING_AUDIT_VERSION = 4;
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
+const MAX_BILLING_LAG = 72*HOUR;
 
 function str(x) { return String(x ?? '').trim(); }
 function n(x) { const v = Number(x); return Number.isFinite(v) ? v : null; }
@@ -281,7 +282,7 @@ export function auditCloudflareBilling(rows=[],now=Date.now()) {
   const staleMs=Math.max(0,now-Math.min(latestCpu||0,latestReq||0));
   const missingMetrics=nCpu===0||nReq===0;
   const incomplete=ambiguous||missingMetrics||base.inCycleRows===0;
-  const stale=staleMs>72*HOUR;
+  const stale=staleMs>MAX_BILLING_LAG;
   const status=missingMetrics?'unavailable':incomplete?'partial':stale?'stale':'verified';
   const cpuVal=nCpu?cpu:null,requestVal=nReq?requests:null;
   // A extrapolação usa a data da última medição, nunca o relógio puro
@@ -356,8 +357,43 @@ export function billingTransition(rows, audit, previous, now) {
   const boundary=validDate(history?.periodEnd);
   if(boundary==null || boundary>now) return null;
   const elapsed=now-boundary;
-  return {since:iso(boundary),phase:elapsed<DAY?'pending':elapsed<2*DAY?'delayed':'overdue',
-    warningAt:iso(boundary+DAY),criticalAt:iso(boundary+2*DAY),history};
+  return {since:iso(boundary),phase:elapsed<DAY?'pending':elapsed<MAX_BILLING_LAG?'delayed':'overdue',
+    firstDayClosedAt:iso(boundary+DAY),warningAt:iso(boundary+MAX_BILLING_LAG),history};
+}
+
+// One observation per cron for both consumers. Never concatenate result sets:
+// the default period can still be the one that just closed.
+export async function readBillingUsage(env,now,fetchImpl=fetch,previous=null){
+  const account=str(env.AI_GATEWAY_ACCOUNT_ID), token=str(env.CLOUDFLARE_BILLING_READ_TOKEN);
+  if(!account || !token) return {error:'not_configured'};
+  const url='https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account)+'/billable-usage';
+  async function query(suffix=''){
+    const r=await fetchImpl(url+suffix,{headers:{authorization:'Bearer '+token},
+      cache:'no-store',signal:AbortSignal.timeout(suffix?4000:8000)});
+    if(!r.ok) return {error:'http_'+r.status};
+    const data=await r.json();
+    if(data?.success!==true || !Array.isArray(data.result)) return {error:'invalid_billing_response'};
+    const rows=data.result;
+    return {rows,audit:auditCloudflareBilling(rows,now)};
+  }
+  try {
+    const current=await query();
+    if(current.error || current.audit.ok) return current;
+    const t=billingTransition(current.rows,current.audit,previous,now);
+    if(!t || t.phase==='pending' || now>=nextMonthUtc(t.since)) return current;
+    const range={from:t.since.slice(0,10),to:iso(now).slice(0,10),defaultRows:current.rows.length};
+    const scoped=await query('?from='+range.from+'&to='+range.to);
+    if(scoped.error) return {error:scoped.error,range};
+    range.rows=scoped.rows.length;
+    if(!scoped.rows.length) return {...current,range};
+    if(scoped.audit.workers.periodStart===t.since) return {...scoped,range};
+    // An endpoint ignoring dates may repeat the old rows. Anything else
+    // (unexpected anchor, invalid dates, conflicting history) needs review.
+    if(billingTransition(scoped.rows,scoped.audit,null,now)?.since===t.since) return {...current,range};
+    return {error:'billing_range_mismatch',range};
+  } catch {
+    return {error:'billing_read_failed'};
+  }
 }
 
 /** Compatibilidade com teste existente; novos consumidores devem ler audit. */

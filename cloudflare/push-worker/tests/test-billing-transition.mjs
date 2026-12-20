@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { nextMonthUtc, auditCloudflareBilling, billingTransition } from '../src/cloudflare-billing-audit.js';
+import { readBillingUsage, nextMonthUtc, auditCloudflareBilling, billingTransition } from '../src/cloudflare-billing-audit.js';
 import { cloudflareBillingSummary, cloudflareSeverity, cloudflareDigestLines,
   digestMessage, runHealthMonitor, DAILY_DIGEST_VERSION, BILLING_TRANSITION_VERSION, HEALTH_POLICY_VERSION, overallRecoveryDecision, syncIncidents, healthMonitorStatus } from '../src/health-monitor.js';
-import { governanceDecision } from '../src/cost-shield.js';
+import { pollCostShield, governanceDecision } from '../src/cost-shield.js';
 import { buildActionCenter } from '../src/health-action-center.js';
 
 const sql=new DatabaseSync(':memory:');
@@ -41,12 +41,27 @@ for(const [a,b] of [['2026-12-19','2027-01-19'],['2027-01-31','2027-02-28'],
   assert.equal(transition(end+day-1).phase,'pending');
   assert.equal(transition(end+day).phase,'delayed');
   assert.equal(transition(end+2*day-1).phase,'delayed');
-  assert.equal(transition(end+2*day).phase,'overdue');
+  assert.equal(transition(end+2*day).phase,'delayed');
+  assert.equal(transition(end+3*day-1).phase,'delayed');
+  assert.equal(transition(end+3*day).phase,'overdue');
 }
 const read=now=>cloudflareBillingSummary(env,now);
 const original=globalThis.fetch;
 let calls=0,rows=old,status=200;
-globalThis.fetch=async url=>{
+let rangeRows=[],rangeStatus=200,analyticsCpu=469690,analyticsRequests=2030;
+const scopes=[],windows=[];
+globalThis.fetch=async (url,init)=>{
+  const u=new URL(url);
+  if(u.pathname.endsWith('/graphql')){
+    windows.push(JSON.parse(init.body).variables);
+    return Response.json({data:{viewer:{accounts:[{workersInvocationsAdaptive:[
+      {dimensions:{scriptName:'fixture'},sum:{requests:analyticsRequests,cpuTimeUs:analyticsCpu*1000}}
+    ]}]}}});
+  }
+  if(u.search){
+    scopes.push(u.search);
+    return Response.json({success:rangeStatus===200,result:rangeRows},{status:rangeStatus});
+  }
   assert.match(String(url),/billable-usage$/);
   calls++;
   return Response.json({success:status===200,result:rows},{status});
@@ -123,37 +138,129 @@ try{
   rows=[];
   assert.equal(cloudflareSeverity(await read(boundary+15*min)),'info');
   assert.equal(calls,3);
-  rows=old;
+  // Same split as the 19 Dec alert. All 481 rows are from the old period.
+  rows=[...old,...Array.from({length:479},(_,idx)=>({
+    ServiceName:'Storage',BillingPeriodStart:iso(period),ChargePeriodStart:iso(boundary-day),
+    ChargePeriodEnd:iso(boundary),BillingCurrency:'USD',BilledCost:0,ResourceId:'example-'+idx
+  }))];
   await read(boundary+day-1);
-  const warning=shot(await read(boundary+day));
-  assert.equal(warning.state,'yellow');
-  assert.match(digestMessage(warning).body,/Cloudflare/);
-  await syncIncidents(env,warning,boundary+day);
+  assert.equal(scopes.length,0);
+  const delayed=await read(boundary+day);
+  assert.equal(delayed.rowCount,481);
+  assert.equal(delayed.inCycleRows,0);
+  assert.deepEqual(scopes,['?from=2026-12-19&to=2026-12-20']);
+  assert.equal(delayed.transition.phase,'delayed');
+  assert.equal(delayed.analytics.reason,'analytics_read_not_configured');
+  assert.equal(delayed.workers.cpuMs,null);
+  assert.equal(delayed.workers.requests,null);
+  assert.equal(delayed.billedCost,null);
+  const quiet=shot(delayed);
+  assert.equal(quiet.state,'green');
+  assert.equal(quiet.actionCenter.requiresAttention.length,0);
+  assert.doesNotMatch(digestMessage(quiet).body,/Cloudflare|aguardando|faturamento/i);
+  for(const i of [0,15,20]) await syncIncidents(env,quiet,boundary+day+i*min);
   assert.equal(sent.length,0);
-  await syncIncidents(env,warning,boundary+day+15*min);
-  assert.equal(sent.length,1);
-  await syncIncidents(env,warning,boundary+day+20*min);
-  assert.equal(sent.length,1);
-  await read(boundary+2*day-1);
-  const overdue=shot(await read(boundary+2*day));
-  assert.equal(overdue.state,'red');
-  assert.match(digestMessage(overdue).subject,/crítico/);
-  await syncIncidents(env,overdue,boundary+2*day);
-  assert.equal(sent.length,2);
-  assert.match(sent[1],/CRÍTICO/);
-  await syncIncidents(env,info,boundary+2*day+5*min);
-  assert.equal(sql.prepare('SELECT status FROM health_incidents').get().status,'open');
-  rows=pair(boundary,boundary+2*day,200);
-  const resumed=await read(boundary+2*day+15*min);
+  // Replay the exact incident and cron. Neither a follow-up nor a recovery mail.
+  const detail='Sem medição há pelo menos 24h iniciado em 18/12/2026, 21:00 BRT. Consumo atual ainda não verificado.';
+  const open=(d,at)=>sql.prepare("UPDATE health_incidents SET status='open',detail=?,opened_at=?,severity='yellow',email_status='sent',resolved_at=NULL").run(d,iso(at));
+  const ticket=()=>sql.prepare('SELECT status,email_status FROM health_incidents').get();
+  const tick=boundary+day+60*min;
+  open(detail,boundary+day+5*min);
+  const replay={...cached,...quiet,at:iso(tick),cloudflareBilling:{...delayed,at:iso(tick)}};
+  sql.prepare("UPDATE health_monitor_meta SET value=? WHERE key='snapshot'").run(JSON.stringify(replay));
+  await runHealthMonitor(mockEnv,null,tick);
+  const after=await healthMonitorStatus(mockEnv,tick);
+  assert.equal(after.lastRun.incidentSync.silentRecovery,1);
+  assert.equal(after.lastRun.incidentSync.recoveredSent,0);
+  assert.equal(after.dailyDigestPolicy.alertCount,0);
+  assert.equal(inbox.length,1);
+  assert.equal(ticket().email_status,'resolved_silent');
+  open(detail,boundary-day);
+  await syncIncidents(env,quiet,tick);
+  assert.equal(ticket().status,'open','another period must not be resolved');
+  open('Billing Read HTTP 403',boundary+day+min);
+  await syncIncidents(env,quiet,tick);
+  assert.equal(ticket().status,'open','other incidents stay open during missing measurement');
+  open(detail,boundary+day+min);
+  await syncIncidents(env,quiet,tick);
+  assert.equal(ticket().status,'resolved');
+  env.CLOUDFLARE_ANALYTICS_READ_TOKEN='fixture';
+  const estimate=await read(tick);
+  assert.equal(windows[0].start,iso(boundary));
+  assert.equal(windows[0].end,iso(tick-1));
+  assert.equal(estimate.reconciliation.operationalCpuMs,469690);
+  assert.equal(estimate.reconciliation.operationalRequests,2030);
+  assert.equal(estimate.reconciliation.billableCertified,false);
+  assert.equal(estimate.billedCost,null);
+  assert.equal(estimate.workers.cpuMs,null);
+  assert.equal(cloudflareSeverity(estimate),'info');
+  assert.match(cloudflareDigestLines(estimate).join(' '),/Estimativa operacional/);
+  assert.equal(shot(estimate).actionCenter.requiresAttention.length,0);
+  for(const [i,cpu,req] of [[15,24e6,1],[30,0,8e6]]){
+    analyticsCpu=cpu;analyticsRequests=req;
+    const risk=await read(tick+i*min);
+    assert.equal(risk.transition.usageWarning,true);
+    assert.equal(cloudflareSeverity(risk),'yellow');
+    assert.match(digestMessage(shot(risk)).body,/Usage/);
+    assert.equal(risk.workers.cpuMs,null);
+  }
+  delete env.CLOUDFLARE_ANALYTICS_READ_TOKEN;
+  rangeRows=old;
+  const repeated=await read(boundary+2*day);
+  assert.equal(cloudflareSeverity(repeated),'info');
+  assert.equal(repeated.workers.requests,null);
+  await syncIncidents(env,shot(repeated),boundary+2*day);
+  assert.equal(sent.length,0);
+  rangeRows=[];
+  await read(boundary+3*day-1);
+  const overdue=shot(await read(boundary+3*day));
+  assert.equal(overdue.state,'yellow');
+  assert.match(digestMessage(overdue).body,/Cloudflare/);
+  open(detail,boundary+day+min);
+  for(const i of [0,14,15,25]) {
+    await syncIncidents(env,overdue,boundary+3*day+i*min);
+    assert.equal(sent.length,i<15?0:1);
+  }
+  assert.match(sent[0],/ATENÇÃO/);
+  // Explicit period wins while the default still serves only the closed month.
+  const resumedAt=boundary+3*day+30*min;
+  rangeRows=pair(boundary,boundary+3*day,200);
+  const shared=await readBillingUsage(env,resumedAt);
+  const count=calls+scopes.length;
+  let sample;
+  const shieldEnv={...env,COST_SHIELD:{idFromName:x=>x,get:()=>({async fetch(url,init){
+    sample=JSON.parse(init.body).report;return Response.json({justEscalated:false});
+  }})}};
+  await pollCostShield(shieldEnv,resumedAt,fetch,shared);
+  const resumed=await cloudflareBillingSummary(env,resumedAt,shared);
+  assert.equal(calls+scopes.length,count);
+  assert.equal(sample.ok,true);
+  assert.equal(sample.cycleStart,iso(boundary));
+  assert.equal(sample.costUsd,0);
   assert.equal(resumed.transition,null);
   assert.match(digestMessage(shot(resumed)).body,/Cloudflare · CPU/);
   assert.equal(resumed.workers.cpuMs,200);
+  assert.equal(resumed.workers.requests,555);
   assert.equal(cloudflareSeverity(resumed),'green');
-  for(const i of [15,20,25]) await syncIncidents(env,shot(resumed),boundary+2*day+i*min);
-  assert.equal(sent.length,3);
-  assert.match(sent[2],/RECUPERADO/);
+  for(const i of [0,5,10]) await syncIncidents(env,shot(resumed),resumedAt+i*min);
+  assert.equal(sent.length,2);
+  assert.match(sent[1],/RECUPERADO/);
+  open(detail,boundary+day+min);
+  await syncIncidents(env,shot(resumed),resumedAt);
+  assert.equal(ticket().email_status,'resolved_silent');
+  rangeRows=[rangeRows[0]];
+  assert.equal(cloudflareSeverity((await readBillingUsage(env,resumedAt)).audit),'yellow');
+  rangeRows=[{...old[0],BillingPeriodStart:'bad'}];
+  assert.equal((await readBillingUsage(env,resumedAt)).error,'billing_range_mismatch');
+  for(rangeStatus of [401,403,500]){
+    const problem=await readBillingUsage(env,resumedAt);
+    assert.equal(cloudflareSeverity(await cloudflareBillingSummary(env,resumedAt,problem)),rangeStatus===500?'yellow':'red');
+  }
+  rangeStatus=200;
+  rows=pair(boundary,boundary+3*day);
   for(status of [401,403,500]){
-    const failed=await read(boundary+3*day);
+    const failed=await read(boundary+4*day+(status-401)*min);
+    assert.equal(failed.reason,'http_'+status);
     assert.equal(cloudflareSeverity(failed),status===500?'yellow':'red');
     assert.equal(failed.lastVerified.cpuMs,200);
     assert.ok(!failed.transition);
@@ -169,8 +276,8 @@ try{
   assert.equal(governanceDecision({...state,lastVerifiedMode:'optional_paused'},boundary).optionalAllowed,false);
   assert.equal(governanceDecision({...state,lastVerifiedMode:'optional_paused'},boundary+60*min).optionalAllowed,true);
   assert.equal(governanceDecision({...state,d1LastSuccessAt:boundary,d1Read:5e9},boundary).optionalAllowed,false);
-  const health=await healthMonitorStatus(env,morning+17*min);
+  const health=await healthMonitorStatus(env,tick+17*min);
   assert.equal(health.workerAvailability.responding,true);
   assert.equal(health.workerAvailability.schedulerFresh,false);
-  console.log('FDG-CF-HF1 PASS · UTC, cache, history, 24/48h, HTTP, alerts, recovery, D1, cost shield');
+  console.log('FDG-CF-HF1 PASS · UTC, cache, history, 24/48/72h, range, Analytics, HTTP, alerts, recovery, D1, cost shield');
 }finally{globalThis.fetch=original;sql.close();}
