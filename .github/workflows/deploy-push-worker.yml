@@ -780,7 +780,8 @@ jobs:
           const fs=require('node:fs');
           const h=JSON.parse(fs.readFileSync('/tmp/fdg-health-monitor-status.json','utf8'));
           process.exit(h.ok===true && h.scheduler?.stale===false &&
-            h.workerAvailability?.responding===true && h.snapshot?.billingTransitionVersion===1 &&
+            h.workerAvailability?.responding===true && h.snapshot?.billingTransitionVersion===2 &&
+            h.lastRun?.incidentSync &&
             h.dailyDigestPolicy?.version===2 ? 0 : 1);
           NODE
             then
@@ -808,7 +809,7 @@ jobs:
           const cf=h.snapshot?.cloudflareBilling;
           const metric=h.snapshot?.indicators?.find(item=>item.id==='cloudflare');
           if (h.workerAvailability?.responding!==true || h.workerAvailability?.schedulerFresh!==true ||
-              h.snapshot?.billingTransitionVersion!==1 || !metric || !cf) {
+              h.snapshot?.billingTransitionVersion!==2 || !h.lastRun?.incidentSync || !metric || !cf) {
             throw new Error('FDG-CF-HF1 ausente ou sem execução do monitor atualizado');
           }
           const policy=h.dailyDigestPolicy;
@@ -819,14 +820,21 @@ jobs:
           }
           console.log('Relatório diário v2 confirmado', policy.alertCount, 'alertas');
           if (cf.transition) {
-            const expected={pending:'info',delayed:'yellow',overdue:'red'}[cf.transition.phase];
+            const risk=cf.analytics?.status==='estimated' &&
+              (cf.analytics.cpuMs>=0.8*cf.workers.cpuIncludedMs || cf.analytics.requests>=0.8*cf.workers.requestsIncluded);
+            const expected=risk?'yellow':{pending:'info',delayed:'info',overdue:'yellow'}[cf.transition.phase];
             if (!expected || metric.severity!==expected || cf.ok!==false ||
-                cf.workers?.cpuMs!==null || cf.workers?.requests!==null ||
-                (expected==='info' && h.snapshot.actionCenter?.requiresAttention?.some(a=>a.id==='cloudflare'))) {
+                cf.workers?.cpuMs!==null || cf.workers?.requests!==null || cf.billedCost!==null ||
+                cf.reconciliation?.billableCertified!==false ||
+                (expected!=='info')!==h.snapshot.actionCenter?.requiresAttention?.some(a=>a.id==='cloudflare')) {
               throw new Error('FDG-CF-HF1 transição inconsistente');
             }
           }
           console.log('FDG-CF-HF1 ativo',metric.severity,cf.transition?.phase||cf.workers?.status||cf.reason);
+          console.log('FDG-CF-HF1 v2', JSON.stringify({at:h.lastRun.at,state:h.lastRun.state,
+            sync:h.lastRun.incidentSync,range:cf.range,rows:cf.rowCount,current:cf.inCycleRows,
+            reason:cf.reason,analytics:cf.analytics?.reason,verified:cf.workers?.status,
+            cpuMs:cf.workers?.cpuMs,requests:cf.workers?.requests}));
           if (h.scheduler?.stale === true) {
             console.error('Scheduler do Health Monitor está stale:', h.scheduler);
             process.exit(1);

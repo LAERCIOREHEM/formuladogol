@@ -337,3 +337,9 @@ A ausência de ciclo só recebe tolerância se houver histórico Workers validad
 ## 19/12/2026 BRT — FDG-CF-HF1 · Relatório das 8h
 
 Preservar a cadência das 08h BRT. Resumir dias normais com cobertura e custos conhecidos. Omitir notas rotineiras, frações de verdes e sinalizações com zero ocorrências. Manter avisos amarelos e vermelhos e as regras de 24h/48h. Encerrar silenciosamente apenas o incidente amarelo legado de ausência de ciclo aberto nas primeiras 24h da transição identificada, sem ocultar erros de acesso ou falhas reais.
+
+## 19/12/2026 BRT — FDG-CF-HF1 · Transição v2
+
+Substitui o escalonamento automático de 24/48h. Na virada comprovada por histórico válido, o primeiro dia fechado habilita uma segunda leitura da [API v1](https://developers.cloudflare.com/api/billing/usage/methods/get-v1/) com intervalo UTC ancorado. Nunca somar respostas. Compartilhar a observação entre Cost Shield e monitor no cron de cinco minutos. Manter histórico separado. Falha de autorização e excesso comprovado continuam críticos. Resposta parcial, inválida ou sem histórico válido continua sob avaliação normal.
+
+O limite interno de 72h acompanha o critério preexistente de desatualização das medições. A ausência isolada do primeiro lote passa a amarelo após esse período e segue a confirmação de 15 minutos. Antes disso fica restrita ao diagnóstico. Uma estimativa de Analytics de pelo menos 80% da franquia permite aviso antecipado quando a leitura opcional estiver configurada. Estimativas nunca certificam cobranças. A migração de incidentes só encerra silenciosamente os dois avisos antigos identificados pelo texto, pela severidade e pela janela do próprio ciclo.
