@@ -396,3 +396,8 @@ Branch `fix/fdg-cf-hf2-partial`, base 75505991. Confirmar a composição do prim
 ## 20/12/2026 BRT — FDG-HEALTH-R1 · Executive & Technical Health Report
 
 Base verificada 1e54a30c, branch feat/fdg-health-r1. Implementação, merge e deploy autorizados após CI verde. Verificar testes de layout em Chrome na CI (binário ausente localmente), [deploy do Worker](../.github/workflows/deploy-push-worker.yml), cron atualizado, dailyDigestPolicy v3 e renderização sobre snapshot real. Não reenviar o relatório de hoje. Validar a primeira entrega natural separadamente. Preservar HF2, alertas, cotas, dados esportivos, 2026 e modelos. Reversão seletiva do conjunto com o workflow compatível, sem alterar o registro de envio.
+
+
+## 20/12/2026 BRT — FDG-HEALTH-R1 publicado · verificação das 09h45
+
+[PR #129](https://github.com/LAERCIOREHEM/formuladogol/pull/129) integrada e publicada pelo [deploy 50626514118](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50626514118/job/156215545591). Contrato v3 verificado pelo cron real das 09h45 BRT e [Health Pages](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50626921601/job/156216815202). O SENT de 20/12 pertence ao formato anterior. Nenhum reenvio solicitado ou disparado. Próxima evidência natural em 21/12 às 08h BRT, verificar dailyDelivery e as duas partes da mensagem recebida antes de certificar entrega ponta a ponta. O primeiro comparativo depende de dois envios v3 bem-sucedidos em datas consecutivas, previsto a partir de 22/12. Não repetir merge ou deploy para essa confirmação.

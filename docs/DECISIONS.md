@@ -354,3 +354,8 @@ Verificações acopladas ao deploy devem conferir as políticas 15 e 18 vigentes
 ## 20/12/2026 BRT — FDG-HEALTH-R1 · Executive & Technical Health Report
 
 Manter relatório completo às 08h BRT todos os dias. Ordenar incidentes críticos antes do resumo, classificar a transição normal do ciclo como informativa e preservar a confirmação de alertas. Mesma estrutura para HTML e texto. Comparar apenas dias consecutivos e o mesmo período financeiro usando uma única chave D1 health_report_previous_v3, lida na tentativa diária e substituída após sucesso, sem armazenar o corpo do e-mail. Mostrar projeção linear com pelo menos 72h de histórico do período, sem alterar o Cost Shield ou os limiares de alerta. Datas de consulta e medição são distintas. A política v3 segue separada da política de monitoramento 15 e da transição de cobrança 3.
+
+
+## 20/12/2026 BRT — FDG-HEALTH-R1 publicado · verificação das 09h45
+
+Política v3 vigente após [PR #129](https://github.com/LAERCIOREHEM/formuladogol/pull/129), [deploy 50626514118](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50626514118/job/156215545591). A versão compacta da PR #126 foi substituída. A evidência de entrega anterior à publicação não demonstra recebimento do novo formato. Preservar o horário das 08h, alertas independentes, HF2, a comparação desde o primeiro envio v3 e o teste de conteúdo e largura na CI.

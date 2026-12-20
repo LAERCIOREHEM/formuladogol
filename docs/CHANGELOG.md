@@ -475,3 +475,8 @@ Leitura compartilhada da cobrança, reconciliação por datas do ciclo após o p
 ## 20/12/2026 BRT — FDG-HEALTH-R1 · Executive & Technical Health Report
 
 Candidato [FDG-HEALTH-R1](../cloudflare/push-worker/src/health-report.js) restaura os indicadores dinâmicos, central priorizada, comparativo, recuperações e custos. HTML e texto no mesmo envio via Cloudflare, SMTP ou Resend. [Testes do relatório](../cloudflare/push-worker/tests/test-health-report.mjs) e validação pré e pós-publicação. Sem mudança de horário ou consultas pagas.
+
+
+## 20/12/2026 BRT — FDG-HEALTH-R1 publicado · verificação das 09h45
+
+[PR #129](https://github.com/LAERCIOREHEM/formuladogol/pull/129) integrada e publicada, [merge 2b16a4fc](https://github.com/LAERCIOREHEM/formuladogol/commit/2b16a4fcf1d4aed6e511a3e4317d68f3133d5055). [deploy 50626514118](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50626514118/job/156215545591) confirmou o monitor v3 e a montagem do relatório completo com o snapshot de produção. Sem envio extraordinário, migrações novas ou mudanças esportivas.
