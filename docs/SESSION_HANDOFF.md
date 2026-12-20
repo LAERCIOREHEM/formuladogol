@@ -387,3 +387,5 @@ Na branch `fix/fdg-cf-hf1-usage`, base c992fb79, o teste com D1 em memória repr
 ## 19/12/2026 BRT — FDG-CF-HF2 · Diagnóstico
 
 Branch `fix/fdg-cf-hf2-partial`, base 75505991. Confirmar a composição do primeiro lote na [verificação de produção](../.github/workflows/health-pages-v14-production-smoke.yml). Corrigir a transição, preservar alertas reais e verificar o ciclo completo antes da integração e publicação autorizadas. Sem intervenção em dados esportivos.
+
+**Candidato da [PR #128](https://github.com/LAERCIOREHEM/formuladogol/pull/128).** [Evidência](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50569800889/job/156038834412) do D1 como único produto recebido. Nove suítes locais aprovadas, incluindo as seis permutações, alerta por métrica individual, ausência após confirmação anterior, cache, dados malformados e prazo original de 72h. Verificar CI e [publicação](../.github/workflows/deploy-push-worker.yml) com transição v3, incidentes, leituras subsequentes e verificações independentes de Health Pages e Hunter. Não reenviar relatório ou executar a opção de consulta paga.

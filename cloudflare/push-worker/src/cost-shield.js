@@ -74,7 +74,7 @@ export function evaluateSpend(samples, now=Date.now(), policy=COST_SHIELD_POLICY
 export function billingCalendarDayUsd(rows, now=Date.now(), cycleStart='') {
   const day=brDay(now), seen=new Set();let total=0,found=0;
   for (const row of Array.isArray(rows)?rows:[]) {
-    if (cycleStart && row?.BillingPeriodStart !== cycleStart) continue;
+    if (cycleStart && Date.parse(row?.BillingPeriodStart)!==Date.parse(cycleStart)) continue;
     if (String(row?.BillingCurrency||'').toUpperCase()!=='USD') continue;
     const start=Date.parse(row?.ChargePeriodStart||'');
     if(!Number.isFinite(start)||brDay(start)!==day) continue;
@@ -103,7 +103,10 @@ export function governanceDecision(state={}, now=Date.now(), policy=COST_SHIELD_
   const start=Date.parse(state.cycleStart);
   const expired=Number.isFinite(start) && now>=nextMonthUtc(start);
   const fresh=number(state.lastSuccessAt)>0 && now-Number(state.lastSuccessAt)<=policy.staleAfterMs;
-  const valid=!expired && fresh;
+  // D1 and other products can post before Workers. Their observed spend
+  // still counts toward protection, but cannot certify the cycle total.
+  const partial=state.partialBilling===true;
+  const valid=!expired && fresh && !partial;
   // Preserve an existing protective pause for its original TTL across midnight.
   const keepPause=fresh && severity(state.lastVerifiedMode)>=2;
   const observed=valid||keepPause?String(state.lastVerifiedMode||'normal'):'unverified';
@@ -113,11 +116,11 @@ export function governanceDecision(state={}, now=Date.now(), policy=COST_SHIELD_
   const mode=d1Excess?'secondary_paused':MODES.includes(observed)?observed:'unverified';
   const billingVerified=valid;
   return {version:COST_SHIELD_VERSION,halted:false,mode,
-    reason:d1Excess?'d1_anomaly':mode==='unverified'?(state.billingError||'billing_unavailable'):
+    reason:d1Excess?'d1_anomaly':mode==='unverified'?(state.billingError||(partial?'billing_partial':'billing_unavailable')):
       mode==='normal'?'within_budget':mode,
     billingVerified,costUnverified:!billingVerified,
     historicalOnly:expired,
-    lastVerifiedCycle:expired?{start:state.cycleStart,end:iso(nextMonthUtc(start)),
+    lastVerifiedCycle:expired&&!partial?{start:state.cycleStart,end:iso(nextMonthUtc(start)),
       dataAsOf:state.lastSuccessAt?iso(state.lastSuccessAt):null,costUsd:state.cycleUsd??null}:null,
     optionalAllowed:mode!=='optional_paused'&&mode!=='secondary_paused',
     secondaryAllowed:mode!=='secondary_paused',
@@ -126,7 +129,8 @@ export function governanceDecision(state={}, now=Date.now(), policy=COST_SHIELD_
     lastCheckedAt:state.lastCheckedAt?iso(state.lastCheckedAt):null,
     lastSuccessAt:state.lastSuccessAt?iso(state.lastSuccessAt):null,
     hourlyUsd:expired?null:state.hourlyUsd??null,dailyUsd:expired?null:state.dailyUsd??null,
-    cycleUsd:expired?null:state.cycleUsd??null,monthlyProjectedUsd:expired?null:state.monthlyProjectedUsd??null,
+    reportedSubtotalUsd:partial&&!expired?state.cycleUsd??null:null,
+    cycleUsd:expired||partial?null:state.cycleUsd??null,monthlyProjectedUsd:expired||partial?null:state.monthlyProjectedUsd??null,
     d1Read:state.d1Read??null,d1Written:state.d1Written??null,
     cycleStart:state.cycleStart||null,billingError:state.billingError||'',
     dailyCostBasis:state.dailyCostBasis||null,
@@ -153,6 +157,7 @@ export async function pollCostShield(env, now=Date.now(), fetcher=fetch, observa
       if(String(audit.currency).toUpperCase()!=='USD')
         throw new Error('billing_currency_not_usd');
       report={ok:true,cycleStart:audit.workers.periodStart,costUsd:audit.billedCost,
+        partialBilling:audit.workers.status!=='verified',
         dailyUsd:billingCalendarDayUsd(rows,now,audit.workers.periodStart),
         at:iso(now),source:'cloudflare_billable_usage'};
     }catch(error){report={ok:false,reason:String(error?.message||error).slice(0,90),at:iso(now)};}
@@ -246,6 +251,7 @@ export class CostShieldState {
       if(body.report?.ok&&positive(body.report.costUsd)&&body.report.cycleStart){
         if(data.cycleStart!==body.report.cycleStart)data.samples=[];
         data.cycleStart=body.report.cycleStart;
+        data.partialBilling=body.report.partialBilling===true;
         data.samples=[...(data.samples||[]),{ts:body.now,cycleStart:data.cycleStart,costUsd:body.report.costUsd}]
           .filter(s=>body.now-s.ts<=50*3_600_000).slice(-650);
         const evald=evaluateSpend(data.samples,body.now,COST_SHIELD_POLICY,body.report.dailyUsd);

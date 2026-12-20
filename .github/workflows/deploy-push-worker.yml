@@ -780,7 +780,7 @@ jobs:
           const fs=require('node:fs');
           const h=JSON.parse(fs.readFileSync('/tmp/fdg-health-monitor-status.json','utf8'));
           process.exit(h.ok===true && h.scheduler?.stale===false &&
-            h.workerAvailability?.responding===true && h.snapshot?.billingTransitionVersion===2 &&
+            h.workerAvailability?.responding===true && h.snapshot?.billingTransitionVersion===3 &&
             h.lastRun?.incidentSync &&
             h.dailyDigestPolicy?.version===2 ? 0 : 1);
           NODE
@@ -809,8 +809,8 @@ jobs:
           const cf=h.snapshot?.cloudflareBilling;
           const metric=h.snapshot?.indicators?.find(item=>item.id==='cloudflare');
           if (h.workerAvailability?.responding!==true || h.workerAvailability?.schedulerFresh!==true ||
-              h.snapshot?.billingTransitionVersion!==2 || !h.lastRun?.incidentSync || !metric || !cf) {
-            throw new Error('FDG-CF-HF1 ausente ou sem execução do monitor atualizado');
+              h.snapshot?.billingTransitionVersion!==3 || !h.lastRun?.incidentSync || !metric || !cf) {
+            throw new Error('FDG-CF-HF2 ausente ou sem execução do monitor atualizado');
           }
           const policy=h.dailyDigestPolicy;
           if (policy?.version!==2 || policy.includesRoutineNotices!==false ||
@@ -822,17 +822,33 @@ jobs:
           if (cf.transition) {
             const risk=cf.analytics?.status==='estimated' &&
               (cf.analytics.cpuMs>=0.8*cf.workers.cpuIncludedMs || cf.analytics.requests>=0.8*cf.workers.requestsIncluded);
-            const expected=risk?'yellow':{pending:'info',delayed:'info',overdue:'yellow'}[cf.transition.phase];
-            if (!expected || metric.severity!==expected || cf.ok!==false ||
-                cf.workers?.cpuMs!==null || cf.workers?.requests!==null || cf.billedCost!==null ||
+            const partial=cf.inCycleRows>0;
+            const missing=['cpuMs','requests'].filter(k=>cf.workers[k]===null);
+            const known=Math.max(cf.workers.cpuUsedPct??0,cf.workers.requestUsedPct??0);
+            const cost=cf.currency==='USD' && cf.reportedSubtotal>=50;
+            const expected=known>=100?'red':risk || cost || known>=80?'yellow':
+              {pending:'info',delayed:'info',overdue:'yellow'}[cf.transition.phase];
+            if (!expected || metric.severity!==expected || cf.ok!==partial ||
+                cf.transition.partial!==partial || !missing.length ||
+                JSON.stringify(missing)!==JSON.stringify(cf.transition.missing) ||
+                cf.transition.since!==cf.transition.history?.periodEnd ||
+                (partial && (cf.workers.periodStart!==cf.transition.since || cf.workers.reason!=='missing_workers_standard_metrics')) ||
+                cf.billedCost!==null ||
                 cf.reconciliation?.billableCertified!==false ||
                 (expected!=='info')!==h.snapshot.actionCenter?.requiresAttention?.some(a=>a.id==='cloudflare')) {
-              throw new Error('FDG-CF-HF1 transição inconsistente');
+              throw new Error('FDG-CF-HF2 transição inconsistente');
             }
           }
-          console.log('FDG-CF-HF1 ativo',metric.severity,cf.transition?.phase||cf.workers?.status||cf.reason);
-          console.log('FDG-CF-HF1 v2', JSON.stringify({at:h.lastRun.at,state:h.lastRun.state,
+          if (cf.workers?.reason==='missing_workers_standard_metrics' && !cf.transition &&
+              cf.lastVerified?.periodEnd===cf.workers.periodStart && cf.billedCost!=null &&
+              cf.metricDiagnostics?.unrecognizedRows===0 &&
+              Object.entries(cf.excluded).every(([k,v])=>k==='otherCycle' || !v)) {
+            throw new Error('FDG-CF-HF2 lote inicial fora da transição');
+          }
+          console.log('FDG-CF-HF2 ativo',metric.severity,cf.transition?.phase||cf.workers?.status||cf.reason);
+          console.log('FDG-CF-HF2 v3', JSON.stringify({at:h.lastRun.at,state:h.lastRun.state,
             sync:h.lastRun.incidentSync,range:cf.range,rows:cf.rowCount,current:cf.inCycleRows,
+            missing:cf.transition?.missing,actions:h.snapshot.actionCenter.requiresAttention.map(x=>x.id),
             reason:cf.reason,analytics:cf.analytics?.reason,verified:cf.workers?.status,
             cpuMs:cf.workers?.cpuMs,requests:cf.workers?.requests}));
           if (h.scheduler?.stale === true) {

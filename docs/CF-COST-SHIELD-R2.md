@@ -77,3 +77,7 @@ Referências oficiais:
   halted=false, essentialSportsAllowed=true e monitor ESPN em execução.
 - Custos reais são confirmados exclusivamente por fonte de faturamento
   válida; billingVerified=false é diagnóstico, nunca um valor USD inventado.
+
+### 19/12/2026 · FDG-CF-HF2
+
+Se a API publicar D1 ou outro produto antes do par CPU e requisições, o gasto já publicado permanece sujeito às proteções. `reportedSubtotalUsd` representa o subtotal conhecido. Enquanto o lote estiver parcial, `billingVerified` permanece falso e os campos de total e projeção mensal permanecem nulos. Cotas e serviços essenciais preservados. [Decisão](DECISIONS.md) e [regressão](../cloudflare/push-worker/tests/test-cost-shield.mjs).

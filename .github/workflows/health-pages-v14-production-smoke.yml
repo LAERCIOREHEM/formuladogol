@@ -52,6 +52,14 @@ jobs:
               assert site and site.get('severity')=='green',('Site/Pages',site)
               details=snapshot.get('pagesAvailability') or {}
               assert details.get('failedCycles')==0 and details.get('severity')=='green',details
+              status,_,body=read('https://push.formuladogol.com.br/v1/cost-shield/status')
+              shield=json.loads(body)
+              assert status==200 and shield.get('essentialSportsAllowed') is True and shield.get('halted') is False
+              print('Cost Shield snapshot',json.dumps({k:shield.get(k) for k in
+                  ('mode','lastCheckedAt','billingVerified','reportedSubtotalUsd','essentialSportsAllowed')}),flush=True)
+              if (snapshot.get('billingTransitionVersion')==3 and (cf.get('transition') or {}).get('partial')
+                      and shield.get('lastCheckedAt')==cf.get('at')):
+                  assert shield.get('billingVerified') is False and shield.get('cycleUsd') is None
               print('LIVE PASS: Site HTML 200; Worker Health v15; Pages GREEN; no false CRITICAL',flush=True)
           for attempt in range(1,3):
               try:

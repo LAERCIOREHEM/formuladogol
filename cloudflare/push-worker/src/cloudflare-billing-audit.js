@@ -12,7 +12,11 @@ const DAY = 86_400_000;
 const MAX_BILLING_LAG = 72*HOUR;
 
 function str(x) { return String(x ?? '').trim(); }
-function n(x) { const v = Number(x); return Number.isFinite(v) ? v : null; }
+function n(x) {
+  if(typeof x!=='number' && (typeof x!=='string' || !x.trim())) return null;
+  const v=Number(x);
+  return Number.isFinite(v)?v:null;
+}
 function round(x, digits=3) { return x==null ? null : Number(x.toFixed(digits)); }
 function norm(x) { return str(x).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''); }
 function validDate(x) { const ms=Date.parse(str(x)); return Number.isFinite(ms) ? ms : null; }
@@ -337,12 +341,23 @@ export function verifiedPeriod(audit) {
 }
 
 export function billingTransition(rows, audit, previous, now) {
-  if(audit?.reason!=='no_current_billing_cycle' || !Array.isArray(rows)) return null;
+  if(!Array.isArray(rows)) return null;
+  const w=audit?.workers;
+  const partial=w?.reason==='missing_workers_standard_metrics';
+  if(!partial && audit?.reason!=='no_current_billing_cycle') return null;
+  // A well-formed D1 row (or only one Workers metric) can arrive first.
+  // A rejected metric, inconsistent charge or duplicate is not a missing batch.
+  if(partial && (!audit.ok || !audit.inCycleRows || audit.billedCost==null ||
+     audit.metricDiagnostics.unrecognizedRows ||
+     Object.entries(audit.excluded).some(([key,count])=>key!=='otherCycle' && count>0))) return null;
+  const activeStart=partial?validDate(w.periodStart):null;
   // Do not hide malformed payloads or future dates behind a grace period.
   let latest=null;
   for(const r of rows){
     const start=validDate(r?.BillingPeriodStart);
     if(start==null || start>now) return null;
+    if(start===activeStart) continue;
+    if(nextMonthUtc(start)>now) return null;
     if(isWorkersBillingRow(r) && (latest==null || start>latest)) latest=start;
   }
   let history=previous;
@@ -353,11 +368,15 @@ export function billingTransition(rows, audit, previous, now) {
     // with the normal parser, without promoting the result to current usage.
     history=verifiedPeriod(auditCloudflareBilling(rows,end-1));
     if(!history || validDate(history.periodStart)!==latest) return null;
-  } else if(rows.length) return null;
+  } else if(rows.length && !partial) return null;
   const boundary=validDate(history?.periodEnd);
   if(boundary==null || boundary>now) return null;
+  if(partial && activeStart!==boundary) return null;
+  // Once this cycle was verified, loss of its metrics is a regression.
+  if(validDate(previous?.periodStart)>=boundary) return null;
   const elapsed=now-boundary;
   return {since:iso(boundary),phase:elapsed<DAY?'pending':elapsed<MAX_BILLING_LAG?'delayed':'overdue',
+    partial,missing:['cpuMs','requests'].filter(k=>w[k]==null),
     firstDayClosedAt:iso(boundary+DAY),warningAt:iso(boundary+MAX_BILLING_LAG),history};
 }
 
@@ -386,7 +405,7 @@ export async function readBillingUsage(env,now,fetchImpl=fetch,previous=null){
     if(scoped.error) return {error:scoped.error,range};
     range.rows=scoped.rows.length;
     if(!scoped.rows.length) return {...current,range};
-    if(scoped.audit.workers.periodStart===t.since) return {...scoped,range};
+    if(scoped.audit.workers.periodStart===t.since) return {...scoped,range,history:t.history};
     // An endpoint ignoring dates may repeat the old rows. Anything else
     // (unexpected anchor, invalid dates, conflicting history) needs review.
     if(billingTransition(scoped.rows,scoped.audit,null,now)?.since===t.since) return {...current,range};
