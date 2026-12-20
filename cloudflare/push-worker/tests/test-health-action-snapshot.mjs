@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
-import { collectHealthSnapshot } from '../src/health-monitor.js';
+import { collectHealthSnapshot, digestMessage } from '../src/health-monitor.js';
 
 const now=Date.parse('2026-10-15T11:00:00Z');
 const sqlite=new DatabaseSync(':memory:');
@@ -64,6 +64,11 @@ try{
   assert.equal(shot.pagesAvailability.failedCycles,0);
   assert.equal(shot.healthActionCenterVersion,1);
   assert.equal(shot.indicators.length,18);
+  const daily=digestMessage(shot,now);
+  for (const i of shot.indicators) assert.ok(daily.body.includes(i.label));
+  assert.match(daily.html,/Fluminense/);
+  assert.match(daily.html,/5 recuperadas/);
+  assert.match(daily.body,/CENTRAL DE AÇÕES/);
   assert.ok(shot.indicators.some(i=>i.id==='live-statistics'));
   assert.equal(shot.indicators.find(i=>i.id==='github')?.severity,'green');
   assert.equal(shot.indicators.find(i=>i.id==='continentais')?.severity,'green');

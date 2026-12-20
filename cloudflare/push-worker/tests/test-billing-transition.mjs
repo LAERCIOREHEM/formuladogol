@@ -91,18 +91,21 @@ try{
   assert.equal(info.actionCenter.requiresAttention.length,0);
   assert.equal(info.actionCenter.informational.length,1);
   assert.equal(overallRecoveryDecision({state:'red'},info),false);
-  // Reproduce the 08h report. Diagnostic notes must remain in the JSON only.
+  // Reproduce the 08h report. Routine notices belong to the report, never the alarm subject.
   const morning=boundary+11*60*min;
   const normal={...info,postgame:{seasonCoverage:{finalizados:380,comPublico:380,comRenda:380},
     cost:{month:{estimatedUsd:1.9489},budget:{monthlyBudgetUsd:50}}},
     indicators:[...Array.from({length:17},(_,i)=>({id:'ok'+i,severity:'green'})),
       {id:'cloudflare',label:'Cloudflare',severity:'info',detail:'Aguardando os primeiros dados do ciclo'}]};
   normal.actionCenter=buildActionCenter(normal,morning);
-  const report=digestMessage(normal,morning);
+  const report=digestMessage({...normal,at:iso(morning),cloudflareBilling:{...pending,at:iso(morning)}},morning);
   assert.match(report.subject,/Tudo normal/);
   assert.match(report.body,/380\/380/);
-  assert.match(report.body,/1\.95/);
-  assert.doesNotMatch(report.subject+report.body,/aguardando|faturamento|17\/18|18\/18|transição|Cloudflare|históric|🟡|🔵|🛑|15 minutos/i);
+  assert.match(report.body,/1,95/);
+  assert.doesNotMatch(report.subject,/aguardando|faturamento|transição|Cloudflare|🟡|🔵|🛑/i);
+  assert.match(report.body,/17\/18 verdes/);
+  assert.match(report.body,/🔵 Cloudflare/);
+  assert.doesNotMatch(report.body,/AÇÃO MANUAL NECESSÁRIA|🟡|🛑|18\/18 verdes/);
   assert.equal(normal.indicators.length,18);
   assert.match(normal.actionCenter.informational[0],/Aguardando/);
   const mixed={...normal,state:'red',indicators:[...normal.indicators,
@@ -111,7 +114,9 @@ try{
   const red=digestMessage(mixed,morning);
   assert.match(red.subject,/crítico/);
   assert.match(red.body,/HTTP 503/);
-  assert.doesNotMatch(red.body,/aguardando|transição|17\/18/i);
+  assert.doesNotMatch(red.subject,/aguardando|transição|17\/18/i);
+  assert.ok(red.body.indexOf('HTTP 503')<red.body.indexOf('RESUMO EXECUTIVO'));
+  assert.match(red.body,/17\/19 verdes/);
   const legacy='faturamento sem validação (no_current_billing_cycle)';
   sql.prepare("INSERT INTO health_incidents(incident_key,indicator,severity,status,detail,opened_at,email_status) VALUES('health:cloudflare','Cloudflare','yellow','open',?,?,'sent')").run(legacy,iso(boundary+35*min));
   // Exercise the actual cron with a fresh cached snapshot and a fake transport.
@@ -126,8 +131,10 @@ try{
   assert.equal(inbox.length,1);
   assert.equal(inbox[0].subject,report.subject);
   assert.equal(inbox[0].text,report.body);
+  assert.equal(inbox[0].html,report.html);
+  assert.equal(JSON.parse(sql.prepare("SELECT value FROM health_monitor_meta WHERE key='health_report_previous_v3'").get().value).date,'2026-12-19');
   const live=await healthMonitorStatus(mockEnv,morning+min);
-  assert.deepEqual(live.dailyDigestPolicy,{version:2,alertCount:0,includesBillingUsage:false,includesRoutineNotices:false});
+  assert.deepEqual(live.dailyDigestPolicy,{version:3,alertCount:0,includesBillingUsage:false,includesRoutineNotices:true,indicatorCount:18,formats:['text','html']});
   assert.equal(live.workerAvailability.schedulerFresh,true);
   assert.equal(live.snapshot.cloudflareBilling.transition.phase,'pending');
   assert.equal(sql.prepare("SELECT email_status FROM health_incidents").get().email_status,'resolved_silent');
@@ -157,7 +164,9 @@ try{
   const quiet=shot(delayed);
   assert.equal(quiet.state,'green');
   assert.equal(quiet.actionCenter.requiresAttention.length,0);
-  assert.doesNotMatch(digestMessage(quiet).body,/Cloudflare|aguardando|faturamento/i);
+  assert.doesNotMatch(digestMessage(quiet).subject,/Cloudflare|aguardando|faturamento/i);
+  assert.match(digestMessage(quiet).body,/TRANSIÇÃO MENSAL/);
+  assert.doesNotMatch(digestMessage(quiet).body,/AÇÃO MANUAL NECESSÁRIA/);
   for(const i of [0,15,20]) await syncIncidents(env,quiet,boundary+day+i*min);
   assert.equal(sent.length,0);
   // Replay the exact incident and cron. Neither a follow-up nor a recovery mail.
@@ -233,7 +242,9 @@ try{
   assert.equal(partial.billedCost,null);
   assert.equal(partial.reconciliation.billableCertified,false);
   assert.equal(shot(partial).state,'green');
-  assert.doesNotMatch(digestMessage(shot(partial)).body,/Cloudflare|Workers|D1|consolidando/i);
+  assert.doesNotMatch(digestMessage(shot(partial)).subject,/Cloudflare|Workers|D1|consolidando/i);
+  assert.match(digestMessage(shot(partial)).body,/consolidando/);
+  assert.doesNotMatch(digestMessage(shot(partial)).body,/AÇÃO MANUAL NECESSÁRIA|Custo variável da conta|CPU Workers Standard:/);
   for(const i of [0,5,10,15,20,30]) await syncIncidents(env,shot(partial),firstAt+i*min);
   assert.equal(sent.length,0,'no 23:10 BRT email');
   open(oldDetail,firstAt);
@@ -347,7 +358,7 @@ try{
   assert.equal(sample.partialBilling,true);
   assert.equal(sample.costUsd,0);
   assert.equal(resumed.transition,null);
-  assert.match(digestMessage(shot(resumed)).body,/Cloudflare · CPU/);
+  assert.match(digestMessage(shot(resumed)).body,/CPU Workers Standard:/);
   assert.equal(resumed.workers.cpuMs,200);
   assert.equal(resumed.workers.requests,555);
   assert.equal(cloudflareSeverity(resumed),'green');
