@@ -89,4 +89,22 @@ for (const word of longSubject.split('\r\n ')) assert.ok(word.length <= 75, 'pal
 assert.equal(encodeHeader('Teste simples'), 'Teste simples');
 assert.match(buildMime({ from: 'a@b.c', to: 'd@e.f', subject: 's', body: 'b', date: new Date('2026-09-21T23:10:00Z') }), /Date: Mon, 21 Sep 2026 23:10:00 \+0000/);
 
+assert.ok(!('html' in nativeLog[0]));
+const rich={subject:'Health Report',body:'Público\n⚽',html:'<h1>Público</h1>⚽'};
+const alt=fakeSmtp();
+assert.equal(await sendMail(fallbackEnv,rich,{connect:alt.connect}),'sent');
+assert.match(alt.log.data,/multipart\/alternative/);
+const parts=alt.log.data.split('--fdg_alternative');
+assert.equal(parts.length,4);
+for (const [index,type,expected] of [[1,'plain',rich.body],[2,'html',rich.html]]) {
+  assert.ok(parts[index].includes('Content-Type: text/'+type));
+  const encoded=parts[index].split('\r\n\r\n')[1];
+  assert.equal(Buffer.from(encoded,'base64').toString().replaceAll('\r\n','\n'),expected);
+}
+let payload;
+assert.equal(await sendMail({EMAIL_DESTINO:'test@example.org',RESEND_API_KEY:'fixture'},rich,{
+  fetch:async(_,init)=>{payload=JSON.parse(init.body);return {ok:true};}
+}),'sent');
+assert.equal(payload.text,rich.body);
+assert.equal(payload.html,rich.html);
 console.log('mailer tests: PASS');

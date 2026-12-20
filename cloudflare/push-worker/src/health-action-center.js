@@ -234,6 +234,7 @@ export function healthActionDigestLines(snapshot = {}) {
       if (a.evidence?.length) output.push(...a.evidence.slice(0,3).map(e=>`  EVIDÊNCIA: ${e}`));
       output.push(`  RESPONSÁVEL: ${a.responsibility==='MANUAL'?'AÇÃO MANUAL NECESSÁRIA':'ACOMPANHAMENTO AUTOMÁTICO'}`);
       output.push(`  O QUE FAZER: ${a.recommendation}`);
+      if (a.nextCheck) output.push(`  PRÓXIMA CHECAGEM: ${a.nextCheck}`);
       output.push(`  VERIFICAR: ${a.link}`);
     }
   } else output.push('Nenhum incidente confirmado exige ação neste momento.');

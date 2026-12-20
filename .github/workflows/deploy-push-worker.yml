@@ -109,6 +109,8 @@ jobs:
           node tests/test-health-action-center.mjs
           node --check tests/test-health-action-snapshot.mjs
           node tests/test-health-action-snapshot.mjs
+          node tests/test-health-report.mjs
+          node tests/test-mailer.mjs
 
       - name: R10R17.5 - scorer enrichment and push reconciliation
         run: node tests/test-scorer-push-reconciliation.mjs
@@ -782,7 +784,7 @@ jobs:
           process.exit(h.ok===true && h.scheduler?.stale===false &&
             h.workerAvailability?.responding===true && h.snapshot?.billingTransitionVersion===3 &&
             h.lastRun?.incidentSync &&
-            h.dailyDigestPolicy?.version===2 ? 0 : 1);
+            h.dailyDigestPolicy?.version===3 ? 0 : 1);
           NODE
             then
               echo 'Health Monitor R2: cron de cinco minutos confirmado.'
@@ -813,12 +815,30 @@ jobs:
             throw new Error('FDG-CF-HF2 ausente ou sem execução do monitor atualizado');
           }
           const policy=h.dailyDigestPolicy;
-          if (policy?.version!==2 || policy.includesRoutineNotices!==false ||
+          if (policy?.version!==3 || policy.includesRoutineNotices!==true ||
+              policy.indicatorCount!==h.snapshot.indicators.length ||
+              !policy.formats?.includes('html') || !policy.formats?.includes('text') ||
               policy.alertCount!==h.snapshot.actionCenter?.requiresAttention?.length ||
               (cf.transition && policy.includesBillingUsage!==false)) {
-            throw new Error('Relatório diário v2 ausente ou divergente do diagnóstico');
+            throw new Error('Relatório diário v3 ausente ou divergente do diagnóstico');
           }
-          console.log('Relatório diário v2 confirmado', policy.alertCount, 'alertas');
+          console.log('Relatório diário v3 confirmado', policy.indicatorCount, 'indicadores', policy.alertCount, 'alertas');
+          NODE
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {digestMessage} from './src/health-monitor.js';
+          const {snapshot}=JSON.parse(fs.readFileSync('/tmp/fdg-health-monitor-status.json','utf8'));
+          const {body,html}=digestMessage(snapshot);
+          if(!snapshot.indicators.length || !snapshot.indicators.every(i=>body.includes(i.label)) ||
+             !body.includes('CENTRAL DE AÇÕES') || !html.includes('Health Report') ||
+             !html.includes('AI Gateway') || !html.includes('PÓS-JOGO')) throw Error('FDG-HEALTH-R1 incompleto');
+          console.log('FDG-HEALTH-R1 · snapshot de produção renderizado offline, sem envio',Buffer.byteLength(html),'bytes HTML');
+          NODE
+          node <<'NODE'
+          const fs=require('fs');
+          const h=JSON.parse(fs.readFileSync('/tmp/fdg-health-monitor-status.json','utf8'));
+          const cf=h.snapshot.cloudflareBilling;
+          const metric=h.snapshot.indicators.find(item=>item.id==='cloudflare');
           if (cf.transition) {
             const risk=cf.analytics?.status==='estimated' &&
               (cf.analytics.cpuMs>=0.8*cf.workers.cpuIncludedMs || cf.analytics.requests>=0.8*cf.workers.requestsIncluded);

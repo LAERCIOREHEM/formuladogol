@@ -1,3 +1,4 @@
+import { dailyRecord, renderReport } from './health-report.js';
 import { sendMail, mailConfig, maskAddress } from './mailer.js';
 import { aiUsageSummary, providerUsageSummary, postgamePublicCostSummary } from './ai-usage.js';
 import { readBillingUsage, nextMonthUtc, CF_BILLING_AUDIT_VERSION, billingTransition, verifiedPeriod } from './cloudflare-billing-audit.js';
@@ -519,6 +520,7 @@ export async function collectHealthSnapshot(env, monitor = null, now = Date.now(
     indicator('cloudflare','Cloudflare / CPU & Requests',cloudflareSeverity(cfBilling),cloudflareDetail(cfBilling)),
   ];
   const snapshot={billingTransitionVersion:BILLING_TRANSITION_VERSION,policyVersion:HEALTH_POLICY_VERSION,at:iso(now),state:worst(indicators),indicators,pagesAvailability,ai,providers,aiStack:{gateway:text(env.AI_GATEWAY_ID)||'default',gatewayAuthConfigured:gatewayAuthReady,geminiConfigured:geminiReady,workersAiConfigured:workersAiReady,openaiConfigured:Boolean(text(env.OPENAI_API_KEY)),fineTuning:'not_used_by_design'},orchestrator:{workloadMode:text(os.workloadMode),nextRelevantMatchAt:text(os.nextRelevantMatchAt),pendingPostgameTasks:pendingOrchestrator,githubDispatchesLast24h:dispatches,errors:Array.isArray(os.errors)?os.errors.slice(0,6).map(x=>text(x).slice(0,300)):[]},reliabilityIntelligence:{sportingState:text(os.reliabilityState)||text(reliabilitySnapshot.state),factualAuditSchema:n(factualAudit.schema_version),factualCritical:n(factualAudit.total_criticos),factualWarnings:n(factualAudit.total_avisos),ragKnowledgeBaseReady:Number(ragManifest.schema_version||0)>=2&&Array.isArray(ragManifest.collections)&&ragManifest.collections.length>0,ragRuntimeEnabled:opsIntelligence?.rag?.ready===true,ragRuntimeVersion:n(opsIntelligence?.rag?.version),ragSourceCount:n(opsIntelligence?.rag?.sourceCount),ragChunkCount:n(opsIntelligence?.rag?.chunkCount),ragSourceSha256:text(opsIntelligence?.rag?.sourceSha256),mcpOpsEnabled:opsIntelligence?.mcp?.enabled===true,mcpOpsReadOnly:opsIntelligence?.mcp?.readOnly===true,mcpProtocolVersion:text(opsIntelligence?.mcp?.protocolVersion),mcpTools:n(opsIntelligence?.mcp?.tools),mcpResources:n(opsIntelligence?.mcp?.resources),fineTuning:'not_used_by_design'},postgame:{pending:postPending,searching:postSearching,overdue:postOverdue,budgetGuard:postBudget,resolved:postResolved,notApplicable:postExempt,eligibilityPending:postUnclassified,requiredLeague:'bra.1',seasonCoverage,highlightPending:highlight,persistentUntilResolved:true,pendingRows,cost:{...postCost,budget:{monthlyBudgetUsd,eventBudgetUsd,warningPct,monthPct:hunterBudgetPct}}},mail:{transport:cfg.transport,configured:cfg.configured,destino:maskAddress(cfg.to),remetente:cfg.from,fallbacks:cfg.fallbacks||[]},cloudflareBilling:cfBilling};
+  snapshot.lastLivePollAt=lastPoll>0 && lastPoll<=now ? iso(lastPoll) : null;
   snapshot.continentalAgenda={integrityOk:text(continentalAgenda?.integridade_continental?.status)==='ok' && !(continentalAgenda?.integridade_continental?.faltantes||[]).length,
     fallbacks:n(continentalAgenda?.integridade_continental?.fallbacks_documentais_ativos)};
   snapshot.liveStatistics={observations:observedStats,red:redStats.length,yellow:yellowStats.length,coverage:'gateway observations only'};
@@ -558,8 +560,9 @@ export function cloudflareDigestLines(cf){
   const req=w.requests==null?'indisponível':`${fmtNum(w.requests)} / ${fmtNum(w.requestsIncluded)} · ${fmtPct(w.requestUsedPct)}`;
   const todayCpu=w.todayCpuMs==null?'sem medição publicada para hoje':`${fmtNum(w.todayCpuMs)} ms`;
   const todayReq=w.todayRequests==null?'sem medição publicada para hoje':fmtNum(w.todayRequests);
-  const projectedCpu=valid&&w.projectedCpuMs!=null?`${fmtNum(w.projectedCpuMs)} ms (${fmtPct(w.projectedCpuPct)})`:'não estimável com segurança';
-  const projectedReq=valid&&w.projectedRequests!=null?`${fmtNum(w.projectedRequests)} (${fmtPct(w.projectedRequestPct)})`:'não estimável com segurança';
+  const enoughHistory=valid && Math.min(Date.parse(w.latestCpuAt),Date.parse(w.latestRequestsAt))-Date.parse(w.periodStart)>=3*86400000;
+  const projectedCpu=enoughHistory&&w.projectedCpuMs!=null?`${fmtNum(w.projectedCpuMs)} ms (${fmtPct(w.projectedCpuPct)})`:'não estimável com segurança';
+  const projectedReq=enoughHistory&&w.projectedRequests!=null?`${fmtNum(w.projectedRequests)} (${fmtPct(w.projectedRequestPct)})`:'não estimável com segurança';
   const money=(v)=>v==null?'não disponível':`${cf.currency||'moeda indefinida'} ${Number(v).toFixed(2)}`;
   const products=(cf.products||[]).map(p=>`- ${p.name}: ${money(p.costUsd)} (${p.rows} registro(s))`);
   const excluded=cf.excluded||{};
@@ -579,8 +582,8 @@ export function cloudflareDigestLines(cf){
     `Requisições Workers Standard: ${req}`,
     `Últimos dados CPU: ${w.latestCpuAt?fmtDate(w.latestCpuAt):'—'} · requisições: ${w.latestRequestsAt?fmtDate(w.latestRequestsAt):'—'}`,
     `Hoje (API de faturamento): CPU ${todayCpu} · requests ${todayReq}`,
-    `Projeção linear até o fechamento: CPU ${projectedCpu} · requests ${projectedReq}`,
-    `Excedente Workers estimado agora: ${w.currentOverageUsd==null?'indisponível':fmtUsd(w.currentOverageUsd)} · ao fechamento: ${w.projectedOverageUsd==null?'indisponível':fmtUsd(w.projectedOverageUsd)}`,
+    !enoughHistory?'Projeção indisponível até três dias de medições confirmadas.':`Projeção linear até o fechamento: CPU ${projectedCpu} · requests ${projectedReq}`,
+    `Excedente Workers estimado agora: ${w.currentOverageUsd==null?'indisponível':fmtUsd(w.currentOverageUsd)} · ao fechamento: ${!enoughHistory||w.projectedOverageUsd==null?'indisponível':fmtUsd(w.projectedOverageUsd)}`,
     `Custos variáveis registrados de toda a conta: ${money(cf.billedCost)} (NÃO é só CPU nem assinatura mensal)`,
     `Custo variável da família Workers: ${money(cf.workersBilledCost)}`,
     'Composição por família de produto:',
@@ -605,18 +608,18 @@ export function cloudflareDigestLines(cf){
 
 export function postgameDigestLines(postgame={}, now=Date.now()) {
   const pending=n(postgame.pending), searching=n(postgame.searching), overdue=n(postgame.overdue), guard=n(postgame.budgetGuard), resolved=n(postgame.resolved), exempt=n(postgame.notApplicable), unclassified=n(postgame.eligibilityPending);
-  const cost=postgame.cost||{}; const budget=cost.budget||{}; const monthUsd=n(cost?.month?.estimatedUsd); const dayUsd=n(cost?.last24h?.estimatedUsd); const monthlyBudget=n(budget.monthlyBudgetUsd)||10; const monthPct=monthlyBudget>0?monthUsd/monthlyBudget*100:0;
+  const cost=postgame.cost||{}; const budget=cost.budget||{}; const monthUsd=n(cost?.month?.estimatedUsd); const dayUsd=n(cost?.last24h?.estimatedUsd); const monthlyBudget=n(budget.monthlyBudgetUsd); const monthPct=monthlyBudget>0?monthUsd/monthlyBudget*100:0;
   const rows=Array.isArray(postgame.pendingRows)?postgame.pendingRows:[];
   const cov=postgame.seasonCoverage||{};
-  const coverageLine=n(cov.finalizados)>0?`Cobertura do Brasileirão: público ${n(cov.comPublico)}/${n(cov.finalizados)} · renda ${n(cov.comRenda)}/${n(cov.finalizados)}`:'Cobertura do Brasileirão: indisponível';
+  const coverageLine=n(cov.finalizados)>0 && cov.comPublico!=null && cov.comRenda!=null?`Cobertura do Brasileirão: público ${n(cov.comPublico)}/${n(cov.finalizados)} · renda ${n(cov.comRenda)}/${n(cov.finalizados)}`:'Cobertura do Brasileirão: indisponível';
   const lines=[
     'PÓS-JOGO — PÚBLICO & RENDA',
     coverageLine,
     `✅ Resolvidos no Brasileirão: ${resolved}`,
     `ℹ️ Dispensados (Copa do Brasil/internacionais): ${exempt} · sem competição identificada: ${unclassified}`,
-    `🟡 Em busca (antes do SLA de 60 min): ${searching}`,
-    `🟡 Atrasados (SLA de 60 min): ${overdue}`,
-    `🛑 Budget guard: ${guard}`,
+    `${searching?"🔵 ":""}Em busca (antes do SLA de 60 min): ${searching}`,
+    `${overdue?"🟡 ":""}Atrasados (SLA de 60 min): ${overdue}`,
+    `${guard?"🛑 ":""}Budget guard: ${guard}`,
     `Persistência: ${postgame.persistentUntilResolved?'ATIVA — não existe GAVE_UP':'—'}`,
   ];
   if(rows.length){
@@ -632,7 +635,8 @@ export function postgameDigestLines(postgame={}, now=Date.now()) {
     }
   }
   lines.push('', 'CUSTO ESTIMADO — ATTENDANCE/REVENUE HUNTER',
-    `Últimas 24h: ${fmtUsd4(dayUsd)} · mês: ${fmtUsd4(monthUsd)} / ${fmtUsd(monthlyBudget)} (${fmtPct(monthPct)})`,
+    `Últimas 24h: ${cost.last24h?.estimatedUsd==null?'—':fmtUsd4(dayUsd)} · mês: ${cost.month?.estimatedUsd==null?'—':fmtUsd4(monthUsd)}`+
+      (monthlyBudget>0 && cost.month?.estimatedUsd!=null ? ` / ${fmtUsd(monthlyBudget)} (${fmtPct(monthPct)})` : ''),
     ...((cost?.month?.byProvider||[]).map((r)=>`- ${r.provider}${r.model?`/${r.model}`:''}: ${n(r.calls)} chamada(s), ${n(r.searches)} busca(s), ${r.estimatedUsd==null?'USD no billing Cloudflare':fmtUsd4(r.estimatedUsd)}`)),
     'Estimativa conservadora: não desconta franquia gratuita do Google Search; Workers AI é acompanhado pelo billing Cloudflare.'
   );
@@ -649,43 +653,27 @@ export function aiCostHealthSeverity({dayUsd=0,activePending=0,providerFailures=
   return 'green';
 }
 
-// FDG-CF-HF1. Diagnostics stay complete in /status. The scheduled email
-// contains actionable indicators and confirmed figures only.
-export const DAILY_DIGEST_VERSION = 2;
+// FDG-HEALTH-R1. Delivery and incident confirmation remain independent.
+export const DAILY_DIGEST_VERSION = 3;
+const DAILY_RECORD_KEY = 'health_report_previous_v3';
 function dailyView(snapshot,now){
   const plan=snapshot.actionCenter || buildActionCenter(snapshot,now);
-  const alerts=(plan.requiresAttention||[]).filter(a=>a.severity==='yellow'||a.severity==='red');
+  const alerts=(plan.requiresAttention||[]).filter(a=>a.severity==='yellow'||a.severity==='red')
+    .sort((a,b)=>Number(b.severity==='red')-Number(a.severity==='red'));
   const cf=snapshot.cloudflareBilling;
-  const showUsage=cf?.ok===true && cf.workers?.status==='verified' && !cf.transition && !alerts.some(a=>a.id==='cloudflare');
-  return {alerts,showUsage};
+  const showUsage=cf?.ok===true && cf.workers?.status==='verified' && !cf.transition;
+  return {alerts,showUsage,plan};
 }
 
-export function digestMessage(snapshot, now=Date.now()) {
-  const {alerts,showUsage}=dailyView(snapshot,now);
-  const healthy=snapshot.state==='green' && !alerts.length;
-  const critical=snapshot.state==='red' || alerts.some(a=>a.severity==='red');
-  const title=healthy?'✅ Tudo normal':critical?'🔴 Problema crítico':'🟡 Atenção';
-  const lines=['Fórmula do GOL · '+fmtDateOnly(brParts(now).date)+' · 08h BRT',''];
-  if(healthy){
-    lines.push('🟢 Operação normal. Nenhuma ação necessária.');
-  } else {
-    // Do not copy operational notes from the cached action center into mail.
-    lines.push(...healthActionDigestLines({actionCenter:{requiresAttention:alerts,informational:[]}}));
-  }
-  const cov=snapshot.postgame?.seasonCoverage;
-  if(cov?.finalizados>0 && cov.comPublico!=null && cov.comRenda!=null){
-    lines.push('Brasileirão · Público '+cov.comPublico+'/'+cov.finalizados+' · Renda '+cov.comRenda+'/'+cov.finalizados);
-  }
-  const cost=snapshot.postgame?.cost;
-  if(cost?.month?.estimatedUsd!=null){
-    const budget=cost.budget?.monthlyBudgetUsd;
-    lines.push('IA pós-jogo · '+fmtUsd(cost.month.estimatedUsd)+' estimados no mês'+(budget>0?' · limite de '+fmtUsd(budget):''));
-  }
-  if(showUsage){
-    lines.push('Cloudflare · '+cloudflareDetail(snapshot.cloudflareBilling));
-  }
-  lines.push('', 'Diagnóstico técnico em https://push.formuladogol.com.br/v1/health-monitor/status');
-  return {subject:'[Fórmula do GOL] '+title,body:lines.join('\n')};
+export function digestMessage(snapshot, now=Date.now(), previous=null) {
+  const {alerts,plan}=dailyView(snapshot,now);
+  const date=brParts(now).date;
+  return renderReport(snapshot,{
+    date,dateLabel:fmtDateOnly(date),alerts,previous,formatDate:fmtDate,
+    actions:healthActionDigestLines({actionCenter:{...plan,requiresAttention:alerts}}),
+    postgame:snapshot.postgame ? postgameDigestLines(snapshot.postgame,now) : [],
+    billing:cloudflareDigestLines(snapshot.cloudflareBilling)
+  });
 }
 
 function incidentMessage(indicator,snapshot,recovered=false){
@@ -979,7 +967,9 @@ export async function runHealthMonitor(env, monitor=null, now=Date.now(),billing
     if(decision.due){
       const attempts=(attemptDate===br.date?n(attemptsRaw):0)+1;
       await markDailyAttempt(env,br,attempts,'SENDING','',now);
-      const status=await sendMail(env,digestMessage(snapshot,now));
+      // Only a successful daily delivery becomes the baseline. History is optional.
+      const previous=safeJson(await metaGet(env,DAILY_RECORD_KEY).catch(()=>''),null);
+      const status=await sendMail(env,digestMessage(snapshot,now,previous));
       if(status==='sent'){
         daily='sent';
         dailySentThisRun=true;
@@ -989,6 +979,8 @@ export async function runHealthMonitor(env, monitor=null, now=Date.now(),billing
           metaPut(env,'last_daily_attempt_status','SENT'),
           metaPut(env,'last_daily_attempt_error','')
         ]);
+        await metaPut(env,DAILY_RECORD_KEY,JSON.stringify(dailyRecord(snapshot,br.date)))
+          .catch(()=>console.warn('FDG-HEALTH-R1: histórico comparativo indisponível'));
       } else {
         daily='retrying';
         await Promise.all([metaPut(env,'last_daily_attempt_status','RETRYING'),metaPut(env,'last_daily_attempt_error',text(status))]);
@@ -1045,7 +1037,8 @@ export async function healthMonitorStatus(env,now=Date.now()){
     lastRun:safeJson(lastRun,null),
     snapshot:observed,
     dailyDigestPolicy:preview?{version:DAILY_DIGEST_VERSION,alertCount:preview.alerts.length,
-      includesBillingUsage:preview.showUsage,includesRoutineNotices:false}:null,
+      includesBillingUsage:preview.showUsage,includesRoutineNotices:true,
+      indicatorCount:observed.indicators.length,formats:['text','html']}:null,
     dailyDigestDate:digestDate,
     dailyDelivery:{targetDate:targetDate||br.date,state:deliveryState,attemptsToday:attemptDate===br.date?n(attemptsRaw):0,lastAttemptAt,lastAttemptStatus,lastAttemptError,lastSentAt,nextAttemptAt:decision.nextAttemptAt||null,recoveryWindowBrt:'08:00-11:59'},
     overallRecovery:{lastSentAt:lastOverallRecoveryAt,lastStatus:lastOverallRecoveryStatus,pending:Boolean(safeJson(overallRecoveryPending,null)),preservesDailySchedule:true},

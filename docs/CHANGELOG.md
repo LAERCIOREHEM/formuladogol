@@ -470,3 +470,8 @@ Leitura compartilhada da cobrança, reconciliação por datas do ciclo após o p
 [PR #128](https://github.com/LAERCIOREHEM/formuladogol/pull/128). Corrigidos reconhecimento da primeira publicação parcial, cache, incidentes e apresentação de custos. O [teste de regressão](../cloudflare/push-worker/tests/test-billing-transition.mjs) reproduz o alerta das 23h10 e a ordem variável dos lotes. Validações Health e Hunter alinhadas às versões publicadas, com busca paga do Hunter restrita à opção manual. Sem alteração de modelos, dados esportivos, planos ou credenciais.
 
 **Verificado em 19/12/2026 às 23h30 BRT.** [#128](https://github.com/LAERCIOREHEM/formuladogol/pull/128) integrada em efd2572d. [Deploy](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50570363842) e [verificação de produção](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50570698245) aprovados. Monitor GREEN com quatro linhas parciais no ciclo, zero ações e um encerramento silencioso. Corrigidas também as verificações pós-deploy de Health e Hunter.
+
+
+## 20/12/2026 BRT — FDG-HEALTH-R1 · Executive & Technical Health Report
+
+Candidato [FDG-HEALTH-R1](../cloudflare/push-worker/src/health-report.js) restaura os indicadores dinâmicos, central priorizada, comparativo, recuperações e custos. HTML e texto no mesmo envio via Cloudflare, SMTP ou Resend. [Testes do relatório](../cloudflare/push-worker/tests/test-health-report.mjs) e validação pré e pós-publicação. Sem mudança de horário ou consultas pagas.

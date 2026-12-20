@@ -72,20 +72,28 @@ export function rfc5322Date(date = new Date()) {
   return `${days[d.getUTCDay()]}, ${p(d.getUTCDate())} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} +0000`;
 }
 
-export function buildMime({ from, to, subject, body, date = new Date(), messageId = '' }) {
+export function buildMime({ from, to, subject, body, html, date = new Date(), messageId = '' }) {
   const id = messageId || `<${Date.now()}.${Math.random().toString(36).slice(2, 10)}@${HELO_NAME}>`;
-  return [
+  const headers = [
     `From: ${encodeHeader(FROM_NAME)} <${from}>`,
     `To: <${to}>`,
     `Subject: ${encodeHeader(subject)}`,
     `Date: ${rfc5322Date(date)}`,
     `Message-ID: ${id}`,
     'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
+  ];
+  const part = (type, value) => [
+    `Content-Type: text/${type}; charset=UTF-8`,
     'Content-Transfer-Encoding: base64',
     '',
-    wrap76(base64Utf8(String(body ?? '').replace(/\r?\n/g, '\r\n'))),
-  ].join('\r\n');
+    wrap76(base64Utf8(String(value ?? '').replace(/\r?\n/g, '\r\n'))),
+  ];
+  if (!html) return [...headers,...part('plain',body)].join('\r\n');
+  // "_" cannot occur in a base64-encoded MIME part.
+  const boundary = 'fdg_alternative';
+  return [...headers, `Content-Type: multipart/alternative; boundary="${boundary}"`, '',
+    '--'+boundary, ...part('plain',body), '--'+boundary, ...part('html',html),
+    '--'+boundary+'--'].join('\r\n');
 }
 
 function dotStuff(raw) { return raw.split('\r\n').map((line) => (line.startsWith('.') ? `.${line}` : line)).join('\r\n'); }
@@ -204,6 +212,7 @@ export async function sendMail(env, message, deps = {}) {
   const cfg = mailConfig(env);
   const subject = text(message?.subject);
   const body = String(message?.body ?? '');
+  const rich = message?.html ? { html: String(message.html) } : {};
   const errors = [];
 
   // 1) Cloudflare Email Service — transporte nativo, sem socket SMTP.
@@ -214,6 +223,7 @@ export async function sendMail(env, message, deps = {}) {
         from: { email: cfg.from, name: FROM_NAME },
         subject,
         text: body,
+        ...rich,
       });
       return 'sent';
     } catch (error) {
@@ -226,7 +236,7 @@ export async function sendMail(env, message, deps = {}) {
   // 2) Fallback SMTP — mantém a contingência existente (Zoho).
   if (cfg.smtpReady) {
     try {
-      const raw = buildMime({ from: cfg.smtp.user, to: cfg.to, subject, body });
+      const raw = buildMime({ from: cfg.smtp.user, to: cfg.to, subject, body, ...rich });
       const status = await smtpDeliver(cfg.smtp, { to: cfg.to, raw }, deps);
       if (status === 'sent') return 'sent';
       errors.push(`smtp:${text(status)}`);
@@ -243,7 +253,7 @@ export async function sendMail(env, message, deps = {}) {
       const response = await fetchImpl('https://api.resend.com/emails', {
         method: 'POST',
         headers: { authorization: `Bearer ${text(env.RESEND_API_KEY)}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ from, to: [cfg.to], subject, text: body })
+        body: JSON.stringify({ from, to: [cfg.to], subject, text: body, ...rich })
       });
       if (response.ok) return 'sent';
       errors.push(`resend:http_${response.status}`);
