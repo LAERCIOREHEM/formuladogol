@@ -462,3 +462,5 @@ Relatório diário v2. Espera normal da Cloudflare disponível apenas no diagnó
 ## 19/12/2026 BRT — FDG-CF-HF1 · Monitor e Cost Shield
 
 Leitura compartilhada da cobrança, reconciliação por datas do ciclo após o primeiro dia, estimativa opcional separada, retirada do alarme automático de 24h e do vermelho por espera de 48h. [Testes](../cloudflare/push-worker/tests/test-billing-transition.mjs) e verificação do [Worker publicado](../.github/workflows/deploy-push-worker.yml) atualizados na branch `fix/fdg-cf-hf1-usage`.
+
+**Publicado e verificado em 19/12/2026 às 22h15 BRT.** [#127](https://github.com/LAERCIOREHEM/formuladogol/pull/127), merge 95ea5fca, [deploy 50563252154](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50563252154). Cron v2 GREEN e encerramento silencioso do aviso de 24h. Zero alertas no resumo e nenhum e-mail adicional no ciclo verificado.
