@@ -413,3 +413,15 @@
 [data-fdg-championship] .stats-data-status,[data-fdg-championship] .stats-source-note,[data-fdg-championship] small{color:var(--muted);font-size:.78rem}
 [data-fdg-championship] .stats-expand-btn{margin:8px 0;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--raised);color:var(--text)}
 @media(max-width:700px){[data-fdg-championship] .stats-champ-grid{grid-template-columns:1fr}[data-fdg-championship] .stats-attendance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}[data-fdg-championship] .stats-attendance-club-row{grid-template-columns:24px minmax(0,1fr) auto}[data-fdg-championship] .stats-attendance-club-secondary{display:none}}
+/* 2027: the existing compact controls and cards remain within the viewport. */
+.fdg27-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.fdg27-quick-grid>.panel{min-width:0;overflow-wrap:anywhere}
+.fdg27-quick-grid>.panel>strong{display:block}
+.fdg27-rank-list{display:grid;gap:5px}
+.fdg27-rank-list .rank-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:6px 8px;border-bottom:1px solid var(--border)}
+.fdg27-rank-list .hf-club-button,.fdg27-quick-grid .hf-club-button{min-width:0;max-width:100%;white-space:normal}
+.fdg27-rank-list .team,.fdg27-quick-grid .team{overflow-wrap:anywhere;white-space:normal}
+#fdg-main .r8-history svg{width:100%;height:auto;max-height:220px}
+#fdg-main .r9-objectives .hf-table-scroll table{min-width:450px}
+#fdg-main .ux-club-intel .ux-path{margin:8px 0;min-width:0}
+#fdg-main .r6-sim-result .hf-table-scroll{margin-top:10px}
