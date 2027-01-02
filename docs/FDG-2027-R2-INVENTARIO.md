@@ -1,0 +1,42 @@
+# FDG 2027 R2 — inventário e pendências
+
+Diagnóstico e candidato de trabalho em 02/01/2027, branch `feat/fdg-2027-temporada-r2`, base `8ed3b431d3816356c94b228c51dd1e8d66564fbe`. Este documento descreve trabalho em andamento e não certifica paridade funcional, CI, merge ou produção.
+
+## Interface e estado inicial
+
+| Área | Implementação local | Limitação pendente |
+|---|---|---|
+| Cabeçalho e série | Mantidos logo, tema e seis menus, com seletor A/B e preservação de contexto. | Validar todos os fluxos e links de páginas nativas e PWA. |
+| Estatísticas | Sete abas acessíveis, tabela alfabética inicial, recortes e valores ausentes protegidos. | Conectar todas as visões de 2027 às fontes futuras e comprovar paridade funcional completa. |
+| Probabilidades | Indicadores e modos de visualização iniciais, dados ausentes marcados. | As funcionalidades de detalhes, evolução e cálculo de 2027 não estão conectadas. Modelo permanece inativo. |
+| Simulador | Acesso e estrutura inicial com orientação para a ausência de calendário e regras validados. | Motor e palpites de 2027 não habilitados. Não há paridade com a tela original. |
+| Desempenho | AF-Score, AF-Squad e comparativo visíveis, com controles iniciais. | Comparação e ranking com dados de 2027 ainda não conectados e não certificados. |
+| Jogadores | Modos de artilharia, assistências, participações, AF-Player e filtros iniciais. | Leitura e apresentação real de elencos e notas 2027, detalhes e paridade completa pendentes. |
+| Campeonato | A aba reutiliza o próprio renderizador legado, com filtros, ordenação, ranking, recordes e sequências. Dados de 2026 são rejeitados no contexto 2027. | A ligação das fontes reais de 2027 e a abertura integral de fichas continuam pendentes. O ensaio com dados sintéticos não certifica produção. |
+| Jogos | 380 confrontos CBF da Série A, filtro de rodada e clube, datas como janelas e campos iniciais de ficha, sem IDs operacionais ou horários inventados. | Integração de transmissões, partidas detalhadas, dados operacionais e reconciliação de IDs pendente. Série B sem tabela documental. |
+| Ao vivo | Link direto para a central existente e motor preservado. | A central usa bra.1 e chaves identificadas com 2026. Não há seleção funcional de Série B. Aviso visível na prévia. Não certificada para 2027. |
+| Clubes | Seleção, favorito persistente e link aos 38 jogos documentais da A. | Composição e detalhes reais de elencos, projeções e paridade completa do Raio-X de 2027 pendentes. |
+| 2026 | Acervo e interface histórica acessíveis. Correção textual do Museu. | Verificar todos os links históricos, abas, PWA e compatibilidade com terceiros antes do merge. |
+| Análises e Mais | Componentes originais preservados. | Confirmação visual e funcional exaustiva, inclusive rotas de terceiros, pendente. |
+
+A implementação de apresentação de 2027 é uma camada documental de pré-temporada. Ela ainda não pode substituir em produção a execução integral pedida, pois não reconcilia por completo os componentes originais e os dados esportivos por temporada. Não usar este checkpoint como autorização de merge ou publicação.
+
+## Verificações locais e escopo
+
+- Tabela básica reconsultada na CBF em 02/01 e comparada aos 380 registros extraídos. Referência 330 confirmada visualmente na 33ª rodada. Teste de 38 rodadas, 20 equipes, 19 mandos/visitas, IDs exclusivos e volta invertida passou.
+- Montagem offline do site real a partir do repositório. SC-R2 científico `CERTIFIED_COHORT`, SC-R3 `OFFICIALLY_RECONCILED`, SC-R4 `PRESEASON_READY`, SC-R5 e contratos estáticos passaram. A montagem gerou arquivos derivados em worktree isolada, sem recalcular previsões.
+- E1/E3/E4 derivados somente de histórico Git. 380 resultados, 198 previsões comprovadas, 101 acertos V/E/D, 30 placares exatos e 68 top 3. O teste de E3 na main sem derivação falhou por arquivo rastreado com 370 resultados. No build com geração oficial E1/E3/E4 passou. Não substituir o dado histórico manualmente.
+- Oito hashes de AF-Previsão preservados. A revisão congelada é `220baab945c65b13c18d68dfa91a3d2ffddee1ee57acff4eb94cf02842cc158f`.
+- Campeonato comparado ao legado com dados históricos transformados somente na memória de teste. Resumo, ranking, renda, recortes do Bahia, datas, recordes e sequências coincidiram. A validação rejeitou dados marcados como 2026 no contexto 2027.
+- 280 combinações de abas, duas séries, dez larguras e dois temas, navegação inicial, comparação de clubes, campos da ficha documental, calendário filtrado para Bahia, histórico básico e preservação da série no acesso pela marca passaram em navegador local com provedores externos bloqueados. Os controles sem dados não constituem prova da paridade exigida.
+- Teste histórico de classificação disciplinar e simulador em 20 combinações passou com 40 capturas. Teste de encerramento editorial e acurácia histórica em 20 combinações passou com 140 capturas. Não certificado o Ao Vivo 2027/B ou a execução ponta a ponta das integrações.
+- O pacote de prévia foi validado com servidor local, política CSP que bloqueia conexões externas automáticas e service workers desativados. Nenhuma consulta API-Sports ou IA paga, notificação, merge, deploy ou alteração de engine. Os testes de navegação bloquearam requisições externas. Serviços de produção não foram acionados.
+
+## Próximo trabalho necessário
+
+1. Reusar e adaptar os componentes reais da interface atual para o contexto 2027, com contratos de dados segregados. Demonstrar filtros, detalhes, tabelas, métricas, execução e esvaziamento de todos os componentes com fixtures offline, sem alterar os motores certificados.
+2. Completar a ligação de dados de Campeonato 2027 e a abertura da ficha da partida. O renderizador e os filtros legados já foram reutilizados e comparados offline com fixture sintética.
+3. Tratar as referências de temporada, ligas e caches na Central Ao Vivo com compatibilidade para as demais competições, sem ativar coleta nem modificar algoritmos. Provar que a opção B não mostra a A com título equivocado.
+4. Verificar a reconciliação de IDs e os campos de transmissão e de vídeo sem acionar notificações ou provedores pagos. Preservar a estrutura dos cards até a alimentação autorizada da execução 2.
+5. Atualizar gates existentes ao contrato de rotas históricas, sem reduzir o rigor. Executar testes do repositório, PMDG, build, PWA, deep links, matriz completa e revisão visual. Revalidar `main` e os gatilhos de workflows.
+6. Obter aprovação de revisão antes de merge e deploy, conforme a instrução da execução 1 no Plano R2. Certificar a produção somente após publicação autorizada.

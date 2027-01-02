@@ -2,7 +2,7 @@
 Attach before content hashing; preserve all original local navigation and facts.
 """
 CSS='<link rel="stylesheet" href="/sl02/shell.css?v=sl02-ux-r6-2-r9r1">'
-JS='<script defer src="/sl02/shell.js?v=sl02-live-r2-ux-r9-r1"></script>'
+JS='<script defer src="/sl02/shell.js?v=fdg-2027-r2-shell-v1"></script>'
 SHELL='<div data-fdg-release-shell></div>'
 def attach(text):
     if text.count("<body>")!=1 or "data-fdg-release-shell" in text or "/sl02/shell.js" in text:

@@ -2990,5 +2990,52 @@
     armarAtualizacaoAutomatica(); armLiveRefresh();
   }
 
-  document.addEventListener("DOMContentLoaded", load);
+  // Exposição de apresentação para a experiência por temporada. Os mesmos
+  // filtros e cálculos do Campeonato legado continuam sendo usados aqui.
+  if (document.body?.dataset.fdgReleaseApp === "1") {
+    let currentDivision = "";
+    window.FDGChampionship = Object.freeze({
+      mount({division, clubs, competition, onOpenGame}) {
+        const root = $("campeonato-conteudo");
+        if (!root || !["A", "B"].includes(division) || !Array.isArray(clubs) || clubs.length !== 20) return false;
+        const data = competition && competition.temporada === 2027 && competition.divisao === division
+          && Array.isArray(competition.jogos) ? competition : {temporada:2027, divisao:division, resumo:{jogos_finalizados:0}, publico:{}, jogos:[], sequencias:{}, performance_por_partida:{}};
+        if (division !== currentDivision) {
+          state.attendanceClub = ""; state.attendanceScope = "mandante";
+          state.attendanceClubSort = "average_desc"; state.attendanceGameSort = "publico_desc";
+          state.expanded.publico = false; currentDivision = division;
+        }
+        state.competition = data;
+        state.ranking = {ranking:clubs.map(c=>({time:c.nome,escudo:c.escudo,sigla:c.sigla}))};
+        state.table = {tabela:clubs.map(c=>({time:c.nome,escudo:c.escudo,sigla:c.sigla,jogos:0}))};
+        state.results = {resultados:[]};
+        root._fdgOnOpenGame=onOpenGame;
+        if(!root.dataset.fdgChampionshipBound){
+        root.dataset.fdgChampionshipBound="1";
+        root.addEventListener("change", event => {
+          const el=event.target;
+          if (el.matches("[data-attendance-club]")) {state.attendanceClub=el.value || "";state.expanded.publico=false;}
+          else if(el.matches("[data-attendance-scope]")){state.attendanceScope=ATTENDANCE_SCOPES.some(x=>x.key===el.value)?el.value:"todos";state.expanded.publico=false;}
+          else if(el.matches("[data-attendance-sort]")){
+            if(state.attendanceClub)state.attendanceGameSort=ATTENDANCE_GAME_SORTS.some(x=>x.key===el.value)?el.value:"publico_desc";
+            else state.attendanceClubSort=ATTENDANCE_CLUB_SORTS.some(x=>x.key===el.value)?el.value:"average_desc";
+            state.expanded.publico=false;
+          } else return;
+          renderChampionship();
+        });
+        root.addEventListener("click",event=>{
+          const club=event.target.closest("[data-attendance-select-club]");
+          const expand=event.target.closest("[data-expand-attendance]");
+          const game=event.target.closest("[data-open-game]");
+          if(club){state.attendanceClub=club.dataset.attendanceSelectClub||"";state.expanded.publico=false;renderChampionship();}
+          else if(expand){state.expanded.publico=!state.expanded.publico;renderChampionship();}
+          else if(game&&typeof root._fdgOnOpenGame==="function")root._fdgOnOpenGame(game.dataset.openGame||"");
+        });
+        }
+        renderChampionship(); return true;
+      }
+    });
+  } else {
+    document.addEventListener("DOMContentLoaded", load);
+  }
 })();

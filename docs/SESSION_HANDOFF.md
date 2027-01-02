@@ -401,3 +401,8 @@ Base verificada 1e54a30c, branch feat/fdg-health-r1. Implementação, merge e de
 ## 20/12/2026 BRT — FDG-HEALTH-R1 publicado · verificação das 09h45
 
 [PR #129](https://github.com/LAERCIOREHEM/formuladogol/pull/129) integrada e publicada pelo [deploy 50626514118](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50626514118/job/156215545591). Contrato v3 verificado pelo cron real das 09h45 BRT e [Health Pages](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/50626921601/job/156216815202). O SENT de 20/12 pertence ao formato anterior. Nenhum reenvio solicitado ou disparado. Próxima evidência natural em 21/12 às 08h BRT, verificar dailyDelivery e as duas partes da mensagem recebida antes de certificar entrega ponta a ponta. O primeiro comparativo depende de dois envios v3 bem-sucedidos em datas consecutivas, previsto a partir de 22/12. Não repetir merge ou deploy para essa confirmação.
+
+
+## 02/01/2027 BRT — FDG 2027 R2 · checkpoint parcial
+
+Base `8ed3b431d3816356c94b228c51dd1e8d66564fbe`, branch de trabalho `feat/fdg-2027-temporada-r2`. A montagem offline preservou oito hashes AF, 380 finais e 198 previsões históricas comprovadas. Implementados rascunhos do seletor A/B, calendário documental, abas e Museu. A aba Campeonato reutiliza o renderizador legado, com paridade dos filtros comprovada em teste sintético. A ficha da partida e o carregamento de dados 2027 ainda estão pendentes. O Ao Vivo ainda não possui filtro funcional de Série B. A camada documental não está integrada às futuras fontes esportivas de 2027. Não há paridade integral, homologação, merge ou publicação. Testes e próximos passos em [inventário FDG 2027 R2](FDG-2027-R2-INVENTARIO.md). Nenhuma chamada API-Sports ou IA paga.

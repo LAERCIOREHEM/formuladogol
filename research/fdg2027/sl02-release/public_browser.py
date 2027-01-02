@@ -313,7 +313,7 @@ async def assert_r9_team_needs(page,source,h,out,width):
     await page.screenshot(path=str(out/f"r9-{width}-objetivos.png"))
     return {"levels":11,"threshold_cells":44,"clubs_tested":3,"goals_tested":12}
 
-async def browser(out,expected_app_version='sl02-int-r1'):
+async def browser(out,expected_app_version='fdg-2027-r2-app-v1'):
     from playwright.async_api import async_playwright
     from qa import MEASURE,live_layout,display_probability,player_totals,player_key,match_header,normalize_space,desktop_probability_density,single_masthead,footer_journey
     from overlay import fact_value,valid_highlight
@@ -568,7 +568,7 @@ async def browser(out,expected_app_version='sl02-int-r1'):
     print("SL02 REAL PUBLIC BROWSER PASS",json.dumps(evidence,ensure_ascii=False),flush=True)
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("action",choices=("self-test","preflight","browser"));p.add_argument("--output",type=Path);p.add_argument("--certified-recovery-root",type=Path)
-    p.add_argument("--expected-app-version",default="sl02-int-r1")
+    p.add_argument("--expected-app-version",default="fdg-2027-r2-app-v1")
     a=p.parse_args()
     assert __import__("re").fullmatch(r"[a-z0-9-]+",a.expected_app_version)
     if a.action=="self-test":selftest()

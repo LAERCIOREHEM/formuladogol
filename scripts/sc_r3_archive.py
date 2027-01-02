@@ -117,7 +117,7 @@ def page(title,body,route,historical_page=False):
     return attach('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>'+esc(title)+' | Fórmula do Gol</title><meta name="description" content="Acervo documental da Série A 2026, fatos e previsões preservadas.">'
             '<link rel="canonical" href="'+SITE+"/"+esc(route)+'">'+robots+'<style>'+CSS+'</style></head><body><main><header>'
-            '<strong>FÓRMULA DO GOL · ACERVO</strong><h1>'+esc(title)+'</h1><nav><a href="/museu.html">Museu</a><a href="/'+ROUTE+'/">Acervo 2026</a><a href="/estatisticas.html">Estatísticas</a><a href="/acuracia.html">Acurácia</a></nav></header>'+body+
+            '<strong>FÓRMULA DO GOL · ACERVO</strong><h1>'+esc(title)+'</h1><nav><a href="/museu.html">Museu</a><a href="/'+ROUTE+'/">Acervo 2026</a><a href="/estatisticas.html?temporada=2026#stats/prob">Estatísticas de 2026</a><a href="/acuracia.html">Acurácia</a></nav></header>'+body+
             '<footer><p>Dados derivados dos resultados documentados. <a href="'+CBF_URL+'">Classificação oficial CBF</a>. Site independente; não redistribui dados privados ou bases brutas de terceiros.</p></footer></main></body></html>').encode()
 def table(headers,rows):
     return '<div class="scroll" tabindex="0" role="region" aria-label="Tabela rolável"><table><thead><tr>'+''.join('<th scope="col">'+esc(x)+'</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+esc(x)+'</td>' for x in row)+'</tr>' for row in rows)+'</tbody></table></div>'

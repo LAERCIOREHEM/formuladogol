@@ -115,7 +115,7 @@ def browser(out):
                         panel=page.locator('[data-sc-final-composition="true"]');panel.wait_for(timeout=45000)
                         require(panel.locator("[data-r8-member]").count()==20,"native final division "+division)
                         require(panel.locator("tbody tr").count()==20,"native zero table")
-                        require(panel.locator("tbody td").evaluate_all("es=>es.every(e=>e.textContent==='0')"),"nonzero preseason")
+                        require(panel.locator("tbody tr").evaluate_all("rs=>rs.every(r=>[...r.querySelectorAll('td')].every((e,i)=>e.textContent===(i<8?'0':'—')))"),"nonzero preseason")
                         require(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),"native table overflow")
                         page.screenshot(path=str(out/f"native-2027-{division}-{width}-{theme}.png"))
                     page.locator('.fdg-nav [data-section=articles]').click()

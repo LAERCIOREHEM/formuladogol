@@ -1,5 +1,5 @@
 """Offline production assembly and public native closure smoke; no sports API."""
-import argparse,functools,http.server,json,threading
+import argparse,functools,http.server,json,threading,os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 WIDTHS=(320,360,390,414,768,820,1024,1280,1440,1920)
@@ -7,7 +7,7 @@ SLUGS=("r38","retrospectiva","auditoria")
 def run(origin,out):
     out.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
-        b=pw.chromium.launch()
+        b=pw.chromium.launch(executable_path=os.getenv("FDG_CHROMIUM_PATH") or None)
         try:
             for width in WIDTHS:
                 for theme in ("light","dark"):
@@ -20,11 +20,11 @@ def run(origin,out):
                         panel=page.locator('[data-sc-final-composition=true]');panel.wait_for(timeout=45000)
                         assert panel.locator("[data-r8-member]").count()==20
                         assert panel.locator("tbody tr").count()==20
-                        assert panel.locator("tbody td").evaluate_all("es=>es.every(e=>e.textContent==='0')")
+                        assert panel.locator("tbody tr").evaluate_all("rs=>rs.every(r=>[...r.querySelectorAll('td')].every((e,i)=>e.textContent===(i<8?'0':'—')))")
                         page.wait_for_function("()=>[...document.querySelectorAll('[data-r8-member] img')].length===20&&[...document.querySelectorAll('[data-r8-member] img')].every(i=>i.complete&&i.naturalWidth>0)")
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,theme,division)
                         page.screenshot(path=str(out/f"2027-{division}-{width}-{theme}.png"))
-                    page.goto(origin+"/estatisticas.html#stats/accuracy",wait_until="domcontentloaded")
+                    page.goto(origin+"/estatisticas.html?temporada=2026#stats/accuracy",wait_until="domcontentloaded")
                     page.locator("[data-sc-final-science=true]").wait_for(timeout=45000)
                     assert "198 de 380" in page.locator("[data-sc-final-science=true]").inner_text()
                     page.screenshot(path=str(out/f"accuracy-{width}-{theme}.png"))
