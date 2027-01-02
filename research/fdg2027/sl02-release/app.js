@@ -447,7 +447,7 @@ async function render2027(background=false){
    const [manifest,fixtures]=await Promise.all([readPublic('/temporadas/2027/manifest.json'),readPublic('/sl02/fixtures-2027.json')]);
    if(id!==seq)return;
    const seasonData={manifest,fixtures,division};
-   out.innerHTML=window.FDG2027.render(seasonData,section,sub);
+   out.innerHTML=window.FDG2027.render(seasonData,section,sub,extra);
    if(section==='stats'&&sub==='campeonato'){
      if(!window.FDGChampionship?.mount({division,clubs:window.FDG2027.championshipClubs(seasonData),competition:null,onOpenGame:()=>{location.hash='games/results'}}))throw Error('Campeonato indisponível');
    }
