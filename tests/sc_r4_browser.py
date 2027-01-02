@@ -40,9 +40,12 @@ def run(out):
                             assert page.locator("[data-fdg-release-shell] .fdg-nav a").count()==6
                             assert page.locator("img[src*='header-formula-do-gol-v2.png']").count()==1
                             assert not errors,errors
-                            page.locator('.season-line [data-season="2027"][aria-current=true]').wait_for(timeout=5000)
-                            assert page.locator(".season-line [aria-current=true]").get_attribute("data-season")=="2027"
-                            assert page.locator(".fdg-nav a[data-section=games]").get_attribute("href").startswith("/temporadas/2027/")
+                            expected_division="B" if mode=="serie-b/" else "A"
+                            page.locator('.season-line [data-division][aria-current=true]').wait_for(timeout=5000)
+                            assert page.locator(".season-line [aria-current=true]").get_attribute("data-division")==expected_division
+                            assert page.locator(".season-line [data-division]").count()==2
+                            assert page.locator(".fdg-nav a[data-section=games]").get_attribute("href")=="/estatisticas.html?serie="+expected_division+"#games/next"
+                            assert page.locator(".fdg-nav a[data-section=live]").get_attribute("href")=="/aovivo.html?serie="+expected_division
                             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                             expected=sum(v["confirmados_esportivamente"] for v in d["divisions"].values()) if not mode else d["divisions"][mode[6].upper()]["confirmados_esportivamente"]
                             assert page.locator("tr[data-club-id]").count()==expected

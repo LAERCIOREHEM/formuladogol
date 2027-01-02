@@ -1,0 +1,84 @@
+name: FDG 2027 R2 - apresentação e preservação offline
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/fdg2027/sl02-release/**'
+      - 'js/br-estatisticas.js'
+      - 'js/br-aovivo.js'
+      - 'tests/test_fdg2027_snapshot.mjs'
+      - 'scripts/sc_r3_archive.py'
+      - 'scripts/sc_closure_shell.py'
+      - 'tests/test_fdg2027_*.py'
+      - 'tests/sc_final_native_browser.py'
+      - 'tests/sc_hf2_browser.py'
+      - 'tests/sc_r5_public_browser.py'
+      - '.github/workflows/fdg2027-r2-offline-ci.yml'
+      - '.github/workflows/deploy.yml'
+permissions:
+  contents: read
+concurrency:
+  group: fdg-2027-r2-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependências de teste
+        run: |
+          python -m pip install -r requirements-af-previsao.txt
+          python -m pip install pillow==11.3.0 beautifulsoup4==4.13.4 playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - name: Sintaxe e calendário documental
+        run: |
+          set -euo pipefail
+          node --check js/br-estatisticas.js
+          node --check js/br-aovivo.js
+          node --check research/fdg2027/sl02-release/app.js
+          node --check research/fdg2027/sl02-release/shell.js
+          node --check research/fdg2027/sl02-release/preseason-2027.js
+          python tests/test_fdg2027_documentary.py
+          python docs/tools/validate_pmdg.py
+      - name: Derivações documentais preservadas
+        run: |
+          set -euo pipefail
+          python scripts/auditar_historico_placares_af.py
+          python scripts/gerar_resultados_af_e3.py
+          python scripts/gerar_acuracia_placares_e4.py
+          node tests/test-br-classificacao-live.mjs
+          node tests/test-br-data-pulse-certification.mjs
+          node tests/test-af-e3-resultados.mjs
+          node tests/test-af-e4-acuracia.mjs
+      - name: Montagem pública em diretório temporário
+        run: |
+          set -euo pipefail
+          python research/fdg2027/sl02-release/assemble.py "$RUNNER_TEMP/fdg-r2-site"
+          python research/fdg2027/sl02-release/release.py stage --site-root "$RUNNER_TEMP/fdg-r2-site" --backup "$RUNNER_TEMP/fdg-r2-backup"
+          python scripts/sc_r2_publish.py stage --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python scripts/sc_r3_archive.py stage --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python scripts/sc_r4_preseason.py stage --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python scripts/sc_r5_lifecycle.py stage --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python scripts/sc_final_native.py --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python scripts/sc_r3_archive.py verify --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python scripts/sc_r4_preseason.py verify --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python scripts/sc_r5_lifecycle.py verify --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python research/fdg2027/sl02-release/release.py verify --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python -c 'import sys;from pathlib import Path;sys.path.insert(0,"tests");from sc_r5_public_browser import surface;site=Path(sys.argv[1]);surface(lambda rel:(site/rel).read_bytes(),True)' "$RUNNER_TEMP/fdg-r2-site"
+      - name: Navegador isolado e regressão visual
+        run: |
+          set -euo pipefail
+          node tests/test_fdg2027_snapshot.mjs "$RUNNER_TEMP/fdg-r2-site"
+          python tests/test_fdg2027_snapshot_browser.py --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python tests/test_fdg2027_browser.py --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python tests/test_fdg2027_campeonato.py --site-root "$RUNNER_TEMP/fdg-r2-site"
+          python tests/sc_final_native_browser.py --site-root "$RUNNER_TEMP/fdg-r2-site" --output "$RUNNER_TEMP/fdg-r2-capturas"
+          python tests/sc_hf2_browser.py --site-root "$RUNNER_TEMP/fdg-r2-site" --output "$RUNNER_TEMP/fdg-r2-hf2"

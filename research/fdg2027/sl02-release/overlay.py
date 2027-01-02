@@ -21,8 +21,8 @@ def snapshot(site):
     return {p.relative_to(site).as_posix():sha(p) for p in sorted(site.rglob("*")) if p.is_file()}
 def read(p):return p.read_text(encoding="utf-8")
 def write(p,s):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s,encoding="utf-8")
-CSS='<link rel="stylesheet" href="/sl02/shell.css?v=sl02-ux-r6-2-r9r1">'
-JS='<script defer src="/sl02/shell.js?v=sl02-live-r2-ux-r9-r1"></script>'
+CSS='<link rel="stylesheet" href="/sl02/shell.css?v=fdg-2027-r2-shell-css-v1">'
+JS='<script defer src="/sl02/shell.js?v=fdg-2027-r2-shell-v2"></script>'
 SHELL='<div data-fdg-release-shell></div>'
 NAV=re.compile(r'<nav\b(?P<attrs>[^>]*class=["\'][^"\']*["\'][^>]*)>.*?</nav\s*>',re.S|re.I)
 IMG=re.compile(r'<img\b[^>]*src=["\'][^"\']*header-formula-do-gol-v2\.png[^"\']*["\'][^>]*>',re.I)
@@ -169,6 +169,7 @@ def native(s,rel,matches=None,details=None,highlights=None):
     if rel=="agenda.html" or rel.startswith("jogo/"):
         s=enrich_native_match(s,rel,matches or {},details or {},highlights or {})
     if rel=="aovivo.html":
+        s=s.replace("br-aovivo.js?v=20261128-ux-r5", "br-aovivo.js?v=20261128-ux-r5-fdg2027-r2")
         # Replace the entire legacy hero, not only its image: legacy
         # !important rules otherwise resurrect the hidden image and its box.
         s,n=re.subn(r'<header\b[^>]*class=["\']hero["\'][^>]*>.*?</header\s*>',"",s,count=1,flags=re.S|re.I)
@@ -199,9 +200,9 @@ def approved(original,site,afp_digest=None):
         if x.get("type")=="application/ld+json" or "googletagmanager.com/gtag/js" in src or ("gtag(" in txt and "dataLayer" in txt):continue
         x.decompose()
     for rel in ("/css/br-pwa.css","/css/br-data-pulse.css","/sl02/design.css","/sl02/shell.css"):
-        head.append(BeautifulSoup('<link rel="stylesheet" href="'+rel+'?v='+('sl02-ux-r6-2-r9r1' if rel=='/sl02/shell.css' else 'sl02-sc-hf2-r1' if rel=='/sl02/design.css' else 'sl02-live-r2')+'">',"html.parser"))
-    for rel in ("/js/br-config.js","/js/br-menu.js","/js/br-classificacao-live.js","/js/br-af-core-snapshot.js","/js/br-data-manifest.js","/js/br-data-refresh.js","/js/br-data-pulse.js","/sl02/shell.js","/sl02/app.js","/js/br-pwa.js","/js/br-push.js"):
-        head.append(BeautifulSoup('<script defer src="'+rel+'?v='+('sl02-live-r2-ux-r9-r1' if rel=='/sl02/shell.js' else 'sl02-int-r1' if rel=='/sl02/app.js' else 'sl02-sc-hf2-r1' if rel in ('/js/br-classificacao-live.js','/js/br-data-manifest.js') else 'sl02-live-r2')+'"></script>',"html.parser"))
+        head.append(BeautifulSoup('<link rel="stylesheet" href="'+rel+'?v='+('fdg-2027-r2-shell-css-v1' if rel=='/sl02/shell.css' else 'fdg-2027-r2-css-v1' if rel=='/sl02/design.css' else 'sl02-live-r2')+'">',"html.parser"))
+    for rel in ("/js/br-config.js","/js/br-menu.js","/js/br-classificacao-live.js","/js/br-af-core-snapshot.js","/js/br-data-manifest.js","/js/br-data-refresh.js","/js/br-data-pulse.js","/sl02/shell.js","/js/br-estatisticas.js","/sl02/preseason-2027.js","/sl02/app.js","/js/br-pwa.js","/js/br-push.js"):
+        head.append(BeautifulSoup('<script defer src="'+rel+'?v='+('fdg-2027-r2-shell-v2' if rel=='/sl02/shell.js' else 'fdg-2027-r2-app-v2' if rel=='/sl02/app.js' else 'fdg-2027-r2-ui-v2' if rel=='/sl02/preseason-2027.js' else 'fdg-2027-r2-champ-v1' if rel=='/js/br-estatisticas.js' else 'sl02-sc-hf2-r1' if rel in ('/js/br-classificacao-live.js','/js/br-data-manifest.js') else 'sl02-live-r2')+'"></script>',"html.parser"))
     # Keep PWA version contract and a truthful, indexable initial content
     # snapshot. JS replaces this fallback on successful hydration.
     for tag in head.select('script[src],link[href]'):
@@ -216,7 +217,32 @@ def approved(original,site,afp_digest=None):
         cells="".join("<td>"+html.escape(str(values[k]["exibicao"]))+"</td>" for k in ("campeao","libertadores","rebaixamento"))
         rows.append("<tr><th scope='row'>"+name+"</th>"+cells+"</tr>")
     fallback='<section class="panel" aria-label="Resumo publicado"><h1>Probabilidades do Brasileirão 2026</h1><p>AF-Previsão 1.3 · 2.000.000 de simulações · '+html.escape(str(prob["calculado_em"]))+'</p><p><a href="/estatisticas-completas.html">Estatísticas completas</a> · <a href="/tabela">Classificação</a> · <a href="/jogos">Jogos</a></p><div style="overflow-x:auto"><table class="table"><thead><tr><th>Clube</th><th>Título</th><th>Libertadores</th><th>Rebaixamento</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></section>'
-    body='<body class="fdg-release-app" data-fdg-release-app="1" data-initial="stats/prob"><a class="skip" href="#fdg-main">Ir para conteúdo</a><header data-fdg-shell></header><main id="fdg-main" class="wrap" tabindex="-1" aria-live="polite" aria-busy="true">'+fallback+'</main><footer class="wrap site-footer fdg-release-footer"><div class="footer">Fórmula do Gol — site independente. Dados esportivos, resultados e projeções conforme suas fontes e datas. <a href="/sobre.html">Sobre e metodologia</a> · <a href="/alertas.html">Alertas</a> · <a href="/privacidade.html">Privacidade</a></div></footer></body>'
+    # Static fallback follows the already certified 2026 closure. It does not
+    # activate a 2027 model and never labels historical forecasts as current.
+    core_path=site/"dados-br/af-core-manifest.json"
+    # A partial staging fixture without a closure manifest must remain historical.
+    # Production closure is independently enforced by the release gates.
+    core=json.loads(read(core_path)) if core_path.is_file() else {}
+    if core.get("closure_state")=="OFFICIALLY_RECONCILED" and core.get("concluidos")==380:
+        document=json.loads((SRC/"fixtures-2027.json").read_text(encoding="utf-8"))
+        clubs=document.get("clubes",[])
+        assert document.get("temporada")==2027 and len(clubs)==20 and len({c["id"] for c in clubs})==20
+        rows=["<tr><th scope='row'>"+html.escape(c["nome"])+"</th><td>—</td><td>—</td><td>—</td></tr>" for c in sorted(clubs,key=lambda c:c["nome"].casefold())]
+        fallback='<section class="panel" aria-label="Brasileirão 2027"><h1>Brasileirão 2027 · Série A</h1><p>Clubes da tabela básica da CBF. Dados competitivos aguardam atualização.</p><p><a href="/acervo/2026/serie-a/">Histórico 2026</a> · <a href="/aovivo.html">Ao vivo</a></p><div style="overflow-x:auto"><table class="table"><thead><tr><th>Clube</th><th>P</th><th>J</th><th>SG</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></section>'
+        title="Brasileirão 2027 — tabela, jogos e estatísticas | Fórmula do GOL"
+        description="Tabela, jogos e estatísticas do Brasileirão 2027. Dados apresentados conforme a disponibilidade das fontes."
+        if head.title:head.title.string=title
+        for selector,value in (("meta[name=description]",description),("meta[property='og:title']",title),("meta[property='og:description']",description),("meta[name='twitter:title']",title),("meta[name='twitter:description']",description)):
+            for tag in head.select(selector):tag["content"]=value
+        for tag in head.select('script[type="application/ld+json"]'):
+            structured=json.loads(tag.string or tag.get_text())
+            for item in structured.get("@graph",[]):
+                if item.get("@type")=="WebPage":item.update(name=title,description=description)
+                if item.get("@type")=="Dataset" and "2026" in item.get("name",""):
+                    historic="https://formuladogol.com.br/estatisticas.html?temporada=2026#stats/prob"
+                    item.update(url=historic,sameAs=historic)
+            tag.string=json.dumps(structured,ensure_ascii=False).replace("</","<\\/")
+    body='<body class="fdg-release-app" data-fdg-release-app="1" data-initial="stats/table"><a class="skip" href="#fdg-main">Ir para conteúdo</a><header data-fdg-shell></header><main id="fdg-main" class="wrap" tabindex="-1" aria-live="polite" aria-busy="true">'+fallback+'</main><footer class="wrap site-footer fdg-release-footer"><div class="footer">Fórmula do Gol — site independente. Dados esportivos, resultados e projeções conforme suas fontes e datas. <a href="/sobre.html">Sobre e metodologia</a> · <a href="/alertas.html">Alertas</a> · <a href="/privacidade.html">Privacidade</a></div></footer></body>'
     if afp_digest:body=body.replace('<body class=', '<body data-fdg-afp-sha256="'+afp_digest+'" class=',1)
     return '<!doctype html><html lang="pt-BR" data-theme="dark">'+str(head)+body+'</html>'
 def apply(site,backup):
@@ -249,7 +275,7 @@ def apply(site,backup):
     if afp is not None:
         (assets/"af-player.json").write_bytes(afp)
         write(assets/"af-player-meta.json",json.dumps({"schema":1,"sha256":afp_digest,"as_of":json.loads(afp)["as_of"]},separators=(",",":")))
-    for rel in ("app.js","design.css","shell.js","shell.css","club-identity.json"):shutil.copy2(SRC/rel,assets/rel)
+    for rel in ("app.js","design.css","shell.js","shell.css","club-identity.json","preseason-2027.js","fixtures-2027.json"):shutil.copy2(SRC/rel,assets/rel)
     shutil.copytree(SRC/"crests",assets/"crests")
     write(assets/"match-summary.json",json.dumps(projection,ensure_ascii=False,separators=(",",":")))
     hist=site/"dados-br/historico-probabilidades.json"

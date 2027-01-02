@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Actual SL02 classification and simulator in 20 combinations; no external providers."""
-import argparse,functools,http.server,json,threading
+import argparse,functools,http.server,json,threading,os
 from pathlib import Path
 from urllib.request import urlopen
 from playwright.sync_api import sync_playwright
@@ -34,14 +34,14 @@ def run(origin,out):
     game=next((g for g in games if {g["mandante"]["nome"],g["visitante"]["nome"]}=={"Grêmio","Mirassol"}),None)
     count=0
     with sync_playwright() as pw:
-        browser=pw.chromium.launch()
+        browser=pw.chromium.launch(executable_path=os.getenv("FDG_CHROMIUM_PATH") or None)
         for width in WIDTHS:
             for theme in ("light","dark"):
                 page=browser.new_page(viewport={"width":width,"height":900},color_scheme=theme,service_workers="block")
                 page.add_init_script("localStorage.setItem('fdg-sl02:theme',"+json.dumps(theme)+")")
                 page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(origin+"/") else r.abort())
                 errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
-                page.goto(origin+"/estatisticas.html#stats/table",wait_until="domcontentloaded")
+                page.goto(origin+"/estatisticas.html?temporada=2026#stats/table",wait_until="domcontentloaded")
                 tab=page.locator(".hf2-card-table");tab.wait_for(timeout=45000)
                 assert tab.locator("tbody tr").count()==20
                 assert tab.locator("thead th").count()==12
@@ -63,7 +63,7 @@ def run(origin,out):
                 page.screenshot(path=str(out/f"{width}-{theme}-cards.png"))
                 if width<900:
                     toggle.click();assert not ca.is_visible() and not cv.is_visible()
-                page.goto(origin+"/estatisticas.html#stats/sim",wait_until="domcontentloaded")
+                page.goto(origin+"/estatisticas.html?temporada=2026#stats/sim",wait_until="domcontentloaded")
                 page.locator(".r6-simulator").wait_for(timeout=45000)
                 if game and game.get("estado")=="pre" and all(x["jogos"]==37 for x in doc["standings"]):
                     eid=str(game["event_id"])
@@ -103,7 +103,7 @@ def run(origin,out):
                 assert not errors,(width,theme,errors)
                 page.screenshot(path=str(out/f"{width}-{theme}-sim.png"))
                 if eligible:
-                    page.goto(origin+"/estatisticas.html#games/next",wait_until="domcontentloaded")
+                    page.goto(origin+"/estatisticas.html?temporada=2026#games/next",wait_until="domcontentloaded")
                     page.locator(".ux-match").first.wait_for(timeout=45000)
                     for g in eligible:
                         eid=str(g["event_id"]);card=page.locator('[data-match-id='+json.dumps(eid)+']')

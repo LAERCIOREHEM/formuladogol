@@ -91,7 +91,7 @@ def browser(out):
     out.mkdir(parents=True,exist_ok=True)
     count=0
     with sync_playwright() as pw:
-        browser=pw.chromium.launch()
+        browser=pw.chromium.launch(executable_path=os.environ.get("FDG_CHROMIUM_PATH") or None)
         for width in WIDTHS:
             for theme in ("light","dark"):
                 page=browser.new_page(viewport={"width":width,"height":900},color_scheme=theme,service_workers="block")
@@ -115,10 +115,11 @@ def browser(out):
                         panel=page.locator('[data-sc-final-composition="true"]');panel.wait_for(timeout=45000)
                         require(panel.locator("[data-r8-member]").count()==20,"native final division "+division)
                         require(panel.locator("tbody tr").count()==20,"native zero table")
-                        require(panel.locator("tbody td").evaluate_all("es=>es.every(e=>e.textContent==='0')"),"nonzero preseason")
+                        require(panel.locator("tbody tr").evaluate_all("rs=>rs.every(r=>[...r.querySelectorAll('td')].every((e,i)=>e.textContent===(i<8?'0':'—')))"),"nonzero preseason")
                         require(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),"native table overflow")
                         page.screenshot(path=str(out/f"native-2027-{division}-{width}-{theme}.png"))
                     page.locator('.fdg-nav [data-section=articles]').click()
+                    page.locator('#fdg-main a[href="/estatisticas.html?temporada=2026#articles"]').click()
                     for slug in ("r38","retrospectiva"):
                         link=page.locator('#fdg-main a[href="analises/sc-r2-2026-'+slug+'.html"]')
                         link.wait_for(timeout=45000)
@@ -139,7 +140,7 @@ def browser(out):
         page=browser.new_page(viewport={"width":390,"height":844},service_workers="block")
         page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(HOST+"/") else r.abort())
         page.goto(HOST+"/?source=pwa",wait_until="domcontentloaded")
-        target="/estatisticas.html?source=pwa"+("#stats/table/2027-a" if doc["display_default"]==2027 else "")
+        target="/estatisticas.html?source=pwa"+("#stats/table" if doc["display_default"]==2027 else "")
         page.wait_for_url(HOST+target,timeout=15000)
         page.close();browser.close()
     require(count==60,"screenshot count")

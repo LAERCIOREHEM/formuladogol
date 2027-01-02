@@ -7,6 +7,20 @@
   const LIVE_GATEWAY_TIMEOUT_MS = 4500;
   const DIRECT_ESPN_FALLBACK_TIMEOUT_MS = 4500;
   const DEFAULT_LEAGUE = "bra.1";
+  // R2: presentation context only. No new league is requested by this selector.
+  // Existing providers, score reconciliation and refresh cadence stay unchanged.
+  const navigationParams = new URLSearchParams(window.location.search || "");
+  const archiveContext = navigationParams.get("temporada") === "2026";
+  const currentSeason = archiveContext ? 2026 : 2027;
+  const selectedDivision = navigationParams.get("serie") === "B" ? "B" : "A";
+  const allCompetitions = navigationParams.get("competicoes") === "todas";
+  function visibleInSeason(game) {
+    const league=String(game?.espnLeague || DEFAULT_LEAGUE);
+    if(league!=="bra.1"&&league!=="bra.2")return true;
+    if(!(game?.date instanceof Date)||!Number.isFinite(game.date.getTime()))return false;
+    const year=Number(new Intl.DateTimeFormat("en",{timeZone:"America/Sao_Paulo",year:"numeric"}).format(game.date));
+    return year===currentSeason&&(allCompetitions||league===(selectedDivision==="B"?"bra.2":"bra.1"));
+  }
   const LEAGUE_META = {
     "bra.1": { competitionKey: "brasileirao", competitionName: "Campeonato Brasileiro Série A", competitionShort: "Brasileirão" },
     "bra.copa_do_brazil": { competitionKey: "copa_do_brasil", competitionName: "Copa do Brasil", competitionShort: "Copa do Brasil" },
@@ -153,8 +167,8 @@
     "youtube.com", "www.youtube.com", "youtu.be", "www.youtu.be"
   ]);
 
-  const FINAL_CACHE_KEY = "br2026_finais_reais_v2";
-  const LIVE_STATS_CACHE_KEY = "br2026_estatisticas_ao_vivo_v3";
+  const FINAL_CACHE_KEY = archiveContext ? "br2026_finais_reais_v2" : "br2027_finais_reais_v2";
+  const LIVE_STATS_CACHE_KEY = archiveContext ? "br2026_estatisticas_ao_vivo_v3" : "br2027_estatisticas_ao_vivo_v3";
   const LIVE_STATS_CACHE_MAX_AGE_MS = 6 * 3600000;
   const PARTIAL_STATS_THRESHOLD = 6;
   const CONTINENTAL_PARTIAL_STATS_THRESHOLD = 14;
@@ -1025,8 +1039,8 @@
     }
   }
 
-  const TRANSMISSION_CACHE_YT = "br2026_transmissoes_youtube_v4";
-  const TRANSMISSION_CACHE_TV = "br2026_transmissoes_tv_v1";
+  const TRANSMISSION_CACHE_YT = archiveContext ? "br2026_transmissoes_youtube_v4" : "br2027_transmissoes_youtube_v4";
+  const TRANSMISSION_CACHE_TV = archiveContext ? "br2026_transmissoes_tv_v1" : "br2027_transmissoes_tv_v1";
 
   function cachedTransmissionMap(key) {
     try {
@@ -1247,12 +1261,12 @@
   async function loadProbabilityDataset() {
     // Fonte canônica da Execução 1: contém V/E/D e taxas de gols por partida.
     const primary = await fetchJson("dados-br/probabilidades-jogos.json?t=" + Date.now()).catch(() => null);
-    if (primary && primary.status === "ok" && Array.isArray(primary.jogos)) return primary;
+    if (primary && primary.temporada === currentSeason && selectedDivision === "A" && primary.status === "ok" && Array.isArray(primary.jogos)) return primary;
 
     // Fallback operacional: evita perder a informação durante uma publicação
     // parcial, usando o arquivo geral do AF-Previsão no mesmo formato básico.
     const fallback = await fetchJson("dados-br/probabilidades-brasileirao.json?t=" + Date.now()).catch(() => null);
-    if (fallback && Array.isArray(fallback.partidas_restantes)) {
+    if (fallback && fallback.temporada === currentSeason && selectedDivision === "A" && Array.isArray(fallback.partidas_restantes)) {
       return { status: "ok", jogos: fallback.partidas_restantes };
     }
     return null;
@@ -1263,7 +1277,7 @@
       fetchJson("dados-br/agenda-clubes-br.json?t=" + Date.now()),
       fetchJson("espn_eventos.json?t=" + Date.now()).catch(() => ({ eventos: [] }))
     ]);
-    state.agenda = localGamesFromJson(agenda).filter((g) => !g.dataDefinir && g.date);
+    state.agenda = localGamesFromJson(agenda).filter((g) => !g.dataDefinir && g.date && visibleInSeason(g));
     state.eventosLocais = (eventos.eventos || []).slice();
     if (!state.probabilidadesJogos) {
       loadProbabilityDataset().then((probabilidades) => {
@@ -1485,14 +1499,14 @@
   function allGames() {
     const merged = [];
     const upsert = (game) => {
-      if (!game || !game.home || !game.away) return;
+      if (!game || !game.home || !game.away || !visibleInSeason(game)) return;
       const index = merged.findIndex((item) => sameFixture(item, game));
       if (index < 0) merged.push(game);
       else merged[index] = mergeGameRecords(merged[index], game);
     };
 
     state.agenda.forEach(upsert);
-    state.diretos.forEach((g) => upsert(mergeLocal(g)));
+    state.diretos.filter(visibleInSeason).forEach((g) => upsert(mergeLocal(g)));
     return merged;
   }
 
@@ -2771,7 +2785,7 @@
     if (!g) {
       delete app.dataset.eventId;
       document.dispatchEvent(new CustomEvent('fdg:live-game-changed', { detail: { eventId: '' } }));
-      app.innerHTML = '<div class="panel"><div class="panel-inner"><div class="live-empty">Nenhuma partida futura foi encontrada na agenda publicada. O robô continuará tentando atualizar os dados.</div></div></div>';
+      app.innerHTML = '<div class="panel"><div class="panel-inner"><div class="live-empty">Nenhuma partida futura elegível foi encontrada no recorte selecionado. A agenda depende de dados publicados.</div></div></div>';
       return;
     }
     const s = gameState(g);

@@ -381,3 +381,47 @@
 .hf-standings tr[data-hf2-tie] .hf-pos{flex-basis:36px;width:36px;font-size:.72rem}
 @media(min-width:900px){.hf2-card-table .hf-standings{min-width:840px}.hf2-card-table .hf2-card-col{width:46px}}
 @media(max-width:899px){.hf2-card-toggle{display:inline-flex}.hf2-card-table:not(.hf2-cards-open) .hf2-card-col,.hf2-card-table:not(.hf2-cards-open) [data-field=ca],.hf2-card-table:not(.hf2-cards-open) [data-field=cv]{display:none}.hf2-cards-open .hf-standings{min-width:640px}.hf2-cards-open .hf2-card-col{width:40px}}
+
+/* Tabelas de pré-temporada: preservar nomes e permitir rolagem local. */
+#fdg-main .hf-table-scroll:has(>.fdg27-table){max-width:100%;overflow-x:auto}
+#fdg-main .fdg27-table{width:100%;min-width:720px;table-layout:fixed;border-collapse:collapse}
+#fdg-main .fdg27-table th:first-child{width:190px;text-align:left;position:sticky;left:0;z-index:2;background:var(--surface)}
+#fdg-main .fdg27-table thead th:first-child{z-index:3}
+#fdg-main .fdg27-table .team{min-width:0;max-width:100%;white-space:normal}
+#fdg-main .fdg27-table .team>span:last-child{min-width:0;overflow-wrap:anywhere;line-height:1.2}
+#fdg-main .fdg27-table td,#fdg-main .fdg27-table th{vertical-align:middle}
+/* O conteúdo de Campeonato reutiliza o renderizador e os filtros originais. */
+[data-fdg-championship] .stats-champ-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+[data-fdg-championship] .stats-attendance-controls{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+[data-fdg-championship] .stats-attendance-controls label{display:grid;gap:5px;min-width:150px;flex:1 1 160px;color:var(--muted);font-size:.8rem}
+[data-fdg-championship] .stats-attendance-controls select{width:100%}
+[data-fdg-championship] .stats-attendance-context{display:grid;align-content:end;color:var(--muted);font-size:.8rem}
+[data-fdg-championship] .stats-attendance-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+[data-fdg-championship] .stats-attendance-summary>div{min-width:0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--raised)}
+[data-fdg-championship] .stats-attendance-summary span,[data-fdg-championship] .stats-attendance-summary strong{display:block;overflow-wrap:anywhere}
+[data-fdg-championship] .stats-attendance-summary span{font-size:.72rem;color:var(--muted)}
+[data-fdg-championship] .stats-attendance-summary strong{font-size:1.1rem;margin-top:5px}
+[data-fdg-championship] .stats-attendance-list,[data-fdg-championship] .stats-attendance-club-list,[data-fdg-championship] .stats-record-grid,[data-fdg-championship] .stats-sequence-list{display:grid;gap:7px}
+[data-fdg-championship] .stats-attendance-row,[data-fdg-championship] .stats-attendance-club-row,[data-fdg-championship] .stats-record-card{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:10px;background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:8px;text-align:left}
+[data-fdg-championship] .stats-attendance-club-row{grid-template-columns:32px minmax(0,1fr) auto auto}
+[data-fdg-championship] .stats-record-card{grid-template-columns:1fr}
+[data-fdg-championship] .stats-attendance-club-main{display:flex;align-items:center;gap:8px;min-width:0}
+[data-fdg-championship] .stats-attendance-club-main strong,[data-fdg-championship] .stats-attendance-club-main small,[data-fdg-championship] .stats-attendance-row strong,[data-fdg-championship] .stats-attendance-row small{display:block;overflow-wrap:anywhere}
+[data-fdg-championship] .stats-attendance-shield{width:30px;height:30px;object-fit:contain}
+[data-fdg-championship] .stats-attendance-club-primary,[data-fdg-championship] .stats-attendance-club-secondary{display:grid;text-align:right;font-size:.8rem}
+[data-fdg-championship] .stats-sequence-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.6fr) auto;gap:8px;padding:8px;background:var(--raised);border-radius:8px}
+[data-fdg-championship] .stats-data-status,[data-fdg-championship] .stats-source-note,[data-fdg-championship] small{color:var(--muted);font-size:.78rem}
+[data-fdg-championship] .stats-expand-btn{margin:8px 0;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--raised);color:var(--text)}
+@media(max-width:700px){[data-fdg-championship] .stats-champ-grid{grid-template-columns:1fr}[data-fdg-championship] .stats-attendance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}[data-fdg-championship] .stats-attendance-club-row{grid-template-columns:24px minmax(0,1fr) auto}[data-fdg-championship] .stats-attendance-club-secondary{display:none}}
+/* 2027: the existing compact controls and cards remain within the viewport. */
+.fdg27-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.fdg27-quick-grid>.panel{min-width:0;overflow-wrap:anywhere}
+.fdg27-quick-grid>.panel>strong{display:block}
+.fdg27-rank-list{display:grid;gap:5px}
+.fdg27-rank-list .rank-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:6px 8px;border-bottom:1px solid var(--border)}
+.fdg27-rank-list .hf-club-button,.fdg27-quick-grid .hf-club-button{min-width:0;max-width:100%;white-space:normal}
+.fdg27-rank-list .team,.fdg27-quick-grid .team{overflow-wrap:anywhere;white-space:normal}
+#fdg-main[data-fdg-2027] .r8-history svg{width:100%;height:auto;max-height:220px}
+#fdg-main[data-fdg-2027] .r9-objectives .hf-table-scroll table{min-width:450px}
+#fdg-main[data-fdg-2027] .ux-club-intel .ux-path{margin:8px 0;min-width:0}
+#fdg-main[data-fdg-2027] .r6-sim-result .hf-table-scroll{margin-top:10px}
