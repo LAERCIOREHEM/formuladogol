@@ -35,6 +35,8 @@ def main():
         app=ctx.new_page();app.on('pageerror',lambda e:errors.append(str(e)))
         app.goto(base+'/estatisticas.html?serie=A#stats/campeonato',wait_until='domcontentloaded')
         expect(app.locator('[data-fdg-championship] .stats-attendance-summary')).to_be_visible(timeout=30000)
+        expect(app.locator('.stats-data-status')).to_contain_text('aguardando atualização')
+        assert '0 pendentes' not in app.locator('.stats-data-status').inner_text()
         # This 2026 data is modified in browser memory for an isolated 2027-shaped test only.
         ok=app.evaluate('''async()=>{const comp=await (await fetch('/dados-br/estatisticas-competicao.json')).json();
           const table=await (await fetch('/tabela.json')).json();const ids=await (await fetch('/sl02/club-identity.json')).json();
@@ -51,6 +53,7 @@ def main():
         # Reject cross-season data rather than display it as 2027.
         app.evaluate('''async()=>{const comp=await (await fetch('/dados-br/estatisticas-competicao.json')).json();const t=await (await fetch('/tabela.json')).json();const ids=await (await fetch('/sl02/club-identity.json')).json();const clubs=t.tabela.map(x=>ids.clubes.find(c=>c.nome===x.time));window.FDGChampionship.mount({division:'A',clubs,competition:comp});}''')
         assert app.locator('.stats-attendance-club-row').count()==0
+        expect(app.locator('.stats-data-status')).to_contain_text('aguardando atualização')
         assert not errors,errors
         print('CAMPEONATO PASS: legacy summary, club ranking, revenue order, Bahia, away, date order, records, sequences and game callback; rejects 2026 data in 2027')
         ctx.close();b.close()

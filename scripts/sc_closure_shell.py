@@ -1,7 +1,7 @@
 """Shared native masthead for pages generated after the SL02 overlay.
 Attach before content hashing; preserve all original local navigation and facts.
 """
-CSS='<link rel="stylesheet" href="/sl02/shell.css?v=sl02-ux-r6-2-r9r1">'
+CSS='<link rel="stylesheet" href="/sl02/shell.css?v=fdg-2027-r2-shell-css-v1">'
 JS='<script defer src="/sl02/shell.js?v=fdg-2027-r2-shell-v1"></script>'
 SHELL='<div data-fdg-release-shell></div>'
 def attach(text):

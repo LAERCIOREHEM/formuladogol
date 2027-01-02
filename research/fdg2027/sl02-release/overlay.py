@@ -21,7 +21,7 @@ def snapshot(site):
     return {p.relative_to(site).as_posix():sha(p) for p in sorted(site.rglob("*")) if p.is_file()}
 def read(p):return p.read_text(encoding="utf-8")
 def write(p,s):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s,encoding="utf-8")
-CSS='<link rel="stylesheet" href="/sl02/shell.css?v=sl02-ux-r6-2-r9r1">'
+CSS='<link rel="stylesheet" href="/sl02/shell.css?v=fdg-2027-r2-shell-css-v1">'
 JS='<script defer src="/sl02/shell.js?v=fdg-2027-r2-shell-v1"></script>'
 SHELL='<div data-fdg-release-shell></div>'
 NAV=re.compile(r'<nav\b(?P<attrs>[^>]*class=["\'][^"\']*["\'][^>]*)>.*?</nav\s*>',re.S|re.I)
@@ -199,7 +199,7 @@ def approved(original,site,afp_digest=None):
         if x.get("type")=="application/ld+json" or "googletagmanager.com/gtag/js" in src or ("gtag(" in txt and "dataLayer" in txt):continue
         x.decompose()
     for rel in ("/css/br-pwa.css","/css/br-data-pulse.css","/sl02/design.css","/sl02/shell.css"):
-        head.append(BeautifulSoup('<link rel="stylesheet" href="'+rel+'?v='+('sl02-ux-r6-2-r9r1' if rel=='/sl02/shell.css' else 'fdg-2027-r2-css-v1' if rel=='/sl02/design.css' else 'sl02-live-r2')+'">',"html.parser"))
+        head.append(BeautifulSoup('<link rel="stylesheet" href="'+rel+'?v='+('fdg-2027-r2-shell-css-v1' if rel=='/sl02/shell.css' else 'fdg-2027-r2-css-v1' if rel=='/sl02/design.css' else 'sl02-live-r2')+'">',"html.parser"))
     for rel in ("/js/br-config.js","/js/br-menu.js","/js/br-classificacao-live.js","/js/br-af-core-snapshot.js","/js/br-data-manifest.js","/js/br-data-refresh.js","/js/br-data-pulse.js","/sl02/shell.js","/js/br-estatisticas.js","/sl02/preseason-2027.js","/sl02/app.js","/js/br-pwa.js","/js/br-push.js"):
         head.append(BeautifulSoup('<script defer src="'+rel+'?v='+('fdg-2027-r2-shell-v1' if rel=='/sl02/shell.js' else 'fdg-2027-r2-app-v1' if rel=='/sl02/app.js' else 'fdg-2027-r2-champ-v1' if rel=='/js/br-estatisticas.js' else 'sl02-sc-hf2-r1' if rel in ('/js/br-classificacao-live.js','/js/br-data-manifest.js') else 'sl02-live-r2')+'"></script>',"html.parser"))
     # Keep PWA version contract and a truthful, indexable initial content

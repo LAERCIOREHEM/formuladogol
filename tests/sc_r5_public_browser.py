@@ -91,7 +91,7 @@ def browser(out):
     out.mkdir(parents=True,exist_ok=True)
     count=0
     with sync_playwright() as pw:
-        browser=pw.chromium.launch()
+        browser=pw.chromium.launch(executable_path=os.environ.get("FDG_CHROMIUM_PATH") or None)
         for width in WIDTHS:
             for theme in ("light","dark"):
                 page=browser.new_page(viewport={"width":width,"height":900},color_scheme=theme,service_workers="block")
@@ -119,6 +119,7 @@ def browser(out):
                         require(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),"native table overflow")
                         page.screenshot(path=str(out/f"native-2027-{division}-{width}-{theme}.png"))
                     page.locator('.fdg-nav [data-section=articles]').click()
+                    page.locator('#fdg-main a[href="/estatisticas.html?temporada=2026#articles"]').click()
                     for slug in ("r38","retrospectiva"):
                         link=page.locator('#fdg-main a[href="analises/sc-r2-2026-'+slug+'.html"]')
                         link.wait_for(timeout=45000)

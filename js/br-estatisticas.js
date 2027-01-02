@@ -1145,7 +1145,7 @@
       : (ATTENDANCE_CLUB_SORTS.some((item) => item.key === state.attendanceClubSort) ? state.attendanceClubSort : "average_desc");
     const scopeLabel = ATTENDANCE_SCOPES.find((item) => item.key === selectedScope)?.label || "Todos os jogos";
     const contextTitle = data.club || "Ranking de clubes";
-    const contextText = data.club
+    const contextText = state.competition?._fdgUnavailable ? `${scopeLabel} · dados aguardando atualização` : data.club
       ? `${scopeLabel} · ${integer(data.informedCount)} com público${data.missingCount ? ` · ${integer(data.missingCount)} sem dado` : ""}`
       : `${scopeLabel} · ${integer(clubRanking.length)} clubes com público`;
     return `<div class="stats-attendance-controls">
@@ -1210,6 +1210,7 @@
     const attendanceHtml = `<section class="panel stats-attendance-panel"><div class="panel-inner">
       <div class="section-head"><div><div class="kicker">👥 Torcida</div><h2>Público</h2></div><span class="badge">Cobertura de público</span></div>
       ${(() => {
+        if (state.competition?._fdgUnavailable) return '<div class="stats-data-status">Dados de público e renda aguardando atualização.</div>';
         const total = Number(state.competition?.resumo?.jogos_finalizados) || totalFinishedGames();
         const informed = Number(attendance.jogos_com_publico) || 0;
         const pending = Math.max(0, total - informed);
@@ -1231,7 +1232,7 @@
       ${attendanceShown.length ? `${filteredAttendance.club
         ? `<div class="stats-attendance-list">${attendanceShown.map(attendanceGameRow).join("")}</div>`
         : `<div class="stats-attendance-ranking-head"><div><strong>Ranking de clubes</strong><span>${escapeHtml(ATTENDANCE_SCOPES.find((item) => item.key === filteredAttendance.scope)?.label || "Todos os jogos")}</span></div><small>Selecione um clube para abrir os jogos</small></div><div class="stats-attendance-club-list">${attendanceShown.map(attendanceClubRow).join("")}</div>`}
-        ${ranking.length > 5 ? `<button class="stats-expand-btn" type="button" data-expand-attendance>${state.expanded.publico ? "Mostrar somente os 5 primeiros ↑" : `Ver ranking completo (${ranking.length}) ↓`}</button>` : ""}` : emptyState(filteredAttendance.club ? "Nenhum jogo deste recorte possui público informado." : "Nenhum clube deste recorte possui público informado.")}
+        ${ranking.length > 5 ? `<button class="stats-expand-btn" type="button" data-expand-attendance>${state.expanded.publico ? "Mostrar somente os 5 primeiros ↑" : `Ver ranking completo (${ranking.length}) ↓`}</button>` : ""}` : emptyState(state.competition?._fdgUnavailable ? "Dados de público ainda não disponíveis." : filteredAttendance.club ? "Nenhum jogo deste recorte possui público informado." : "Nenhum clube deste recorte possui público informado.")}
       <p class="stats-source-note">${escapeHtml(attendance.observacao || "Média calculada somente sobre partidas com público informado.")}${filteredAttendance.missingCount ? ` Neste recorte, ${integer(filteredAttendance.missingCount)} ${filteredAttendance.missingCount === 1 ? "partida ainda não possui" : "partidas ainda não possuem"} público informado e não ${filteredAttendance.missingCount === 1 ? "entra" : "entram"} nos cálculos.` : ""}</p>
     </div></section>`;
 
@@ -2999,7 +3000,7 @@
         const root = $("campeonato-conteudo");
         if (!root || !["A", "B"].includes(division) || !Array.isArray(clubs) || clubs.length !== 20) return false;
         const data = competition && competition.temporada === 2027 && competition.divisao === division
-          && Array.isArray(competition.jogos) ? competition : {temporada:2027, divisao:division, resumo:{jogos_finalizados:0}, publico:{}, jogos:[], sequencias:{}, performance_por_partida:{}};
+          && Array.isArray(competition.jogos) ? competition : {_fdgUnavailable:true, temporada:2027, divisao:division, resumo:{jogos_finalizados:0}, publico:{}, jogos:[], sequencias:{}, performance_por_partida:{}};
         if (division !== currentDivision) {
           state.attendanceClub = ""; state.attendanceScope = "mandante";
           state.attendanceClubSort = "average_desc"; state.attendanceGameSort = "publico_desc";

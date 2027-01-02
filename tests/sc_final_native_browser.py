@@ -28,7 +28,7 @@ def run(origin,out):
                     page.locator("[data-sc-final-science=true]").wait_for(timeout=45000)
                     assert "198 de 380" in page.locator("[data-sc-final-science=true]").inner_text()
                     page.screenshot(path=str(out/f"accuracy-{width}-{theme}.png"))
-                    page.goto(origin+"/estatisticas.html#articles",wait_until="domcontentloaded")
+                    page.goto(origin+"/estatisticas.html?temporada=2026#articles",wait_until="domcontentloaded")
                     for slug in SLUGS:
                         page.locator('a[href="analises/sc-r2-2026-'+slug+'.html"]').wait_for(timeout=45000)
                     page.screenshot(path=str(out/f"articles-{width}-{theme}.png"))

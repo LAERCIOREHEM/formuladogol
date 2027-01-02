@@ -180,3 +180,6 @@ body[data-fdg-live-hf2] .live-main-card .live-prob-badge{margin-bottom:4px}
 .fdg-release-shell .season-inactive{background:var(--fdg-surface);color:var(--fdg-text,var(--fdg-navtext));}
 .fdg-release-shell .season-line a{text-decoration:none}
 .fdg-release-shell .season-line a:focus-visible{outline:2px solid var(--fdg-warn);outline-offset:2px}
+
+/* Identifica o acervo sem apresentar a temporada atual como selecionada. */
+.fdg-release-shell .fdg-history-label{margin:5px 0 8px;padding:6px 9px;border:1px solid var(--fdg-border);border-left:3px solid var(--fdg-accent);border-radius:8px;background:var(--fdg-surface);color:var(--fdg-text);font:700 .83rem/1.3 system-ui}
