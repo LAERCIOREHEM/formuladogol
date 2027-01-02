@@ -45,6 +45,15 @@ def main():
         p=b.new_page(viewport={'width':390,'height':900},service_workers='block')
         p.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else (blocked.append(route.request.url),route.abort()))
         p.on('pageerror',lambda e:errors.append(str(e)))
+        # The historical desktop comparison retains its previously certified density.
+        p.set_viewport_size({'width':1440,'height':900})
+        p.goto(base+'/estatisticas.html?temporada=2026#stats/prob',wait_until='domcontentloaded')
+        p.locator('#fdg-main[aria-busy=false]').wait_for(timeout=25000)
+        p.get_by_role('button',name='Comparativa',exact=True).click()
+        expect(p.locator('.hf-matrix .heat-cell')).to_have_count(140,timeout=25000)
+        density=p.locator('.hf-matrix').evaluate('t=>({width:t.getBoundingClientRect().width,club:t.tBodies[0].rows[0].cells[0].getBoundingClientRect().width})')
+        assert density['width']<=1281 and density['club']>=245,density
+        p.set_viewport_size({'width':390,'height':900})
         p.goto(base+'/estatisticas.html?serie=A',wait_until='domcontentloaded')
         p.locator('#fdg-main[aria-busy=false]').wait_for(timeout=25000)
         expect(p.get_by_role('tab',name='Classificação',exact=True)).to_have_attribute('aria-selected','true')

@@ -383,7 +383,7 @@
 @media(max-width:899px){.hf2-card-toggle{display:inline-flex}.hf2-card-table:not(.hf2-cards-open) .hf2-card-col,.hf2-card-table:not(.hf2-cards-open) [data-field=ca],.hf2-card-table:not(.hf2-cards-open) [data-field=cv]{display:none}.hf2-cards-open .hf-standings{min-width:640px}.hf2-cards-open .hf2-card-col{width:40px}}
 
 /* Tabelas de pré-temporada: preservar nomes e permitir rolagem local. */
-#fdg-main .hf-table-scroll{max-width:100%;overflow-x:auto}
+#fdg-main .hf-table-scroll:has(>.fdg27-table){max-width:100%;overflow-x:auto}
 #fdg-main .fdg27-table{width:100%;min-width:720px;table-layout:fixed;border-collapse:collapse}
 #fdg-main .fdg27-table th:first-child{width:190px;text-align:left;position:sticky;left:0;z-index:2;background:var(--surface)}
 #fdg-main .fdg27-table thead th:first-child{z-index:3}
@@ -421,7 +421,7 @@
 .fdg27-rank-list .rank-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:6px 8px;border-bottom:1px solid var(--border)}
 .fdg27-rank-list .hf-club-button,.fdg27-quick-grid .hf-club-button{min-width:0;max-width:100%;white-space:normal}
 .fdg27-rank-list .team,.fdg27-quick-grid .team{overflow-wrap:anywhere;white-space:normal}
-#fdg-main .r8-history svg{width:100%;height:auto;max-height:220px}
-#fdg-main .r9-objectives .hf-table-scroll table{min-width:450px}
-#fdg-main .ux-club-intel .ux-path{margin:8px 0;min-width:0}
-#fdg-main .r6-sim-result .hf-table-scroll{margin-top:10px}
+#fdg-main[data-fdg-2027] .r8-history svg{width:100%;height:auto;max-height:220px}
+#fdg-main[data-fdg-2027] .r9-objectives .hf-table-scroll table{min-width:450px}
+#fdg-main[data-fdg-2027] .ux-club-intel .ux-path{margin:8px 0;min-width:0}
+#fdg-main[data-fdg-2027] .r6-sim-result .hf-table-scroll{margin-top:10px}
