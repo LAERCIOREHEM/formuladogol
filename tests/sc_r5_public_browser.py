@@ -140,7 +140,7 @@ def browser(out):
         page=browser.new_page(viewport={"width":390,"height":844},service_workers="block")
         page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(HOST+"/") else r.abort())
         page.goto(HOST+"/?source=pwa",wait_until="domcontentloaded")
-        target="/estatisticas.html?source=pwa"+("#stats/table/2027-a" if doc["display_default"]==2027 else "")
+        target="/estatisticas.html?source=pwa"+("#stats/table" if doc["display_default"]==2027 else "")
         page.wait_for_url(HOST+target,timeout=15000)
         page.close();browser.close()
     require(count==60,"screenshot count")

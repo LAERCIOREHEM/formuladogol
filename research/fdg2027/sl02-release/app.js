@@ -445,11 +445,13 @@ async function render2027(background=false){
  if(!background){out.setAttribute('aria-busy','true');out.innerHTML=empty('Carregando dados da temporada…')}
  try{
    const [manifest,fixtures]=await Promise.all([readPublic('/temporadas/2027/manifest.json'),readPublic('/sl02/fixtures-2027.json')]);
+   const snapshotPath='/temporadas/2027/serie-'+division.toLowerCase()+'/ui-snapshot.json';
+   const rawSnapshot=manifest?.divisions?.[division]?.ui_snapshot===snapshotPath?await readPublic(snapshotPath).catch(()=>null):null;
    if(id!==seq)return;
-   const seasonData={manifest,fixtures,division};
+   const seasonData={manifest,fixtures,division};seasonData.snapshot=window.FDG2027.snapshot(rawSnapshot,seasonData);
    out.innerHTML=window.FDG2027.render(seasonData,section,sub,extra);
    if(section==='stats'&&sub==='campeonato'){
-     if(!window.FDGChampionship?.mount({division,clubs:window.FDG2027.championshipClubs(seasonData),competition:null,onOpenGame:()=>{location.hash='games/results'}}))throw Error('Campeonato indisponível');
+     if(!window.FDGChampionship?.mount({division,clubs:window.FDG2027.championshipClubs(seasonData),competition:seasonData.snapshot?.competition,onOpenGame:eventId=>{const ref=window.FDG2027.championshipGame(seasonData,eventId);location.hash=ref?'games/fixture/'+encodeURIComponent(ref):'games/results'}}))throw Error('Campeonato indisponível');
    }
    out.setAttribute('aria-busy','false');document.title=(names.find(x=>x[0]===section)?.[2]||'Fórmula do GOL')+' · Série '+division+' · 2027';
    if(background)scrollTo(0,oldScroll);

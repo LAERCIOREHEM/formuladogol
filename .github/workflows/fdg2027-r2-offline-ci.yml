@@ -5,6 +5,8 @@ on:
     paths:
       - 'research/fdg2027/sl02-release/**'
       - 'js/br-estatisticas.js'
+      - 'js/br-aovivo.js'
+      - 'tests/test_fdg2027_snapshot.mjs'
       - 'scripts/sc_r3_archive.py'
       - 'scripts/sc_closure_shell.py'
       - 'tests/test_fdg2027_*.py'
@@ -39,6 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check js/br-estatisticas.js
+          node --check js/br-aovivo.js
           node --check research/fdg2027/sl02-release/app.js
           node --check research/fdg2027/sl02-release/shell.js
           node --check research/fdg2027/sl02-release/preseason-2027.js
@@ -72,6 +75,8 @@ jobs:
       - name: Navegador isolado e regressão visual
         run: |
           set -euo pipefail
+          node tests/test_fdg2027_snapshot.mjs "$RUNNER_TEMP/fdg-r2-site"
+          python tests/test_fdg2027_snapshot_browser.py --site-root "$RUNNER_TEMP/fdg-r2-site"
           python tests/test_fdg2027_browser.py --site-root "$RUNNER_TEMP/fdg-r2-site"
           python tests/test_fdg2027_campeonato.py --site-root "$RUNNER_TEMP/fdg-r2-site"
           python tests/sc_final_native_browser.py --site-root "$RUNNER_TEMP/fdg-r2-site" --output "$RUNNER_TEMP/fdg-r2-capturas"

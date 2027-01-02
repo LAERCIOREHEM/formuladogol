@@ -154,26 +154,26 @@ def selftest():
         else:raise AssertionError("Invalid FINAL reconciliation accepted")
     print("SL02 schedule guard fixture PASS")
 async def assert_r8_season_link(page):
-    assert await page.get_by_text("2026 · Vigente",exact=True).count()==1
-    link=page.get_by_role("link",name="2027 · Clubes confirmados",exact=True)
-    assert await link.count()==1
-    assert await link.get_attribute("href")=="/estatisticas.html#stats/table/2027-b"
-    assert await link.is_visible()
-    await assert_r9_season_state(page,'2026')
+    assert await page.get_by_role("link",name="Série A · 2027",exact=True).count()==1
+    link=page.get_by_role("link",name="Série B · 2027",exact=True)
+    assert await link.count()==1 and await link.is_visible()
+    assert "serie=B" in await link.get_attribute("href")
     return link
 
 async def assert_r9_season_state(page,year):
     selected=page.locator(".season-line [aria-current=true]")
-    assert await selected.count()==1
-    assert await selected.get_attribute("data-season")==year
-    assert await selected.evaluate("e=>e.classList.contains('season-active')")
-    assert await page.locator(".season-line .season-active").count()==1
-    assert await page.locator(".r1-division button").count()==(2 if year=="2027" else 1)
+    if year=="2026":
+        assert await selected.count()==0
+        assert await page.locator(".fdg-history-label").count()==1
+    else:
+        assert await selected.count()==1
+        assert await selected.get_attribute("data-division") in ("A","B")
+        assert await selected.evaluate("e=>e.classList.contains('season-active')")
 
 async def assert_r9_crests(page,panel):
     await assert_r9_season_state(page,'2027')
-    await page.wait_for_function("""()=>{const rows=[...document.querySelectorAll('.r8-member[data-r8-member]')];return rows.length>0&&rows.every(row=>{const i=row.querySelector('img[data-r9-crest]');return i&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0})}""",timeout=30000)
-    rows=await panel.locator("[data-r8-member]").evaluate_all("""es=>es.map(e=>({name:e.dataset.r8Member,src:e.querySelector('img[data-r9-crest]').getAttribute('src')}))""")
+    await page.wait_for_function("""()=>{const rows=[...document.querySelectorAll('[data-r8-member]')];return rows.length>0&&rows.every(row=>{const i=row.querySelector('img[data-crest]');return i&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0})}""",timeout=30000)
+    rows=await panel.locator("[data-r8-member]").evaluate_all("""es=>es.map(e=>({name:e.dataset.r8Member,src:e.querySelector('img[data-crest]').getAttribute('src')}))""")
     ids=await page.evaluate("""async()=>{const r=await fetch('/sl02/club-identity.json');if(!r.ok)throw Error('identity');return (await r.json()).clubes}""")
     assert len(ids)==40 and len({c["id"] for c in ids})==40
     by={c["nome"]:c["escudo"] for c in ids}
@@ -193,12 +193,12 @@ async def assert_r8_public_preview(page, source, out, width):
     stay_b={"Atlético-GO","Athletic","Botafogo-SP","Ceará","CRB","Criciúma","Cuiabá","Goiás","Náutico","Operário-PR","São Bernardo","Sport"}
     from_c={"Ferroviária","Inter de Limeira","Maringá","Santa Cruz"}
     from_b={"Novorizontino","Juventude","Fortaleza","Vila Nova"}
-    await (await assert_r8_season_link(page)).click()
-    await page.wait_for_url("**/*#stats/table/2027-b")
+    await assert_r8_season_link(page)
+    await page.goto(HOST+"/estatisticas.html?serie=B#stats/table",wait_until="domcontentloaded")
     for div,expected in (("B",stay_b|from_c|down),("A",from_b|safe)):
         if div=="A":
-            await page.get_by_role("button",name="Série A · 2027",exact=True).click()
-            await page.wait_for_url("**/*#stats/table/2027-a")
+            await page.get_by_role("link",name="Série A · 2027",exact=True).click()
+            await page.wait_for_url("**/*?serie=A#stats/table")
         panel=page.locator(f"[data-r8-division={div}]")
         await panel.wait_for(timeout=30000)
         assert await panel.locator("[data-r8-member]").count()==len(expected)
@@ -208,15 +208,13 @@ async def assert_r8_public_preview(page, source, out, width):
         if len(expected)==20:
             assert await panel.get_attribute("data-sc-final-composition")=="true"
             assert await panel.locator("tbody tr").count()==20
-            assert await panel.locator("tbody td").evaluate_all("es=>es.every(e=>e.textContent==='0')")
-        assert await panel.locator("progress").get_attribute("value")==str(len(expected))
-        assert await page.get_by_role("tab").count()==1
+            assert await panel.locator("tbody tr").evaluate_all("rs=>rs.every(r=>[...r.querySelectorAll('td')].every((e,i)=>e.textContent===(i<8?'0':'—')))")
+        assert await page.get_by_role("tab").count()==7
         assert await page.locator(".hf-standings").count()==0
         await assert_r9_crests(page,panel)
         assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         await page.screenshot(path=str(out/f"producao-{width}-serie-{div.lower()}-2027.png"))
-    await page.get_by_role("link",name="2026 · Vigente",exact=True).click()
-    await page.wait_for_url("**/*#stats/table")
+    await page.goto(HOST+"/estatisticas.html?temporada=2026#stats/table",wait_until="domcontentloaded")
     await page.locator("#fdg-main[aria-busy=false] tbody tr[data-club]").nth(19).wait_for()
     assert await page.locator("tbody tr[data-club]").count()==20
     assert await page.get_by_role("tab").count()==6
@@ -313,7 +311,7 @@ async def assert_r9_team_needs(page,source,h,out,width):
     await page.screenshot(path=str(out/f"r9-{width}-objetivos.png"))
     return {"levels":11,"threshold_cells":44,"clubs_tested":3,"goals_tested":12}
 
-async def browser(out,expected_app_version='fdg-2027-r2-app-v1'):
+async def browser(out,expected_app_version='fdg-2027-r2-app-v2'):
     from playwright.async_api import async_playwright
     from qa import MEASURE,live_layout,display_probability,player_totals,player_key,match_header,normalize_space,desktop_probability_density,single_masthead,footer_journey
     from overlay import fact_value,valid_highlight
@@ -344,18 +342,18 @@ async def browser(out,expected_app_version='fdg-2027-r2-app-v1'):
             if lifecycle["display_default"]==2027:
                 assert lifecycle["finals"]==380 and lifecycle["remaining"]==0
                 assert lifecycle["official_reconciled"] or lifecycle["sporting_release"]
-                assert urlparse(page.url).fragment=="stats/table/2027-a"
+                assert urlparse(page.url).fragment=="stats/table"
                 panel=page.locator('[data-sc-final-composition=true][data-r8-division=A]')
                 await panel.wait_for(timeout=30000)
                 assert await panel.locator("[data-r8-member]").count()==20
                 assert await panel.locator("tbody tr").count()==20
-                assert await panel.locator("tbody td").evaluate_all("es=>es.every(e=>e.textContent==='0')")
+                assert await panel.locator("tbody tr").evaluate_all("rs=>rs.every(r=>[...r.querySelectorAll('td')].every((e,i)=>e.textContent===(i<8?'0':'—')))")
                 await assert_r9_crests(page,panel)
                 await page.screenshot(path=str(out/f"producao-{width}-entrada-2027.png"))
             else:
                 assert urlparse(page.url).fragment in ("","stats/prob")
                 await assert_r8_season_link(page)
-            await page.goto(HOST+"/estatisticas.html#stats/prob",wait_until="domcontentloaded",timeout=35000)
+            await page.goto(HOST+"/estatisticas.html?temporada=2026#stats/prob",wait_until="domcontentloaded",timeout=35000)
             await page.locator("#fdg-main[aria-busy=false]").wait_for(timeout=30000)
             await page.locator(".hf-matrix").wait_for(timeout=30000)
             m=await page.evaluate(MEASURE)
@@ -487,7 +485,7 @@ async def browser(out,expected_app_version='fdg-2027-r2-app-v1'):
                 (377,["Premiere"]),(378,["CazéTV","Premiere","Record"]),(379,["Premiere"]),(380,["Premiere"])]}
             r38_ids=[str(g["event_id"]) for g in agenda if str(g["event_id"]) in r38_expected and g.get("estado")!="post" and str(g.get("data_iso",""))[:16]=="2026-12-02T21:30"]
             if r38_ids:
-                await page.goto(HOST+"/estatisticas.html#games/next",wait_until="domcontentloaded",timeout=35000)
+                await page.goto(HOST+"/estatisticas.html?temporada=2026#games/next",wait_until="domcontentloaded",timeout=35000)
                 await page.locator("#fdg-main[aria-busy=false]").wait_for(timeout=30000)
                 for mid in r38_ids:
                     card=page.locator(f'.ux-match[data-match-id="{mid}"]')
@@ -503,7 +501,7 @@ async def browser(out,expected_app_version='fdg-2027-r2-app-v1'):
                 await page.screenshot(path=str(out/f"producao-{width}-r38-transmissoes.png"))
                 print("R38 PUBLIC BROADCAST PASS",width,len(r38_ids),flush=True)
             # Public game-center certification, using the current published data.
-            await page.goto(HOST+"/estatisticas.html#games/results",wait_until="domcontentloaded",timeout=35000)
+            await page.goto(HOST+"/estatisticas.html?temporada=2026#games/results",wait_until="domcontentloaded",timeout=35000)
             await page.locator("#fdg-main[aria-busy=false]").wait_for(timeout=30000)
             await page.locator(".ux-match[data-match-id]").first.wait_for(timeout=25000)
             source_data=await page.evaluate("""async()=>{const load=async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw Error(p+' '+r.status);return r.json()};const [results,details,highlights,manual]=await Promise.all(['/resultados.json','/dados-br/jogos-detalhes.json','/dados-br/melhores-momentos.json','/dados-br/melhores-momentos-manual.json'].map(load));return {results:results.resultados,details:details.jogos,highlights:{...highlights.jogos,...manual.jogos}}}""")
@@ -568,7 +566,7 @@ async def browser(out,expected_app_version='fdg-2027-r2-app-v1'):
     print("SL02 REAL PUBLIC BROWSER PASS",json.dumps(evidence,ensure_ascii=False),flush=True)
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("action",choices=("self-test","preflight","browser"));p.add_argument("--output",type=Path);p.add_argument("--certified-recovery-root",type=Path)
-    p.add_argument("--expected-app-version",default="fdg-2027-r2-app-v1")
+    p.add_argument("--expected-app-version",default="fdg-2027-r2-app-v2")
     a=p.parse_args()
     assert __import__("re").fullmatch(r"[a-z0-9-]+",a.expected_app_version)
     if a.action=="self-test":selftest()

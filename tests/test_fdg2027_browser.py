@@ -133,7 +133,12 @@ def main():
         p.locator('#fdg-main a[href="/estatisticas.html?temporada=2026#articles"]').click()
         expect(p.locator('#fdg-main a[href="analises/sc-r2-2026-retrospectiva.html"]')).to_be_visible(timeout=25000)
         p.goto(base+'/aovivo.html?serie=B',wait_until='domcontentloaded')
-        expect(p.locator('.fdg-release-shell')).to_contain_text('A seleção da Série B ainda não filtra',timeout=20000)
+        expect(p.locator('.fdg-release-shell')).to_contain_text('Cobertura da Série B ainda não ativada',timeout=20000)
+        assert p.locator('.fdg-nav [data-section=live]').get_attribute('href')=='/aovivo.html?serie=B'
+        assert p.get_by_role('link',name='Todas as competições').get_attribute('href').endswith('competicoes=todas')
+        p.goto(base+'/?source=pwa',wait_until='domcontentloaded')
+        p.locator('#fdg-main[aria-busy=false]').wait_for(timeout=25000)
+        expect(p.locator('[data-division=B]')).to_have_attribute('aria-current','true')
         p.route('**/sl02/preseason-2027.js*',lambda route:route.abort())
         p.goto(base+'/estatisticas.html?serie=A#stats/table',wait_until='domcontentloaded')
         p.locator('#fdg-main[aria-busy=false]').wait_for(timeout=25000)

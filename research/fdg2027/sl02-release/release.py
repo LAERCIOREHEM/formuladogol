@@ -13,7 +13,7 @@ from overlay import apply,snapshot,sha,verify_global_headers
 ROOT=Path(__file__).resolve().parent
 MODE=ROOT/"release-mode.json"
 HOST="https://formuladogol.com.br"
-FRONTEND=("estatisticas.html","estatisticas-completas.html","sl02/app.js","sl02/preseason-2027.js","sl02/fixtures-2027.json","js/br-estatisticas.js","sl02/design.css","sl02/shell.js","sl02/shell.css","sl02/history-slim.json","sl02/match-summary.json","agenda.html","index.html","aovivo.html","manifest.webmanifest","sw.js")
+FRONTEND=("estatisticas.html","estatisticas-completas.html","sl02/app.js","sl02/preseason-2027.js","sl02/fixtures-2027.json","js/br-estatisticas.js","js/br-aovivo.js","sl02/design.css","sl02/shell.js","sl02/shell.css","sl02/history-slim.json","sl02/match-summary.json","agenda.html","index.html","aovivo.html","manifest.webmanifest","sw.js")
 def readj(p):return json.loads(p.read_text(encoding="utf-8"))
 def mode():
     v=readj(MODE)

@@ -22,7 +22,7 @@ def snapshot(site):
 def read(p):return p.read_text(encoding="utf-8")
 def write(p,s):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s,encoding="utf-8")
 CSS='<link rel="stylesheet" href="/sl02/shell.css?v=fdg-2027-r2-shell-css-v1">'
-JS='<script defer src="/sl02/shell.js?v=fdg-2027-r2-shell-v1"></script>'
+JS='<script defer src="/sl02/shell.js?v=fdg-2027-r2-shell-v2"></script>'
 SHELL='<div data-fdg-release-shell></div>'
 NAV=re.compile(r'<nav\b(?P<attrs>[^>]*class=["\'][^"\']*["\'][^>]*)>.*?</nav\s*>',re.S|re.I)
 IMG=re.compile(r'<img\b[^>]*src=["\'][^"\']*header-formula-do-gol-v2\.png[^"\']*["\'][^>]*>',re.I)
@@ -169,6 +169,7 @@ def native(s,rel,matches=None,details=None,highlights=None):
     if rel=="agenda.html" or rel.startswith("jogo/"):
         s=enrich_native_match(s,rel,matches or {},details or {},highlights or {})
     if rel=="aovivo.html":
+        s=s.replace("br-aovivo.js?v=20261128-ux-r5", "br-aovivo.js?v=20261128-ux-r5-fdg2027-r2")
         # Replace the entire legacy hero, not only its image: legacy
         # !important rules otherwise resurrect the hidden image and its box.
         s,n=re.subn(r'<header\b[^>]*class=["\']hero["\'][^>]*>.*?</header\s*>',"",s,count=1,flags=re.S|re.I)
@@ -201,7 +202,7 @@ def approved(original,site,afp_digest=None):
     for rel in ("/css/br-pwa.css","/css/br-data-pulse.css","/sl02/design.css","/sl02/shell.css"):
         head.append(BeautifulSoup('<link rel="stylesheet" href="'+rel+'?v='+('fdg-2027-r2-shell-css-v1' if rel=='/sl02/shell.css' else 'fdg-2027-r2-css-v1' if rel=='/sl02/design.css' else 'sl02-live-r2')+'">',"html.parser"))
     for rel in ("/js/br-config.js","/js/br-menu.js","/js/br-classificacao-live.js","/js/br-af-core-snapshot.js","/js/br-data-manifest.js","/js/br-data-refresh.js","/js/br-data-pulse.js","/sl02/shell.js","/js/br-estatisticas.js","/sl02/preseason-2027.js","/sl02/app.js","/js/br-pwa.js","/js/br-push.js"):
-        head.append(BeautifulSoup('<script defer src="'+rel+'?v='+('fdg-2027-r2-shell-v1' if rel=='/sl02/shell.js' else 'fdg-2027-r2-app-v1' if rel=='/sl02/app.js' else 'fdg-2027-r2-champ-v1' if rel=='/js/br-estatisticas.js' else 'sl02-sc-hf2-r1' if rel in ('/js/br-classificacao-live.js','/js/br-data-manifest.js') else 'sl02-live-r2')+'"></script>',"html.parser"))
+        head.append(BeautifulSoup('<script defer src="'+rel+'?v='+('fdg-2027-r2-shell-v2' if rel=='/sl02/shell.js' else 'fdg-2027-r2-app-v2' if rel=='/sl02/app.js' else 'fdg-2027-r2-ui-v2' if rel=='/sl02/preseason-2027.js' else 'fdg-2027-r2-champ-v1' if rel=='/js/br-estatisticas.js' else 'sl02-sc-hf2-r1' if rel in ('/js/br-classificacao-live.js','/js/br-data-manifest.js') else 'sl02-live-r2')+'"></script>',"html.parser"))
     # Keep PWA version contract and a truthful, indexable initial content
     # snapshot. JS replaces this fallback on successful hydration.
     for tag in head.select('script[src],link[href]'):
