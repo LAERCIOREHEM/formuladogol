@@ -219,7 +219,10 @@ def approved(original,site,afp_digest=None):
     fallback='<section class="panel" aria-label="Resumo publicado"><h1>Probabilidades do Brasileirão 2026</h1><p>AF-Previsão 1.3 · 2.000.000 de simulações · '+html.escape(str(prob["calculado_em"]))+'</p><p><a href="/estatisticas-completas.html">Estatísticas completas</a> · <a href="/tabela">Classificação</a> · <a href="/jogos">Jogos</a></p><div style="overflow-x:auto"><table class="table"><thead><tr><th>Clube</th><th>Título</th><th>Libertadores</th><th>Rebaixamento</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></section>'
     # Static fallback follows the already certified 2026 closure. It does not
     # activate a 2027 model and never labels historical forecasts as current.
-    core=json.loads(read(site/"dados-br/af-core-manifest.json"))
+    core_path=site/"dados-br/af-core-manifest.json"
+    # A partial staging fixture without a closure manifest must remain historical.
+    # Production closure is independently enforced by the release gates.
+    core=json.loads(read(core_path)) if core_path.is_file() else {}
     if core.get("closure_state")=="OFFICIALLY_RECONCILED" and core.get("concluidos")==380:
         document=json.loads((SRC/"fixtures-2027.json").read_text(encoding="utf-8"))
         clubs=document.get("clubes",[])

@@ -7,7 +7,7 @@
  function render(el,active,mode,stamp,division='A'){
  if(!el)return;
  const params=new URLSearchParams(location.search),pathname=location.pathname.replace(/\/+$/,''),history=params.get('temporada')==='2026'||pathname==='/estatisticas-completas.html'||/^\/acervo\/2026(?:\/|$)/.test(pathname)||/^\/jogo\/[^/]+-2026-\d{2}-\d{2}$/.test(pathname),stored=(()=>{try{return localStorage.getItem('fdg-sl02:division2027')}catch{return null}})();
- const div=history?'A':division==='B'?'B':division==='A2027'?'A':params.get('serie')==='B'?'B':params.get('serie')==='A'?'A':stored==='B'?'B':'A';
+ const div=history?'A':pathname==='/temporadas/2027/serie-b'?'B':pathname==='/temporadas/2027/serie-a'?'A':division==='B'?'B':division==='A2027'?'A':params.get('serie')==='B'?'B':params.get('serie')==='A'?'A':stored==='B'?'B':'A';
  const q=history?'?temporada=2026':div==='B'?'?serie=B':'';
  const divisionLink=v=>{const current=location.pathname==='/estatisticas.html'?location.hash.replace(/\/2027-[ab]$/,''):'#stats/table';const path=location.pathname==='/aovivo.html'?'/aovivo.html':'/estatisticas.html';return path+'?serie='+v+(path==='/aovivo.html'?'':current||'#stats/table')};
  const url=(u)=>u.startsWith('/estatisticas.html#')?u.replace('/estatisticas.html#','/estatisticas.html'+q+'#'):u==='/aovivo.html'?u+'?serie='+div+(history?'&temporada=2026':''):u;

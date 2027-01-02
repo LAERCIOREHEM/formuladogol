@@ -44,7 +44,11 @@ jobs:
           PY
           read -r published expected < "$RUNNER_TEMP/public-revision.txt"
           echo "Testing published revision $published / $expected"
-          python research/fdg2027/sl02-release/public_browser.py browser --output "$RUNNER_TEMP/sl02-public" --expected-app-version "$expected"
+          # Match the smoke assertions to the exact deployed source revision.
+          # Candidate browser assertions are run locally by FDG R2 CI and again after Pages.
+          git worktree add --detach "$RUNNER_TEMP/sl02-published-source" "$published"
+          python "$RUNNER_TEMP/sl02-published-source/research/fdg2027/sl02-release/public_browser.py" browser --output "$RUNNER_TEMP/sl02-public" --expected-app-version "$expected"
+          git worktree remove "$RUNNER_TEMP/sl02-published-source"
           python - "$published" <<'PY'
           import json,sys
           from urllib.request import Request,urlopen

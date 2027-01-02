@@ -409,3 +409,12 @@ Base `8ed3b431d3816356c94b228c51dd1e8d66564fbe`, branch de trabalho `feat/fdg-20
 
 ## FDG-2027 R2 — continuação da execução 1 (02/01/2027)
 Branch `feat/fdg-2027-temporada-r2`, base main `8ed3b431d3816356c94b228c51dd1e8d66564fbe`. Candidato de revisão ampliado: adaptador de apresentação segregado, estados de partida e ficha, Campeonato via IDs, filtros A/B do Ao Vivo, caches separados, persistência PWA. Veja [inventário e evidências](FDG-2027-R2-INVENTARIO.md) e [contrato de leitura](FDG-2027-R2-UI-SNAPSHOT.md). Sem alteração de motores/modelos, consultas pagas, merge ou deploy. Homologação integral e CI do HEAD final ainda pendentes, não publicar. Próxima etapa: concluir gates e paridade avançada, depois solicitar autorização de publicação; E2 fornece dados reais quando autorizada.
+
+
+## FDG-2027 R2 — PR #130, rodada inicial de homologação (02/01/2027)
+
+[PR #130](https://github.com/LAERCIOREHEM/formuladogol/pull/130), HEAD testado `06129f6d1e8dc16581077852d04f07ed1f9841e1`, main `8ed3b431d3816356c94b228c51dd1e8d66564fbe`. O proprietário autorizou merge e deploy condicionados à homologação integral. Prévia local visualizada; nenhum merge ou deploy efetuado.
+
+Regressões confirmadas por logs: [SC-R4 53339242514](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/53339242514) montagem mínima sem af-core-manifest; [certificação pública 53339242550](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/53339242550) teste novo aplicado ao layout antigo publicado; [CI R2 53339242678](https://github.com/LAERCIOREHEM/formuladogol/actions/runs/53339242678) dependências numpy/requirements AF ausentes na montagem limpa. Correções agrupadas: fallback histórico se core ausente, smoke público pelo SHA efetivamente publicado, dependências pinadas já usadas em Pages, seleção da divisão nas rotas documentais e regressão SC-R4 ajustada à navegação A/B. Sintaxe Python/JS validada localmente; correções ainda não homologadas por CI. Não flexibilizar integridade de produção.
+
+Próximo gate: consultar checks da PR no novo HEAD. Não refazer os testes de HEAD anterior para obter os mesmos resultados. Ainda revisar paridade funcional avançada (AF, detalhes e simulador em estado condicional); produção permanece 2026 até aceite integral. Nenhuma ativação de modelos, consulta API-Sports, IA paga, simulação ou envio.
